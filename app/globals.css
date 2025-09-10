@@ -6,37 +6,37 @@
 :root {
   --background: oklch(1 0 0); /* Pure white background */
   --foreground: oklch(0.25 0 0); /* Dark gray for text (#374151) */
-  --card: oklch(0.99 0.02 85); /* Soft yellow card background (#fefce8) */
+  --card: oklch(0.98 0.01 270); /* Light purple card background */
   --card-foreground: oklch(0.25 0 0); /* Dark text on cards */
   --popover: oklch(1 0 0); /* White popover background */
   --popover-foreground: oklch(0.25 0 0); /* Dark text on popovers */
-  --primary: oklch(0.65 0.15 45); /* Amber primary color (#d97706) */
+  --primary: oklch(0.55 0.15 270); /* Purple primary color (#8B5CF6) */
   --primary-foreground: oklch(1 0 0); /* White text on primary */
-  --secondary: oklch(0.55 0.15 160); /* Emerald secondary (#059669) */
+  --secondary: oklch(0.6 0.12 250); /* Blue secondary (#6366F1) */
   --secondary-foreground: oklch(1 0 0); /* White text on secondary */
-  --muted: oklch(0.99 0.02 85); /* Soft yellow muted background */
-  --muted-foreground: oklch(0.25 0 0); /* Dark text on muted */
-  --accent: oklch(0.55 0.15 160); /* Emerald accent color */
+  --muted: oklch(0.98 0.01 270); /* Light purple muted background */
+  --muted-foreground: oklch(0.45 0 0); /* Medium gray text on muted */
+  --accent: oklch(0.6 0.12 250); /* Blue accent color */
   --accent-foreground: oklch(1 0 0); /* White text on accent */
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.577 0.245 27.325);
   --border: oklch(0.92 0 0); /* Light gray border (#e5e7eb) */
   --input: oklch(0.96 0 0); /* Light input background (#f1f5f9) */
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.65 0.18 35); /* Orange chart color (#f97316) */
-  --chart-2: oklch(0.65 0.15 45); /* Amber chart color (#d97706) */
-  --chart-3: oklch(0.55 0.15 160); /* Emerald chart color (#059669) */
-  --chart-4: oklch(0.75 0.12 160); /* Light emerald (#34d399) */
-  --chart-5: oklch(0.8 0.1 160); /* Lighter emerald (#4ade80) */
+  --ring: oklch(0.6 0.12 250 / 0.5); /* Blue focus ring */
+  --chart-1: oklch(0.55 0.15 270); /* Purple chart color */
+  --chart-2: oklch(0.6 0.12 250); /* Blue chart color */
+  --chart-3: oklch(0.5 0.15 160); /* Green chart color */
+  --chart-4: oklch(0.65 0.12 30); /* Orange chart color */
+  --chart-5: oklch(0.7 0.1 60); /* Yellow chart color */
   --radius: 0.5rem; /* Rounded corners */
-  --sidebar: oklch(1 0 0);
+  --sidebar: oklch(0.98 0.01 270);
   --sidebar-foreground: oklch(0.25 0 0);
-  --sidebar-primary: oklch(0.65 0.15 45);
+  --sidebar-primary: oklch(0.55 0.15 270);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.55 0.15 160);
+  --sidebar-accent: oklch(0.6 0.12 250);
   --sidebar-accent-foreground: oklch(1 0 0);
   --sidebar-border: oklch(0.92 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-ring: oklch(0.6 0.12 250 / 0.5);
 }
 
 .dark {
@@ -46,29 +46,29 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.145 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.65 0.15 45); /* Keep amber in dark mode */
+  --primary: oklch(0.55 0.15 270);
   --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.55 0.15 160); /* Keep emerald in dark mode */
+  --secondary: oklch(0.6 0.12 250);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.55 0.15 160);
+  --accent: oklch(0.6 0.12 250);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.396 0.141 25.723);
   --destructive-foreground: oklch(0.637 0.237 25.331);
   --border: oklch(0.269 0 0);
   --input: oklch(0.269 0 0);
   --ring: oklch(0.439 0 0);
-  --chart-1: oklch(0.65 0.18 35);
-  --chart-2: oklch(0.65 0.15 45);
-  --chart-3: oklch(0.55 0.15 160);
-  --chart-4: oklch(0.75 0.12 160);
-  --chart-5: oklch(0.8 0.1 160);
+  --chart-1: oklch(0.55 0.15 270);
+  --chart-2: oklch(0.6 0.12 250);
+  --chart-3: oklch(0.5 0.15 160);
+  --chart-4: oklch(0.65 0.12 30);
+  --chart-5: oklch(0.7 0.1 60);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.65 0.15 45);
+  --sidebar-primary: oklch(0.55 0.15 270);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.55 0.15 160);
+  --sidebar-accent: oklch(0.6 0.12 250);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.269 0 0);
   --sidebar-ring: oklch(0.439 0 0);
@@ -124,129 +124,236 @@
   }
 }
 
-/* Adding custom animations for enhanced user experience */
+/* Adding Apple-inspired animations and loading states */
 @layer utilities {
-  /* Fade in animations */
-  .animate-fade-in-up {
-    animation: fadeInUp 0.8s ease-out forwards;
+  /* Apple-style fade in animations */
+  .animate-fade-in {
+    animation: appleSlideUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(40px);
+  }
+
+  .animate-fade-in-up {
+    animation: appleSlideUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+    transform: translateY(40px);
   }
 
   .animate-fade-in-right {
-    animation: fadeInRight 1s ease-out forwards;
+    animation: appleSlideRight 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     opacity: 0;
-    transform: translateX(30px);
+    transform: translateX(-40px);
   }
 
-  /* Bounce subtle animation */
-  .animate-bounce-subtle {
-    animation: bounceSubtle 2s ease-in-out infinite;
+  .animate-fade-in-left {
+    animation: appleSlideLeft 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+    transform: translateX(40px);
   }
 
-  /* Pulse glow animation */
-  .animate-pulse-glow {
-    animation: pulseGlow 2s ease-in-out infinite;
+  /* Apple-style scale animations */
+  .animate-scale-in {
+    animation: appleScaleIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+    transform: scale(0.8);
   }
 
-  /* Pulse slow animation */
-  .animate-pulse-slow {
-    animation: pulseSlow 4s ease-in-out infinite;
+  /* Apple-style loading animations */
+  .animate-loading-pulse {
+    animation: appleLoadingPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 
-  /* Float animations */
-  .animate-float {
-    animation: float 3s ease-in-out infinite;
+  .animate-loading-spin {
+    animation: appleLoadingSpin 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 
-  .animate-float-delayed {
-    animation: float 3s ease-in-out infinite;
-    animation-delay: 1.5s;
+  /* Apple-style hover animations */
+  .animate-hover-lift {
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* Animation delays */
+  .animate-hover-lift:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Apple-style parallax */
+  .animate-parallax-slow {
+    animation: appleParallax 20s linear infinite;
+  }
+
+  .animate-parallax-medium {
+    animation: appleParallax 15s linear infinite;
+  }
+
+  .animate-parallax-fast {
+    animation: appleParallax 10s linear infinite;
+  }
+
+  /* Apple-style floating elements */
+  .animate-float-gentle {
+    animation: appleFloatGentle 6s ease-in-out infinite;
+  }
+
+  .animate-float-gentle-delayed {
+    animation: appleFloatGentle 6s ease-in-out infinite;
+    animation-delay: 3s;
+  }
+
+  /* Apple-style micro-interactions */
+  .animate-button-press {
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .animate-button-press:active {
+    transform: scale(0.98);
+  }
+
+  /* Apple-style stagger delays */
   .animation-delay-100 {
     animation-delay: 0.1s;
   }
-
   .animation-delay-200 {
     animation-delay: 0.2s;
   }
-
   .animation-delay-300 {
     animation-delay: 0.3s;
   }
-
   .animation-delay-400 {
     animation-delay: 0.4s;
   }
-
   .animation-delay-500 {
     animation-delay: 0.5s;
   }
-
   .animation-delay-600 {
     animation-delay: 0.6s;
   }
+  .animation-delay-700 {
+    animation-delay: 0.7s;
+  }
+  .animation-delay-800 {
+    animation-delay: 0.8s;
+  }
+  .animation-delay-900 {
+    animation-delay: 0.9s;
+  }
+  .animation-delay-1000 {
+    animation-delay: 1s;
+  }
+
+  /* Apple-style loading skeleton */
+  .animate-skeleton {
+    animation: appleSkeleton 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    background-size: 200% 100%;
+  }
+
+  /* Apple-style blur backdrop */
+  .backdrop-blur-apple {
+    backdrop-filter: blur(20px) saturate(180%);
+    background-color: rgba(255, 255, 255, 0.8);
+  }
+
+  .dark .backdrop-blur-apple {
+    background-color: rgba(0, 0, 0, 0.8);
+  }
 }
 
-/* Keyframe definitions for smooth animations */
-@keyframes fadeInUp {
+/* Apple-inspired keyframe animations with smooth easing */
+@keyframes appleSlideUp {
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-@keyframes fadeInRight {
+@keyframes appleSlideRight {
   to {
     opacity: 1;
     transform: translateX(0);
   }
 }
 
-@keyframes bounceSubtle {
-  0%,
-  20%,
-  50%,
-  80%,
-  100% {
-    transform: translateY(0);
-  }
-  40% {
-    transform: translateY(-5px);
-  }
-  60% {
-    transform: translateY(-3px);
+@keyframes appleSlideLeft {
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
-@keyframes pulseGlow {
-  0%,
-  100% {
-    box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);
+@keyframes appleScaleIn {
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
-@keyframes pulseSlow {
+@keyframes appleLoadingPulse {
   0%,
   100% {
-    opacity: 0.6;
+    opacity: 0.4;
+    transform: scale(1);
   }
   50% {
     opacity: 1;
+    transform: scale(1.05);
   }
 }
 
-@keyframes float {
+@keyframes appleLoadingSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes appleParallax {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes appleFloatGentle {
   0%,
   100% {
-    transform: translateY(0px);
+    transform: translateY(0px) rotate(0deg);
   }
-  50% {
-    transform: translateY(-10px);
+  33% {
+    transform: translateY(-10px) rotate(1deg);
   }
+  66% {
+    transform: translateY(-5px) rotate(-1deg);
+  }
+}
+
+@keyframes appleSkeleton {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Apple-style smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Apple-style focus states */
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Apple-style selection */
+::selection {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
 }
