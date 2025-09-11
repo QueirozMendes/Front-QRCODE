@@ -12,13 +12,10 @@ import {
   ChevronDown,
   Play,
   TrendingUp,
-  Menu,
-  Zap,
   Target,
-  Code,
 } from "lucide-react"
 import { useState, useEffect } from "react"
-import Link from "next/link"
+import Navigation from "@/components/Navigation"
 
 export default function ClientPage() {
   const [isChatOpen, setIsChatOpen] = useState(false)
@@ -145,7 +142,7 @@ export default function ClientPage() {
       id: messages.length + 1,
       sender: "user",
       text: inputMessage,
-      time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "digit" }),
+      time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
     }
 
     setMessages([...messages, newMessage])
@@ -208,188 +205,8 @@ export default function ClientPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-slate-200 backdrop-blur-apple sticky top-0 z-50 shadow-sm">
-        <div className="container mx-auto px-6 h-16 flex items-center justify-between">
-          {/* Logo */}
-          <div className="flex items-center space-x-3 animate-fade-in">
-            <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center animate-hover-lift">
-              <QrCode className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-xl font-bold text-slate-900">QR Hub</span>
-          </div>
-
-          {/* Navigation Menu */}
-          <nav className="hidden lg:flex items-center space-x-8">
-            <div className="relative group">
-              <button className="flex items-center space-x-1 text-slate-700 hover:text-purple-600 transition-colors font-medium py-2">
-                <span>Produtos</span>
-                <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180" />
-              </button>
-              <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-slate-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                <div className="p-2">
-                  <Link
-                    href="/produtos/qr-dinamicos"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
-                  >
-                    <QrCode className="h-5 w-5 text-purple-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">QR Codes Dinâmicos</div>
-                      <div className="text-sm text-slate-600">Edite destinos sem reimprimir</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/produtos/analytics"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
-                  >
-                    <BarChart3 className="h-5 w-5 text-purple-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Analytics Avançados</div>
-                      <div className="text-sm text-slate-600">Métricas em tempo real</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/produtos/crm"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
-                  >
-                    <Users className="h-5 w-5 text-purple-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">CRM Integrado</div>
-                      <div className="text-sm text-slate-600">Capture leads automaticamente</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/produtos/personalizacao"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
-                  >
-                    <Palette className="h-5 w-5 text-purple-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Personalização Total</div>
-                      <div className="text-sm text-slate-600">Cores e logos infinitos</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/produtos"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors border-t border-slate-100 mt-2 pt-3"
-                  >
-                    <ArrowRight className="h-5 w-5 text-purple-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Ver Todos os Produtos</div>
-                      <div className="text-sm text-slate-600">Página completa de produtos</div>
-                    </div>
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative group">
-              <button className="flex items-center space-x-1 text-slate-700 hover:text-purple-600 transition-colors font-medium py-2">
-                <span>Recursos</span>
-                <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180" />
-              </button>
-              <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-slate-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                <div className="p-2">
-                  <Link
-                    href="/recursos/geracao"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
-                  >
-                    <Zap className="h-5 w-5 text-purple-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Geração de QR Codes</div>
-                      <div className="text-sm text-slate-600">Guias e melhores práticas</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/recursos/rastreamento"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
-                  >
-                    <BarChart3 className="h-5 w-5 text-purple-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Rastreamento</div>
-                      <div className="text-sm text-slate-600">Analytics e métricas</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/recursos/campanhas"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
-                  >
-                    <Target className="h-5 w-5 text-purple-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Campanhas</div>
-                      <div className="text-sm text-slate-600">Estratégias de marketing</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/recursos/integracoes"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
-                  >
-                    <Code className="h-5 w-5 text-purple-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Integrações</div>
-                      <div className="text-sm text-slate-600">APIs e conectores</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/recursos"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors border-t border-slate-100 mt-2 pt-3"
-                  >
-                    <ArrowRight className="h-5 w-5 text-purple-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Todos os Recursos</div>
-                      <div className="text-sm text-slate-600">Centro de recursos completo</div>
-                    </div>
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <a
-              href="#precos"
-              onClick={(e) => {
-                e.preventDefault()
-                document.getElementById("precos")?.scrollIntoView({ behavior: "smooth" })
-              }}
-              className="text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"
-            >
-              Preços
-            </a>
-            <a
-              href="#suporte"
-              onClick={(e) => {
-                e.preventDefault()
-                document.getElementById("suporte")?.scrollIntoView({ behavior: "smooth" })
-              }}
-              className="text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"
-            >
-              Suporte
-            </a>
-          </nav>
-
-          {/* Action Buttons */}
-          <div className="flex items-center space-x-3">
-            <div className="relative group hidden md:block">
-              <button className="flex items-center space-x-1 text-slate-700 hover:text-purple-600 transition-colors font-medium py-2 px-3 rounded-lg hover:bg-slate-50">
-                <span>Login</span>
-              </button>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-purple-200 text-purple-600 hover:bg-purple-50 hover:border-purple-300 hover:text-black font-medium hidden sm:inline-flex bg-transparent"
-            >
-              Teste grátis
-            </Button>
-            <Button size="sm" className="bg-purple-600 hover:bg-purple-700 text-white font-medium">
-              Fale com especialista
-            </Button>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button className="lg:hidden p-2 text-slate-600 hover:text-slate-900">
-            <Menu className="h-6 w-6" />
-          </button>
-        </div>
-      </header>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-purple-50/30 relative overflow-hidden">
+      <Navigation />
 
       <section className="relative overflow-hidden bg-gradient-to-br from-purple-50 via-white to-violet-50 py-8 lg:py-16">
         <div className="absolute inset-0 overflow-hidden">
@@ -408,7 +225,7 @@ export default function ClientPage() {
               Mais conversões. Menos retrabalho.
             </Badge>
             <h1 className="text-4xl lg:text-6xl font-bold text-balance leading-tight text-slate-900 animate-fade-in-up">
-              Mais leads captando.
+              Mais leads capturados.
               <br />
               Menos tempo criando QR Codes.
             </h1>
@@ -599,13 +416,524 @@ export default function ClientPage() {
         </div>
       </section>
 
-      {/* Rest of the component continues... */}
-      <div className="py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold text-slate-900 mb-8">Mais seções em breve...</h2>
-          <p className="text-slate-600">O restante do conteúdo será adicionado nas próximas atualizações.</p>
+      {/* Testimonials Section */}
+      <section className="py-16 bg-gradient-to-br from-slate-50 to-purple-50 animate-on-scroll">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mb-4 animate-fade-in-up">
+              Empresas que já aumentaram suas vendas
+            </h2>
+            <p className="text-xl text-slate-600 animate-fade-in-up animation-delay-200">
+              Veja como nossos clientes transformaram campanhas offline em leads qualificados
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            <div className="bg-white rounded-2xl p-8 shadow-lg border border-slate-100 animate-hover-lift animate-fade-in-up">
+              <div className="flex items-center space-x-4 mb-6">
+                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-lg">M</span>
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900">Marina Silva</h4>
+                  <p className="text-sm text-slate-600">Diretora de Marketing - TechCorp</p>
+                </div>
+              </div>
+              <p className="text-slate-700 leading-relaxed mb-4">
+                "Aumentamos nossa captação de leads em 340% usando QR Codes dinâmicos em eventos. O melhor é que todos
+                os dados vão direto para nosso CRM!"
+              </p>
+              <div className="flex items-center space-x-1">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="w-4 h-4 bg-purple-400 rounded-full"></div>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-8 shadow-lg border border-slate-100 animate-hover-lift animate-fade-in-up animation-delay-200">
+              <div className="flex items-center space-x-4 mb-6">
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-lg">R</span>
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900">Roberto Santos</h4>
+                  <p className="text-sm text-slate-600">CEO - Imobiliária Prime</p>
+                </div>
+              </div>
+              <p className="text-slate-700 leading-relaxed mb-4">
+                "Colocamos QR Codes nas placas dos imóveis e agora sabemos exatamente quantas pessoas visitaram cada
+                propriedade. Vendas aumentaram 180%!"
+              </p>
+              <div className="flex items-center space-x-1">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="w-4 h-4 bg-purple-400 rounded-full"></div>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-8 shadow-lg border border-slate-100 animate-hover-lift animate-fade-in-up animation-delay-400">
+              <div className="flex items-center space-x-4 mb-6">
+                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-lg">C</span>
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900">Carla Mendes</h4>
+                  <p className="text-sm text-slate-600">Gerente - Restaurante Sabor</p>
+                </div>
+              </div>
+              <p className="text-slate-700 leading-relaxed mb-4">
+                "Nosso cardápio digital via QR Code não só reduziu custos de impressão, mas também nos deu dados
+                valiosos sobre preferências dos clientes."
+              </p>
+              <div className="flex items-center space-x-1">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="w-4 h-4 bg-purple-400 rounded-full"></div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* Pricing Section */}
+      <section id="precos" className="py-16 bg-white animate-on-scroll">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mb-4 animate-fade-in-up">
+              Planos que crescem com sua empresa
+            </h2>
+            <p className="text-xl text-slate-600 animate-fade-in-up animation-delay-200">
+              Escolha o plano ideal para suas necessidades. Todos com 7 dias grátis!
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+            {/* Start Plan */}
+            <div className="bg-white rounded-2xl p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift animate-fade-in-up">
+              <div className="text-center mb-8">
+                <h3 className="text-xl font-bold text-slate-900 mb-2">Start</h3>
+                <div className="mb-4">
+                  <span className="text-3xl font-bold text-slate-900">R$ 70</span>
+                  <span className="text-slate-600">/mês</span>
+                </div>
+                <p className="text-sm text-slate-600">R$ 672/ano (2 meses grátis)</p>
+              </div>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <span className="text-slate-700">10 usuários inclusos</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <span className="text-slate-700">Gerador de QR Code</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <span className="text-slate-700">Gerenciamento básico</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <span className="text-slate-700">Suporte por email</span>
+                </li>
+              </ul>
+              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white">Começar teste grátis</Button>
+            </div>
+
+            {/* Advanced Plan */}
+            <div className="bg-white rounded-2xl p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift animate-fade-in-up animation-delay-200">
+              <div className="text-center mb-8">
+                <h3 className="text-xl font-bold text-slate-900 mb-2">Avançado</h3>
+                <div className="mb-4">
+                  <span className="text-3xl font-bold text-slate-900">R$ 100</span>
+                  <span className="text-slate-600">/mês</span>
+                </div>
+                <p className="text-sm text-slate-600">R$ 960/ano (2 meses grátis)</p>
+              </div>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <span className="text-slate-700">20 usuários inclusos</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <span className="text-slate-700">QR codes ilimitados</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <span className="text-slate-700">Customização avançada</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <span className="text-slate-700">Analytics completo</span>
+                </li>
+              </ul>
+              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white">Começar teste grátis</Button>
+            </div>
+
+            {/* Master Hub Plan - Most Popular */}
+            <div className="bg-gradient-to-br from-purple-600 to-violet-600 rounded-2xl p-8 text-white relative animate-hover-lift animate-fade-in-up animation-delay-400">
+              <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                <Badge className="bg-purple-500 text-white border-purple-400">Mais Popular</Badge>
+              </div>
+              <div className="text-center mb-8">
+                <h3 className="text-xl font-bold mb-2">Master Hub</h3>
+                <div className="mb-4">
+                  <span className="text-3xl font-bold">R$ 180,99</span>
+                  <span className="text-purple-100">/mês</span>
+                </div>
+                <p className="text-sm text-purple-100">R$ 1.735,90/ano (2 meses grátis)</p>
+              </div>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-300" />
+                  <span>50 usuários inclusos</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-300" />
+                  <span>Campanhas avançadas</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-300" />
+                  <span>CRM de Leads completo</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-300" />
+                  <span>Suporte 24/7</span>
+                </li>
+              </ul>
+              <Button className="w-full bg-white text-purple-600 hover:bg-purple-50">Começar teste grátis</Button>
+            </div>
+
+            {/* Custom Hub Plan */}
+            <div className="bg-white rounded-2xl p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift animate-fade-in-up animation-delay-600">
+              <div className="text-center mb-8">
+                <h3 className="text-xl font-bold text-slate-900 mb-2">Custom Hub</h3>
+                <div className="mb-4">
+                  <span className="text-3xl font-bold text-slate-900">R$ 299,99</span>
+                  <span className="text-slate-600">/mês</span>
+                </div>
+                <p className="text-sm text-slate-600">80 usuários + R$ 5/adicional</p>
+              </div>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <span className="text-slate-700">Usuários ilimitados</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <span className="text-slate-700">Recursos personalizados</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <span className="text-slate-700">Suporte dedicado</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <span className="text-slate-700">Consultoria estratégica</span>
+                </li>
+              </ul>
+              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white">Falar com especialista</Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section className="py-16 bg-slate-50 animate-on-scroll">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mb-4 animate-fade-in-up">
+              Perguntas Frequentes
+            </h2>
+            <p className="text-xl text-slate-600 animate-fade-in-up animation-delay-200">
+              Tire suas dúvidas sobre o QR Hub
+            </p>
+          </div>
+
+          <div className="max-w-3xl mx-auto space-y-4">
+            {[
+              {
+                question: "Como funciona o teste grátis de 7 dias?",
+                answer:
+                  "Você tem acesso completo a todas as funcionalidades por 7 dias, sem precisar inserir cartão de crédito. Pode cancelar a qualquer momento sem custos.",
+              },
+              {
+                question: "Posso integrar com meu CRM atual?",
+                answer:
+                  "Sim! Temos integrações nativas com Salesforce, HubSpot, Pipedrive, RD Station e muitos outros. Também oferecemos API completa para integrações customizadas.",
+              },
+              {
+                question: "Quantos QR Codes posso criar?",
+                answer:
+                  "No plano Start você tem limite de QR Codes. Nos planos Avançado e superiores, você pode criar QR Codes ilimitados.",
+              },
+              {
+                question: "Os dados dos leads ficam seguros?",
+                answer:
+                  "Absolutamente! Somos 100% compatíveis com a LGPD, usamos criptografia end-to-end e nossa infraestrutura fica na AWS com backups automáticos.",
+              },
+              {
+                question: "Posso personalizar completamente os QR Codes?",
+                answer:
+                  "Sim! Você pode personalizar cores, adicionar seu logo, escolher formatos diferentes e até criar call-to-actions únicos para cada campanha.",
+              },
+            ].map((faq, index) => (
+              <div
+                key={index}
+                className="bg-white rounded-lg border border-slate-200 animate-fade-in-up"
+                style={{ animationDelay: `${index * 100}ms` }}
+              >
+                <button
+                  onClick={() => toggleFaq(index)}
+                  className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50 transition-colors"
+                >
+                  <span className="font-medium text-slate-900">{faq.question}</span>
+                  <ChevronDown
+                    className={`h-5 w-5 text-slate-500 transition-transform ${openFaq === index ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {openFaq === index && (
+                  <div className="px-6 pb-4">
+                    <p className="text-slate-600 leading-relaxed">{faq.answer}</p>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Lead Capture Form */}
+      <section className="py-16 bg-gradient-to-br from-purple-600 to-violet-600 animate-on-scroll">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center text-white">
+            <h2 className="text-3xl lg:text-4xl font-bold mb-4 animate-fade-in-up">
+              Pronto para aumentar suas vendas?
+            </h2>
+            <p className="text-xl text-purple-100 mb-8 animate-fade-in-up animation-delay-200">
+              Comece seu teste grátis agora e veja como o QR Hub pode transformar suas campanhas
+            </p>
+
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 max-w-2xl mx-auto animate-fade-in-up animation-delay-400">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <input
+                  type="text"
+                  placeholder="Seu nome completo"
+                  className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
+                />
+                <input
+                  type="email"
+                  placeholder="Seu melhor email"
+                  className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
+                />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <input
+                  type="tel"
+                  placeholder="WhatsApp"
+                  className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
+                />
+                <input
+                  type="text"
+                  placeholder="Nome da empresa"
+                  className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
+                />
+              </div>
+              <Button size="lg" className="w-full bg-white text-purple-600 hover:bg-purple-50 font-medium">
+                Começar teste grátis de 7 dias
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+              <p className="text-sm text-purple-100 mt-4">
+                ✅ Sem cartão de crédito • ✅ Sem compromisso • ✅ Suporte em português
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-slate-900 text-white py-16">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+            <div>
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
+                  <QrCode className="h-6 w-6 text-white" />
+                </div>
+                <span className="text-xl font-bold">QR Hub</span>
+              </div>
+              <p className="text-slate-300 leading-relaxed mb-6">
+                A plataforma completa para criar, gerenciar e otimizar QR Codes dinâmicos que convertem visitantes em
+                clientes.
+              </p>
+              <div className="flex space-x-4">
+                <div className="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center hover:bg-purple-600 transition-colors cursor-pointer">
+                  <span className="text-sm font-bold">f</span>
+                </div>
+                <div className="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center hover:bg-purple-600 transition-colors cursor-pointer">
+                  <span className="text-sm font-bold">in</span>
+                </div>
+                <div className="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center hover:bg-purple-600 transition-colors cursor-pointer">
+                  <span className="text-sm font-bold">@</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-bold text-lg mb-6">Produtos</h4>
+              <ul className="space-y-3">
+                <li>
+                  <a href="/produtos/qr-dinamicos" className="text-slate-300 hover:text-white transition-colors">
+                    QR Codes Dinâmicos
+                  </a>
+                </li>
+                <li>
+                  <a href="/produtos/analytics" className="text-slate-300 hover:text-white transition-colors">
+                    Analytics Avançados
+                  </a>
+                </li>
+                <li>
+                  <a href="/produtos/crm" className="text-slate-300 hover:text-white transition-colors">
+                    CRM Integrado
+                  </a>
+                </li>
+                <li>
+                  <a href="/produtos/personalizacao" className="text-slate-300 hover:text-white transition-colors">
+                    Personalização
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="font-bold text-lg mb-6">Recursos</h4>
+              <ul className="space-y-3">
+                <li>
+                  <a href="/recursos/geracao" className="text-slate-300 hover:text-white transition-colors">
+                    Geração de QR Codes
+                  </a>
+                </li>
+                <li>
+                  <a href="/recursos/rastreamento" className="text-slate-300 hover:text-white transition-colors">
+                    Rastreamento
+                  </a>
+                </li>
+                <li>
+                  <a href="/recursos/campanhas" className="text-slate-300 hover:text-white transition-colors">
+                    Campanhas
+                  </a>
+                </li>
+                <li>
+                  <a href="/recursos/integracoes" className="text-slate-300 hover:text-white transition-colors">
+                    Integrações
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="font-bold text-lg mb-6">Suporte</h4>
+              <ul className="space-y-3">
+                <li>
+                  <a href="/ajuda" className="text-slate-300 hover:text-white transition-colors">
+                    Central de Ajuda
+                  </a>
+                </li>
+                <li>
+                  <a href="/documentacao" className="text-slate-300 hover:text-white transition-colors">
+                    Documentação
+                  </a>
+                </li>
+                <li>
+                  <a href="/contato" className="text-slate-300 hover:text-white transition-colors">
+                    Contato
+                  </a>
+                </li>
+                <li>
+                  <a href="/status" className="text-slate-300 hover:text-white transition-colors">
+                    Status do Sistema
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-800 pt-8">
+            <div className="flex flex-col md:flex-row items-center justify-between">
+              <p className="text-slate-400 text-sm">© 2024 QR Hub. Todos os direitos reservados.</p>
+              <div className="flex space-x-6 mt-4 md:mt-0">
+                <a href="/privacidade" className="text-slate-400 hover:text-white text-sm transition-colors">
+                  Privacidade
+                </a>
+                <a href="/termos" className="text-slate-400 hover:text-white text-sm transition-colors">
+                  Termos
+                </a>
+                <a href="/cookies" className="text-slate-400 hover:text-white text-sm transition-colors">
+                  Cookies
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* Chatbot */}
+      {isChatOpen && (
+        <div className="fixed bottom-24 right-6 w-96 h-[500px] bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 flex flex-col animate-scale-in">
+          <div className="bg-gradient-to-r from-purple-600 to-violet-600 text-white p-4 rounded-t-2xl flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                <span className="text-sm font-bold">V</span>
+              </div>
+              <div>
+                <h4 className="font-bold">Valéris</h4>
+                <p className="text-xs text-purple-100">Assistente de QR Codes</p>
+              </div>
+            </div>
+            <button onClick={() => setIsChatOpen(false)} className="text-white/80 hover:text-white transition-colors">
+              ✕
+            </button>
+          </div>
+
+          <div className="flex-1 p-4 overflow-y-auto space-y-4">
+            {messages.map((message) => (
+              <div key={message.id} className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}>
+                <div
+                  className={`max-w-[80%] p-3 rounded-2xl ${
+                    message.sender === "user" ? "bg-purple-600 text-white" : "bg-slate-100 text-slate-900"
+                  }`}
+                >
+                  <p className="text-sm whitespace-pre-line">{message.text}</p>
+                  <p className="text-xs opacity-70 mt-1">{message.timestamp}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="p-4 border-t border-slate-200">
+            <div className="flex space-x-2">
+              <input
+                type="text"
+                value={inputMessage}
+                onChange={(e) => setInputMessage(e.target.value)}
+                onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
+                placeholder="Digite sua pergunta..."
+                className="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+              />
+              <Button onClick={handleSendMessage} size="sm" className="bg-purple-600 hover:bg-purple-700 text-white">
+                Enviar
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <button
+        onClick={() => setIsChatOpen(!isChatOpen)}
+        className="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-r from-purple-600 to-violet-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center z-50 animate-hover-lift animate-button-press"
+      >
+        {isChatOpen ? "✕" : "💬"}
+      </button>
     </div>
   )
 }
