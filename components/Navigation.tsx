@@ -1,12 +1,38 @@
 "use client"
 
 import Link from "next/link"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { QrCode, ChevronDown, Home, BarChart3, Users, Palette, ArrowRight, Zap, Target, Code, Menu } from "lucide-react"
+import {
+  QrCode,
+  ChevronDown,
+  Home,
+  BarChart3,
+  Users,
+  Palette,
+  ArrowRight,
+  Zap,
+  Target,
+  Code,
+  Menu,
+  X,
+} from "lucide-react"
 
 export default function Navigation() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null)
+
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen)
+    setOpenDropdown(null) // Close any open dropdowns when toggling mobile menu
+  }
+
+  const toggleDropdown = (dropdown: string) => {
+    setOpenDropdown(openDropdown === dropdown ? null : dropdown)
+  }
+
   return (
-    <header className="border-b border-slate-200 backdrop-blur-apple sticky top-0 z-50 shadow-sm">
+    <header className="border-b border-slate-200 backdrop-blur-apple sticky top-0 z-50 shadow-sm bg-white/95">
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
         <div className="flex items-center space-x-3 animate-fade-in">
@@ -16,7 +42,7 @@ export default function Navigation() {
           <span className="text-xl font-bold text-slate-900">QR Hub</span>
         </div>
 
-        {/* Navigation Menu */}
+        {/* Desktop Navigation Menu */}
         <nav className="hidden lg:flex items-center space-x-8">
           <Link
             href="/"
@@ -163,9 +189,9 @@ export default function Navigation() {
           </a>
         </nav>
 
-        {/* Action Buttons */}
-        <div className="flex items-center space-x-3">
-          <div className="relative group hidden md:block">
+        {/* Desktop Action Buttons */}
+        <div className="hidden lg:flex items-center space-x-3">
+          <div className="relative group">
             <button className="flex items-center space-x-1 text-slate-700 hover:text-purple-600 transition-colors font-medium py-2 px-3 rounded-lg hover:bg-slate-50">
               <span>Login</span>
             </button>
@@ -173,7 +199,7 @@ export default function Navigation() {
           <Button
             variant="outline"
             size="sm"
-            className="border-purple-200 text-purple-600 hover:bg-purple-50 hover:border-purple-300 hover:text-black font-medium hidden sm:inline-flex bg-transparent"
+            className="border-purple-200 text-purple-600 hover:bg-purple-50 hover:border-purple-300 hover:text-black font-medium bg-transparent"
           >
             Teste grátis
           </Button>
@@ -182,11 +208,189 @@ export default function Navigation() {
           </Button>
         </div>
 
-        {/* Mobile Menu Button */}
-        <button className="lg:hidden p-2 text-slate-600 hover:text-slate-900">
-          <Menu className="h-6 w-6" />
+        <button
+          onClick={toggleMobileMenu}
+          className="lg:hidden p-2 text-slate-600 hover:text-slate-900 transition-colors"
+        >
+          {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
+
+      {isMobileMenuOpen && (
+        <div className="lg:hidden bg-white border-t border-slate-200 shadow-lg">
+          <div className="container mx-auto px-6 py-4 space-y-4">
+            {/* Home Link */}
+            <Link
+              href="/"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center space-x-2 text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"
+            >
+              <Home className="h-4 w-4" />
+              <span>Home</span>
+            </Link>
+
+            {/* Produtos Dropdown */}
+            <div>
+              <button
+                onClick={() => toggleDropdown("produtos")}
+                className="flex items-center justify-between w-full text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"
+              >
+                <span>Produtos</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${openDropdown === "produtos" ? "rotate-180" : ""}`}
+                />
+              </button>
+              {openDropdown === "produtos" && (
+                <div className="ml-4 mt-2 space-y-2">
+                  <Link
+                    href="/produtos/qr-dinamicos"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 transition-colors"
+                  >
+                    <QrCode className="h-4 w-4 text-purple-600" />
+                    <div>
+                      <div className="font-medium text-slate-900 text-sm">QR Codes Dinâmicos</div>
+                      <div className="text-xs text-slate-600">Edite destinos sem reimprimir</div>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/produtos/analytics"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 transition-colors"
+                  >
+                    <BarChart3 className="h-4 w-4 text-purple-600" />
+                    <div>
+                      <div className="font-medium text-slate-900 text-sm">Analytics Avançados</div>
+                      <div className="text-xs text-slate-600">Métricas em tempo real</div>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/produtos/crm"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 transition-colors"
+                  >
+                    <Users className="h-4 w-4 text-purple-600" />
+                    <div>
+                      <div className="font-medium text-slate-900 text-sm">CRM Integrado</div>
+                      <div className="text-xs text-slate-600">Capture leads automaticamente</div>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/produtos/personalizacao"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 transition-colors"
+                  >
+                    <Palette className="h-4 w-4 text-purple-600" />
+                    <div>
+                      <div className="font-medium text-slate-900 text-sm">Personalização Total</div>
+                      <div className="text-xs text-slate-600">Cores e logos infinitos</div>
+                    </div>
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {/* Recursos Dropdown */}
+            <div>
+              <button
+                onClick={() => toggleDropdown("recursos")}
+                className="flex items-center justify-between w-full text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"
+              >
+                <span>Recursos</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${openDropdown === "recursos" ? "rotate-180" : ""}`}
+                />
+              </button>
+              {openDropdown === "recursos" && (
+                <div className="ml-4 mt-2 space-y-2">
+                  <Link
+                    href="/recursos/geracao"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 transition-colors"
+                  >
+                    <Zap className="h-4 w-4 text-purple-600" />
+                    <div>
+                      <div className="font-medium text-slate-900 text-sm">Geração de QR Codes</div>
+                      <div className="text-xs text-slate-600">Guias e melhores práticas</div>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/recursos/rastreamento"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 transition-colors"
+                  >
+                    <BarChart3 className="h-4 w-4 text-purple-600" />
+                    <div>
+                      <div className="font-medium text-slate-900 text-sm">Rastreamento</div>
+                      <div className="text-xs text-slate-600">Analytics e métricas</div>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/recursos/campanhas"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 transition-colors"
+                  >
+                    <Target className="h-4 w-4 text-purple-600" />
+                    <div>
+                      <div className="font-medium text-slate-900 text-sm">Campanhas</div>
+                      <div className="text-xs text-slate-600">Estratégias de marketing</div>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/recursos/integracoes"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 transition-colors"
+                  >
+                    <Code className="h-4 w-4 text-purple-600" />
+                    <div>
+                      <div className="font-medium text-slate-900 text-sm">Integrações</div>
+                      <div className="text-xs text-slate-600">APIs e conectores</div>
+                    </div>
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {/* Preços Link */}
+            <Link
+              href="/precos"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"
+            >
+              Preços
+            </Link>
+
+            {/* Suporte Link */}
+            <a
+              href="#suporte"
+              onClick={(e) => {
+                e.preventDefault()
+                setIsMobileMenuOpen(false)
+                document.getElementById("suporte")?.scrollIntoView({ behavior: "smooth" })
+              }}
+              className="block text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"
+            >
+              Suporte
+            </a>
+
+            {/* Mobile Action Buttons */}
+            <div className="pt-4 border-t border-slate-200 space-y-3">
+              <button className="w-full text-left text-slate-700 hover:text-purple-600 transition-colors font-medium py-2">
+                Login
+              </button>
+              <Button
+                variant="outline"
+                className="w-full border-purple-200 text-purple-600 hover:bg-purple-50 hover:border-purple-300 hover:text-black font-medium bg-transparent"
+              >
+                Teste grátis
+              </Button>
+              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium">
+                Fale com especialista
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   )
 }
