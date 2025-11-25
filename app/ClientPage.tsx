@@ -205,52 +205,52 @@ export default function ClientPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-purple-50/30 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-purple-50/30 relative overflow-hidden pt-16">
       <Navigation />
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-purple-50 via-white to-violet-50 py-8 lg:py-16">
+      <section className="relative overflow-hidden bg-gradient-to-br from-purple-50 via-white to-violet-50 py-12 sm:py-16 lg:py-20">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-200 rounded-full blur-3xl opacity-30 animate-float-gentle"></div>
           <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-violet-200 rounded-full blur-3xl opacity-30 animate-float-gentle-delayed"></div>
           <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-purple-100 to-violet-100 rounded-full blur-3xl opacity-20 animate-parallax-slow"></div>
         </div>
 
-        <div className="container mx-auto px-4 relative">
-          <div className="text-center max-w-4xl mx-auto space-y-8">
+        <div className="container mx-auto px-4 sm:px-6 relative">
+          <div className="text-center max-w-4xl mx-auto space-y-6 sm:space-y-8">
             <Badge
               variant="secondary"
-              className="bg-purple-100 text-purple-800 border-purple-200 font-medium animate-scale-in animate-button-press cursor-pointer"
+              className="bg-purple-100 text-purple-800 border-purple-200 font-medium animate-scale-in animate-button-press cursor-pointer text-xs sm:text-sm"
             >
               <TrendingUp className="w-3 h-3 mr-1" />
               Mais conversões. Menos retrabalho.
             </Badge>
-            <h1 className="text-4xl lg:text-6xl font-bold text-balance leading-tight text-slate-900 animate-fade-in-up">
+            <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-balance leading-tight text-slate-900 animate-fade-in-up px-2">
               Mais leads capturados.
               <br />
               Menos tempo criando QR Codes.
             </h1>
-            <p className="text-xl text-slate-600 text-pretty max-w-3xl mx-auto animate-fade-in-up animation-delay-200">
+            <p className="text-lg sm:text-xl text-slate-600 text-pretty max-w-3xl mx-auto animate-fade-in-up animation-delay-200 px-4">
               Com o QR Hub, sua empresa gera mais leads de campanhas offline com QR Codes dinâmicos que se conectam ao
               seu CRM automaticamente.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in-up animation-delay-400">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center animate-fade-in-up animation-delay-400 px-4">
               <Button
                 size="lg"
-                className="text-lg px-8 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium animate-hover-lift animate-button-press shadow-lg hover:shadow-xl"
+                className="text-base sm:text-lg px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium animate-hover-lift animate-button-press shadow-lg hover:shadow-xl"
               >
                 Teste grátis por 7 dias
-                <ArrowRight className="ml-2 h-5 w-5" />
+                <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
               </Button>
               <Button
                 variant="outline"
                 size="lg"
-                className="text-lg px-6 border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium bg-transparent animate-hover-lift animate-button-press"
+                className="text-base sm:text-lg px-6 py-3 sm:py-4 border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium bg-transparent animate-hover-lift animate-button-press"
               >
                 <Play className="mr-2 h-4 w-4" />
                 Ver demonstração
               </Button>
             </div>
-            <div className="flex items-center justify-center space-x-6 text-sm text-slate-600 animate-fade-in-up animation-delay-600">
+            <div className="flex flex-col sm:flex-row items-center justify-center space-y-2 sm:space-y-0 sm:space-x-6 text-sm text-slate-600 animate-fade-in-up animation-delay-600 px-4">
               <div className="flex items-center space-x-2">
                 <CheckCircle className="h-4 w-4 text-green-600" />
                 <span>Teste grátis por 7 dias</span>
@@ -266,74 +266,74 @@ export default function ClientPage() {
             </div>
           </div>
 
-          <div className="mt-16 relative max-w-6xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="bg-white rounded-3xl p-8 shadow-xl border border-slate-100 animate-hover-lift group animate-fade-in-up animate-on-scroll">
-                <div className="flex items-start justify-between mb-6">
-                  <div className="w-14 h-14 bg-purple-100 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
-                    <BarChart3 className="h-7 w-7 text-purple-600" />
+          <div className="mt-12 sm:mt-16 relative max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 px-4">
+              <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 animate-hover-lift group animate-fade-in-up animate-on-scroll">
+                <div className="flex items-start justify-between mb-4 sm:mb-6">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-purple-100 rounded-xl sm:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                    <BarChart3 className="h-6 w-6 sm:h-7 sm:w-7 text-purple-600" />
                   </div>
-                  <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-200">
+                  <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-200 text-xs">
                     Em tempo real
                   </Badge>
                 </div>
-                <div className="space-y-4">
-                  <h3 className="text-xl font-bold text-slate-900">Analytics Avançados</h3>
-                  <p className="text-slate-600 leading-relaxed">
+                <div className="space-y-3 sm:space-y-4">
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900">Analytics Avançados</h3>
+                  <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
                     Rastreie cada scan em tempo real com dashboards inteligentes e métricas de conversão.
                   </p>
                   <div className="bg-purple-50 border border-purple-100 rounded-xl p-3">
-                    <div className="text-2xl font-bold text-purple-600">5.406</div>
+                    <div className="text-xl sm:text-2xl font-bold text-purple-600">5.406</div>
                     <div className="text-xs text-purple-500">visualizações este mês</div>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-purple-600 via-purple-700 to-violet-700 rounded-3xl p-8 text-white shadow-xl hover:shadow-2xl hover:shadow-purple-500/25 animate-hover-lift group animate-fade-in-up animation-delay-200 animate-on-scroll">
-                <div className="flex items-start justify-between mb-6">
-                  <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-12 transition-all duration-500">
-                    <QrCode className="h-7 w-7 text-white" />
+              <div className="bg-gradient-to-br from-purple-600 via-purple-700 to-violet-700 rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-white shadow-xl hover:shadow-2xl hover:shadow-purple-500/25 animate-hover-lift group animate-fade-in-up animation-delay-200 animate-on-scroll">
+                <div className="flex items-start justify-between mb-4 sm:mb-6">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-12 transition-all duration-500">
+                    <QrCode className="h-6 w-6 sm:h-7 sm:w-7 text-white" />
                   </div>
                   <div className="w-3 h-3 bg-white/60 rounded-full animate-loading-pulse"></div>
                 </div>
-                <div className="space-y-4">
-                  <h3 className="text-xl font-bold text-white drop-shadow-lg">QR Codes Dinâmicos</h3>
-                  <p className="text-white drop-shadow-sm leading-relaxed">
+                <div className="space-y-3 sm:space-y-4">
+                  <h3 className="text-lg sm:text-xl font-bold text-white drop-shadow-lg">QR Codes Dinâmicos</h3>
+                  <p className="text-white drop-shadow-sm leading-relaxed text-sm sm:text-base">
                     Edite destinos sem reimprimir. Personalize cores, logos e call-to-actions para cada campanha.
                   </p>
                   <div className="flex items-center space-x-2 pt-2">
-                    <div className="w-8 h-8 bg-white/30 rounded-lg animate-float-gentle"></div>
-                    <div className="w-8 h-8 bg-white/50 rounded-lg animate-float-gentle animation-delay-200"></div>
-                    <div className="w-8 h-8 bg-white/40 rounded-lg animate-float-gentle animation-delay-400"></div>
-                    <div className="w-8 h-8 bg-white/60 rounded-lg animate-float-gentle animation-delay-600"></div>
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/30 rounded-lg animate-float-gentle"></div>
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/50 rounded-lg animate-float-gentle animation-delay-200"></div>
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/40 rounded-lg animate-float-gentle animation-delay-400"></div>
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/60 rounded-lg animate-float-gentle animation-delay-600"></div>
                     <span className="text-xs text-white drop-shadow-sm">∞ cores</span>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white rounded-3xl p-8 shadow-xl border border-slate-100 animate-hover-lift group animate-fade-in-up animation-delay-400 animate-on-scroll">
-                <div className="flex items-start justify-between mb-6">
-                  <div className="w-14 h-14 bg-purple-100 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
-                    <Users className="h-7 w-7 text-purple-600" />
+              <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 animate-hover-lift group animate-fade-in-up animation-delay-400 animate-on-scroll">
+                <div className="flex items-start justify-between mb-4 sm:mb-6">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-purple-100 rounded-xl sm:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                    <Users className="h-6 w-6 sm:h-7 sm:w-7 text-purple-600" />
                   </div>
-                  <Badge className="bg-purple-500 text-white">+340%</Badge>
+                  <Badge className="bg-purple-500 text-white text-xs">+340%</Badge>
                 </div>
-                <div className="space-y-4">
-                  <h3 className="text-xl font-bold text-slate-900">CRM Integrado</h3>
-                  <p className="text-slate-600 leading-relaxed">
+                <div className="space-y-3 sm:space-y-4">
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900">CRM Integrado</h3>
+                  <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
                     Capture leads automaticamente e qualifique com scoring inteligente direto no seu pipeline.
                   </p>
                   <div className="bg-purple-50 border border-purple-100 rounded-xl p-3">
-                    <div className="text-2xl font-bold">1.847</div>
+                    <div className="text-xl sm:text-2xl font-bold">1.847</div>
                     <div className="text-xs text-purple-500">leads este mês</div>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white rounded-3xl p-8 shadow-xl border border-slate-100 animate-hover-lift group animate-fade-in-up animation-delay-600 animate-on-scroll">
-                <div className="flex items-start justify-between mb-6">
-                  <div className="w-14 h-14 bg-purple-100 rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-12 transition-all duration-500">
-                    <Palette className="h-7 w-7 text-purple-600" />
+              <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 animate-hover-lift group animate-fade-in-up animation-delay-600 animate-on-scroll">
+                <div className="flex items-start justify-between mb-4 sm:mb-6">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-purple-100 rounded-xl sm:rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-12 transition-all duration-500">
+                    <Palette className="h-6 w-6 sm:h-7 sm:w-7 text-purple-600" />
                   </div>
                   <div className="flex space-x-1">
                     <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
@@ -341,9 +341,9 @@ export default function ClientPage() {
                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                   </div>
                 </div>
-                <div className="space-y-4">
-                  <h3 className="text-xl font-bold text-slate-900">Personalização Total</h3>
-                  <p className="text-slate-600 leading-relaxed">
+                <div className="space-y-3 sm:space-y-4">
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900">Personalização Total</h3>
+                  <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
                     Cores infinitamente personalizáveis, logos e call-to-actions únicos. Rosa, verde, azul - qualquer
                     cor que sua marca precisar.
                   </p>
@@ -354,61 +354,60 @@ export default function ClientPage() {
         </div>
       </section>
 
-      {/* Integration Flow Section */}
-      <section className="py-16 bg-slate-900 animate-on-scroll">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl lg:text-4xl font-bold text-white mb-4 animate-fade-in-up">
+      <section className="py-12 sm:py-16 bg-slate-900 animate-on-scroll">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4 animate-fade-in-up px-4">
               Como Funciona a Integração
             </h2>
-            <p className="text-xl text-slate-300 animate-fade-in-up animation-delay-200">
+            <p className="text-lg sm:text-xl text-slate-300 animate-fade-in-up animation-delay-200 px-4">
               Fluxo automático de dados do scan até a conversão final
             </p>
           </div>
 
-          <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 max-w-6xl mx-auto">
-            <div className="flex flex-col items-center text-center space-y-4 flex-1 animate-fade-in-up">
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center animate-hover-lift">
-                <QrCode className="h-8 w-8 text-white" />
+          <div className="flex flex-col lg:flex-row items-center justify-center gap-6 sm:gap-8 lg:gap-12 max-w-6xl mx-auto px-4">
+            <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4 flex-1 animate-fade-in-up">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl sm:rounded-2xl flex items-center justify-center animate-hover-lift">
+                <QrCode className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white mb-2">1. Scan</h3>
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2">1. Scan</h3>
                 <p className="text-slate-300 text-sm">Usuário escaneia QR Code</p>
               </div>
             </div>
 
-            <ArrowRight className="h-6 w-6 text-purple-400 rotate-90 lg:rotate-0 animate-float-gentle" />
+            <ArrowRight className="h-5 w-5 sm:h-6 sm:w-6 text-purple-400 rotate-90 lg:rotate-0 animate-float-gentle" />
 
-            <div className="flex flex-col items-center text-center space-y-4 flex-1 animate-fade-in-up animation-delay-200">
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center animate-hover-lift">
-                <BarChart3 className="h-8 w-8 text-white" />
+            <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4 flex-1 animate-fade-in-up animation-delay-200">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl sm:rounded-2xl flex items-center justify-center animate-hover-lift">
+                <BarChart3 className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white mb-2">2. Captura</h3>
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2">2. Captura</h3>
                 <p className="text-slate-300 text-sm">Dados são coletados automaticamente</p>
               </div>
             </div>
 
-            <ArrowRight className="h-6 w-6 text-purple-400 rotate-90 lg:rotate-0 animate-float-gentle animation-delay-200" />
+            <ArrowRight className="h-5 w-5 sm:h-6 sm:w-6 text-purple-400 rotate-90 lg:rotate-0 animate-float-gentle animation-delay-200" />
 
-            <div className="flex flex-col items-center text-center space-y-4 flex-1 animate-fade-in-up animation-delay-400">
-              <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center animate-hover-lift">
-                <Users className="h-8 w-8 text-white" />
+            <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4 flex-1 animate-fade-in-up animation-delay-400">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-xl sm:rounded-2xl flex items-center justify-center animate-hover-lift">
+                <Users className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white mb-2">3. Qualifica</h3>
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2">3. Qualifica</h3>
                 <p className="text-slate-300 text-sm">Lead é qualificado e enviado ao CRM</p>
               </div>
             </div>
 
-            <ArrowRight className="h-6 w-6 text-purple-400 rotate-90 lg:rotate-0 animate-float-gentle animation-delay-400" />
+            <ArrowRight className="h-5 w-5 sm:h-6 sm:w-6 text-purple-400 rotate-90 lg:rotate-0 animate-float-gentle animation-delay-400" />
 
-            <div className="flex flex-col items-center text-center space-y-4 flex-1 animate-fade-in-up animation-delay-600">
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-violet-600 rounded-2xl flex items-center justify-center animate-hover-lift">
-                <Target className="h-8 w-8 text-white" />
+            <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4 flex-1 animate-fade-in-up animation-delay-600">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-purple-500 to-violet-600 rounded-xl sm:rounded-2xl flex items-center justify-center animate-hover-lift">
+                <Target className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white mb-2">4. Converte</h3>
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2">4. Converte</h3>
                 <p className="text-slate-300 text-sm">Automação nutre até conversão</p>
               </div>
             </div>
@@ -417,77 +416,77 @@ export default function ClientPage() {
       </section>
 
       {/* Testimonials Section */}
-      <section className="py-16 bg-gradient-to-br from-slate-50 to-purple-50 animate-on-scroll">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mb-4 animate-fade-in-up">
+      <section className="py-12 sm:py-16 bg-gradient-to-br from-slate-50 to-purple-50 animate-on-scroll">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4 animate-fade-in-up px-4">
               Empresas que já aumentaram suas vendas
             </h2>
-            <p className="text-xl text-slate-600 animate-fade-in-up animation-delay-200">
+            <p className="text-lg sm:text-xl text-slate-600 animate-fade-in-up animation-delay-200 px-4">
               Veja como nossos clientes transformaram campanhas offline em leads qualificados
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            <div className="bg-white rounded-2xl p-8 shadow-lg border border-slate-100 animate-hover-lift animate-fade-in-up">
-              <div className="flex items-center space-x-4 mb-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">M</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto">
+            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift animate-fade-in-up">
+              <div className="flex items-center space-x-3 sm:space-x-4 mb-4 sm:mb-6">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-base sm:text-lg">M</span>
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900">Marina Silva</h4>
-                  <p className="text-sm text-slate-600">Diretora de Marketing - TechCorp</p>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">Marina Silva</h4>
+                  <p className="text-xs sm:text-sm text-slate-600">Diretora de Marketing - TechCorp</p>
                 </div>
               </div>
-              <p className="text-slate-700 leading-relaxed mb-4">
+              <p className="text-slate-700 leading-relaxed mb-4 text-sm sm:text-base">
                 "Aumentamos nossa captação de leads em 340% usando QR Codes dinâmicos em eventos. O melhor é que todos
                 os dados vão direto para nosso CRM!"
               </p>
               <div className="flex items-center space-x-1">
                 {[...Array(5)].map((_, i) => (
-                  <div key={i} className="w-4 h-4 bg-purple-400 rounded-full"></div>
+                  <div key={i} className="w-3 h-3 sm:w-4 sm:h-4 bg-purple-400 rounded-full"></div>
                 ))}
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-lg border border-slate-100 animate-hover-lift animate-fade-in-up animation-delay-200">
-              <div className="flex items-center space-x-4 mb-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">R</span>
+            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift animate-fade-in-up animation-delay-200">
+              <div className="flex items-center space-x-3 sm:space-x-4 mb-4 sm:mb-6">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-base sm:text-lg">R</span>
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900">Roberto Santos</h4>
-                  <p className="text-sm text-slate-600">CEO - Imobiliária Prime</p>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">Roberto Santos</h4>
+                  <p className="text-xs sm:text-sm text-slate-600">CEO - Imobiliária Prime</p>
                 </div>
               </div>
-              <p className="text-slate-700 leading-relaxed mb-4">
+              <p className="text-slate-700 leading-relaxed mb-4 text-sm sm:text-base">
                 "Colocamos QR Codes nas placas dos imóveis e agora sabemos exatamente quantas pessoas visitaram cada
                 propriedade. Vendas aumentaram 180%!"
               </p>
               <div className="flex items-center space-x-1">
                 {[...Array(5)].map((_, i) => (
-                  <div key={i} className="w-4 h-4 bg-purple-400 rounded-full"></div>
+                  <div key={i} className="w-3 h-3 sm:w-4 sm:h-4 bg-purple-400 rounded-full"></div>
                 ))}
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-lg border border-slate-100 animate-hover-lift animate-fade-in-up animation-delay-400">
-              <div className="flex items-center space-x-4 mb-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">C</span>
+            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift animate-fade-in-up animation-delay-400 md:col-span-2 lg:col-span-1">
+              <div className="flex items-center space-x-3 sm:space-x-4 mb-4 sm:mb-6">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-base sm:text-lg">C</span>
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900">Carla Mendes</h4>
-                  <p className="text-sm text-slate-600">Gerente - Restaurante Sabor</p>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">Carla Mendes</h4>
+                  <p className="text-xs sm:text-sm text-slate-600">Gerente - Restaurante Sabor</p>
                 </div>
               </div>
-              <p className="text-slate-700 leading-relaxed mb-4">
+              <p className="text-slate-700 leading-relaxed mb-4 text-sm sm:text-base">
                 "Nosso cardápio digital via QR Code não só reduziu custos de impressão, mas também nos deu dados
                 valiosos sobre preferências dos clientes."
               </p>
               <div className="flex items-center space-x-1">
                 {[...Array(5)].map((_, i) => (
-                  <div key={i} className="w-4 h-4 bg-purple-400 rounded-full"></div>
+                  <div key={i} className="w-3 h-3 sm:w-4 sm:h-4 bg-purple-400 rounded-full"></div>
                 ))}
               </div>
             </div>
@@ -496,143 +495,151 @@ export default function ClientPage() {
       </section>
 
       {/* Pricing Section */}
-      <section id="precos" className="py-16 bg-white animate-on-scroll">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mb-4 animate-fade-in-up">
+      <section id="precos" className="py-12 sm:py-16 bg-white animate-on-scroll">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4 animate-fade-in-up px-4">
               Planos que crescem com sua empresa
             </h2>
-            <p className="text-xl text-slate-600 animate-fade-in-up animation-delay-200">
+            <p className="text-lg sm:text-xl text-slate-600 animate-fade-in-up animation-delay-200 px-4">
               Escolha o plano ideal para suas necessidades. Todos com 7 dias grátis!
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 max-w-7xl mx-auto">
             {/* Start Plan */}
-            <div className="bg-white rounded-2xl p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift animate-fade-in-up">
-              <div className="text-center mb-8">
-                <h3 className="text-xl font-bold text-slate-900 mb-2">Start</h3>
+            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift animate-fade-in-up">
+              <div className="text-center mb-6 sm:mb-8">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">Start</h3>
                 <div className="mb-4">
-                  <span className="text-3xl font-bold text-slate-900">R$ 70</span>
+                  <span className="text-2xl sm:text-3xl font-bold text-slate-900">R$ 70</span>
                   <span className="text-slate-600">/mês</span>
                 </div>
                 <p className="text-sm text-slate-600">R$ 672/ano (2 meses grátis)</p>
               </div>
-              <ul className="space-y-3 mb-8">
+              <ul className="space-y-3 mb-6 sm:mb-8">
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <span className="text-slate-700">10 usuários inclusos</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                  <span className="text-slate-700 text-sm sm:text-base">10 usuários inclusos</span>
                 </li>
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <span className="text-slate-700">Gerador de QR Code</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                  <span className="text-slate-700 text-sm sm:text-base">Gerador de QR Code</span>
                 </li>
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <span className="text-slate-700">Gerenciamento básico</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                  <span className="text-slate-700 text-sm sm:text-base">Gerenciamento básico</span>
                 </li>
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <span className="text-slate-700">Suporte por email</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                  <span className="text-slate-700 text-sm sm:text-base">Suporte por email</span>
                 </li>
               </ul>
-              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white">Começar teste grátis</Button>
+              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base">
+                Começar teste grátis
+              </Button>
             </div>
 
             {/* Advanced Plan */}
-            <div className="bg-white rounded-2xl p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift animate-fade-in-up animation-delay-200">
-              <div className="text-center mb-8">
-                <h3 className="text-xl font-bold text-slate-900 mb-2">Avançado</h3>
+            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift animate-fade-in-up animation-delay-200">
+              <div className="text-center mb-6 sm:mb-8">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">Avançado</h3>
                 <div className="mb-4">
-                  <span className="text-3xl font-bold text-slate-900">R$ 100</span>
+                  <span className="text-2xl sm:text-3xl font-bold text-slate-900">R$ 100</span>
                   <span className="text-slate-600">/mês</span>
                 </div>
                 <p className="text-sm text-slate-600">R$ 960/ano (2 meses grátis)</p>
               </div>
-              <ul className="space-y-3 mb-8">
+              <ul className="space-y-3 mb-6 sm:mb-8">
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <span className="text-slate-700">20 usuários inclusos</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                  <span className="text-slate-700 text-sm sm:text-base">20 usuários inclusos</span>
                 </li>
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <span className="text-slate-700">QR codes ilimitados</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                  <span className="text-slate-700 text-sm sm:text-base">QR codes ilimitados</span>
                 </li>
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <span className="text-slate-700">Customização avançada</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                  <span className="text-slate-700 text-sm sm:text-base">Customização avançada</span>
                 </li>
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <span className="text-slate-700">Analytics completo</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                  <span className="text-slate-700 text-sm sm:text-base">Analytics completo</span>
                 </li>
               </ul>
-              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white">Começar teste grátis</Button>
+              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base">
+                Começar teste grátis
+              </Button>
             </div>
 
             {/* Master Hub Plan - Most Popular */}
-            <div className="bg-gradient-to-br from-purple-600 to-violet-600 rounded-2xl p-8 text-white relative animate-hover-lift animate-fade-in-up animation-delay-400">
-              <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                <Badge className="bg-purple-500 text-white border-purple-400">Mais Popular</Badge>
+            <div className="bg-gradient-to-br from-purple-600 to-violet-600 rounded-xl sm:rounded-2xl p-6 sm:p-8 text-white relative animate-hover-lift animate-fade-in-up animation-delay-400 sm:col-span-2 lg:col-span-1">
+              <div className="absolute -top-3 sm:-top-4 left-1/2 transform -translate-x-1/2">
+                <Badge className="bg-purple-500 text-white border-purple-400 text-xs">Mais Popular</Badge>
               </div>
-              <div className="text-center mb-8">
-                <h3 className="text-xl font-bold mb-2">Master Hub</h3>
+              <div className="text-center mb-6 sm:mb-8">
+                <h3 className="text-lg sm:text-xl font-bold mb-2">Master Hub</h3>
                 <div className="mb-4">
-                  <span className="text-3xl font-bold">R$ 180,99</span>
+                  <span className="text-2xl sm:text-3xl font-bold">R$ 180,99</span>
                   <span className="text-purple-100">/mês</span>
                 </div>
                 <p className="text-sm text-purple-100">R$ 1.735,90/ano (2 meses grátis)</p>
               </div>
-              <ul className="space-y-3 mb-8">
+              <ul className="space-y-3 mb-6 sm:mb-8">
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-300" />
-                  <span>50 usuários inclusos</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-300 flex-shrink-0" />
+                  <span className="text-sm sm:text-base">50 usuários inclusos</span>
                 </li>
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-300" />
-                  <span>Campanhas avançadas</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-300 flex-shrink-0" />
+                  <span className="text-sm sm:text-base">Campanhas avançadas</span>
                 </li>
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-300" />
-                  <span>CRM de Leads completo</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-300 flex-shrink-0" />
+                  <span className="text-sm sm:text-base">CRM de Leads completo</span>
                 </li>
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-300" />
-                  <span>Suporte 24/7</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-300 flex-shrink-0" />
+                  <span className="text-sm sm:text-base">Suporte 24/7</span>
                 </li>
               </ul>
-              <Button className="w-full bg-white text-purple-600 hover:bg-purple-50">Começar teste grátis</Button>
+              <Button className="w-full bg-white text-purple-600 hover:bg-purple-50 text-sm sm:text-base">
+                Começar teste grátis
+              </Button>
             </div>
 
             {/* Custom Hub Plan */}
-            <div className="bg-white rounded-2xl p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift animate-fade-in-up animation-delay-600">
-              <div className="text-center mb-8">
-                <h3 className="text-xl font-bold text-slate-900 mb-2">Custom Hub</h3>
+            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift animate-fade-in-up animation-delay-600">
+              <div className="text-center mb-6 sm:mb-8">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">Custom Hub</h3>
                 <div className="mb-4">
-                  <span className="text-3xl font-bold text-slate-900">R$ 299,99</span>
+                  <span className="text-2xl sm:text-3xl font-bold text-slate-900">R$ 299,99</span>
                   <span className="text-slate-600">/mês</span>
                 </div>
                 <p className="text-sm text-slate-600">80 usuários + R$ 5/adicional</p>
               </div>
-              <ul className="space-y-3 mb-8">
+              <ul className="space-y-3 mb-6 sm:mb-8">
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <span className="text-slate-700">Usuários ilimitados</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                  <span className="text-slate-700 text-sm sm:text-base">Usuários ilimitados</span>
                 </li>
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <span className="text-slate-700">Recursos personalizados</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                  <span className="text-slate-700 text-sm sm:text-base">Recursos personalizados</span>
                 </li>
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <span className="text-slate-700">Suporte dedicado</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                  <span className="text-slate-700 text-sm sm:text-base">Suporte dedicado</span>
                 </li>
                 <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <span className="text-slate-700">Consultoria estratégica</span>
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                  <span className="text-slate-700 text-sm sm:text-base">Consultoria estratégica</span>
                 </li>
               </ul>
-              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white">Falar com especialista</Button>
+              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base">
+                Falar com especialista
+              </Button>
             </div>
           </div>
         </div>
@@ -877,40 +884,42 @@ export default function ClientPage() {
         </div>
       </footer>
 
-      {/* Chatbot */}
       {isChatOpen && (
-        <div className="fixed bottom-24 right-6 w-96 h-[500px] bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 flex flex-col animate-scale-in">
-          <div className="bg-gradient-to-r from-purple-600 to-violet-600 text-white p-4 rounded-t-2xl flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
-                <span className="text-sm font-bold">V</span>
+        <div className="fixed bottom-20 sm:bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-96 max-w-sm sm:max-w-none h-[70vh] sm:h-[500px] bg-white rounded-xl sm:rounded-2xl shadow-2xl border border-slate-200 z-50 flex flex-col animate-scale-in">
+          <div className="bg-gradient-to-r from-purple-600 to-violet-600 text-white p-3 sm:p-4 rounded-t-xl sm:rounded-t-2xl flex items-center justify-between">
+            <div className="flex items-center space-x-2 sm:space-x-3">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 bg-white/20 rounded-full flex items-center justify-center">
+                <span className="text-xs sm:text-sm font-bold">V</span>
               </div>
               <div>
-                <h4 className="font-bold">Valéris</h4>
+                <h4 className="font-bold text-sm sm:text-base">Valéris</h4>
                 <p className="text-xs text-purple-100">Assistente de QR Codes</p>
               </div>
             </div>
-            <button onClick={() => setIsChatOpen(false)} className="text-white/80 hover:text-white transition-colors">
+            <button
+              onClick={() => setIsChatOpen(false)}
+              className="text-white/80 hover:text-white transition-colors text-lg"
+            >
               ✕
             </button>
           </div>
 
-          <div className="flex-1 p-4 overflow-y-auto space-y-4">
+          <div className="flex-1 p-3 sm:p-4 overflow-y-auto space-y-3 sm:space-y-4">
             {messages.map((message) => (
               <div key={message.id} className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}>
                 <div
-                  className={`max-w-[80%] p-3 rounded-2xl ${
+                  className={`max-w-[85%] sm:max-w-[80%] p-2 sm:p-3 rounded-xl sm:rounded-2xl ${
                     message.sender === "user" ? "bg-purple-600 text-white" : "bg-slate-100 text-slate-900"
                   }`}
                 >
-                  <p className="text-sm whitespace-pre-line">{message.text}</p>
+                  <p className="text-xs sm:text-sm whitespace-pre-line">{message.text}</p>
                   <p className="text-xs opacity-70 mt-1">{message.timestamp}</p>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="p-4 border-t border-slate-200">
+          <div className="p-3 sm:p-4 border-t border-slate-200">
             <div className="flex space-x-2">
               <input
                 type="text"
@@ -918,9 +927,13 @@ export default function ClientPage() {
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
                 placeholder="Digite sua pergunta..."
-                className="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+                className="flex-1 px-2 sm:px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-xs sm:text-sm"
               />
-              <Button onClick={handleSendMessage} size="sm" className="bg-purple-600 hover:bg-purple-700 text-white">
+              <Button
+                onClick={handleSendMessage}
+                size="sm"
+                className="bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm px-3 sm:px-4"
+              >
                 Enviar
               </Button>
             </div>
@@ -930,7 +943,7 @@ export default function ClientPage() {
 
       <button
         onClick={() => setIsChatOpen(!isChatOpen)}
-        className="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-r from-purple-600 to-violet-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center z-50 animate-hover-lift animate-button-press"
+        className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-r from-purple-600 to-violet-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center z-50 animate-hover-lift animate-button-press text-lg sm:text-xl"
       >
         {isChatOpen ? "✕" : "💬"}
       </button>

@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import {
   QrCode,
@@ -18,9 +18,19 @@ import {
   X,
 } from "lucide-react"
 
-export default function Navigation() {
+function Navigation() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
+  const [isScrolled, setIsScrolled] = useState(false)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10)
+    }
+
+    window.addEventListener("scroll", handleScroll)
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [])
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen)
@@ -32,7 +42,13 @@ export default function Navigation() {
   }
 
   return (
-    <header className="border-b border-slate-200 backdrop-blur-apple sticky top-0 z-50 shadow-sm bg-white/95">
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isScrolled
+          ? "bg-white/95 backdrop-blur-md shadow-lg border-b border-slate-200"
+          : "bg-white/95 backdrop-blur-sm border-b border-slate-200"
+      }`}
+    >
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
         <div className="flex items-center space-x-3 animate-fade-in">
@@ -177,25 +193,19 @@ export default function Navigation() {
           <Link href="/precos" className="text-slate-700 hover:text-purple-600 transition-colors font-medium py-2">
             Preços
           </Link>
-          <a
-            href="#suporte"
-            onClick={(e) => {
-              e.preventDefault()
-              document.getElementById("suporte")?.scrollIntoView({ behavior: "smooth" })
-            }}
-            className="text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"
-          >
+          <Link href="/suporte" className="text-slate-700 hover:text-purple-600 transition-colors font-medium py-2">
             Suporte
-          </a>
+          </Link>
         </nav>
 
         {/* Desktop Action Buttons */}
         <div className="hidden lg:flex items-center space-x-3">
-          <div className="relative group">
-            <button className="flex items-center space-x-1 text-slate-700 hover:text-purple-600 transition-colors font-medium py-2 px-3 rounded-lg hover:bg-slate-50">
-              <span>Login</span>
-            </button>
-          </div>
+          <Link
+            href="/login"
+            className="flex items-center space-x-1 text-slate-700 hover:text-purple-600 transition-colors font-medium py-2 px-3 rounded-lg hover:bg-slate-50"
+          >
+            <span>Login</span>
+          </Link>
           <Button
             variant="outline"
             size="sm"
@@ -217,7 +227,7 @@ export default function Navigation() {
       </div>
 
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-white border-t border-slate-200 shadow-lg">
+        <div className="lg:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg">
           <div className="container mx-auto px-6 py-4 space-y-4">
             {/* Home Link */}
             <Link
@@ -361,23 +371,23 @@ export default function Navigation() {
             </Link>
 
             {/* Suporte Link */}
-            <a
-              href="#suporte"
-              onClick={(e) => {
-                e.preventDefault()
-                setIsMobileMenuOpen(false)
-                document.getElementById("suporte")?.scrollIntoView({ behavior: "smooth" })
-              }}
+            <Link
+              href="/suporte"
+              onClick={() => setIsMobileMenuOpen(false)}
               className="block text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"
             >
               Suporte
-            </a>
+            </Link>
 
             {/* Mobile Action Buttons */}
             <div className="pt-4 border-t border-slate-200 space-y-3">
-              <button className="w-full text-left text-slate-700 hover:text-purple-600 transition-colors font-medium py-2">
+              <Link
+                href="/login"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block w-full text-left text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"
+              >
                 Login
-              </button>
+              </Link>
               <Button
                 variant="outline"
                 className="w-full border-purple-200 text-purple-600 hover:bg-purple-50 hover:border-purple-300 hover:text-black font-medium bg-transparent"
@@ -394,3 +404,6 @@ export default function Navigation() {
     </header>
   )
 }
+
+export default Navigation
+export { Navigation }

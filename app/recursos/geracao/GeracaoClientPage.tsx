@@ -1,26 +1,13 @@
 "use client"
 
+import { useState, useEffect } from "react"
 import Link from "next/link"
-import {
-  QrCode,
-  Zap,
-  CheckCircle,
-  Download,
-  Smartphone,
-  Globe,
-  FileText,
-  Mail,
-  ChevronDown,
-  ArrowRight,
-  BarChart3,
-  Users,
-  Palette,
-  Target,
-  Code,
-} from "lucide-react"
+import { QrCode, Zap, CheckCircle, Download, Smartphone, Globe, FileText, Mail } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Navigation } from "@/components/Navigation"
+import { LoadingScreen } from "@/components/LoadingScreen"
 
 const qrTypes = [
   {
@@ -164,203 +151,34 @@ const bestPractices = [
 ]
 
 export default function GeracaoClientPage() {
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false)
+    }, 2000)
+
+    return () => clearTimeout(timer)
+  }, [])
+
+  if (isLoading) {
+    return <LoadingScreen text="Carregando Geração..." />
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-yellow-50">
-      {/* Header */}
-      <header className="border-b border-slate-200 bg-white backdrop_blur supports-[backdrop-filter]:bg-white/95 sticky top-0 z-50 shadow-sm">
-        <div className="container mx-auto px-6 h-16 flex items-center justify-between">
-          {/* Logo */}
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-lg flex items-center justify-center">
-              <QrCode className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-xl font-bold text-slate-900">QR Hub</span>
-          </div>
-
-          {/* Navigation Menu */}
-          <nav className="hidden lg:flex items-center space-x-8">
-            <div className="relative group">
-              <button className="flex items-center space-x-1 text-slate-700 hover:text-amber-600 transition-colors font-medium py-2">
-                <span>Produtos</span>
-                <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180" />
-              </button>
-              <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-slate-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                <div className="p-2">
-                  <Link
-                    href="/produtos/qr-dinamicos"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-amber-50 transition-colors"
-                  >
-                    <QrCode className="h-5 w-5 text-amber-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">QR Codes Dinâmicos</div>
-                      <div className="text-sm text-slate-600">Edite destinos sem reimprimir</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/produtos/analytics"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-amber-50 transition-colors"
-                  >
-                    <BarChart3 className="h-5 w-5 text-amber-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Analytics Avançados</div>
-                      <div className="text-sm text-slate-600">Métricas em tempo real</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/produtos/crm"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-amber-50 transition-colors"
-                  >
-                    <Users className="h-5 w-5 text-amber-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">CRM Integrado</div>
-                      <div className="text-sm text-slate-600">Capture leads automaticamente</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/produtos/personalizacao"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-amber-50 transition-colors"
-                  >
-                    <Palette className="h-5 w-5 text-amber-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Personalização Total</div>
-                      <div className="text-sm text-slate-600">Cores e logos infinitos</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/produtos"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-amber-50 transition-colors border-t border-slate-100 mt-2 pt-3"
-                  >
-                    <ArrowRight className="h-5 w-5 text-amber-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Ver Todos os Produtos</div>
-                      <div className="text-sm text-slate-600">Página completa de produtos</div>
-                    </div>
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative group">
-              <button className="flex items-center space-x-1 text-amber-600 font-medium py-2">
-                <span>Recursos</span>
-                <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180" />
-              </button>
-              <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-slate-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                <div className="p-2">
-                  <Link
-                    href="/recursos/geracao"
-                    className="flex items-center space-x-3 p-3 rounded-lg bg-amber-50 transition-colors"
-                  >
-                    <Zap className="h-5 w-5 text-amber-600" />
-                    <div>
-                      <div className="font-medium text-amber-600">Geração de QR Codes</div>
-                      <div className="text-sm text-amber-500">Guias e melhores práticas</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/recursos/rastreamento"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-amber-50 transition-colors"
-                  >
-                    <BarChart3 className="h-5 w-5 text-amber-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Rastreamento</div>
-                      <div className="text-sm text-slate-600">Analytics e métricas</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/recursos/campanhas"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-amber-50 transition-colors"
-                  >
-                    <Target className="h-5 w-5 text-amber-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Campanhas</div>
-                      <div className="text-sm text-slate-600">Estratégias de marketing</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/recursos/integracoes"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-amber-50 transition-colors"
-                  >
-                    <Code className="h-5 w-5 text-amber-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Integrações</div>
-                      <div className="text-sm text-slate-600">APIs e conectores</div>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/recursos"
-                    className="flex items-center space-x-3 p-3 rounded-lg hover:bg-amber-50 transition-colors border-t border-slate-100 mt-2 pt-3"
-                  >
-                    <ArrowRight className="h-5 w-5 text-amber-600" />
-                    <div>
-                      <div className="font-medium text-slate-900">Todos os Recursos</div>
-                      <div className="text-sm text-slate-600">Centro de recursos completo</div>
-                    </div>
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <a
-              href="#precos"
-              onClick={(e) => {
-                e.preventDefault()
-                document.getElementById("precos")?.scrollIntoView({ behavior: "smooth" })
-              }}
-              className="text-slate-700 hover:text-amber-600 transition-colors font-medium py-2"
-            >
-              Preços
-            </a>
-            <a
-              href="#suporte"
-              onClick={(e) => {
-                e.preventDefault()
-                document.getElementById("suporte")?.scrollIntoView({ behavior: "smooth" })
-              }}
-              className="text-slate-700 hover:text-amber-600 transition-colors font-medium py-2"
-            >
-              Suporte
-            </a>
-          </nav>
-
-          {/* Action Buttons */}
-          <div className="flex items-center space-x-3">
-            <div className="relative group hidden md:block">
-              <button className="flex items-center space-x-1 text-slate-700 hover:text-amber-600 transition-colors font-medium py-2 px-3 rounded-lg hover:bg-slate-50">
-                <span>Login</span>
-              </button>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-amber-200 text-amber-600 hover:bg-amber-50 hover:border-amber-300 hover:text-black font-medium hidden sm:inline-flex bg-transparent"
-            >
-              Teste grátis
-            </Button>
-            <Button
-              size="sm"
-              className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white font-medium shadow-sm"
-            >
-              Fale com especialista
-            </Button>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button className="lg:hidden p-2 text-slate-600 hover:text-slate-900">
-            <ChevronDown className="h-6 w-6" />
-          </button>
-        </div>
-      </header>
+      {/* Navigation */}
+      <Navigation />
 
       {/* Breadcrumb */}
       <div className="bg-white border-b">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center space-x-2 text-sm text-slate-600">
-            <Link href="/recursos" className="hover:text-amber-600">
+            <Link href="/recursos" className="hover:text-purple-600">
               Recursos
             </Link>
             <span>/</span>
-            <span className="text-amber-600">Geração de QR Codes</span>
+            <span className="text-purple-600">Geração de QR Codes</span>
           </div>
         </div>
       </div>
@@ -369,10 +187,10 @@ export default function GeracaoClientPage() {
       <section className="py-20">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
-            <Badge className="mb-6 bg-amber-100 text-amber-800 border-amber-200">Geração de QR Codes</Badge>
+            <Badge className="mb-6 bg-purple-100 text-purple-800 border-purple-200">Geração de QR Codes</Badge>
             <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
               Domine a
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-yellow-500">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-violet-500">
                 {" "}
                 Geração
               </span>
@@ -386,7 +204,7 @@ export default function GeracaoClientPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
                 size="lg"
-                className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600"
+                className="bg-gradient-to-r from-purple-500 to-violet-500 hover:from-purple-600 hover:to-violet-600"
               >
                 <Zap className="mr-2 w-5 h-5" />
                 Começar Agora
@@ -394,7 +212,7 @@ export default function GeracaoClientPage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-amber-200 text-amber-600 hover:bg-amber-50 bg-transparent"
+                className="border-purple-200 text-purple-600 hover:bg-purple-50 bg-transparent"
               >
                 <Download className="mr-2 w-5 h-5" />
                 Baixar Guia PDF
@@ -418,7 +236,7 @@ export default function GeracaoClientPage() {
             {qrTypes.map((type, index) => (
               <Card key={index} className="border-0 shadow-lg hover:shadow-xl transition-all duration-300">
                 <CardHeader className="pb-4">
-                  <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 flex items-center justify-center mb-4">
+                  <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-purple-500 to-violet-500 flex items-center justify-center mb-4">
                     <type.icon className="w-6 h-6 text-white" />
                   </div>
                   <CardTitle className="text-xl text-slate-900">{type.title}</CardTitle>
@@ -441,7 +259,7 @@ export default function GeracaoClientPage() {
                     <ul className="space-y-1">
                       {type.bestPractices.map((practice, idx) => (
                         <li key={idx} className="flex items-center text-sm text-slate-600">
-                          <CheckCircle className="w-3 h-3 text-amber-500 mr-2 flex-shrink-0" />
+                          <CheckCircle className="w-3 h-3 text-purple-500 mr-2 flex-shrink-0" />
                           {practice}
                         </li>
                       ))}
@@ -455,7 +273,7 @@ export default function GeracaoClientPage() {
       </section>
 
       {/* Generation Steps */}
-      <section className="py-20 bg-gradient-to-br from-amber-50 to-yellow-50">
+      <section className="py-20 bg-gradient-to-br from-purple-50 to-violet-50">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Processo de Geração</h2>
@@ -467,7 +285,7 @@ export default function GeracaoClientPage() {
           <div className="max-w-4xl mx-auto">
             {generationSteps.map((step, index) => (
               <div key={index} className="flex items-start mb-12 last:mb-0">
-                <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-amber-500 to-yellow-500 rounded-full flex items-center justify-center text-white font-bold text-lg mr-6">
+                <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-purple-500 to-violet-500 rounded-full flex items-center justify-center text-white font-bold text-lg mr-6">
                   {step.step}
                 </div>
                 <div className="flex-1">
@@ -502,7 +320,7 @@ export default function GeracaoClientPage() {
             {bulkGeneration.map((phase, index) => (
               <Card key={index} className="border-0 shadow-lg">
                 <CardHeader className="pb-4">
-                  <div className="w-8 h-8 bg-gradient-to-r from-amber-500 to-yellow-500 rounded-full flex items-center justify-center text-white font-bold text-sm mb-4">
+                  <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-violet-500 rounded-full flex items-center justify-center text-white font-bold text-sm mb-4">
                     {index + 1}
                   </div>
                   <CardTitle className="text-lg text-slate-900">{phase.title}</CardTitle>
@@ -525,7 +343,7 @@ export default function GeracaoClientPage() {
       </section>
 
       {/* Best Practices */}
-      <section className="py-20 bg-gradient-to-br from-amber-50 to-yellow-50">
+      <section className="py-20 bg-gradient-to-br from-purple-50 to-violet-50">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Melhores Práticas</h2>
@@ -557,14 +375,14 @@ export default function GeracaoClientPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500">
+      <section className="py-20 bg-gradient-to-r from-purple-500 via-violet-500 to-purple-600">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">Pronto para Gerar Seus QR Codes?</h2>
           <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
             Coloque em prática tudo que aprendeu. Comece a criar QR Codes otimizados para suas campanhas agora mesmo.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-white text-amber-600 hover:bg-gray-50">
+            <Button size="lg" className="bg-white text-purple-600 hover:bg-gray-50">
               <Zap className="mr-2 w-5 h-5" />
               Começar Geração
             </Button>
@@ -581,7 +399,7 @@ export default function GeracaoClientPage() {
           <div className="grid md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center space-x-2 mb-4">
-                <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-lg flex items-center justify-center">
+                <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-violet-500 rounded-lg flex items-center justify-center">
                   <QrCode className="w-5 h-5 text-white" />
                 </div>
                 <span className="text-xl font-bold">QR Hub</span>
