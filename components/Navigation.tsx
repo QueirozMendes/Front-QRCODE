@@ -17,11 +17,13 @@ import {
   Menu,
   X,
 } from "lucide-react"
+import ContactSpecialistModal from "@/components/ContactSpecialistModal"
 
 function Navigation() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const [isScrolled, setIsScrolled] = useState(false)
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => {
@@ -206,14 +208,20 @@ function Navigation() {
           >
             <span>Login</span>
           </Link>
+          <Link href="/cadastro">
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-purple-200 text-purple-600 hover:bg-purple-50 hover:border-purple-300 hover:text-black font-medium bg-transparent"
+            >
+              Teste grátis
+            </Button>
+          </Link>
           <Button
-            variant="outline"
             size="sm"
-            className="border-purple-200 text-purple-600 hover:bg-purple-50 hover:border-purple-300 hover:text-black font-medium bg-transparent"
+            className="bg-purple-600 hover:bg-purple-700 text-white font-medium"
+            onClick={() => setIsContactModalOpen(true)}
           >
-            Teste grátis
-          </Button>
-          <Button size="sm" className="bg-purple-600 hover:bg-purple-700 text-white font-medium">
             Fale com especialista
           </Button>
         </div>
@@ -388,19 +396,29 @@ function Navigation() {
               >
                 Login
               </Link>
+              <Link href="/cadastro" onClick={() => setIsMobileMenuOpen(false)}>
+                <Button
+                  variant="outline"
+                  className="w-full border-purple-200 text-purple-600 hover:bg-purple-50 hover:border-purple-300 hover:text-black font-medium bg-transparent"
+                >
+                  Teste grátis
+                </Button>
+              </Link>
               <Button
-                variant="outline"
-                className="w-full border-purple-200 text-purple-600 hover:bg-purple-50 hover:border-purple-300 hover:text-black font-medium bg-transparent"
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium"
+                onClick={() => {
+                  setIsContactModalOpen(true)
+                  setIsMobileMenuOpen(false)
+                }}
               >
-                Teste grátis
-              </Button>
-              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium">
                 Fale com especialista
               </Button>
             </div>
           </div>
         </div>
       )}
+
+      <ContactSpecialistModal isOpen={isContactModalOpen} onClose={() => setIsContactModalOpen(false)} />
     </header>
   )
 }

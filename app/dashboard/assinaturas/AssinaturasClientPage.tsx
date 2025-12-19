@@ -4,20 +4,62 @@ import { useState, useEffect } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Check, Crown, Zap, Rocket } from "lucide-react"
+import { Check, Crown, Zap, Rocket, Loader2 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { useAuth } from "@/contexts/AuthContext"
+import { useToast } from "@/hooks/use-toast"
 
 export default function AssinaturasClientPage() {
   const [isLoading, setIsLoading] = useState(true)
+  const [processingPayment, setProcessingPayment] = useState<string | null>(null)
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly")
   const { user } = useAuth()
+  const { toast } = useToast()
 
   useEffect(() => {
     const timer = setTimeout(() => setIsLoading(false), 2000)
     return () => clearTimeout(timer)
   }, [])
+
+  const handleSubscribe = async (planType: string) => {
+    try {
+      setProcessingPayment(planType)
+
+      // Criar preferência de pagamento
+      const response = await fetch("/api/mercadopago/create-preference", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          planType: planType.toLowerCase().replace(" ", "_"),
+          billingCycle,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error("Erro ao criar preferência de pagamento")
+      }
+
+      const data = await response.json()
+
+      // Redirecionar para o Mercado Pago
+      if (data.initPoint) {
+        window.location.href = data.initPoint
+      } else {
+        throw new Error("Link de pagamento não disponível")
+      }
+    } catch (error) {
+      console.error("[v0] Erro ao processar pagamento:", error)
+      toast({
+        title: "Erro ao processar pagamento",
+        description: "Não foi possível iniciar o pagamento. Tente novamente.",
+        variant: "destructive",
+      })
+      setProcessingPayment(null)
+    }
+  }
 
   if (isLoading) {
     return <LoadingScreen text="Carregando Assinaturas..." variant="purple" />
@@ -28,7 +70,7 @@ export default function AssinaturasClientPage() {
       name: "Start",
       icon: Zap,
       color: "blue",
-      price: { monthly: 29.9, yearly: 299.0 },
+      price: { monthly: 49.9, yearly: 499.0 },
       description: "Perfeito para começar com QR Codes dinâmicos",
       features: [
         { text: "Gerador de QR Code", included: true },
@@ -47,7 +89,7 @@ export default function AssinaturasClientPage() {
       name: "Avançado",
       icon: Rocket,
       color: "purple",
-      price: { monthly: 79.9, yearly: 799.0 },
+      price: { monthly: 99.9, yearly: 999.0 },
       description: "Para profissionais que querem escalar",
       features: [
         { text: "Gerador de QR Code", included: true },
@@ -61,7 +103,7 @@ export default function AssinaturasClientPage() {
         { text: "Leads ilimitados", included: false },
         { text: "Campanhas avançadas", included: false },
       ],
-      cta: user?.subscription === "advanced" ? "Plano Atual" : "Escolher Avançado",
+      cta: user?.subscription === "avancado" ? "Plano Atual" : "Escolher Avançado",
       popular: true,
     },
     {
@@ -83,7 +125,7 @@ export default function AssinaturasClientPage() {
         { text: "Suporte VIP 24/7", included: true },
         { text: "Relatórios personalizados", included: true },
       ],
-      cta: user?.subscription === "master" ? "Plano Atual" : "Escolher Master Hub",
+      cta: user?.subscription === "master_hub" ? "Plano Atual" : "Escolher Master Hub",
       popular: false,
     },
   ]
@@ -120,7 +162,7 @@ export default function AssinaturasClientPage() {
     <div>
       <DashboardHeader />
 
-      <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8">
+      <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto">
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">Escolha o plano ideal para você</h1>
@@ -202,9 +244,17 @@ export default function AssinaturasClientPage() {
                         ? "bg-purple-600 hover:bg-purple-700 text-white"
                         : `${getColorClasses(plan.color, "bg")} hover:opacity-90 text-white`
                   }`}
-                  disabled={isCurrentPlan}
+                  disabled={isCurrentPlan || processingPayment !== null}
+                  onClick={() => !isCurrentPlan && handleSubscribe(plan.name)}
                 >
-                  {plan.cta}
+                  {processingPayment === plan.name ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Processando...
+                    </>
+                  ) : (
+                    plan.cta
+                  )}
                 </Button>
 
                 <div className="space-y-3 flex-1">

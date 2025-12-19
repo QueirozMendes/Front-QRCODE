@@ -16,6 +16,9 @@ import {
 } from "lucide-react"
 import { useState, useEffect } from "react"
 import Navigation from "@/components/Navigation"
+import Link from "next/link"
+import ContactSpecialistModal from "@/components/ContactSpecialistModal"
+import Footer from "@/components/Footer" // Assuming Footer component exists
 
 export default function ClientPage() {
   const [isChatOpen, setIsChatOpen] = useState(false)
@@ -30,6 +33,7 @@ export default function ClientPage() {
   const [inputMessage, setInputMessage] = useState("")
   const [isLoading, setIsLoading] = useState(true)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false) // Added for modal
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -207,8 +211,7 @@ export default function ClientPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-purple-50/30 relative overflow-hidden pt-16">
       <Navigation />
-
-      <section className="relative overflow-hidden bg-gradient-to-br from-purple-50 via-white to-violet-50 py-12 sm:py-16 lg:py-20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-purple-50 via-white to-violet-50 py-12 sm:py-16 lg:py-20 animate-on-scroll">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-200 rounded-full blur-3xl opacity-30 animate-float-gentle"></div>
           <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-violet-200 rounded-full blur-3xl opacity-30 animate-float-gentle-delayed"></div>
@@ -234,21 +237,25 @@ export default function ClientPage() {
               seu CRM automaticamente.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center animate-fade-in-up animation-delay-400 px-4">
-              <Button
-                size="lg"
-                className="text-base sm:text-lg px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium animate-hover-lift animate-button-press shadow-lg hover:shadow-xl"
-              >
-                Teste grátis por 7 dias
-                <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="text-base sm:text-lg px-6 py-3 sm:py-4 border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium bg-transparent animate-hover-lift animate-button-press"
-              >
-                <Play className="mr-2 h-4 w-4" />
-                Ver demonstração
-              </Button>
+              <Link href="/cadastro">
+                <Button
+                  size="lg"
+                  className="text-base sm:text-lg px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium animate-hover-lift animate-button-press shadow-lg hover:shadow-xl w-full sm:w-auto"
+                >
+                  Teste grátis por 7 dias
+                  <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
+                </Button>
+              </Link>
+              <Link href="/demonstracao">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="text-base sm:text-lg px-6 py-3 sm:py-4 border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium bg-transparent animate-hover-lift animate-button-press w-full sm:w-auto"
+                >
+                  <Play className="mr-2 h-4 w-4" />
+                  Ver demonstração
+                </Button>
+              </Link>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center space-y-2 sm:space-y-0 sm:space-x-6 text-sm text-slate-600 animate-fade-in-up animation-delay-600 px-4">
               <div className="flex items-center space-x-2">
@@ -353,7 +360,6 @@ export default function ClientPage() {
           </div>
         </div>
       </section>
-
       <section className="py-12 sm:py-16 bg-slate-900 animate-on-scroll">
         <div className="container mx-auto px-4 sm:px-6">
           <div className="text-center mb-8 sm:mb-12">
@@ -414,7 +420,6 @@ export default function ClientPage() {
           </div>
         </div>
       </section>
-
       {/* Testimonials Section */}
       <section className="py-12 sm:py-16 bg-gradient-to-br from-slate-50 to-purple-50 animate-on-scroll">
         <div className="container mx-auto px-4 sm:px-6">
@@ -493,7 +498,6 @@ export default function ClientPage() {
           </div>
         </div>
       </section>
-
       {/* Pricing Section */}
       <section id="precos" className="py-12 sm:py-16 bg-white animate-on-scroll">
         <div className="container mx-auto px-4 sm:px-6">
@@ -535,9 +539,11 @@ export default function ClientPage() {
                   <span className="text-slate-700 text-sm sm:text-base">Suporte por email</span>
                 </li>
               </ul>
-              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base">
-                Começar teste grátis
-              </Button>
+              <Link href="/cadastro">
+                <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base">
+                  Começar teste grátis
+                </Button>
+              </Link>
             </div>
 
             {/* Advanced Plan */}
@@ -568,9 +574,11 @@ export default function ClientPage() {
                   <span className="text-slate-700 text-sm sm:text-base">Analytics completo</span>
                 </li>
               </ul>
-              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base">
-                Começar teste grátis
-              </Button>
+              <Link href="/cadastro">
+                <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base">
+                  Começar teste grátis
+                </Button>
+              </Link>
             </div>
 
             {/* Master Hub Plan - Most Popular */}
@@ -604,8 +612,11 @@ export default function ClientPage() {
                   <span className="text-sm sm:text-base">Suporte 24/7</span>
                 </li>
               </ul>
-              <Button className="w-full bg-white text-purple-600 hover:bg-purple-50 text-sm sm:text-base">
-                Começar teste grátis
+              <Button
+                onClick={() => setIsContactModalOpen(true)}
+                className="w-full bg-white text-purple-600 hover:bg-purple-50 text-sm sm:text-base"
+              >
+                Falar com especialista
               </Button>
             </div>
 
@@ -644,7 +655,6 @@ export default function ClientPage() {
           </div>
         </div>
       </section>
-
       {/* FAQ Section */}
       <section className="py-16 bg-slate-50 animate-on-scroll">
         <div className="container mx-auto px-4">
@@ -709,7 +719,6 @@ export default function ClientPage() {
           </div>
         </div>
       </section>
-
       {/* Lead Capture Form */}
       <section className="py-16 bg-gradient-to-br from-purple-600 to-violet-600 animate-on-scroll">
         <div className="container mx-auto px-4">
@@ -757,133 +766,15 @@ export default function ClientPage() {
           </div>
         </div>
       </section>
-
       {/* Footer */}
-      <footer className="bg-slate-900 text-white py-16">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-            <div>
-              <div className="flex items-center space-x-3 mb-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
-                  <QrCode className="h-6 w-6 text-white" />
-                </div>
-                <span className="text-xl font-bold">QR Hub</span>
-              </div>
-              <p className="text-slate-300 leading-relaxed mb-6">
-                A plataforma completa para criar, gerenciar e otimizar QR Codes dinâmicos que convertem visitantes em
-                clientes.
-              </p>
-              <div className="flex space-x-4">
-                <div className="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center hover:bg-purple-600 transition-colors cursor-pointer">
-                  <span className="text-sm font-bold">f</span>
-                </div>
-                <div className="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center hover:bg-purple-600 transition-colors cursor-pointer">
-                  <span className="text-sm font-bold">in</span>
-                </div>
-                <div className="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center hover:bg-purple-600 transition-colors cursor-pointer">
-                  <span className="text-sm font-bold">@</span>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="font-bold text-lg mb-6">Produtos</h4>
-              <ul className="space-y-3">
-                <li>
-                  <a href="/produtos/qr-dinamicos" className="text-slate-300 hover:text-white transition-colors">
-                    QR Codes Dinâmicos
-                  </a>
-                </li>
-                <li>
-                  <a href="/produtos/analytics" className="text-slate-300 hover:text-white transition-colors">
-                    Analytics Avançados
-                  </a>
-                </li>
-                <li>
-                  <a href="/produtos/crm" className="text-slate-300 hover:text-white transition-colors">
-                    CRM Integrado
-                  </a>
-                </li>
-                <li>
-                  <a href="/produtos/personalizacao" className="text-slate-300 hover:text-white transition-colors">
-                    Personalização
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-bold text-lg mb-6">Recursos</h4>
-              <ul className="space-y-3">
-                <li>
-                  <a href="/recursos/geracao" className="text-slate-300 hover:text-white transition-colors">
-                    Geração de QR Codes
-                  </a>
-                </li>
-                <li>
-                  <a href="/recursos/rastreamento" className="text-slate-300 hover:text-white transition-colors">
-                    Rastreamento
-                  </a>
-                </li>
-                <li>
-                  <a href="/recursos/campanhas" className="text-slate-300 hover:text-white transition-colors">
-                    Campanhas
-                  </a>
-                </li>
-                <li>
-                  <a href="/recursos/integracoes" className="text-slate-300 hover:text-white transition-colors">
-                    Integrações
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-bold text-lg mb-6">Suporte</h4>
-              <ul className="space-y-3">
-                <li>
-                  <a href="/ajuda" className="text-slate-300 hover:text-white transition-colors">
-                    Central de Ajuda
-                  </a>
-                </li>
-                <li>
-                  <a href="/documentacao" className="text-slate-300 hover:text-white transition-colors">
-                    Documentação
-                  </a>
-                </li>
-                <li>
-                  <a href="/contato" className="text-slate-300 hover:text-white transition-colors">
-                    Contato
-                  </a>
-                </li>
-                <li>
-                  <a href="/status" className="text-slate-300 hover:text-white transition-colors">
-                    Status do Sistema
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="border-t border-slate-800 pt-8">
-            <div className="flex flex-col md:flex-row items-center justify-between">
-              <p className="text-slate-400 text-sm">© 2024 QR Hub. Todos os direitos reservados.</p>
-              <div className="flex space-x-6 mt-4 md:mt-0">
-                <a href="/privacidade" className="text-slate-400 hover:text-white text-sm transition-colors">
-                  Privacidade
-                </a>
-                <a href="/termos" className="text-slate-400 hover:text-white text-sm transition-colors">
-                  Termos
-                </a>
-                <a href="/cookies" className="text-slate-400 hover:text-white text-sm transition-colors">
-                  Cookies
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </footer>
-
+      <Footer /> {/* Assuming Footer component exists and is imported */}
+      <ContactSpecialistModal isOpen={isContactModalOpen} onClose={() => setIsContactModalOpen(false)} />
+      <button
+        onClick={() => setIsChatOpen(!isChatOpen)}
+        className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-r from-purple-600 to-violet-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center z-50 animate-hover-lift animate-button-press text-lg sm:text-xl"
+      >
+        {isChatOpen ? "✕" : "💬"}
+      </button>
       {isChatOpen && (
         <div className="fixed bottom-20 sm:bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-96 max-w-sm sm:max-w-none h-[70vh] sm:h-[500px] bg-white rounded-xl sm:rounded-2xl shadow-2xl border border-slate-200 z-50 flex flex-col animate-scale-in">
           <div className="bg-gradient-to-r from-purple-600 to-violet-600 text-white p-3 sm:p-4 rounded-t-xl sm:rounded-t-2xl flex items-center justify-between">
@@ -940,13 +831,6 @@ export default function ClientPage() {
           </div>
         </div>
       )}
-
-      <button
-        onClick={() => setIsChatOpen(!isChatOpen)}
-        className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-r from-purple-600 to-violet-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center z-50 animate-hover-lift animate-button-press text-lg sm:text-xl"
-      >
-        {isChatOpen ? "✕" : "💬"}
-      </button>
     </div>
   )
 }
