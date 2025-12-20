@@ -3,15 +3,25 @@
 import type React from "react"
 
 import { useState, useEffect, useRef } from "react"
+import { useRouter } from "next/navigation"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Link2, Palette, Download, Copy, Check, RefreshCw, Save } from "lucide-react"
+import { Link2, Palette, Download, Copy, Check, RefreshCw, Save, AlertTriangle } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import QRCodeStyling from "qr-code-styling"
+import { createBrowserClient } from "@/lib/supabase/client"
+import { useAuth } from "@/contexts/AuthContext"
 
 export default function CriarQRClientPage() {
+  const router = useRouter()
+  const { user } = useAuth()
   const [isLoading, setIsLoading] = useState(true)
+  const [isSaving, setIsSaving] = useState(false)
+  const [limitReached, setLimitReached] = useState(false)
+  const [trialExpired, setTrialExpired] = useState(false)
+  const [qrcodesCreated, setQrcodesCreated] = useState(0)
+  const [qrcodeLimit, setQrcodeLimit] = useState(5)
   const [url, setUrl] = useState("")
   const [shortUrl, setShortUrl] = useState("")
   const [campaignName, setCampaignName] = useState("")
@@ -27,8 +37,37 @@ export default function CriarQRClientPage() {
   const qrCode = useRef<QRCodeStyling | null>(null)
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 1500)
-    return () => clearTimeout(timer)
+    const checkLimits = async () => {
+      const supabase = createBrowserClient()
+      const {
+        data: { user: authUser },
+      } = await supabase.auth.getUser()
+
+      if (authUser) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("qrcodes_created, qrcode_limit, is_trial, trial_expires_at")
+          .eq("id", authUser.id)
+          .single()
+
+        if (profile) {
+          setQrcodesCreated(profile.qrcodes_created)
+          setQrcodeLimit(profile.qrcode_limit)
+
+          if (profile.is_trial && new Date(profile.trial_expires_at) < new Date()) {
+            setTrialExpired(true)
+          }
+
+          if (profile.qrcodes_created >= profile.qrcode_limit) {
+            setLimitReached(true)
+          }
+        }
+      }
+
+      setIsLoading(false)
+    }
+
+    checkLimits()
   }, [])
 
   useEffect(() => {
@@ -106,21 +145,177 @@ export default function CriarQRClientPage() {
     }
   }
 
+  const handleSaveCampaign = async () => {
+    if (limitReached) {
+      alert("❌ Você atingiu o limite de QR Codes do seu plano. Faça upgrade para continuar.")
+      router.push("/dashboard/assinaturas")
+      return
+    }
+
+    if (trialExpired) {
+      alert("❌ Seu período de teste grátis expirou. Assine um plano para continuar.")
+      router.push("/dashboard/assinaturas")
+      return
+    }
+
+    if (!campaignName.trim()) {
+      alert("Por favor, insira um nome para a campanha")
+      return
+    }
+
+    if (!url.trim()) {
+      alert("Por favor, insira uma URL de destino")
+      return
+    }
+
+    if (!qrGenerated) {
+      alert("Por favor, gere o QR Code antes de salvar")
+      return
+    }
+
+    setIsSaving(true)
+
+    try {
+      const supabase = createBrowserClient()
+
+      const { data: campaign, error: campaignError } = await supabase
+        .from("campaigns")
+        .insert({
+          name: campaignName,
+          status: "active",
+          start_date: new Date().toISOString(),
+        })
+        .select()
+        .single()
+
+      if (campaignError) {
+        console.error("[v0] Erro ao criar campanha:", campaignError)
+        throw new Error("Erro ao criar campanha")
+      }
+
+      console.log("[v0] Campanha criada:", campaign)
+
+      let finalShortUrl = shortUrl
+      if (!finalShortUrl) {
+        const randomCode = Math.random().toString(36).substring(2, 8)
+        finalShortUrl = `qrhub.com/${randomCode}`
+      }
+
+      const { data: qrcode, error: qrcodeError } = await supabase
+        .from("qrcodes")
+        .insert({
+          campaign_id: campaign.id,
+          name: campaignName,
+          destination_url: url,
+          short_url: finalShortUrl,
+          color_primary: qrColor,
+          color_secondary: bgColor,
+          status: "active",
+        })
+        .select()
+        .single()
+
+      if (qrcodeError) {
+        console.error("[v0] Erro ao criar QR Code:", qrcodeError)
+        throw new Error("Erro ao criar QR Code")
+      }
+
+      console.log("[v0] QR Code criado:", qrcode)
+
+      const shortCode = finalShortUrl.split("/").pop() || Math.random().toString(36).substring(2, 8)
+
+      const { data: link, error: linkError } = await supabase
+        .from("links")
+        .insert({
+          qrcode_id: qrcode.id,
+          title: campaignName,
+          original_url: url,
+          short_code: shortCode,
+          short_url: finalShortUrl,
+          status: "active",
+        })
+        .select()
+        .single()
+
+      if (linkError) {
+        console.error("[v0] Erro ao criar link:", linkError)
+        throw new Error("Erro ao criar link")
+      }
+
+      const { error: analyticsError } = await supabase.from("analytics").insert({
+        qrcode_id: qrcode.id,
+        campaign_id: campaign.id,
+        date: new Date().toISOString().split("T")[0],
+        scans: 0,
+        unique_scans: 0,
+        conversions: 0,
+      })
+
+      if (analyticsError) {
+        console.error("[v0] Erro ao inicializar analytics:", analyticsError)
+      }
+
+      alert("✅ Campanha salva com sucesso!")
+
+      router.push("/dashboard/campanhas")
+    } catch (error) {
+      console.error("[v0] Erro ao salvar campanha:", error)
+      alert("Erro ao salvar campanha. Por favor, tente novamente.")
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
   if (isLoading) {
     return <LoadingScreen text="Carregando Gerador..." variant="purple" />
   }
+
+  const showLimitWarning = limitReached || trialExpired
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Criar QR Code Dinâmico</h1>
         <p className="text-slate-600 mt-1">Personalize e crie seu QR Code com URL editável</p>
+        <div className="mt-2 flex items-center space-x-2">
+          <Badge
+            variant="outline"
+            className={
+              qrcodesCreated >= qrcodeLimit ? "border-red-500 text-red-600" : "border-purple-500 text-purple-600"
+            }
+          >
+            {qrcodesCreated} / {qrcodeLimit} QR Codes criados
+          </Badge>
+        </div>
       </div>
 
+      {showLimitWarning && (
+        <Card className="p-4 bg-amber-50 border-amber-200">
+          <div className="flex items-start space-x-3">
+            <AlertTriangle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <h3 className="font-semibold text-amber-900">
+                {trialExpired ? "Período de teste expirado" : "Limite atingido"}
+              </h3>
+              <p className="text-sm text-amber-800 mt-1">
+                {trialExpired
+                  ? "Seu teste grátis de 7 dias expirou. Assine um plano para continuar criando QR Codes."
+                  : "Você atingiu o limite de QR Codes do seu plano. Faça upgrade para criar mais."}
+              </p>
+              <Button
+                onClick={() => router.push("/dashboard/assinaturas")}
+                className="mt-3 bg-amber-600 hover:bg-amber-700"
+                size="sm"
+              >
+                Ver Planos
+              </Button>
+            </div>
+          </div>
+        </Card>
+      )}
+
       <div className="grid lg:grid-cols-2 gap-6">
-        {/* Left Column - Configuration */}
         <div className="space-y-6">
-          {/* URL Configuration */}
           <Card className="p-6">
             <div className="flex items-center space-x-2 mb-4">
               <Link2 className="h-5 w-5 text-purple-600" />
@@ -179,7 +374,6 @@ export default function CriarQRClientPage() {
             </div>
           </Card>
 
-          {/* Customization */}
           <Card className="p-6">
             <div className="flex items-center space-x-2 mb-4">
               <Palette className="h-5 w-5 text-purple-600" />
@@ -274,7 +468,6 @@ export default function CriarQRClientPage() {
           </Button>
         </div>
 
-        {/* Right Column - Preview & Download */}
         <div className="space-y-6">
           <Card className="p-6">
             <h2 className="text-lg font-semibold text-slate-900 mb-4">Preview</h2>
@@ -309,9 +502,22 @@ export default function CriarQRClientPage() {
                   <Download className="h-4 w-4 mr-2" />
                   Baixar SVG (Vetorizado)
                 </Button>
-                <Button className="w-full bg-purple-600 hover:bg-purple-700">
-                  <Save className="h-4 w-4 mr-2" />
-                  Salvar Campanha
+                <Button
+                  onClick={handleSaveCampaign}
+                  disabled={isSaving}
+                  className="w-full bg-purple-600 hover:bg-purple-700"
+                >
+                  {isSaving ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                      Salvando...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="h-4 w-4 mr-2" />
+                      Salvar Campanha
+                    </>
+                  )}
                 </Button>
               </div>
 

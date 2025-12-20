@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { QrCode, Mail, Lock, User, ArrowLeft, CheckCircle, AlertCircle } from "lucide-react"
-import { createBrowserClient } from "@supabase/ssr"
+import { createBrowserClient } from "@/lib/supabase/client"
 
 export default function CadastroClientPage() {
   const router = useRouter()
@@ -26,10 +26,7 @@ export default function CadastroClientPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [success, setSuccess] = useState(false)
 
-  const supabase = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  )
+  const supabase = createBrowserClient()
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({
@@ -67,7 +64,8 @@ export default function CadastroClientPage() {
     setIsLoading(true)
 
     try {
-      // Criar usuário no Supabase Auth
+      console.log("[v0] Iniciando cadastro...")
+
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
@@ -75,23 +73,45 @@ export default function CadastroClientPage() {
           data: {
             name: formData.name,
           },
-          emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || window.location.origin,
+          emailRedirectTo: `${window.location.origin}/dashboard`,
         },
       })
 
+      console.log("[v0] Resposta do signup:", { data, error: signUpError })
+
       if (signUpError) {
-        setError(signUpError.message)
+        console.error("[v0] Erro no signup:", signUpError)
+        setError(
+          signUpError.message === "User already registered" ? "Este email já está cadastrado" : signUpError.message,
+        )
         setIsLoading(false)
         return
       }
 
       if (data.user) {
+        console.log("[v0] Usuário criado com sucesso:", data.user.id)
+
+        await new Promise((resolve) => setTimeout(resolve, 1000))
+
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", data.user.id)
+          .single()
+
+        console.log("[v0] Perfil criado:", profile)
+
+        if (profileError) {
+          console.error("[v0] Erro ao verificar perfil:", profileError)
+        }
+
         setSuccess(true)
         setTimeout(() => {
           router.push("/dashboard")
         }, 2000)
       }
     } catch (err) {
+      console.error("[v0] Erro no catch:", err)
       setError("Erro ao criar conta. Tente novamente.")
       setIsLoading(false)
     }
