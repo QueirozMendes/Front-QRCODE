@@ -51,8 +51,9 @@ export default function AdminClientPage() {
   const [filterStatus, setFilterStatus] = useState<string>("all")
   const [showCreateModal, setShowCreateModal] = useState(false)
 
-  // Verificar se é master
-  if (!user || user.email !== "gabrielmqueiroz12@gmail.com") {
+  const MASTER_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "gabrielmqueiroz12@gmail.com"
+
+  if (!user || user.email !== MASTER_EMAIL) {
     router.push("/dashboard")
     return null
   }

@@ -1,5 +1,7 @@
 "use client"
 
+import type React from "react"
+
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -19,8 +21,12 @@ import Navigation from "@/components/Navigation"
 import Link from "next/link"
 import ContactSpecialistModal from "@/components/ContactSpecialistModal"
 import Footer from "@/components/Footer" // Assuming Footer component exists
+import { createBrowserClient } from "@supabase/ssr"
+import { useRouter } from "next/navigation"
 
 export default function ClientPage() {
+  const router = useRouter() // Importando useRouter
+
   const [isChatOpen, setIsChatOpen] = useState(false)
   const [messages, setMessages] = useState([
     {
@@ -34,6 +40,105 @@ export default function ClientPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [isContactModalOpen, setIsContactModalOpen] = useState(false) // Added for modal
+
+  const [trialForm, setTrialForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    company: "",
+  })
+  const [trialLoading, setTrialLoading] = useState(false)
+  const [trialError, setTrialError] = useState("")
+
+  const handleTrialInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setTrialForm((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }))
+    setTrialError("")
+  }
+
+  const handleStartTrial = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (!trialForm.name || !trialForm.email || !trialForm.phone || !trialForm.company) {
+      setTrialError("Por favor, preencha todos os campos")
+      return
+    }
+
+    setTrialLoading(true)
+    setTrialError("")
+
+    try {
+      await fetch("/api/send-email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          formType: "Trial Grátis - Homepage",
+          formData: trialForm,
+        }),
+      })
+
+      const supabase = createBrowserClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      )
+
+      // Gerar senha temporária
+      const tempPassword = `${Math.random().toString(36).slice(-8)}QR!`
+
+      // Criar usuário no Supabase Auth
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: trialForm.email,
+        password: tempPassword,
+        options: {
+          data: {
+            full_name: trialForm.name,
+            company: trialForm.company,
+            phone: trialForm.phone,
+          },
+        },
+      })
+
+      if (authError) throw authError
+
+      if (authData.user) {
+        // Criar perfil com trial de 7 dias
+        const { error: profileError } = await supabase.from("profiles").insert({
+          id: authData.user.id,
+          email: trialForm.email,
+          full_name: trialForm.name,
+          role: "user",
+          subscription: "trial",
+          trial_ends_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          trial_qrcodes_created: 0,
+          trial_campaigns_created: 0,
+          trial_qrcodes_limit: 5,
+          trial_campaigns_limit: 5,
+          subscription_status: "trial",
+        })
+
+        if (profileError) throw profileError
+
+        // Enviar email com senha temporária (simulado)
+        console.log("[v0] Senha temporária gerada:", tempPassword)
+
+        // Redirecionar para login com mensagem de sucesso
+        router.push(
+          `/login?success=true&message=${encodeURIComponent(
+            "Conta criada com sucesso! Verifique seu email para confirmar e acessar sua senha temporária.",
+          )}`,
+        )
+      }
+    } catch (error: any) {
+      console.error("[v0] Erro ao criar conta trial:", error)
+      setTrialError(error.message || "Erro ao criar conta. Tente novamente.")
+    } finally {
+      setTrialLoading(false)
+    }
+  }
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -209,7 +314,7 @@ export default function ClientPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-purple-50/30 relative overflow-hidden pt-16">
+    <div className="min-h-screen bg-background">
       <Navigation />
       <section className="relative overflow-hidden bg-gradient-to-br from-purple-50 via-white to-violet-50 py-12 sm:py-16 lg:py-20 animate-on-scroll">
         <div className="absolute inset-0 overflow-hidden">
@@ -730,39 +835,69 @@ export default function ClientPage() {
               Comece seu teste grátis agora e veja como o QR Hub pode transformar suas campanhas
             </p>
 
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 max-w-2xl mx-auto animate-fade-in-up animation-delay-400">
+            <form
+              onSubmit={handleStartTrial}
+              className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 max-w-2xl mx-auto animate-fade-in-up animation-delay-400"
+            >
+              {trialError && (
+                <div className="mb-4 p-3 bg-red-500/20 border border-red-400/50 rounded-lg text-white text-sm">
+                  {trialError}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 <input
                   type="text"
+                  name="name"
+                  value={trialForm.name}
+                  onChange={handleTrialInputChange}
                   placeholder="Seu nome completo"
                   className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
+                  required
                 />
                 <input
                   type="email"
+                  name="email"
+                  value={trialForm.email}
+                  onChange={handleTrialInputChange}
                   placeholder="Seu melhor email"
                   className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
+                  required
                 />
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 <input
                   type="tel"
+                  name="phone"
+                  value={trialForm.phone}
+                  onChange={handleTrialInputChange}
                   placeholder="WhatsApp"
                   className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
+                  required
                 />
                 <input
                   type="text"
+                  name="company"
+                  value={trialForm.company}
+                  onChange={handleTrialInputChange}
                   placeholder="Nome da empresa"
                   className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
+                  required
                 />
               </div>
-              <Button size="lg" className="w-full bg-white text-purple-600 hover:bg-purple-50 font-medium">
-                Começar teste grátis de 7 dias
-                <ArrowRight className="ml-2 h-5 w-5" />
+              <Button
+                type="submit"
+                size="lg"
+                disabled={trialLoading}
+                className="w-full bg-white text-purple-600 hover:bg-purple-50 font-medium disabled:opacity-50"
+              >
+                {trialLoading ? "Criando sua conta..." : "Começar teste grátis de 7 dias"}
+                {!trialLoading && <ArrowRight className="ml-2 h-5 w-5" />}
               </Button>
               <p className="text-sm text-purple-100 mt-4">
                 ✅ Sem cartão de crédito • ✅ Sem compromisso • ✅ Suporte em português
               </p>
-            </div>
+            </form>
           </div>
         </div>
       </section>

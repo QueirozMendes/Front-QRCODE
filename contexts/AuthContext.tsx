@@ -23,13 +23,14 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-// Usuário Master configurado
+const MASTER_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "gabrielmqueiroz12@gmail.com"
+
 const MASTER_USER = {
-  email: "gabrielmqueiroz12@gmail.com",
+  email: MASTER_EMAIL,
   password: "123Senha",
   userData: {
     id: "master-001",
-    email: "gabrielmqueiroz12@gmail.com",
+    email: MASTER_EMAIL,
     name: "Gabriel Queiroz",
     role: "master" as const,
     subscription: "master" as const,

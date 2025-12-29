@@ -4,6 +4,7 @@ import { Inter } from "next/font/google"
 import { Suspense } from "react"
 import "./globals.css"
 import { AuthProvider } from "@/contexts/AuthContext"
+import CookieConsent from "@/components/CookieConsent"
 
 const inter = Inter({
   subsets: ["latin"],
@@ -12,8 +13,8 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "QR Hub - QR Codes Dinâmicos para Suas Campanhas",
-    template: "%s | QR Hub",
+    default: "QR Flow - QR Codes Dinâmicos para Suas Campanhas",
+    template: "%s | QR Flow",
   },
   description:
     "Crie, personalize e rastreie QR Codes dinâmicos com analytics completos. Conecte seu marketing físico ao digital e impulsione seus resultados.",
@@ -27,24 +28,24 @@ export const metadata: Metadata = {
     "CRM integrado",
     "personalização QR code",
   ],
-  authors: [{ name: "QR Hub" }],
-  creator: "QR Hub",
-  publisher: "QR Hub",
+  authors: [{ name: "QR Flow" }],
+  creator: "QR Flow",
+  publisher: "QR Flow",
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
-  metadataBase: new URL("https://qrhub.com"),
+  metadataBase: new URL("https://qrflow.com.br"),
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    url: "https://qrhub.com",
-    siteName: "QR Hub",
-    title: "QR Hub - QR Codes Dinâmicos para Suas Campanhas",
+    url: "https://qrflow.com.br",
+    siteName: "QR Flow",
+    title: "QR Flow - QR Codes Dinâmicos para Suas Campanhas",
     description:
       "Crie, personalize e rastreie QR Codes dinâmicos com analytics completos. Conecte seu marketing físico ao digital e impulsione seus resultados.",
     images: [
@@ -52,17 +53,17 @@ export const metadata: Metadata = {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "QR Hub - Plataforma de QR Codes Dinâmicos",
+        alt: "QR Flow - Plataforma de QR Codes Dinâmicos",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "QR Hub - QR Codes Dinâmicos para Suas Campanhas",
+    title: "QR Flow - QR Codes Dinâmicos para Suas Campanhas",
     description:
       "Crie, personalize e rastreie QR Codes dinâmicos com analytics completos. Conecte seu marketing físico ao digital e impulsione seus resultados.",
     images: ["/twitter-image.jpg"],
-    creator: "@qrhub",
+    creator: "@qrflow",
   },
   robots: {
     index: true,
@@ -86,9 +87,9 @@ export const metadata: Metadata = {
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "QR Hub",
-  url: "https://qrhub.com",
-  logo: "https://qrhub.com/logo.png",
+  name: "QR Flow",
+  url: "https://qrflow.com.br",
+  logo: "https://qrflow.com.br/logo.png",
   description: "Plataforma completa para criar, personalizar e rastrear QR Codes dinâmicos",
   contactPoint: {
     "@type": "ContactPoint",
@@ -96,7 +97,7 @@ const structuredData = {
     contactType: "customer service",
     availableLanguage: "Portuguese",
   },
-  sameAs: ["https://facebook.com/qrhub", "https://twitter.com/qrhub", "https://linkedin.com/company/qrhub"],
+  sameAs: ["https://facebook.com/qrflow", "https://twitter.com/qrflow", "https://linkedin.com/company/qrflow"],
 }
 
 export default function RootLayout({
@@ -112,6 +113,7 @@ export default function RootLayout({
       <body className={`font-sans ${inter.variable}`}>
         <AuthProvider>
           <Suspense fallback={null}>{children}</Suspense>
+          <CookieConsent />
         </AuthProvider>
       </body>
     </html>

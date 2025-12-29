@@ -47,11 +47,29 @@ export default function ContactSpecialistModal({ isOpen, onClose }: ContactSpeci
     e.preventDefault()
     setIsSubmitting(true)
 
-    // Simular envio
-    await new Promise((resolve) => setTimeout(resolve, 1500))
+    try {
+      const response = await fetch("/api/send-email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          formType: "Fale com Especialista",
+          formData: formData,
+        }),
+      })
 
-    setIsSuccess(true)
-    setIsSubmitting(false)
+      if (!response.ok) {
+        throw new Error("Erro ao enviar formulário")
+      }
+
+      setIsSuccess(true)
+    } catch (error) {
+      console.error("[v0] Erro ao enviar formulário:", error)
+      alert("Erro ao enviar formulário. Tente novamente.")
+    } finally {
+      setIsSubmitting(false)
+    }
 
     // Resetar após 3 segundos
     setTimeout(() => {

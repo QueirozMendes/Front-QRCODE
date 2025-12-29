@@ -10,7 +10,7 @@ interface LoadingScreenProps {
 }
 
 export function LoadingScreen({
-  title = "QR Hub",
+  title = "QR Flow",
   subtitle,
   text = "Carregando...",
   variant = "purple",

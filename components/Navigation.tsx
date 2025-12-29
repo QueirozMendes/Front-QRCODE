@@ -57,7 +57,7 @@ function Navigation() {
           <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center animate-hover-lift">
             <QrCode className="h-6 w-6 text-white" />
           </div>
-          <span className="text-xl font-bold text-slate-900">QR Hub</span>
+          <span className="text-xl font-bold text-slate-900">QR Flow</span>
         </div>
 
         {/* Desktop Navigation Menu */}

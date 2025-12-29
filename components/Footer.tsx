@@ -11,7 +11,8 @@ export default function Footer() {
               <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
                 <QrCode className="h-6 w-6 text-white" />
               </div>
-              <span className="text-xl font-bold">QR Hub</span>
+              {/* Updated nome da marca para QR Flow */}
+              <span className="text-xl font-bold">QR Flow</span>
             </div>
             <p className="text-slate-300 leading-relaxed mb-6">
               A plataforma completa para criar, gerenciar e otimizar QR Codes dinâmicos que convertem visitantes em
@@ -111,7 +112,8 @@ export default function Footer() {
 
         <div className="border-t border-slate-800 pt-8">
           <div className="flex flex-col md:flex-row items-center justify-between">
-            <p className="text-slate-400 text-sm">© 2025 QR Hub. Todos os direitos reservados.</p>
+            {/* Updated copyright para QR Flow */}
+            <p className="text-slate-400 text-sm">© 2025 QR Flow. Todos os direitos reservados.</p>
             <div className="flex space-x-6 mt-4 md:mt-0">
               <Link href="/privacidade" className="text-slate-400 hover:text-white text-sm transition-colors">
                 Privacidade

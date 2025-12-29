@@ -66,6 +66,21 @@ export default function CadastroClientPage() {
     try {
       console.log("[v0] Iniciando cadastro...")
 
+      await fetch("/api/send-email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          formType: "Novo Cadastro",
+          formData: {
+            name: formData.name,
+            email: formData.email,
+            acceptTerms: acceptTerms,
+          },
+        }),
+      })
+
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
