@@ -1,7 +1,7 @@
 import AnalyticsClientPage from "./AnalyticsClientPage"
 
 export const metadata = {
-  title: "Analytics - QR Hub",
+  title: "Analytics - QR Flow",
   description: "Analise o desempenho das suas campanhas",
 }
 

@@ -1,7 +1,7 @@
 import CriarQRClientPage from "./CriarQRClientPage"
 
 export const metadata = {
-  title: "Criar QR Code - QR Hub",
+  title: "Criar QR Code - QR Flow",
   description: "Crie QR Codes dinâmicos personalizados",
 }
 

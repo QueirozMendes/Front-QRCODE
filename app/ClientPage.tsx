@@ -216,7 +216,7 @@ export default function ClientPage() {
 
     // Como funciona - resposta mais detalhada
     if (message.includes("como funciona") || message.includes("funciona") || message.includes("usar")) {
-      return "É super simples usar o QR Hub! 🎯\n\n1️⃣ **Crie** seu QR Code personalizado\n• Escolha cores e design\n• Adicione seu logo\n• Configure o destino\n\n2️⃣ **Configure** tracking avançado\n• Defina campanhas\n• Configure integrações\n• Ative notificações\n\n3️⃣ **Compartilhe** em qualquer lugar\n• Materiais impressos\n• Redes sociais\n• Email marketing\n• Sites e apps\n\n4️⃣ **Acompanhe** resultados em tempo real\n• Dashboard completo\n• Relatórios detalhados\n• Insights automáticos\n\n5️⃣ **Edite** quando quiser sem reimprimir\n• Mude destinos\n• Atualize ofertas\n• Teste A/B\n\nO melhor: capturamos dados de quem escaneia automaticamente!"
+      return "É super simples usar o QR Flow! 🎯\n\n1️⃣ **Crie** seu QR Code personalizado\n• Escolha cores e design\n• Adicione seu logo\n• Configure o destino\n\n2️⃣ **Configure** tracking avançado\n• Defina campanhas\n• Configure integrações\n• Ative notificações\n\n3️⃣ **Compartilhe** em qualquer lugar\n• Materiais impressos\n• Redes sociais\n• Email marketing\n• Sites e apps\n\n4️⃣ **Acompanhe** resultados em tempo real\n• Dashboard completo\n• Relatórios detalhados\n• Insights automáticos\n\n5️⃣ **Edite** quando quiser sem reimprimir\n• Mude destinos\n• Atualize ofertas\n• Teste A/B\n\nO melhor: capturamos dados de quem escaneia automaticamente!"
     }
 
     // Teste grátis - mais persuasivo
@@ -226,7 +226,7 @@ export default function ClientPage() {
 
     // Empresa e confiança
     if (message.includes("empresa") || message.includes("confiança") || message.includes("seguro")) {
-      return "Somos uma empresa 100% brasileira! 🇧🇷\n\n🏢 **Sobre o QR Hub:**\n• Especialistas em QR Codes dinâmicos\n• Fundada em 2023\n• Equipe técnica experiente\n• Foco em resultados para empresas\n\n🛡️ **Segurança garantida:**\n• Dados seguros - LGPD compliant\n• Criptografia end-to-end\n• Backups automáticos\n• Monitoramento 24/7\n\n⚡ **Confiabilidade:**\n• Uptime 99.9% garantido\n• Infraestrutura na AWS\n• CDN global para velocidade\n• Suporte em português\n\n📞 **Suporte dedicado:**\n• Chat ao vivo\n• Email prioritário\n• Documentação completa\n• Treinamentos personalizados\n\nJá ajudamos centenas de empresas a aumentar suas vendas!"
+      return "Somos uma empresa 100% brasileira! 🇧🇷\n\n🏢 **Sobre o QR Flow:**\n• Especialistas em QR Codes dinâmicos\n• Fundada em 2023\n• Equipe técnica experiente\n• Foco em resultados para empresas\n\n🛡️ **Segurança garantida:**\n• Dados seguros - LGPD compliant\n• Criptografia end-to-end\n• Backups automáticos\n• Monitoramento 24/7\n\n⚡ **Confiabilidade:**\n• Uptime 99.9% garantido\n• Infraestrutura na AWS\n• CDN global para velocidade\n• Suporte em português\n\n📞 **Suporte dedicado:**\n• Chat ao vivo\n• Email prioritário\n• Documentação completa\n• Treinamentos personalizados\n\nJá ajudamos centenas de empresas a aumentar suas vendas!"
     }
 
     // Saudações mais calorosas
@@ -237,11 +237,11 @@ export default function ClientPage() {
       message.includes("boa tarde") ||
       message.includes("boa noite")
     ) {
-      return "Oi! Que alegria falar com você! 😊\n\nSou a Valéris, assistente de IA do QR Hub. Estou aqui para te ajudar a descobrir como nossos QR Codes dinâmicos podem revolucionar suas campanhas e aumentar suas vendas!\n\n🎯 **Posso te ajudar com:**\n• Como funciona o sistema\n• Preços e planos detalhados\n• Funcionalidades específicas\n• Estratégias de campanhas\n• Integrações disponíveis\n• Cases de sucesso\n• Teste grátis de 7 dias\n\nO que você gostaria de saber primeiro?"
+      return "Oi! Que alegria falar com você! 😊\n\nSou a Valéris, assistente de IA do QR Flow. Estou aqui para te ajudar a descobrir como nossos QR Codes dinâmicos podem revolucionar suas campanhas e aumentar suas vendas!\n\n🎯 **Posso te ajudar com:**\n• Como funciona o sistema\n• Preços e planos detalhados\n• Funcionalidades específicas\n• Estratégias de campanhas\n• Integrações disponíveis\n• Cases de sucesso\n• Teste grátis de 7 dias\n\nO que você gostaria de saber primeiro?"
     }
 
     // Resposta padrão mais engajadora
-    return "Ótima pergunta! 🤔\n\nPosso te ajudar com tudo sobre o QR Hub:\n\n🎯 **Produtos:**\n• QR Codes Dinâmicos\n• Analytics Avançados\n• CRM Integrado\n• Personalização Total\n\n📚 **Recursos:**\n• Estratégias de Campanhas\n• Guias de Integração\n• Melhores Práticas\n• Cases de Sucesso\n\n💰 **Comercial:**\n• Preços e planos\n• Teste grátis de 7 dias\n• Demonstrações personalizadas\n\nO que especificamente te interessa mais? Estou aqui para te ajudar a encontrar a melhor solução!"
+    return "Ótima pergunta! 🤔\n\nPosso te ajudar com tudo sobre o QR Flow:\n\n🎯 **Produtos:**\n• QR Codes Dinâmicos\n• Analytics Avançados\n• CRM Integrado\n• Personalização Total\n\n📚 **Recursos:**\n• Estratégias de Campanhas\n• Guias de Integração\n• Melhores Práticas\n• Cases de Sucesso\n\n💰 **Comercial:**\n• Preços e planos\n• Teste grátis de 7 dias\n• Demonstrações personalizadas\n\nO que especificamente te interessa mais? Estou aqui para te ajudar a encontrar a melhor solução!"
   }
 
   const handleSendMessage = () => {
@@ -283,7 +283,7 @@ export default function ClientPage() {
   const currentConversions = (leadsPerMonth * currentConversionRate) / 100
   const currentRevenue = currentConversions * averageTicket
 
-  const projectedConversionRate = currentConversionRate + 1.5 // Aumento de 1.5% com QR Hub
+  const projectedConversionRate = currentConversionRate + 1.5 // Aumento de 1.5% com QR Flow
   const projectedConversions = (leadsPerMonth * projectedConversionRate) / 100
   const projectedRevenue = projectedConversions * averageTicket
 
@@ -301,7 +301,7 @@ export default function ClientPage() {
             <div className="absolute inset-0 w-20 h-20 border-4 border-purple-200 rounded-2xl animate-loading-spin"></div>
           </div>
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-slate-900">QR Hub</h2>
+            <h2 className="text-2xl font-bold text-slate-900">QR Flow</h2>
             <div className="flex items-center justify-center space-x-1">
               <div className="w-2 h-2 bg-purple-600 rounded-full animate-loading-pulse"></div>
               <div className="w-2 h-2 bg-purple-600 rounded-full animate-loading-pulse animation-delay-200"></div>
@@ -338,7 +338,7 @@ export default function ClientPage() {
               Menos tempo criando QR Codes.
             </h1>
             <p className="text-lg sm:text-xl text-slate-600 text-pretty max-w-3xl mx-auto animate-fade-in-up animation-delay-200 px-4">
-              Com o QR Hub, sua empresa gera mais leads de campanhas offline com QR Codes dinâmicos que se conectam ao
+              Com o QR Flow, sua empresa gera mais leads de campanhas offline com QR Codes dinâmicos que se conectam ao
               seu CRM automaticamente.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center animate-fade-in-up animation-delay-400 px-4">
@@ -768,7 +768,7 @@ export default function ClientPage() {
               Perguntas Frequentes
             </h2>
             <p className="text-xl text-slate-600 animate-fade-in-up animation-delay-200">
-              Tire suas dúvidas sobre o QR Hub
+              Tire suas dúvidas sobre o QR Flow
             </p>
           </div>
 
@@ -832,7 +832,7 @@ export default function ClientPage() {
               Pronto para aumentar suas vendas?
             </h2>
             <p className="text-xl text-purple-100 mb-8 animate-fade-in-up animation-delay-200">
-              Comece seu teste grátis agora e veja como o QR Hub pode transformar suas campanhas
+              Comece seu teste grátis agora e veja como o QR Flow pode transformar suas campanhas
             </p>
 
             <form

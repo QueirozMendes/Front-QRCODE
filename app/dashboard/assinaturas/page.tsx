@@ -1,7 +1,7 @@
 import AssinaturasClientPage from "./AssinaturasClientPage"
 
 export const metadata = {
-  title: "Assinaturas | QR Hub",
+  title: "Assinaturas | QR Flow",
   description: "Gerencie seu plano e faça upgrade",
 }
 

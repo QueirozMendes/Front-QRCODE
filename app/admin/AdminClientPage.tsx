@@ -181,7 +181,7 @@ export default function AdminClientPage() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Painel Administrativo</h1>
-              <p className="text-sm text-gray-600">Gerenciar todas as organizações do QR Hub</p>
+              <p className="text-sm text-gray-600">Gerenciar todas as organizações do QR Flow</p>
             </div>
             <Button onClick={() => setShowCreateModal(true)} className="bg-purple-600 hover:bg-purple-700 text-white">
               <Plus className="w-4 h-4 mr-2" />

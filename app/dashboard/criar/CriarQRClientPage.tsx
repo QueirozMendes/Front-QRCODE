@@ -178,89 +178,114 @@ export default function CriarQRClientPage() {
     try {
       const supabase = createBrowserClient()
 
+      const {
+        data: { user: authUser },
+      } = await supabase.auth.getUser()
+
+      if (!authUser) {
+        throw new Error("Usuário não autenticado")
+      }
+
+      console.log("[v0] Iniciando criação de campanha para usuário:", authUser.id)
+
       const { data: campaign, error: campaignError } = await supabase
         .from("campaigns")
         .insert({
+          user_id: authUser.id,
           name: campaignName,
           status: "active",
-          start_date: new Date().toISOString(),
         })
         .select()
         .single()
 
       if (campaignError) {
         console.error("[v0] Erro ao criar campanha:", campaignError)
-        throw new Error("Erro ao criar campanha")
+        if (campaignError.message.includes("relation") || campaignError.message.includes("does not exist")) {
+          throw new Error("Banco de dados não configurado. Entre em contato com o suporte.")
+        }
+        throw new Error(`Erro ao criar campanha: ${campaignError.message}`)
       }
 
-      console.log("[v0] Campanha criada:", campaign)
+      console.log("[v0] Campanha criada com sucesso:", campaign)
 
-      let finalShortUrl = shortUrl
-      if (!finalShortUrl) {
-        const randomCode = Math.random().toString(36).substring(2, 8)
-        finalShortUrl = `qrhub.com/${randomCode}`
+      let finalShortCode = shortUrl ? shortUrl.split("/").pop() : ""
+      if (!finalShortCode) {
+        finalShortCode = Math.random().toString(36).substring(2, 10)
       }
 
       const { data: qrcode, error: qrcodeError } = await supabase
         .from("qrcodes")
         .insert({
           campaign_id: campaign.id,
+          user_id: authUser.id,
           name: campaignName,
           destination_url: url,
-          short_url: finalShortUrl,
-          color_primary: qrColor,
-          color_secondary: bgColor,
-          status: "active",
+          short_code: finalShortCode,
+          qr_data: url,
+          qr_color: qrColor,
+          qr_bg_color: bgColor,
+          qr_style: dotStyle,
+          is_dynamic: true,
         })
         .select()
         .single()
 
       if (qrcodeError) {
         console.error("[v0] Erro ao criar QR Code:", qrcodeError)
-        throw new Error("Erro ao criar QR Code")
+        throw new Error(`Erro ao criar QR Code: ${qrcodeError.message}`)
       }
 
-      console.log("[v0] QR Code criado:", qrcode)
-
-      const shortCode = finalShortUrl.split("/").pop() || Math.random().toString(36).substring(2, 8)
+      console.log("[v0] QR Code criado com sucesso:", qrcode)
 
       const { data: link, error: linkError } = await supabase
         .from("links")
         .insert({
           qrcode_id: qrcode.id,
+          user_id: authUser.id,
+          short_code: finalShortCode,
+          destination_url: url,
           title: campaignName,
-          original_url: url,
-          short_code: shortCode,
-          short_url: finalShortUrl,
-          status: "active",
         })
         .select()
         .single()
 
       if (linkError) {
         console.error("[v0] Erro ao criar link:", linkError)
-        throw new Error("Erro ao criar link")
+        // Não bloqueia se o link falhar
+        console.log("[v0] Continuando sem link...")
+      } else {
+        console.log("[v0] Link criado com sucesso:", link)
       }
 
-      const { error: analyticsError } = await supabase.from("analytics").insert({
-        qrcode_id: qrcode.id,
-        campaign_id: campaign.id,
-        date: new Date().toISOString().split("T")[0],
-        scans: 0,
-        unique_scans: 0,
-        conversions: 0,
-      })
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({
+          trial_qrcodes_created: qrcodesCreated + 1,
+        })
+        .eq("id", authUser.id)
 
-      if (analyticsError) {
-        console.error("[v0] Erro ao inicializar analytics:", analyticsError)
+      if (profileError) {
+        console.error("[v0] Erro ao atualizar contador:", profileError)
       }
 
       alert("✅ Campanha salva com sucesso!")
-
       router.push("/dashboard/campanhas")
-    } catch (error) {
+    } catch (error: any) {
       console.error("[v0] Erro ao salvar campanha:", error)
-      alert("Erro ao salvar campanha. Por favor, tente novamente.")
+
+      let errorMessage = "Erro ao salvar campanha. "
+
+      if (error.message.includes("Banco de dados não configurado")) {
+        errorMessage = "⚠️ O banco de dados ainda não foi configurado. Execute o script SQL primeiro."
+      } else if (error.message.includes("not authenticated")) {
+        errorMessage = "❌ Você precisa fazer login novamente."
+      } else if (error.message) {
+        errorMessage += error.message
+      } else {
+        errorMessage += "Por favor, tente novamente."
+      }
+
+      alert(errorMessage)
     } finally {
       setIsSaving(false)
     }

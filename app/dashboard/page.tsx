@@ -1,7 +1,7 @@
 import DashboardClientPage from "./DashboardClientPage"
 
 export const metadata = {
-  title: "Dashboard - QR Hub",
+  title: "Dashboard - QR Flow",
   description: "Gerencie seus QR Codes e campanhas",
 }
 
