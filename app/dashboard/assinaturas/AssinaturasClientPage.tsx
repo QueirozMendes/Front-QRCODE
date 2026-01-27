@@ -1,0 +1,380 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { Card } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Check, Crown, Zap, Rocket, Loader2 } from "lucide-react"
+import LoadingScreen from "@/components/LoadingScreen"
+import DashboardHeader from "@/components/dashboard/DashboardHeader"
+import { useAuth } from "@/contexts/AuthContext"
+import { useToast } from "@/hooks/use-toast"
+
+export default function AssinaturasClientPage() {
+  const [isLoading, setIsLoading] = useState(true)
+  const [processingPayment, setProcessingPayment] = useState<string | null>(null)
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly")
+  const { user } = useAuth()
+  const { toast } = useToast()
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 2000)
+    return () => clearTimeout(timer)
+  }, [])
+
+  const handleSubscribe = async (planType: string) => {
+    try {
+      setProcessingPayment(planType)
+
+      // Criar preferência de pagamento
+      const response = await fetch("/api/mercadopago/create-preference", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          planType: planType.toLowerCase().replace(" ", "_"),
+          billingCycle,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error("Erro ao criar preferência de pagamento")
+      }
+
+      const data = await response.json()
+
+      // Redirecionar para o Mercado Pago
+      if (data.initPoint) {
+        window.location.href = data.initPoint
+      } else {
+        throw new Error("Link de pagamento não disponível")
+      }
+    } catch (error) {
+      console.error("[v0] Erro ao processar pagamento:", error)
+      toast({
+        title: "Erro ao processar pagamento",
+        description: "Não foi possível iniciar o pagamento. Tente novamente.",
+        variant: "destructive",
+      })
+      setProcessingPayment(null)
+    }
+  }
+
+  if (isLoading) {
+    return <LoadingScreen text="Carregando Assinaturas..." variant="purple" />
+  }
+
+  const plans = [
+    {
+      name: "Start",
+      icon: Zap,
+      color: "blue",
+      price: { monthly: 49.9, yearly: 499.0 },
+      description: "Perfeito para começar com QR Codes dinâmicos",
+      features: [
+        { text: "Gerador de QR Code", included: true },
+        { text: "Até 5 QR Codes ativos", included: true },
+        { text: "Analytics básico", included: true },
+        { text: "Suporte por email", included: true },
+        { text: "Links dinâmicos", included: false },
+        { text: "CRM integrado", included: false },
+        { text: "Leads ilimitados", included: false },
+        { text: "Campanhas avançadas", included: false },
+      ],
+      cta: user?.subscription === "start" ? "Plano Atual" : "Escolher Start",
+      popular: false,
+    },
+    {
+      name: "Avançado",
+      icon: Rocket,
+      color: "purple",
+      price: { monthly: 99.9, yearly: 999.0 },
+      description: "Para profissionais que querem escalar",
+      features: [
+        { text: "Gerador de QR Code", included: true },
+        { text: "QR Codes ilimitados", included: true },
+        { text: "Analytics avançado", included: true },
+        { text: "Links dinâmicos", included: true },
+        { text: "Gestão de links", included: true },
+        { text: "Personalização avançada", included: true },
+        { text: "Suporte prioritário", included: true },
+        { text: "CRM integrado", included: false },
+        { text: "Leads ilimitados", included: false },
+        { text: "Campanhas avançadas", included: false },
+      ],
+      cta: user?.subscription === "avancado" ? "Plano Atual" : "Escolher Avançado",
+      popular: true,
+    },
+    {
+      name: "Master Hub",
+      icon: Crown,
+      color: "amber",
+      price: { monthly: 199.9, yearly: 1999.0 },
+      description: "Solução completa para empresas",
+      features: [
+        { text: "Tudo do Avançado, mais:", included: true },
+        { text: "CRM completo integrado", included: true },
+        { text: "Leads ilimitados", included: true },
+        { text: "Criador de formulários", included: true },
+        { text: "API de formulários", included: true },
+        { text: "Campanhas avançadas", included: true },
+        { text: "Automações de marketing", included: true },
+        { text: "Integração com WhatsApp", included: true },
+        { text: "Multi-usuários", included: true },
+        { text: "Suporte VIP 24/7", included: true },
+        { text: "Relatórios personalizados", included: true },
+      ],
+      cta: user?.subscription === "master_hub" ? "Plano Atual" : "Escolher Master Hub",
+      popular: false,
+    },
+  ]
+
+  const getColorClasses = (color: string, type: "bg" | "text" | "border") => {
+    const colors = {
+      blue: {
+        bg: "bg-blue-600",
+        text: "text-blue-600",
+        border: "border-blue-600",
+      },
+      purple: {
+        bg: "bg-purple-600",
+        text: "text-purple-600",
+        border: "border-purple-600",
+      },
+      amber: {
+        bg: "bg-amber-500",
+        text: "text-amber-600",
+        border: "border-amber-500",
+      },
+    }
+    return colors[color as keyof typeof colors][type]
+  }
+
+  const calculateSavings = (monthly: number, yearly: number) => {
+    const monthlyCost = monthly * 12
+    const savings = monthlyCost - yearly
+    const percentage = Math.round((savings / monthlyCost) * 100)
+    return { savings, percentage }
+  }
+
+  return (
+    <div>
+      <DashboardHeader />
+
+      <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="text-center max-w-3xl mx-auto">
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">Escolha o plano ideal para você</h1>
+          <p className="text-lg text-slate-600">Comece gratuitamente e faça upgrade quando precisar de mais recursos</p>
+        </div>
+
+        {/* Billing Toggle */}
+        <div className="flex items-center justify-center space-x-4">
+          <span className={`text-sm font-medium ${billingCycle === "monthly" ? "text-slate-900" : "text-slate-500"}`}>
+            Mensal
+          </span>
+          <button
+            onClick={() => setBillingCycle(billingCycle === "monthly" ? "yearly" : "monthly")}
+            className="relative inline-flex h-6 w-11 items-center rounded-full bg-purple-600 transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                billingCycle === "yearly" ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+          <span className={`text-sm font-medium ${billingCycle === "yearly" ? "text-slate-900" : "text-slate-500"}`}>
+            Anual
+          </span>
+          {billingCycle === "yearly" && (
+            <Badge className="bg-green-100 text-green-700 border-green-200">Economize até 17%</Badge>
+          )}
+        </div>
+
+        {/* Plans Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 max-w-7xl mx-auto">
+          {plans.map((plan) => {
+            const Icon = plan.icon
+            const price = billingCycle === "monthly" ? plan.price.monthly : plan.price.yearly
+            const savings = calculateSavings(plan.price.monthly, plan.price.yearly)
+            const isCurrentPlan = user?.subscription === plan.name.toLowerCase().replace(" ", "_")
+
+            return (
+              <Card
+                key={plan.name}
+                className={`relative p-6 sm:p-8 flex flex-col ${
+                  plan.popular ? "ring-2 ring-purple-600 shadow-xl scale-105" : "hover:shadow-lg"
+                } transition-all`}
+              >
+                {plan.popular && (
+                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-purple-600 text-white px-4 py-1">
+                    Mais Popular
+                  </Badge>
+                )}
+
+                <div className="flex items-center space-x-3 mb-4">
+                  <div
+                    className={`w-12 h-12 rounded-lg ${getColorClasses(plan.color, "bg")} flex items-center justify-center`}
+                  >
+                    <Icon className="h-6 w-6 text-white" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-slate-900">{plan.name}</h3>
+                </div>
+
+                <p className="text-slate-600 mb-6">{plan.description}</p>
+
+                <div className="mb-6">
+                  <div className="flex items-baseline">
+                    <span className="text-4xl font-bold text-slate-900">R$ {price.toFixed(2).replace(".", ",")}</span>
+                    <span className="text-slate-600 ml-2">/{billingCycle === "monthly" ? "mês" : "ano"}</span>
+                  </div>
+                  {billingCycle === "yearly" && (
+                    <p className="text-sm text-green-600 mt-2">
+                      Economize R$ {savings.savings.toFixed(2).replace(".", ",")} por ano ({savings.percentage}%)
+                    </p>
+                  )}
+                </div>
+
+                <Button
+                  className={`w-full mb-6 ${
+                    isCurrentPlan
+                      ? "bg-slate-100 text-slate-600 cursor-default hover:bg-slate-100"
+                      : plan.popular
+                        ? "bg-purple-600 hover:bg-purple-700 text-white"
+                        : `${getColorClasses(plan.color, "bg")} hover:opacity-90 text-white`
+                  }`}
+                  disabled={isCurrentPlan || processingPayment !== null}
+                  onClick={() => !isCurrentPlan && handleSubscribe(plan.name)}
+                >
+                  {processingPayment === plan.name ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Processando...
+                    </>
+                  ) : (
+                    plan.cta
+                  )}
+                </Button>
+
+                <div className="space-y-3 flex-1">
+                  {plan.features.map((feature, index) => (
+                    <div key={index} className="flex items-start space-x-3">
+                      {feature.included ? (
+                        <Check className={`h-5 w-5 ${getColorClasses(plan.color, "text")} flex-shrink-0 mt-0.5`} />
+                      ) : (
+                        <div className="h-5 w-5 rounded-full bg-slate-200 flex-shrink-0 mt-0.5" />
+                      )}
+                      <span className={`text-sm ${feature.included ? "text-slate-700" : "text-slate-400"}`}>
+                        {feature.text}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )
+          })}
+        </div>
+
+        {/* Features Comparison */}
+        <Card className="p-6 sm:p-8 max-w-4xl mx-auto">
+          <h2 className="text-2xl font-bold text-slate-900 mb-6 text-center">Comparação de recursos</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-slate-200">
+                  <th className="text-left py-3 px-4 text-slate-900 font-semibold">Recurso</th>
+                  <th className="text-center py-3 px-4 text-slate-900 font-semibold">Start</th>
+                  <th className="text-center py-3 px-4 text-slate-900 font-semibold">Avançado</th>
+                  <th className="text-center py-3 px-4 text-slate-900 font-semibold">Master Hub</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                <tr>
+                  <td className="py-3 px-4 text-slate-700">QR Codes ativos</td>
+                  <td className="text-center py-3 px-4 text-slate-600">5</td>
+                  <td className="text-center py-3 px-4 text-slate-600">Ilimitado</td>
+                  <td className="text-center py-3 px-4 text-slate-600">Ilimitado</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 text-slate-700">Scans mensais</td>
+                  <td className="text-center py-3 px-4 text-slate-600">1.000</td>
+                  <td className="text-center py-3 px-4 text-slate-600">10.000</td>
+                  <td className="text-center py-3 px-4 text-slate-600">Ilimitado</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 text-slate-700">Links dinâmicos</td>
+                  <td className="text-center py-3 px-4">
+                    <span className="text-slate-400">-</span>
+                  </td>
+                  <td className="text-center py-3 px-4">
+                    <Check className="h-5 w-5 text-purple-600 mx-auto" />
+                  </td>
+                  <td className="text-center py-3 px-4">
+                    <Check className="h-5 w-5 text-amber-600 mx-auto" />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 text-slate-700">CRM integrado</td>
+                  <td className="text-center py-3 px-4">
+                    <span className="text-slate-400">-</span>
+                  </td>
+                  <td className="text-center py-3 px-4">
+                    <span className="text-slate-400">-</span>
+                  </td>
+                  <td className="text-center py-3 px-4">
+                    <Check className="h-5 w-5 text-amber-600 mx-auto" />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 text-slate-700">Criador de formulários</td>
+                  <td className="text-center py-3 px-4">
+                    <span className="text-slate-400">-</span>
+                  </td>
+                  <td className="text-center py-3 px-4">
+                    <span className="text-slate-400">-</span>
+                  </td>
+                  <td className="text-center py-3 px-4">
+                    <Check className="h-5 w-5 text-amber-600 mx-auto" />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 text-slate-700">Suporte</td>
+                  <td className="text-center py-3 px-4 text-slate-600 text-sm">Email</td>
+                  <td className="text-center py-3 px-4 text-slate-600 text-sm">Prioritário</td>
+                  <td className="text-center py-3 px-4 text-slate-600 text-sm">VIP 24/7</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
+        {/* FAQ */}
+        <Card className="p-6 sm:p-8 max-w-3xl mx-auto">
+          <h2 className="text-2xl font-bold text-slate-900 mb-6 text-center">Perguntas frequentes</h2>
+          <div className="space-y-4">
+            <div>
+              <h3 className="font-semibold text-slate-900 mb-2">Posso mudar de plano a qualquer momento?</h3>
+              <p className="text-slate-600 text-sm">
+                Sim! Você pode fazer upgrade ou downgrade do seu plano a qualquer momento. As mudanças entram em vigor
+                imediatamente.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-900 mb-2">Como funciona o período de teste?</h3>
+              <p className="text-slate-600 text-sm">
+                Todos os planos incluem 7 dias de teste grátis. Você não será cobrado durante esse período.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-900 mb-2">Posso cancelar a qualquer momento?</h3>
+              <p className="text-slate-600 text-sm">
+                Sim, você pode cancelar sua assinatura a qualquer momento sem custos adicionais.
+              </p>
+            </div>
+          </div>
+        </Card>
+      </div>
+    </div>
+  )
+}
