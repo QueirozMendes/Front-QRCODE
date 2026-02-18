@@ -8,9 +8,6 @@ channel = "stable-25_05"
 [userenv]
 
 [userenv.shared]
-NEXT_PUBLIC_SUPABASE_URL = "https://placeholder.supabase.co"
-NEXT_PUBLIC_SUPABASE_ANON_KEY = "placeholder-anon-key"
-MERCADOPAGO_ACCESS_TOKEN = "placeholder-mercadopago-token"
 NEXT_PUBLIC_APP_URL = "http://localhost:5000"
 NEXT_PUBLIC_SUPPORT_EMAIL = "gabrielmqueiroz12@gmail.com"
 
