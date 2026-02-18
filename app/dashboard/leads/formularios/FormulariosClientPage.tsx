@@ -4,10 +4,25 @@ import { useState, useEffect } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Plus, Copy, Eye, Edit, Trash2, FileText, Code, Check, X } from "lucide-react"
+import {
+  Plus, Copy, Trash2, FileText, Code, Check, X, HelpCircle,
+  Globe, Key, ArrowRight, CheckCircle, ExternalLink, RefreshCw,
+  Zap, BookOpen, Terminal, AlertTriangle
+} from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { createBrowserClient } from "@/lib/supabase/client"
+import { useToast } from "@/hooks/use-toast"
+
+function generateApiKey() {
+  const array = new Uint8Array(24)
+  crypto.getRandomValues(array)
+  const base64 = btoa(String.fromCharCode(...array))
+    .replace(/\+/g, "x")
+    .replace(/\//g, "y")
+    .replace(/=/g, "")
+  return "qrf_" + base64
+}
 
 export default function FormulariosClientPage() {
   const [isLoading, setIsLoading] = useState(true)
@@ -19,6 +34,9 @@ export default function FormulariosClientPage() {
   const [forms, setForms] = useState<any[]>([])
   const [qrcodes, setQrcodes] = useState<any[]>([])
   const [selectedQrcode, setSelectedQrcode] = useState("")
+  const [activeApiTab, setActiveApiTab] = useState<"html" | "curl" | "javascript" | "php">("html")
+  const [copiedField, setCopiedField] = useState("")
+  const { toast } = useToast()
 
   useEffect(() => {
     const loadForms = async () => {
@@ -56,6 +74,8 @@ export default function FormulariosClientPage() {
 
     if (!user) return
 
+    const apiKey = generateApiKey()
+
     const { data, error } = await supabase
       .from("forms")
       .insert({
@@ -64,12 +84,16 @@ export default function FormulariosClientPage() {
         fields: selectedFields,
         qrcode_id: selectedQrcode || null,
         is_active: true,
+        api_key: apiKey,
       })
       .select()
       .single()
 
     if (!error && data) {
       setForms([data, ...forms])
+      toast({ title: "Formulario criado!", description: "Seu formulario e chave de API foram gerados com sucesso." })
+    } else {
+      toast({ title: "Erro ao criar formulario", description: error?.message, variant: "destructive" })
     }
 
     setShowCreateModal(false)
@@ -79,16 +103,38 @@ export default function FormulariosClientPage() {
   }
 
   const handleDeleteForm = async (formId: string) => {
-    if (!confirm("Tem certeza que deseja excluir este formulário?")) return
+    if (!confirm("Tem certeza que deseja excluir este formulario? A chave de API sera invalidada.")) return
     const supabase = createBrowserClient()
     const { error } = await supabase.from("forms").delete().eq("id", formId)
     if (!error) {
       setForms(forms.filter((f) => f.id !== formId))
+      toast({ title: "Formulario excluido" })
     }
   }
 
+  const handleRegenerateKey = async (formId: string) => {
+    if (!confirm("Gerar nova chave? A chave anterior deixara de funcionar.")) return
+    const supabase = createBrowserClient()
+    const newKey = generateApiKey()
+    const { error } = await supabase.from("forms").update({ api_key: newKey }).eq("id", formId)
+    if (!error) {
+      setForms(forms.map((f) => (f.id === formId ? { ...f, api_key: newKey } : f)))
+      if (selectedForm?.id === formId) {
+        setSelectedForm({ ...selectedForm, api_key: newKey })
+      }
+      toast({ title: "Nova chave gerada!", description: "Atualize a chave no seu site ou sistema." })
+    }
+  }
+
+  const copyToClipboard = (text: string, field: string) => {
+    navigator.clipboard.writeText(text)
+    setCopiedField(field)
+    setTimeout(() => setCopiedField(""), 2000)
+    toast({ title: "Copiado!" })
+  }
+
   if (isLoading) {
-    return <LoadingScreen text="Carregando Formulários..." variant="purple" />
+    return <LoadingScreen text="Carregando Formularios..." variant="purple" />
   }
 
   const availableFields = [
@@ -100,7 +146,7 @@ export default function FormulariosClientPage() {
     { id: "city", label: "Cidade", type: "text", required: false },
     { id: "state", label: "Estado", type: "text", required: false },
     { id: "interest", label: "Interesse", type: "select", required: false },
-    { id: "budget", label: "Orçamento", type: "select", required: false },
+    { id: "budget", label: "Orcamento", type: "select", required: false },
     { id: "message", label: "Mensagem", type: "textarea", required: false },
   ]
 
@@ -116,32 +162,135 @@ export default function FormulariosClientPage() {
 
   const appUrl = typeof window !== "undefined" ? window.location.origin : ""
 
-  const generateApiCode = (form: any) => {
-    return `<!-- Cole este código na sua página HTML -->
-<form id="qrhub-form-${form.id}" method="POST">
-  <input type="text" name="name" placeholder="Nome" required />
-  <input type="email" name="email" placeholder="E-mail" required />
+  const getHtmlCode = (form: any) => {
+    return `<!-- Formulario QR Flow - ${form.name} -->
+<!-- Cole este codigo na pagina do seu site onde deseja capturar leads -->
+<form id="qrflow-form-${form.id.slice(0, 8)}" onsubmit="enviarLead(event)">
+  <input type="text" name="name" placeholder="Seu nome" required />
+  <input type="email" name="email" placeholder="Seu e-mail" required />
   <input type="tel" name="phone" placeholder="Telefone" />
   <input type="text" name="company" placeholder="Empresa" />
+  <textarea name="message" placeholder="Mensagem"></textarea>
   <button type="submit">Enviar</button>
 </form>
 
 <script>
-document.getElementById('qrhub-form-${form.id}').addEventListener('submit', async (e) => {
+async function enviarLead(e) {
   e.preventDefault();
-  const formData = new FormData(e.target);
-  const data = Object.fromEntries(formData);
-  const response = await fetch('${appUrl}/api/capture-lead', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  });
-  if (response.ok) {
-    alert('Enviado com sucesso!');
-    e.target.reset();
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form));
+  
+  try {
+    const res = await fetch('${appUrl}/api/leads/external', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': '${form.api_key || "SUA_CHAVE_API"}'
+      },
+      body: JSON.stringify(data)
+    });
+    
+    const result = await res.json();
+    if (result.success) {
+      alert('Enviado com sucesso!');
+      form.reset();
+    } else {
+      alert('Erro: ' + result.error);
+    }
+  } catch (err) {
+    alert('Erro ao enviar. Tente novamente.');
   }
-});
+}
 </script>`
+  }
+
+  const getCurlCode = (form: any) => {
+    return `# Enviar lead via terminal/linha de comando
+curl -X POST '${appUrl}/api/leads/external' \\
+  -H 'Content-Type: application/json' \\
+  -H 'x-api-key: ${form.api_key || "SUA_CHAVE_API"}' \\
+  -d '{
+    "name": "Joao Silva",
+    "email": "joao@empresa.com",
+    "phone": "(11) 99999-9999",
+    "company": "Empresa ABC",
+    "message": "Tenho interesse no produto"
+  }'`
+  }
+
+  const getJsCode = (form: any) => {
+    return `// Integre no seu site ou aplicacao JavaScript/Node.js
+// Ideal para: React, Vue, Angular, Next.js, Express, etc.
+
+async function enviarLeadParaQRFlow(dadosLead) {
+  const response = await fetch('${appUrl}/api/leads/external', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': '${form.api_key || "SUA_CHAVE_API"}'
+    },
+    body: JSON.stringify(dadosLead)
+  });
+  
+  const resultado = await response.json();
+  
+  if (resultado.success) {
+    console.log('Lead capturado! ID:', resultado.lead_id);
+    return resultado;
+  } else {
+    console.error('Erro:', resultado.error);
+    throw new Error(resultado.error);
+  }
+}
+
+// Exemplo de uso:
+enviarLeadParaQRFlow({
+  name: 'Maria Santos',
+  email: 'maria@empresa.com',
+  phone: '(21) 98888-8888',
+  company: 'Empresa XYZ'
+});`
+  }
+
+  const getPhpCode = (form: any) => {
+    return `<?php
+// Integre no seu site PHP (WordPress, Laravel, etc.)
+
+function enviarLeadQRFlow($dados) {
+    $url = '${appUrl}/api/leads/external';
+    
+    $headers = array(
+        'Content-Type: application/json',
+        'x-api-key: ${form.api_key || "SUA_CHAVE_API"}'
+    );
+    
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($dados));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    
+    $response = curl_exec($ch);
+    curl_close($ch);
+    
+    return json_decode($response, true);
+}
+
+// Exemplo: capturar dados do formulario do WordPress
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $resultado = enviarLeadQRFlow([
+        'name'    => $_POST['nome'],
+        'email'   => $_POST['email'],
+        'phone'   => $_POST['telefone'],
+        'company' => $_POST['empresa'],
+        'message' => $_POST['mensagem']
+    ]);
+    
+    if ($resultado['success']) {
+        echo 'Lead capturado com sucesso!';
+    }
+}
+?>`
   }
 
   return (
@@ -151,14 +300,48 @@ document.getElementById('qrhub-form-${form.id}').addEventListener('submit', asyn
       <div className="p-4 sm:p-6 lg:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Formulários de Captura</h1>
-            <p className="text-slate-600 mt-1">Crie formulários personalizados e vincule aos seus QR Codes</p>
+            <h1 className="text-2xl font-bold text-slate-900">Formularios de Captura</h1>
+            <p className="text-slate-600 mt-1">Capture leads dos seus QR Codes ou integre com seu site existente</p>
           </div>
           <Button onClick={() => setShowCreateModal(true)} className="bg-purple-600 hover:bg-purple-700">
             <Plus className="h-4 w-4 mr-2" />
-            Criar Formulário
+            Criar Formulario
           </Button>
         </div>
+
+        <Card className="p-5 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+              <HelpCircle className="h-5 w-5 text-purple-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-purple-900 mb-1">Como funciona?</h3>
+              <p className="text-sm text-purple-800 mb-3">
+                Os formularios permitem capturar dados de contato (leads) dos seus clientes. Existem duas formas de usar:
+              </p>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div className="bg-white/70 rounded-lg p-3 border border-purple-200">
+                  <div className="flex items-center gap-2 mb-1">
+                    <FileText className="h-4 w-4 text-purple-600" />
+                    <span className="font-medium text-sm text-purple-900">Formulario QR Flow</span>
+                  </div>
+                  <p className="text-xs text-purple-700">
+                    Crie um formulario aqui e vincule a um QR Code. Quando alguem escanear, vera o formulario e os dados virao direto para ca.
+                  </p>
+                </div>
+                <div className="bg-white/70 rounded-lg p-3 border border-purple-200">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Globe className="h-4 w-4 text-purple-600" />
+                    <span className="font-medium text-sm text-purple-900">Seu Site / Sistema</span>
+                  </div>
+                  <p className="text-xs text-purple-700">
+                    Ja tem um formulario no seu site? Use nossa API para enviar os leads diretamente para o QR Flow. Basta adicionar um codigo ao seu site.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Card>
 
         {forms.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -168,7 +351,7 @@ document.getElementById('qrhub-form-${form.id}').addEventListener('submit', asyn
                   <div className="w-12 h-12 rounded-lg bg-purple-100 flex items-center justify-center">
                     <FileText className="h-6 w-6 text-purple-600" />
                   </div>
-                  {form.is_active ? (
+                  {form.is_active !== false ? (
                     <Badge className="bg-green-100 text-green-700 border-0">Ativo</Badge>
                   ) : (
                     <Badge className="bg-slate-100 text-slate-600 border-0">Inativo</Badge>
@@ -183,11 +366,23 @@ document.getElementById('qrhub-form-${form.id}').addEventListener('submit', asyn
                     <span className="font-medium text-slate-900">{form.fields?.length || 0}</span>
                   </div>
                   <div className="flex justify-between">
+                    <span>Leads recebidos:</span>
+                    <span className="font-medium text-slate-900">{form.submissions_count || 0}</span>
+                  </div>
+                  <div className="flex justify-between">
                     <span>Criado em:</span>
                     <span className="font-medium text-slate-900">
                       {new Date(form.created_at).toLocaleDateString("pt-BR")}
                     </span>
                   </div>
+                  {form.api_key && (
+                    <div className="flex justify-between items-center">
+                      <span>Chave API:</span>
+                      <span className="font-mono text-xs text-purple-600 bg-purple-50 px-2 py-0.5 rounded">
+                        {form.api_key.slice(0, 12)}...
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex gap-2">
@@ -198,10 +393,11 @@ document.getElementById('qrhub-form-${form.id}').addEventListener('submit', asyn
                     onClick={() => {
                       setSelectedForm(form)
                       setShowApiModal(true)
+                      setActiveApiTab("html")
                     }}
                   >
                     <Code className="h-4 w-4 mr-1" />
-                    API
+                    Integrar
                   </Button>
                   <Button
                     variant="outline"
@@ -218,13 +414,16 @@ document.getElementById('qrhub-form-${form.id}').addEventListener('submit', asyn
         ) : (
           <Card className="p-12 text-center">
             <FileText className="h-16 w-16 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">Nenhum formulário criado</h3>
-            <p className="text-slate-600 mb-4">
-              Crie formulários de captura de leads e vincule aos seus QR Codes
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">Nenhum formulario criado</h3>
+            <p className="text-slate-600 mb-2">
+              Crie seu primeiro formulario para comecar a capturar leads.
+            </p>
+            <p className="text-sm text-slate-500 mb-6">
+              Voce pode vincular a um QR Code ou usar a API para integrar com seu site existente.
             </p>
             <Button onClick={() => setShowCreateModal(true)} className="bg-purple-600 hover:bg-purple-700">
               <Plus className="h-4 w-4 mr-2" />
-              Criar Primeiro Formulário
+              Criar Primeiro Formulario
             </Button>
           </Card>
         )}
@@ -234,30 +433,35 @@ document.getElementById('qrhub-form-${form.id}').addEventListener('submit', asyn
             <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowCreateModal(false)} />
             <div className="fixed inset-4 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-2xl bg-white rounded-lg shadow-xl z-50 flex flex-col max-h-[90vh]">
               <div className="p-6 border-b border-slate-200">
-                <h2 className="text-xl font-bold text-slate-900">Criar Novo Formulário</h2>
+                <h2 className="text-xl font-bold text-slate-900">Criar Novo Formulario</h2>
+                <p className="text-sm text-slate-600 mt-1">
+                  Ao criar um formulario, uma chave de API sera gerada automaticamente para integracao com seu site.
+                </p>
               </div>
 
               <div className="p-6 overflow-y-auto flex-1">
                 <div className="space-y-6">
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">Nome do Formulário</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Nome do Formulario</label>
+                    <p className="text-xs text-slate-500 mb-2">De um nome para identificar facilmente este formulario (ex: "Contato Site Principal")</p>
                     <input
                       type="text"
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
-                      placeholder="Ex: Formulário de Contato Verão 2024"
+                      placeholder="Ex: Formulario de Contato do Site"
                       className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-3">Selecione os Campos</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Selecione os Campos</label>
+                    <p className="text-xs text-slate-500 mb-3">Escolha quais informacoes voce quer capturar dos seus leads. Nome e email sao obrigatorios.</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {availableFields.map((field) => (
                         <div
                           key={field.id}
                           onClick={() => toggleField(field.id)}
-                          className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                          className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${
                             selectedFields.includes(field.id)
                               ? "border-purple-600 bg-purple-50"
                               : "border-slate-200 hover:border-slate-300"
@@ -266,12 +470,11 @@ document.getElementById('qrhub-form-${form.id}').addEventListener('submit', asyn
                           <div className="flex items-center justify-between">
                             <div className="flex-1">
                               <div className="flex items-center gap-2">
-                                <span className="font-medium text-slate-900">{field.label}</span>
+                                <span className="font-medium text-sm text-slate-900">{field.label}</span>
                                 {field.required && (
-                                  <Badge className="bg-red-100 text-red-700 border-0 text-xs">Obrigatório</Badge>
+                                  <Badge className="bg-red-100 text-red-700 border-0 text-xs">Obrigatorio</Badge>
                                 )}
                               </div>
-                              <span className="text-xs text-slate-600 capitalize">{field.type}</span>
                             </div>
                             <div
                               className={`w-5 h-5 rounded border-2 flex items-center justify-center ${
@@ -289,15 +492,16 @@ document.getElementById('qrhub-form-${form.id}').addEventListener('submit', asyn
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
                       Vincular a um QR Code (opcional)
                     </label>
+                    <p className="text-xs text-slate-500 mb-2">Se vincular, os leads capturados apareceram associados ao QR Code selecionado.</p>
                     <select
                       value={selectedQrcode}
                       onChange={(e) => setSelectedQrcode(e.target.value)}
                       className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                     >
-                      <option value="">Selecione um QR Code</option>
+                      <option value="">Nenhum (captura independente)</option>
                       {qrcodes.map((qr) => (
                         <option key={qr.id} value={qr.id}>
                           {qr.name}
@@ -317,7 +521,7 @@ document.getElementById('qrhub-form-${form.id}').addEventListener('submit', asyn
                   className="flex-1 bg-purple-600 hover:bg-purple-700"
                   disabled={!formName.trim()}
                 >
-                  Criar Formulário
+                  Criar Formulario
                 </Button>
               </div>
             </div>
@@ -327,31 +531,178 @@ document.getElementById('qrhub-form-${form.id}').addEventListener('submit', asyn
         {showApiModal && selectedForm && (
           <>
             <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowApiModal(false)} />
-            <div className="fixed inset-4 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-3xl bg-white rounded-lg shadow-xl z-50 flex flex-col max-h-[90vh]">
+            <div className="fixed inset-2 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-4xl bg-white rounded-lg shadow-xl z-50 flex flex-col max-h-[95vh]">
               <div className="p-6 border-b border-slate-200 flex items-center justify-between">
-                <h2 className="text-xl font-bold text-slate-900">Código de Integração</h2>
-                <button onClick={() => setShowApiModal(false)}>
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">Integracao: {selectedForm.name}</h2>
+                  <p className="text-sm text-slate-600 mt-1">Use os codigos abaixo para enviar leads do seu site para o QR Flow</p>
+                </div>
+                <button onClick={() => setShowApiModal(false)} className="p-2 hover:bg-slate-100 rounded-lg">
                   <X className="h-5 w-5 text-slate-500" />
                 </button>
               </div>
 
-              <div className="p-6 overflow-y-auto flex-1">
-                <p className="text-slate-600 mb-4">Cole este código na sua página HTML para integrar o formulário:</p>
-                <div className="relative">
-                  <pre className="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto text-sm">
-                    <code>{generateApiCode(selectedForm)}</code>
-                  </pre>
-                  <Button
-                    size="sm"
-                    className="absolute top-2 right-2 bg-purple-600 hover:bg-purple-700"
-                    onClick={() => {
-                      navigator.clipboard.writeText(generateApiCode(selectedForm))
-                    }}
-                  >
-                    <Copy className="h-4 w-4 mr-1" />
-                    Copiar
-                  </Button>
+              <div className="overflow-y-auto flex-1 p-6 space-y-6">
+                <Card className="p-4 bg-amber-50 border-amber-200">
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="font-semibold text-amber-900 text-sm">Importante sobre a Chave de API</h4>
+                      <p className="text-xs text-amber-800 mt-1">
+                        Sua chave de API identifica seu formulario. Nao compartilhe publicamente. Se achar que foi comprometida, gere uma nova chave abaixo.
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+
+                <div>
+                  <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                    <Key className="h-4 w-4 text-purple-600" />
+                    Sua Chave de API
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 bg-slate-100 rounded-lg px-4 py-3 font-mono text-sm text-slate-800 break-all">
+                      {selectedForm.api_key || "Chave nao gerada"}
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="bg-transparent flex-shrink-0"
+                      onClick={() => copyToClipboard(selectedForm.api_key || "", "apikey")}
+                    >
+                      {copiedField === "apikey" ? <CheckCircle className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="bg-transparent flex-shrink-0"
+                      onClick={() => handleRegenerateKey(selectedForm.id)}
+                    >
+                      <RefreshCw className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
+
+                <div>
+                  <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                    <Zap className="h-4 w-4 text-purple-600" />
+                    Endpoint da API
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 bg-slate-100 rounded-lg px-4 py-3 font-mono text-sm text-blue-700">
+                      POST {appUrl}/api/leads/external
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="bg-transparent flex-shrink-0"
+                      onClick={() => copyToClipboard(`${appUrl}/api/leads/external`, "endpoint")}
+                    >
+                      {copiedField === "endpoint" ? <CheckCircle className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold text-slate-900 mb-1 flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-purple-600" />
+                    Como integrar com seu site
+                  </h3>
+                  <p className="text-sm text-slate-600 mb-4">
+                    Escolha abaixo a linguagem do seu site e copie o codigo. Se voce nao sabe qual escolher, use a opcao <strong>HTML</strong> - funciona em qualquer site.
+                  </p>
+
+                  <div className="flex gap-1 mb-3 bg-slate-100 rounded-lg p-1">
+                    {([
+                      { id: "html" as const, label: "HTML", icon: "🌐" },
+                      { id: "javascript" as const, label: "JavaScript", icon: "⚡" },
+                      { id: "curl" as const, label: "cURL / Terminal", icon: "💻" },
+                      { id: "php" as const, label: "PHP / WordPress", icon: "🐘" },
+                    ]).map((tab) => (
+                      <button
+                        key={tab.id}
+                        onClick={() => setActiveApiTab(tab.id)}
+                        className={`flex-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                          activeApiTab === tab.id
+                            ? "bg-white text-purple-700 shadow-sm"
+                            : "text-slate-600 hover:text-slate-900"
+                        }`}
+                      >
+                        <span className="mr-1">{tab.icon}</span>
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="relative">
+                    <pre className="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto text-sm max-h-80">
+                      <code>
+                        {activeApiTab === "html" && getHtmlCode(selectedForm)}
+                        {activeApiTab === "curl" && getCurlCode(selectedForm)}
+                        {activeApiTab === "javascript" && getJsCode(selectedForm)}
+                        {activeApiTab === "php" && getPhpCode(selectedForm)}
+                      </code>
+                    </pre>
+                    <Button
+                      size="sm"
+                      className="absolute top-2 right-2 bg-purple-600 hover:bg-purple-700"
+                      onClick={() => {
+                        const code =
+                          activeApiTab === "html" ? getHtmlCode(selectedForm) :
+                          activeApiTab === "curl" ? getCurlCode(selectedForm) :
+                          activeApiTab === "javascript" ? getJsCode(selectedForm) :
+                          getPhpCode(selectedForm)
+                        copyToClipboard(code, "code")
+                      }}
+                    >
+                      {copiedField === "code" ? (
+                        <><CheckCircle className="h-4 w-4 mr-1" /> Copiado!</>
+                      ) : (
+                        <><Copy className="h-4 w-4 mr-1" /> Copiar Codigo</>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+
+                <Card className="p-4 bg-blue-50 border-blue-200">
+                  <h4 className="font-semibold text-blue-900 text-sm mb-2 flex items-center gap-2">
+                    <BookOpen className="h-4 w-4" />
+                    Passo a passo para integrar
+                  </h4>
+                  <ol className="text-xs text-blue-800 space-y-2 list-decimal list-inside">
+                    <li><strong>Copie a chave de API</strong> acima - ela identifica o seu formulario.</li>
+                    <li><strong>Escolha a linguagem</strong> do seu site (HTML, JavaScript, PHP, etc).</li>
+                    <li><strong>Copie o codigo</strong> e cole no seu site, no local onde esta o seu formulario de contato.</li>
+                    <li><strong>Adapte os campos</strong> do codigo para corresponder aos campos do seu formulario existente (name, email, phone, etc).</li>
+                    <li><strong>Teste!</strong> Preencha o formulario no seu site e verifique se o lead aparece na pagina <strong>Leads</strong> do QR Flow.</li>
+                  </ol>
+                </Card>
+
+                <Card className="p-4 bg-slate-50 border-slate-200">
+                  <h4 className="font-semibold text-slate-900 text-sm mb-2">Campos aceitos pela API</h4>
+                  <div className="grid grid-cols-2 gap-1 text-xs">
+                    <div className="flex justify-between p-2 bg-white rounded">
+                      <span className="font-mono text-purple-700">email</span>
+                      <Badge className="bg-red-100 text-red-700 border-0 text-xs">obrigatorio</Badge>
+                    </div>
+                    <div className="flex justify-between p-2 bg-white rounded">
+                      <span className="font-mono text-purple-700">name</span>
+                      <Badge className="bg-slate-100 text-slate-600 border-0 text-xs">opcional</Badge>
+                    </div>
+                    <div className="flex justify-between p-2 bg-white rounded">
+                      <span className="font-mono text-purple-700">phone</span>
+                      <Badge className="bg-slate-100 text-slate-600 border-0 text-xs">opcional</Badge>
+                    </div>
+                    <div className="flex justify-between p-2 bg-white rounded">
+                      <span className="font-mono text-purple-700">company</span>
+                      <Badge className="bg-slate-100 text-slate-600 border-0 text-xs">opcional</Badge>
+                    </div>
+                    <div className="flex justify-between p-2 bg-white rounded">
+                      <span className="font-mono text-purple-700">message</span>
+                      <Badge className="bg-slate-100 text-slate-600 border-0 text-xs">opcional</Badge>
+                    </div>
+                  </div>
+                </Card>
               </div>
             </div>
           </>

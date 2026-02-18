@@ -196,6 +196,20 @@ export default function PerfilClientPage() {
       <DashboardHeader />
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-6">
+        <Card className="p-4 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+              <User className="h-4 w-4 text-purple-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-purple-900 text-sm mb-1">Seu Perfil</h3>
+              <p className="text-xs text-purple-800">
+                Aqui voce pode atualizar suas informacoes pessoais, trocar sua foto de perfil e alterar sua senha. Clique em "Salvar Alteracoes" apos editar seus dados para que as mudancas sejam salvas.
+              </p>
+            </div>
+          </div>
+        </Card>
+
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1 space-y-6">
             <Card className="p-6">

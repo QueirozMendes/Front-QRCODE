@@ -16,6 +16,7 @@ import {
   Eye,
   Trash2,
   Edit,
+  HelpCircle,
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
@@ -148,6 +149,20 @@ export default function LeadsClientPage() {
             <p className="text-sm text-slate-600 mt-1">Com Telefone</p>
           </Card>
         </div>
+
+        <Card className="p-4 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+              <HelpCircle className="h-4 w-4 text-purple-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-purple-900 text-sm mb-1">Como funciona?</h3>
+              <p className="text-xs text-purple-800">
+                Leads são os contatos capturados através dos seus formulários e QR Codes. Cada pessoa que preenche um formulário de captura aparece aqui com nome, email e outras informações. Você pode exportar esses dados para usar no seu CRM ou ferramenta de email marketing.
+              </p>
+            </div>
+          </div>
+        </Card>
 
         <Card className="p-4">
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">

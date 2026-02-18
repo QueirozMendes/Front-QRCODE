@@ -19,7 +19,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts"
-import { TrendingUp, Users, Target, QrCode, Download, MapPin, Smartphone } from "lucide-react"
+import { TrendingUp, Users, Target, QrCode, Download, MapPin, Smartphone, HelpCircle } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 
@@ -125,6 +125,20 @@ export default function AnalyticsClientPage() {
                 <Download className="h-4 w-4" />
                 <span className="hidden sm:inline">Exportar</span>
               </Button>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+              <HelpCircle className="h-4 w-4 text-purple-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-purple-900 text-sm mb-1">Como funciona?</h3>
+              <p className="text-xs text-purple-800">
+                Aqui voce acompanha em detalhes o desempenho dos seus QR Codes e campanhas. Veja quantas pessoas escanearam, de quais dispositivos e localizacoes, e quais horarios tem mais acessos. Use os filtros acima para analisar periodos e campanhas especificas.
+              </p>
             </div>
           </div>
         </Card>

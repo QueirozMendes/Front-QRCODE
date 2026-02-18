@@ -55,7 +55,19 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - Service role key used only in API routes, never exposed to client
 - RLS enabled on all tables; service role bypasses for server-side operations
 
+## External Leads API
+- Endpoint: `POST /api/leads/external`
+- Authentication: API key via `x-api-key` header or `?api_key=` query param
+- Each form in the `forms` table has a unique `api_key` column
+- Accepted fields: email (required), name, phone, company, message
+- API keys are generated client-side using `crypto.getRandomValues()` (cryptographically secure)
+- GET /api/leads/external returns API documentation as JSON
+
 ## Recent Changes
+- 2026-02-18: Added external leads API for third-party form integration with API key auth
+- 2026-02-18: Added help/explanation cards to all dashboard pages (Dashboard, Campanhas, Links, Leads, Analytics, Perfil, Formulários)
+- 2026-02-18: Added Toast notification system (Toaster component + Radix Toast) to layout
+- 2026-02-18: Fixed profile save via dedicated /api/profile route (bypasses RLS)
 - 2026-02-18: Fixed security in track-scan and capture-lead APIs (server-side ownership validation, proper scan_count increment)
 - 2026-02-18: Connected Formulários page to real Supabase forms table
 - 2026-02-18: Connected all dashboard pages to real Supabase data (Dashboard, Campanhas, Links, Leads, Perfil, Analytics)

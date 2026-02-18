@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { QrCode, TrendingUp, Users, Eye, ArrowUpRight, Plus } from "lucide-react"
+import { QrCode, TrendingUp, Users, Eye, ArrowUpRight, Plus, HelpCircle } from "lucide-react"
 import Link from "next/link"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
@@ -109,6 +109,20 @@ export default function DashboardClientPage() {
             )
           })}
         </div>
+
+        <Card className="p-4 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+              <HelpCircle className="h-4 w-4 text-purple-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-purple-900 text-sm mb-1">Como funciona?</h3>
+              <p className="text-xs text-purple-800">
+                Este é seu painel principal. Aqui você vê um resumo rápido de tudo: quantos QR Codes você criou, quantas vezes foram escaneados, quantos leads capturou e suas campanhas recentes. Use o botão 'Criar QR Code' para começar.
+              </p>
+            </div>
+          </div>
+        </Card>
 
         <Card className="p-4 sm:p-6">
           <div className="flex items-center justify-between mb-6">

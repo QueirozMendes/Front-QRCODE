@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { LinkIcon, Plus, Search, Copy, Edit, Trash2, Eye, BarChart3, ExternalLink, Power, Calendar } from "lucide-react"
+import { LinkIcon, Plus, Search, Copy, Edit, Trash2, Eye, BarChart3, ExternalLink, Power, Calendar, HelpCircle } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { createBrowserClient } from "@/lib/supabase/client"
@@ -108,6 +108,20 @@ export default function LinksClientPage() {
             <p className="text-sm text-slate-600 mt-1">Média por Link</p>
           </Card>
         </div>
+
+        <Card className="p-4 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+              <HelpCircle className="h-4 w-4 text-purple-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-purple-900 text-sm mb-1">Como funciona?</h3>
+              <p className="text-xs text-purple-800">
+                Links são os destinos dos seus QR Codes. Quando alguém escaneia um QR Code, é redirecionado para o link configurado. Você pode alterar o destino a qualquer momento sem precisar reimprimir o QR Code — esse é o poder dos QR Codes dinâmicos!
+              </p>
+            </div>
+          </div>
+        </Card>
 
         <Card className="p-4">
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">

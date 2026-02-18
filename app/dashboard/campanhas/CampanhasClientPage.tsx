@@ -18,6 +18,7 @@ import {
   QrCode,
   Link2,
   Calendar,
+  HelpCircle,
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import Link from "next/link"
@@ -182,6 +183,20 @@ export default function CampanhasClientPage() {
           </div>
         </Card>
       </div>
+
+      <Card className="p-4 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+        <div className="flex items-start gap-3">
+          <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+            <HelpCircle className="h-4 w-4 text-purple-600" />
+          </div>
+          <div>
+            <h3 className="font-semibold text-purple-900 text-sm mb-1">Como funciona?</h3>
+            <p className="text-xs text-purple-800">
+              Campanhas agrupam seus QR Codes por objetivo (ex: 'Promoção de Verão', 'Evento de Lançamento'). Crie uma campanha, depois vincule QR Codes a ela para organizar e acompanhar os resultados de cada ação.
+            </p>
+          </div>
+        </div>
+      </Card>
 
       <Card className="p-4">
         <div className="flex flex-col sm:flex-row gap-4">
