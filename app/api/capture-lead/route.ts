@@ -14,42 +14,71 @@ export async function POST(request: NextRequest) {
   try {
     const supabase = getSupabaseAdmin()
     const body = await request.json()
-    const { scanId, name, email, phone, company, notes } = body
+    const { scanId, qrcodeId, campaignId, name, email, phone, company, message } = body
 
-    if (!scanId) {
-      return NextResponse.json({ error: "Scan ID is required" }, { status: 400 })
+    if (!email) {
+      return NextResponse.json({ error: "Email is required" }, { status: 400 })
     }
 
-    // Update scan record with lead data
-    const { error } = await supabase
-      .from("qr_scans")
-      .update({
-        lead_captured: true,
-        lead_name: name,
-        lead_email: email,
-        lead_phone: phone,
-        lead_company: company,
-        lead_notes: notes,
-      })
-      .eq("id", scanId)
+    let resolvedUserId: string | null = null
+    let resolvedCampaignId: string | null = campaignId || null
+    let resolvedQrcodeId: string | null = qrcodeId || null
 
-    if (error) {
-      console.error("Error capturing lead:", error)
+    if (qrcodeId) {
+      const { data: qrcode, error: qrError } = await supabase
+        .from("qrcodes")
+        .select("id, user_id, campaign_id")
+        .eq("id", qrcodeId)
+        .single()
+
+      if (qrError || !qrcode) {
+        return NextResponse.json({ error: "Invalid QR Code" }, { status: 400 })
+      }
+
+      resolvedUserId = qrcode.user_id
+      if (!resolvedCampaignId) {
+        resolvedCampaignId = qrcode.campaign_id || null
+      }
+    } else if (campaignId) {
+      const { data: campaign, error: campError } = await supabase
+        .from("campaigns")
+        .select("id, user_id")
+        .eq("id", campaignId)
+        .single()
+
+      if (campError || !campaign) {
+        return NextResponse.json({ error: "Invalid campaign" }, { status: 400 })
+      }
+
+      resolvedUserId = campaign.user_id
+    }
+
+    if (!resolvedUserId) {
+      return NextResponse.json({ error: "Cannot determine lead owner. Provide qrcodeId or campaignId." }, { status: 400 })
+    }
+
+    const { data: lead, error: leadError } = await supabase
+      .from("leads")
+      .insert({
+        qrcode_id: resolvedQrcodeId,
+        campaign_id: resolvedCampaignId,
+        user_id: resolvedUserId,
+        scan_id: scanId || null,
+        name: name || null,
+        email,
+        phone: phone || null,
+        company: company || null,
+        message: message || null,
+      })
+      .select()
+      .single()
+
+    if (leadError) {
+      console.error("Error capturing lead:", leadError)
       return NextResponse.json({ error: "Failed to capture lead" }, { status: 500 })
     }
 
-    // Also insert into form_submissions for centralized tracking
-    await supabase.from("form_submissions").insert({
-      form_type: "qr_lead_capture",
-      name,
-      email,
-      phone,
-      company,
-      message: notes,
-      metadata: { scan_id: scanId },
-    })
-
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true, leadId: lead.id })
   } catch (error) {
     console.error("Capture lead error:", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })

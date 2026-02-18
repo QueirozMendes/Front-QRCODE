@@ -108,16 +108,34 @@ export default function CadastroClientPage() {
 
         await new Promise((resolve) => setTimeout(resolve, 1000))
 
-        const { data: profile, error: profileError } = await supabase
+        const { data: existingProfile } = await supabase
           .from("profiles")
-          .select("*")
+          .select("id")
           .eq("id", data.user.id)
           .single()
 
-        console.log("[v0] Perfil criado:", profile)
+        if (!existingProfile) {
+          const { error: insertError } = await supabase
+            .from("profiles")
+            .insert({
+              id: data.user.id,
+              email: formData.email,
+              full_name: formData.name,
+              role: "user",
+              subscription: "trial",
+              trial_qrcodes_created: 0,
+              trial_qrcodes_limit: 5,
+              trial_campaigns_created: 0,
+              trial_campaigns_limit: 5,
+              trial_ends_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+            })
 
-        if (profileError) {
-          console.error("[v0] Erro ao verificar perfil:", profileError)
+          if (insertError) {
+            console.error("[v0] Erro ao criar perfil:", insertError)
+            setError("Conta criada, mas houve um erro ao configurar seu perfil. Tente fazer login novamente.")
+            setIsLoading(false)
+            return
+          }
         }
 
         setSuccess(true)

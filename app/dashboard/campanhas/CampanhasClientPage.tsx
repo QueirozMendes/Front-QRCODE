@@ -21,103 +21,108 @@ import {
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import Link from "next/link"
+import { createBrowserClient } from "@/lib/supabase/client"
+import { useAuth } from "@/contexts/AuthContext"
 
 export default function CampanhasClientPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "inactive">("all")
+  const [campaigns, setCampaigns] = useState<any[]>([])
+  const { user } = useAuth()
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 1500)
-    return () => clearTimeout(timer)
+    const loadCampaigns = async () => {
+      const supabase = createBrowserClient()
+      const {
+        data: { user: authUser },
+      } = await supabase.auth.getUser()
+
+      if (!authUser) {
+        setIsLoading(false)
+        return
+      }
+
+      const { data: campaignsData, error } = await supabase
+        .from("campaigns")
+        .select("*")
+        .eq("user_id", authUser.id)
+        .order("created_at", { ascending: false })
+
+      if (error) {
+        console.error("Error loading campaigns:", error)
+        setIsLoading(false)
+        return
+      }
+
+      if (campaignsData && campaignsData.length > 0) {
+        const enriched = await Promise.all(
+          campaignsData.map(async (c: any) => {
+            const [scanRes, qrRes, leadRes] = await Promise.all([
+              supabase.from("scans").select("id", { count: "exact" }).eq("campaign_id", c.id),
+              supabase.from("qrcodes").select("id, short_code", { count: "exact" }).eq("campaign_id", c.id),
+              supabase.from("leads").select("id", { count: "exact" }).eq("campaign_id", c.id),
+            ])
+            const scans = scanRes.count || 0
+            const leads = leadRes.count || 0
+            return {
+              ...c,
+              scans,
+              leads,
+              qrcodeCount: qrRes.count || 0,
+              conversion: scans > 0 ? ((leads / scans) * 100).toFixed(1) : "0",
+            }
+          })
+        )
+        setCampaigns(enriched)
+      }
+
+      setIsLoading(false)
+    }
+
+    loadCampaigns()
   }, [])
+
+  const handleDelete = async (campaignId: string) => {
+    if (!confirm("Tem certeza que deseja excluir esta campanha? Esta ação não pode ser desfeita.")) return
+    const supabase = createBrowserClient()
+    const { error } = await supabase.from("campaigns").delete().eq("id", campaignId)
+    if (!error) {
+      setCampaigns(campaigns.filter((c) => c.id !== campaignId))
+    }
+  }
+
+  const toggleStatus = async (campaignId: string, currentStatus: string) => {
+    const newStatus = currentStatus === "active" ? "paused" : "active"
+    const supabase = createBrowserClient()
+    const { error } = await supabase.from("campaigns").update({ status: newStatus }).eq("id", campaignId)
+    if (!error) {
+      setCampaigns(campaigns.map((c) => (c.id === campaignId ? { ...c, status: newStatus } : c)))
+    }
+  }
 
   if (isLoading) {
     return <LoadingScreen text="Carregando Campanhas..." variant="purple" />
   }
 
-  const campaigns = [
-    {
-      id: 1,
-      name: "Campanha Verão 2024",
-      url: "qrhub.com/verao2024",
-      destination: "https://meusite.com/verao",
-      active: true,
-      scans: 845,
-      leads: 42,
-      conversion: 5.0,
-      created: "15/01/2024",
-      lastEdited: "20/01/2024",
-    },
-    {
-      id: 2,
-      name: "Lançamento Produto X",
-      url: "qrhub.com/produtox",
-      destination: "https://meusite.com/produto-x",
-      active: true,
-      scans: 612,
-      leads: 38,
-      conversion: 6.2,
-      created: "10/01/2024",
-      lastEdited: "18/01/2024",
-    },
-    {
-      id: 3,
-      name: "Black Friday 2023",
-      url: "qrhub.com/bf2023",
-      destination: "https://meusite.com/black-friday",
-      active: false,
-      scans: 1205,
-      leads: 67,
-      conversion: 5.6,
-      created: "20/11/2023",
-      lastEdited: "01/12/2023",
-    },
-    {
-      id: 4,
-      name: "Natal 2023",
-      url: "qrhub.com/natal2023",
-      destination: "https://meusite.com/natal",
-      active: false,
-      scans: 489,
-      leads: 31,
-      conversion: 6.3,
-      created: "01/12/2023",
-      lastEdited: "26/12/2023",
-    },
-    {
-      id: 5,
-      name: "Webinar Marketing Digital",
-      url: "qrhub.com/webinar-md",
-      destination: "https://meusite.com/webinar",
-      active: true,
-      scans: 234,
-      leads: 18,
-      conversion: 7.7,
-      created: "05/01/2024",
-      lastEdited: "19/01/2024",
-    },
-  ]
-
   const filteredCampaigns = campaigns.filter((campaign) => {
     const matchesSearch = campaign.name.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesFilter =
       filterStatus === "all" ||
-      (filterStatus === "active" && campaign.active) ||
-      (filterStatus === "inactive" && !campaign.active)
+      (filterStatus === "active" && campaign.status === "active") ||
+      (filterStatus === "inactive" && campaign.status !== "active")
     return matchesSearch && matchesFilter
   })
 
   const stats = {
     total: campaigns.length,
-    active: campaigns.filter((c) => c.active).length,
-    totalScans: campaigns.reduce((sum, c) => sum + c.scans, 0),
-    totalLeads: campaigns.reduce((sum, c) => sum + c.leads, 0),
+    active: campaigns.filter((c) => c.status === "active").length,
+    totalScans: campaigns.reduce((sum: number, c: any) => sum + (c.scans || 0), 0),
+    totalLeads: campaigns.reduce((sum: number, c: any) => sum + (c.leads || 0), 0),
   }
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Minhas Campanhas</h1>
@@ -131,7 +136,6 @@ export default function CampanhasClientPage() {
         </Link>
       </div>
 
-      {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4">
           <div className="flex items-center space-x-3">
@@ -179,7 +183,6 @@ export default function CampanhasClientPage() {
         </Card>
       </div>
 
-      {/* Filters and Search */}
       <Card className="p-4">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1 relative">
@@ -221,42 +224,29 @@ export default function CampanhasClientPage() {
         </div>
       </Card>
 
-      {/* Campaigns List */}
       <div className="space-y-4">
         {filteredCampaigns.map((campaign) => (
           <Card key={campaign.id} className="p-6 hover:shadow-lg transition-shadow">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              {/* Left Side - Campaign Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center space-x-3 mb-2">
                   <h3 className="text-lg font-semibold text-slate-900 truncate">{campaign.name}</h3>
-                  {campaign.active ? (
+                  {campaign.status === "active" ? (
                     <Badge className="bg-green-100 text-green-700 border-green-200">Ativa</Badge>
                   ) : (
                     <Badge variant="outline" className="text-slate-600">
-                      Inativa
+                      {campaign.status === "paused" ? "Pausada" : campaign.status}
                     </Badge>
                   )}
                 </div>
-
                 <div className="space-y-1 text-sm text-slate-600">
                   <div className="flex items-center space-x-2">
-                    <Link2 className="h-4 w-4" />
-                    <span className="font-mono">{campaign.url}</span>
-                    <button className="text-purple-600 hover:text-purple-700">
-                      <Copy className="h-3 w-3" />
-                    </button>
-                  </div>
-                  <div className="flex items-center space-x-2">
                     <Calendar className="h-4 w-4" />
-                    <span>Criado em {campaign.created}</span>
-                    <span>•</span>
-                    <span>Editado em {campaign.lastEdited}</span>
+                    <span>Criado em {new Date(campaign.created_at).toLocaleDateString("pt-BR")}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Middle - Stats */}
               <div className="flex items-center space-x-6 text-sm">
                 <div className="text-center">
                   <div className="flex items-center space-x-1 text-slate-600 mb-1">
@@ -281,21 +271,15 @@ export default function CampanhasClientPage() {
                 </div>
               </div>
 
-              {/* Right Side - Actions */}
               <div className="flex items-center space-x-2">
-                <Button variant="outline" size="sm">
-                  <Eye className="h-4 w-4 mr-1" />
-                  Ver
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => toggleStatus(campaign.id, campaign.status)}
+                >
+                  {campaign.status === "active" ? "Pausar" : "Ativar"}
                 </Button>
-                <Button variant="outline" size="sm">
-                  <Edit className="h-4 w-4 mr-1" />
-                  Editar
-                </Button>
-                <Button variant="outline" size="sm">
-                  <Download className="h-4 w-4 mr-1" />
-                  QR
-                </Button>
-                <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50">
+                <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50" onClick={() => handleDelete(campaign.id)}>
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
@@ -304,7 +288,6 @@ export default function CampanhasClientPage() {
         ))}
       </div>
 
-      {/* Empty State */}
       {filteredCampaigns.length === 0 && (
         <Card className="p-12">
           <div className="text-center">

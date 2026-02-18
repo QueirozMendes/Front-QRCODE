@@ -53,8 +53,23 @@ export default function AnalyticsClientPage() {
     fetchAnalytics()
   }, [dateRange, selectedCampaign])
 
-  if (isLoading || !analyticsData) {
+  if (isLoading) {
     return <LoadingScreen text="Carregando Analytics..." variant="purple" />
+  }
+
+  if (!analyticsData) {
+    return (
+      <div>
+        <DashboardHeader />
+        <div className="p-4 sm:p-6 lg:p-8">
+          <Card className="p-12 text-center">
+            <QrCode className="h-16 w-16 text-slate-300 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">Analytics indisponível</h3>
+            <p className="text-slate-600">Crie suas campanhas e QR Codes para começar a ver dados de analytics.</p>
+          </Card>
+        </div>
+      </div>
+    )
   }
 
   const { overview, topCampaigns, deviceStats, locationStats, scansPerDay } = analyticsData

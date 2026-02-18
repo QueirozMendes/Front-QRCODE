@@ -10,11 +10,9 @@ function getSupabaseAdmin() {
   return createClient(url, key)
 }
 
-// Helper to parse user agent
 function parseUserAgent(userAgent: string) {
   const ua = userAgent.toLowerCase()
 
-  // Device type
   let deviceType = "desktop"
   if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) {
     deviceType = "tablet"
@@ -26,7 +24,6 @@ function parseUserAgent(userAgent: string) {
     deviceType = "mobile"
   }
 
-  // Browser
   let browser = "Unknown"
   if (ua.includes("firefox")) browser = "Firefox"
   else if (ua.includes("chrome")) browser = "Chrome"
@@ -34,7 +31,6 @@ function parseUserAgent(userAgent: string) {
   else if (ua.includes("edge")) browser = "Edge"
   else if (ua.includes("opera")) browser = "Opera"
 
-  // OS
   let os = "Unknown"
   if (ua.includes("windows")) os = "Windows"
   else if (ua.includes("mac")) os = "macOS"
@@ -45,10 +41,11 @@ function parseUserAgent(userAgent: string) {
   return { deviceType, browser, os }
 }
 
-// Helper to get geolocation from IP
 async function getGeolocation(ip: string) {
   try {
-    // Using ipapi.co free API (1000 requests/day)
+    if (ip === "unknown" || ip === "127.0.0.1" || ip === "::1") {
+      return { country: null, city: null, region: null, latitude: null, longitude: null }
+    }
     const response = await fetch(`https://ipapi.co/${ip}/json/`)
     if (response.ok) {
       const data = await response.json()
@@ -72,14 +69,13 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { qrcodeId, campaignId } = body
 
-    if (!qrcodeId || !campaignId) {
-      return NextResponse.json({ error: "QR Code ID and Campaign ID are required" }, { status: 400 })
+    if (!qrcodeId) {
+      return NextResponse.json({ error: "QR Code ID is required" }, { status: 400 })
     }
 
-    // Get QR code data to find user_id and organization_id
     const { data: qrcode, error: qrcodeError } = await supabase
       .from("qrcodes")
-      .select("user_id, organization_id")
+      .select("id, user_id, organization_id, campaign_id, scan_count")
       .eq("id", qrcodeId)
       .single()
 
@@ -87,18 +83,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "QR Code not found" }, { status: 404 })
     }
 
-    // Get request metadata
+    const resolvedCampaignId = qrcode.campaign_id || campaignId || null
+
+    if (resolvedCampaignId) {
+      const { data: campaign, error: campaignError } = await supabase
+        .from("campaigns")
+        .select("id, user_id")
+        .eq("id", resolvedCampaignId)
+        .single()
+
+      if (campaignError || !campaign || campaign.user_id !== qrcode.user_id) {
+        return NextResponse.json({ error: "Invalid campaign" }, { status: 400 })
+      }
+    }
+
     const userAgent = request.headers.get("user-agent") || ""
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0] || request.headers.get("x-real-ip") || "unknown"
     const referrer = request.headers.get("referer") || null
 
-    // Parse user agent
     const { deviceType, browser, os } = parseUserAgent(userAgent)
-
-    // Get geolocation
     const geo = await getGeolocation(ip)
 
-    // Parse UTM parameters from referrer
     let utmParams: Record<string, string | null> = {
       utm_source: null,
       utm_medium: null,
@@ -117,19 +122,16 @@ export async function POST(request: NextRequest) {
           utm_content: url.searchParams.get("utm_content"),
           utm_term: url.searchParams.get("utm_term"),
         }
-      } catch (e) {
-        // Invalid URL
-      }
+      } catch (e) {}
     }
 
-    // Insert scan record
     const { data: scan, error: scanError } = await supabase
-      .from("qr_scans")
+      .from("scans")
       .insert({
         qrcode_id: qrcodeId,
-        campaign_id: campaignId,
+        campaign_id: resolvedCampaignId,
         user_id: qrcode.user_id,
-        organization_id: qrcode.organization_id,
+        organization_id: qrcode.organization_id || null,
         ip_address: ip,
         user_agent: userAgent,
         device_type: deviceType,
@@ -137,11 +139,11 @@ export async function POST(request: NextRequest) {
         os,
         country: geo.country,
         city: geo.city,
-        region: geo.region,
         latitude: geo.latitude,
         longitude: geo.longitude,
         referrer,
         ...utmParams,
+        scanned_at: new Date().toISOString(),
       })
       .select()
       .single()
@@ -150,6 +152,12 @@ export async function POST(request: NextRequest) {
       console.error("Error recording scan:", scanError)
       return NextResponse.json({ error: "Failed to record scan" }, { status: 500 })
     }
+
+    const newCount = (qrcode.scan_count || 0) + 1
+    await supabase
+      .from("qrcodes")
+      .update({ scan_count: newCount })
+      .eq("id", qrcodeId)
 
     return NextResponse.json({ success: true, scanId: scan.id })
   } catch (error) {
