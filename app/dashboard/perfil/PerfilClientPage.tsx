@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { User, Mail, Phone, Camera, Save, Key, Bell, Shield, CreditCard, Crown, Zap, Rocket } from "lucide-react"
+import { User, Mail, Phone, Camera, Save, Key, Bell, Shield, CreditCard, Crown, Zap, Rocket, CheckCircle } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { useAuth } from "@/contexts/AuthContext"
@@ -29,44 +29,34 @@ export default function PerfilClientPage() {
 
   useEffect(() => {
     const loadProfile = async () => {
-      const supabase = createBrowserClient()
-      const {
-        data: { user: authUser },
-      } = await supabase.auth.getUser()
-
-      if (!authUser) {
-        setIsLoading(false)
-        return
+      try {
+        const response = await fetch("/api/profile")
+        if (response.ok) {
+          const data = await response.json()
+          if (data.profile) {
+            setNome(data.profile.full_name || "")
+            setEmail(data.profile.email || "")
+            setProfileImage(data.profile.avatar_url || null)
+          }
+          if (data.stats) {
+            setProfileStats({
+              qrcodes: data.stats.qrcodes || 0,
+              scans: data.stats.scans || 0,
+              leads: data.stats.leads || 0,
+              memberSince: new Date(data.stats.memberSince).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }),
+            })
+          }
+        } else {
+          const supabase = createBrowserClient()
+          const { data: { user: authUser } } = await supabase.auth.getUser()
+          if (authUser) {
+            setEmail(authUser.email || "")
+            setNome(authUser.user_metadata?.full_name || authUser.user_metadata?.name || "")
+          }
+        }
+      } catch (err) {
+        console.error("Error loading profile:", err)
       }
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", authUser.id)
-        .single()
-
-      if (profile) {
-        setNome(profile.full_name || "")
-        setEmail(profile.email || authUser.email || "")
-        setProfileImage(profile.avatar_url || null)
-      } else {
-        setEmail(authUser.email || "")
-        setNome(authUser.user_metadata?.full_name || authUser.user_metadata?.name || "")
-      }
-
-      const [qrRes, scanRes, leadRes] = await Promise.all([
-        supabase.from("qrcodes").select("id", { count: "exact" }).eq("user_id", authUser.id),
-        supabase.from("scans").select("id", { count: "exact" }).eq("user_id", authUser.id),
-        supabase.from("leads").select("id", { count: "exact" }).eq("user_id", authUser.id),
-      ])
-
-      setProfileStats({
-        qrcodes: qrRes.count || 0,
-        scans: scanRes.count || 0,
-        leads: leadRes.count || 0,
-        memberSince: new Date(authUser.created_at).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }),
-      })
-
       setIsLoading(false)
     }
 
@@ -99,36 +89,39 @@ export default function PerfilClientPage() {
     }
   }
 
+  const [saveSuccess, setSaveSuccess] = useState(false)
+
   const handleSave = async () => {
     setIsSaving(true)
+    setSaveSuccess(false)
     try {
-      const supabase = createBrowserClient()
-      const {
-        data: { user: authUser },
-      } = await supabase.auth.getUser()
-
-      if (!authUser) throw new Error("Não autenticado")
-
-      const { error } = await supabase
-        .from("profiles")
-        .update({
+      const response = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           full_name: nome,
           avatar_url: profileImage,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", authUser.id)
+        }),
+      })
 
-      if (error) throw error
+      const result = await response.json()
 
+      if (!response.ok) {
+        throw new Error(result.error || "Erro ao salvar")
+      }
+
+      setSaveSuccess(true)
       toast({
-        title: "Perfil atualizado",
+        title: "Perfil atualizado!",
         description: "Suas informações foram salvas com sucesso.",
       })
+
+      setTimeout(() => setSaveSuccess(false), 3000)
     } catch (error: any) {
       console.error("Error saving profile:", error)
       toast({
         title: "Erro ao salvar",
-        description: "Não foi possível atualizar o perfil. Tente novamente.",
+        description: error.message || "Não foi possível atualizar o perfil. Tente novamente.",
         variant: "destructive",
       })
     } finally {
@@ -329,11 +322,19 @@ export default function PerfilClientPage() {
               <Button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="bg-purple-600 hover:bg-purple-700 w-full sm:w-auto"
+                className={`w-full sm:w-auto ${saveSuccess ? "bg-green-600 hover:bg-green-700" : "bg-purple-600 hover:bg-purple-700"}`}
                 size="lg"
               >
                 {isSaving ? (
-                  <>Salvando...</>
+                  <>
+                    <div className="h-4 w-4 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    Salvando...
+                  </>
+                ) : saveSuccess ? (
+                  <>
+                    <CheckCircle className="h-4 w-4 mr-2" />
+                    Salvo com sucesso!
+                  </>
                 ) : (
                   <>
                     <Save className="h-4 w-4 mr-2" />

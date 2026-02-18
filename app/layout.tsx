@@ -5,6 +5,7 @@ import { Suspense } from "react"
 import "./globals.css"
 import { AuthProvider } from "@/contexts/AuthContext"
 import CookieConsent from "@/components/CookieConsent"
+import { Toaster } from "@/components/ui/toaster"
 
 const inter = Inter({
   subsets: ["latin"],
@@ -118,6 +119,7 @@ export default function RootLayout({
         <AuthProvider>
           <Suspense fallback={null}>{children}</Suspense>
           <CookieConsent />
+          <Toaster />
         </AuthProvider>
       </body>
     </html>
