@@ -108,7 +108,11 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <head>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+        <script
+          type="application/ld+json"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
       </head>
       <body className={`font-sans ${inter.variable}`}>
         <AuthProvider>

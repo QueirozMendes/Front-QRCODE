@@ -1,14 +1,23 @@
-// Biblioteca auxiliar para integração com Mercado Pago
 import { MercadoPagoConfig, Preference, Payment } from "mercadopago"
 
-// Inicializar cliente do Mercado Pago
-const client = new MercadoPagoConfig({
-  accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN!,
-  options: { timeout: 5000 },
-})
+function getMercadoPagoClient() {
+  const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN
+  if (!accessToken) {
+    throw new Error("MERCADOPAGO_ACCESS_TOKEN not configured")
+  }
+  return new MercadoPagoConfig({
+    accessToken,
+    options: { timeout: 5000 },
+  })
+}
 
-export const preferenceClient = new Preference(client)
-export const paymentClient = new Payment(client)
+function getPreferenceClient() {
+  return new Preference(getMercadoPagoClient())
+}
+
+function getPaymentClient() {
+  return new Payment(getMercadoPagoClient())
+}
 
 // Tipos para o sistema
 export type PlanType = "start" | "avancado" | "master_hub"
@@ -52,7 +61,7 @@ export async function createPaymentPreference(data: CreatePreferenceData) {
   const cycle = data.billingCycle === "monthly" ? "Mensal" : "Anual"
 
   try {
-    const preference = await preferenceClient.create({
+    const preference = await getPreferenceClient().create({
       body: {
         items: [
           {
@@ -96,7 +105,7 @@ export async function createPaymentPreference(data: CreatePreferenceData) {
 // Verificar status do pagamento
 export async function getPaymentStatus(paymentId: string) {
   try {
-    const payment = await paymentClient.get({ id: paymentId })
+    const payment = await getPaymentClient().get({ id: paymentId })
     return payment
   } catch (error) {
     console.error("[v0] Erro ao buscar pagamento:", error)

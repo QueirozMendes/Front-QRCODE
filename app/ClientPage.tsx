@@ -251,7 +251,7 @@ export default function ClientPage() {
       id: messages.length + 1,
       sender: "user",
       text: inputMessage,
-      time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+      timestamp: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
     }
 
     setMessages([...messages, newMessage])
@@ -263,7 +263,7 @@ export default function ClientPage() {
         id: messages.length + 2,
         sender: "valéris",
         text: getValérisResponse(userInput),
-        time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+        timestamp: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
       }
 
       setMessages((prev) => [...prev, valérisResponse])
