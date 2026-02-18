@@ -39,9 +39,30 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - `allowedDevOrigins` in next.config.mjs uses hostname-only format (no protocol) with `REPLIT_DEV_DOMAIN`
 - Placeholder env vars set for development: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `MERCADOPAGO_ACCESS_TOKEN`
 
+## Database Schema (Supabase)
+- `profiles` - User profiles (id, email, full_name, role, subscription, trial limits)
+- `campaigns` - Marketing campaigns
+- `qrcodes` - QR codes with scan_count, linked to campaigns
+- `scans` - QR code scan events with device/geo data
+- `leads` - Captured leads from QR code forms
+- `forms` - Custom lead capture forms
+- Master user: gabrielmqueiroz12@gmail.com (role: master, subscription: master_hub)
+- Trial users get 7-day period, 5 QR code limit, 5 campaign limit
+
+## Security Notes
+- track-scan API derives user_id/organization_id from qrcode record server-side (not from client)
+- capture-lead API derives user_id from qrcode or campaign record server-side
+- Service role key used only in API routes, never exposed to client
+- RLS enabled on all tables; service role bypasses for server-side operations
+
 ## Recent Changes
+- 2026-02-18: Fixed security in track-scan and capture-lead APIs (server-side ownership validation, proper scan_count increment)
+- 2026-02-18: Connected Formulários page to real Supabase forms table
+- 2026-02-18: Connected all dashboard pages to real Supabase data (Dashboard, Campanhas, Links, Leads, Perfil, Analytics)
+- 2026-02-18: Refactored AuthContext from localStorage mock to real Supabase auth (signInWithPassword, getSession, onAuthStateChange)
+- 2026-02-18: Fixed Cadastro signup to create profiles in database with proper error handling
+- 2026-02-18: Fixed track-scan API table name (scans not qr_scans), capture-lead API to insert into leads table
 - 2026-02-18: Fixed all build errors - refactored API routes to use lazy Supabase/MercadoPago client initialization
 - 2026-02-18: Removed ~100 unused framework dependencies (vue, svelte, remix, vite) causing duplicate React errors
-- 2026-02-18: Fixed ClientPage.tsx chat message timestamp property, layout.tsx hydration mismatch
 - 2026-02-18: Configured allowedDevOrigins for Replit proxy environment
 - Initial Replit setup: configured port 5000, allowed dev origins for Replit proxy
