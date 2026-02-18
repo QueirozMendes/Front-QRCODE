@@ -34,5 +34,14 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - `npm run build` builds for production
 - `npm run start` starts the production server
 
+## Key Design Decisions
+- API routes use lazy factory functions (`getSupabaseAdmin()`, `getMercadoPagoClient()`) to defer environment variable access until request time, preventing build-time crashes when env vars aren't set
+- `allowedDevOrigins` in next.config.mjs uses hostname-only format (no protocol) with `REPLIT_DEV_DOMAIN`
+- Placeholder env vars set for development: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `MERCADOPAGO_ACCESS_TOKEN`
+
 ## Recent Changes
+- 2026-02-18: Fixed all build errors - refactored API routes to use lazy Supabase/MercadoPago client initialization
+- 2026-02-18: Removed ~100 unused framework dependencies (vue, svelte, remix, vite) causing duplicate React errors
+- 2026-02-18: Fixed ClientPage.tsx chat message timestamp property, layout.tsx hydration mismatch
+- 2026-02-18: Configured allowedDevOrigins for Replit proxy environment
 - Initial Replit setup: configured port 5000, allowed dev origins for Replit proxy
