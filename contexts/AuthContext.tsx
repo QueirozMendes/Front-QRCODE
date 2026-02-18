@@ -3,18 +3,21 @@
 import type React from "react"
 import { createContext, useContext, useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
+import { createBrowserClient } from "@/lib/supabase/client"
+import type { User as SupabaseUser } from "@supabase/supabase-js"
 
 interface User {
   id: string
   email: string
   name: string
   role: "master" | "admin" | "user"
-  subscription: "start" | "advanced" | "master" | null
+  subscription: "trial" | "start" | "avancado" | "master_hub" | null
   permissions: string[]
 }
 
 interface AuthContextType {
   user: User | null
+  supabaseUser: SupabaseUser | null
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>
   logout: () => void
   isAuthenticated: boolean
@@ -23,66 +26,161 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-const MASTER_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "gabrielmqueiroz12@gmail.com"
-
-const MASTER_USER = {
-  email: MASTER_EMAIL,
-  password: "123Senha",
-  userData: {
-    id: "master-001",
-    email: MASTER_EMAIL,
-    name: "Gabriel Queiroz",
-    role: "master" as const,
-    subscription: "master" as const,
-    permissions: [
-      "all", // Todas as permissões
-      "create_account",
-      "delete_account",
-      "manage_users",
-      "view_analytics",
-      "manage_campaigns",
-      "system_settings",
-      "billing",
-    ],
-  },
+function getPermissions(role: string): string[] {
+  switch (role) {
+    case "master":
+      return [
+        "all",
+        "create_account",
+        "delete_account",
+        "manage_users",
+        "view_analytics",
+        "manage_campaigns",
+        "system_settings",
+        "billing",
+      ]
+    case "admin":
+      return ["view_analytics", "manage_campaigns", "manage_users", "billing"]
+    default:
+      return ["view_analytics", "manage_campaigns"]
+  }
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
+  const [supabaseUser, setSupabaseUser] = useState<SupabaseUser | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const router = useRouter()
 
-  // Carregar usuário do localStorage ao iniciar
   useEffect(() => {
-    const storedUser = localStorage.getItem("qrhub_user")
-    if (storedUser) {
+    const supabase = createBrowserClient()
+
+    const loadUser = async () => {
       try {
-        setUser(JSON.parse(storedUser))
+        const { data: { session } } = await supabase.auth.getSession()
+
+        if (session?.user) {
+          setSupabaseUser(session.user)
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("id", session.user.id)
+            .single()
+
+          if (profile) {
+            setUser({
+              id: profile.id,
+              email: profile.email,
+              name: profile.full_name || "",
+              role: profile.role || "user",
+              subscription: profile.subscription || "trial",
+              permissions: getPermissions(profile.role || "user"),
+            })
+          } else {
+            setUser({
+              id: session.user.id,
+              email: session.user.email || "",
+              name: session.user.user_metadata?.full_name || "",
+              role: "user",
+              subscription: "trial",
+              permissions: getPermissions("user"),
+            })
+          }
+        }
       } catch (error) {
-        localStorage.removeItem("qrhub_user")
+        console.error("Error loading user:", error)
+      } finally {
+        setIsLoading(false)
       }
     }
-    setIsLoading(false)
+
+    loadUser()
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event: string, session: any) => {
+        if (event === "SIGNED_IN" && session?.user) {
+          setSupabaseUser(session.user)
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("id", session.user.id)
+            .single()
+
+          if (profile) {
+            setUser({
+              id: profile.id,
+              email: profile.email,
+              name: profile.full_name || "",
+              role: profile.role || "user",
+              subscription: profile.subscription || "trial",
+              permissions: getPermissions(profile.role || "user"),
+            })
+          }
+        } else if (event === "SIGNED_OUT") {
+          setUser(null)
+          setSupabaseUser(null)
+        }
+      }
+    )
+
+    return () => {
+      subscription.unsubscribe()
+    }
   }, [])
 
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
-    // Simular delay de requisição
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    try {
+      const supabase = createBrowserClient()
 
-    // Validar credenciais do usuário master
-    if (email === MASTER_USER.email && password === MASTER_USER.password) {
-      setUser(MASTER_USER.userData)
-      localStorage.setItem("qrhub_user", JSON.stringify(MASTER_USER.userData))
-      return { success: true }
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
+
+      if (error) {
+        if (error.message.includes("Invalid login credentials")) {
+          return { success: false, error: "Email ou senha incorretos" }
+        }
+        return { success: false, error: error.message }
+      }
+
+      if (data.user) {
+        setSupabaseUser(data.user)
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", data.user.id)
+          .single()
+
+        if (profile) {
+          setUser({
+            id: profile.id,
+            email: profile.email,
+            name: profile.full_name || "",
+            role: profile.role || "user",
+            subscription: profile.subscription || "trial",
+            permissions: getPermissions(profile.role || "user"),
+          })
+        }
+
+        return { success: true }
+      }
+
+      return { success: false, error: "Erro ao fazer login" }
+    } catch (error: any) {
+      return { success: false, error: error.message || "Erro ao processar login" }
     }
-
-    // Aqui você pode adicionar mais usuários ou integrar com um backend
-    return { success: false, error: "Email ou senha incorretos" }
   }
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      const supabase = createBrowserClient()
+      await supabase.auth.signOut()
+    } catch (error) {
+      console.error("Error signing out:", error)
+    }
     setUser(null)
-    localStorage.removeItem("qrhub_user")
+    setSupabaseUser(null)
     router.push("/login")
   }
 
@@ -90,6 +188,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     <AuthContext.Provider
       value={{
         user,
+        supabaseUser,
         login,
         logout,
         isAuthenticated: !!user,

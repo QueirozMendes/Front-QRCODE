@@ -46,19 +46,21 @@ export default function CriarQRClientPage() {
       if (authUser) {
         const { data: profile } = await supabase
           .from("profiles")
-          .select("qrcodes_created, qrcode_limit, is_trial, trial_expires_at")
+          .select("trial_qrcodes_created, trial_qrcodes_limit, subscription, trial_ends_at")
           .eq("id", authUser.id)
           .single()
 
         if (profile) {
-          setQrcodesCreated(profile.qrcodes_created)
-          setQrcodeLimit(profile.qrcode_limit)
+          const created = profile.trial_qrcodes_created || 0
+          const limit = profile.trial_qrcodes_limit || 5
+          setQrcodesCreated(created)
+          setQrcodeLimit(limit)
 
-          if (profile.is_trial && new Date(profile.trial_expires_at) < new Date()) {
+          if (profile.subscription === "trial" && profile.trial_ends_at && new Date(profile.trial_ends_at) < new Date()) {
             setTrialExpired(true)
           }
 
-          if (profile.qrcodes_created >= profile.qrcode_limit) {
+          if (profile.subscription !== "master_hub" && created >= limit) {
             setLimitReached(true)
           }
         }
