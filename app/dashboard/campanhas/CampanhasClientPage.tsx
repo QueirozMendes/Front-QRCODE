@@ -11,14 +11,14 @@ import {
   Eye,
   Users,
   TrendingUp,
-  Edit,
   Trash2,
-  Download,
-  Copy,
   QrCode,
   Link2,
   Calendar,
   HelpCircle,
+  ExternalLink,
+  Copy,
+  Check,
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import Link from "next/link"
@@ -30,76 +30,98 @@ export default function CampanhasClientPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "inactive">("all")
   const [campaigns, setCampaigns] = useState<any[]>([])
-  const { user } = useAuth()
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const { user, accessToken } = useAuth()
 
   useEffect(() => {
     const loadCampaigns = async () => {
-      const supabase = createBrowserClient()
-      const {
-        data: { user: authUser },
-      } = await supabase.auth.getUser()
+      let token = accessToken
+      if (!token) {
+        const supabase = createBrowserClient()
+        const { data: { session } } = await supabase.auth.getSession()
+        token = session?.access_token || null
+      }
 
-      if (!authUser) {
+      if (!token) {
         setIsLoading(false)
         return
       }
 
-      const { data: campaignsData, error } = await supabase
-        .from("campaigns")
-        .select("*")
-        .eq("user_id", authUser.id)
-        .order("created_at", { ascending: false })
+      try {
+        const response = await fetch("/api/campaigns/list", {
+          headers: { "Authorization": `Bearer ${token}` },
+        })
 
-      if (error) {
+        if (response.ok) {
+          const data = await response.json()
+          setCampaigns(data.campaigns || [])
+        } else {
+          console.error("Error loading campaigns:", await response.text())
+        }
+      } catch (error) {
         console.error("Error loading campaigns:", error)
-        setIsLoading(false)
-        return
-      }
-
-      if (campaignsData && campaignsData.length > 0) {
-        const enriched = await Promise.all(
-          campaignsData.map(async (c: any) => {
-            const [scanRes, qrRes, leadRes] = await Promise.all([
-              supabase.from("scans").select("id", { count: "exact" }).eq("campaign_id", c.id),
-              supabase.from("qrcodes").select("id, short_code", { count: "exact" }).eq("campaign_id", c.id),
-              supabase.from("leads").select("id", { count: "exact" }).eq("campaign_id", c.id),
-            ])
-            const scans = scanRes.count || 0
-            const leads = leadRes.count || 0
-            return {
-              ...c,
-              scans,
-              leads,
-              qrcodeCount: qrRes.count || 0,
-              conversion: scans > 0 ? ((leads / scans) * 100).toFixed(1) : "0",
-            }
-          })
-        )
-        setCampaigns(enriched)
       }
 
       setIsLoading(false)
     }
 
     loadCampaigns()
-  }, [])
+  }, [accessToken])
+
+  const getToken = async () => {
+    if (accessToken) return accessToken
+    const supabase = createBrowserClient()
+    const { data: { session } } = await supabase.auth.getSession()
+    return session?.access_token || null
+  }
 
   const handleDelete = async (campaignId: string) => {
     if (!confirm("Tem certeza que deseja excluir esta campanha? Esta ação não pode ser desfeita.")) return
-    const supabase = createBrowserClient()
-    const { error } = await supabase.from("campaigns").delete().eq("id", campaignId)
-    if (!error) {
-      setCampaigns(campaigns.filter((c) => c.id !== campaignId))
+
+    const token = await getToken()
+    if (!token) return
+
+    try {
+      const response = await fetch("/api/campaigns/delete", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ campaignId }),
+      })
+      if (response.ok) {
+        setCampaigns(campaigns.filter((c) => c.id !== campaignId))
+      }
+    } catch (error) {
+      console.error("Error deleting campaign:", error)
     }
   }
 
   const toggleStatus = async (campaignId: string, currentStatus: string) => {
     const newStatus = currentStatus === "active" ? "paused" : "active"
-    const supabase = createBrowserClient()
-    const { error } = await supabase.from("campaigns").update({ status: newStatus }).eq("id", campaignId)
-    if (!error) {
-      setCampaigns(campaigns.map((c) => (c.id === campaignId ? { ...c, status: newStatus } : c)))
+    const token = await getToken()
+    if (!token) return
+
+    try {
+      const response = await fetch("/api/campaigns/toggle", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ campaignId, newStatus }),
+      })
+      if (response.ok) {
+        setCampaigns(campaigns.map((c) => (c.id === campaignId ? { ...c, status: newStatus } : c)))
+      }
+    } catch (error) {
+      console.error("Error toggling campaign:", error)
     }
+  }
+
+  const copyToClipboard = (text: string, id: string) => {
+    navigator.clipboard.writeText(text)
+    setCopiedId(id)
+    setTimeout(() => setCopiedId(null), 2000)
+  }
+
+  const getAppUrl = () => {
+    return process.env.NEXT_PUBLIC_APP_URL || window.location.origin
   }
 
   if (isLoading) {
@@ -192,7 +214,7 @@ export default function CampanhasClientPage() {
           <div>
             <h3 className="font-semibold text-purple-900 text-sm mb-1">Como funciona?</h3>
             <p className="text-xs text-purple-800">
-              Campanhas agrupam seus QR Codes por objetivo (ex: 'Promoção de Verão', 'Evento de Lançamento'). Crie uma campanha, depois vincule QR Codes a ela para organizar e acompanhar os resultados de cada ação.
+              Campanhas agrupam seus QR Codes por objetivo (ex: &apos;Promoção de Verão&apos;, &apos;Evento de Lançamento&apos;). Crie uma campanha, depois vincule QR Codes a ela para organizar e acompanhar os resultados de cada ação.
             </p>
           </div>
         </div>
@@ -242,62 +264,116 @@ export default function CampanhasClientPage() {
       <div className="space-y-4">
         {filteredCampaigns.map((campaign) => (
           <Card key={campaign.id} className="p-6 hover:shadow-lg transition-shadow">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center space-x-3 mb-2">
-                  <h3 className="text-lg font-semibold text-slate-900 truncate">{campaign.name}</h3>
-                  {campaign.status === "active" ? (
-                    <Badge className="bg-green-100 text-green-700 border-green-200">Ativa</Badge>
-                  ) : (
-                    <Badge variant="outline" className="text-slate-600">
-                      {campaign.status === "paused" ? "Pausada" : campaign.status}
-                    </Badge>
-                  )}
-                </div>
-                <div className="space-y-1 text-sm text-slate-600">
-                  <div className="flex items-center space-x-2">
-                    <Calendar className="h-4 w-4" />
-                    <span>Criado em {new Date(campaign.created_at).toLocaleDateString("pt-BR")}</span>
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center space-x-3 mb-2">
+                    <h3 className="text-lg font-semibold text-slate-900 truncate">{campaign.name}</h3>
+                    {campaign.status === "active" ? (
+                      <Badge className="bg-green-100 text-green-700 border-green-200">Ativa</Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-slate-600">
+                        {campaign.status === "paused" ? "Pausada" : campaign.status}
+                      </Badge>
+                    )}
                   </div>
+                  <div className="flex flex-wrap gap-3 text-sm text-slate-600">
+                    <div className="flex items-center space-x-1">
+                      <Calendar className="h-4 w-4" />
+                      <span>{new Date(campaign.created_at).toLocaleDateString("pt-BR")}</span>
+                    </div>
+                    <div className="flex items-center space-x-1">
+                      <QrCode className="h-4 w-4" />
+                      <span>{campaign.qrcodeCount || 0} QR Code{(campaign.qrcodeCount || 0) !== 1 ? "s" : ""}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-6 text-sm">
+                  <div className="text-center">
+                    <div className="flex items-center space-x-1 text-slate-600 mb-1">
+                      <Eye className="h-4 w-4" />
+                      <span>Scans</span>
+                    </div>
+                    <p className="text-lg font-bold text-slate-900">{campaign.scans}</p>
+                  </div>
+                  <div className="text-center">
+                    <div className="flex items-center space-x-1 text-slate-600 mb-1">
+                      <Users className="h-4 w-4" />
+                      <span>Leads</span>
+                    </div>
+                    <p className="text-lg font-bold text-slate-900">{campaign.leads}</p>
+                  </div>
+                  <div className="text-center">
+                    <div className="flex items-center space-x-1 text-slate-600 mb-1">
+                      <TrendingUp className="h-4 w-4" />
+                      <span>Conversão</span>
+                    </div>
+                    <p className="text-lg font-bold text-green-600">{campaign.conversion}%</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => toggleStatus(campaign.id, campaign.status)}
+                  >
+                    {campaign.status === "active" ? "Pausar" : "Ativar"}
+                  </Button>
+                  <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50" onClick={() => handleDelete(campaign.id)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </div>
               </div>
 
-              <div className="flex items-center space-x-6 text-sm">
-                <div className="text-center">
-                  <div className="flex items-center space-x-1 text-slate-600 mb-1">
-                    <Eye className="h-4 w-4" />
-                    <span>Scans</span>
+              {campaign.qrcodes && campaign.qrcodes.length > 0 && (
+                <div className="border-t pt-4">
+                  <h4 className="text-sm font-medium text-slate-700 mb-3 flex items-center gap-2">
+                    <Link2 className="h-4 w-4" />
+                    Links e QR Codes desta campanha
+                  </h4>
+                  <div className="space-y-2">
+                    {campaign.qrcodes.map((qr: any) => (
+                      <div key={qr.id} className="flex items-center justify-between bg-slate-50 rounded-lg p-3">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <QrCode className="h-5 w-5 text-purple-600 flex-shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-slate-900 truncate">
+                              {getAppUrl()}/r/{qr.short_code}
+                            </p>
+                            <p className="text-xs text-slate-500 truncate">
+                              Destino: {qr.destination_url}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3 flex-shrink-0">
+                          <div className="text-center px-3">
+                            <p className="text-sm font-bold text-slate-900">{qr.scan_count || 0}</p>
+                            <p className="text-xs text-slate-500">scans</p>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => copyToClipboard(`${getAppUrl()}/r/${qr.short_code}`, qr.id)}
+                            className="text-slate-600"
+                          >
+                            {copiedId === qr.id ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
+                          </Button>
+                          <a
+                            href={qr.destination_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-slate-600 hover:text-purple-600"
+                          >
+                            <ExternalLink className="h-4 w-4" />
+                          </a>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <p className="text-lg font-bold text-slate-900">{campaign.scans}</p>
                 </div>
-                <div className="text-center">
-                  <div className="flex items-center space-x-1 text-slate-600 mb-1">
-                    <Users className="h-4 w-4" />
-                    <span>Leads</span>
-                  </div>
-                  <p className="text-lg font-bold text-slate-900">{campaign.leads}</p>
-                </div>
-                <div className="text-center">
-                  <div className="flex items-center space-x-1 text-slate-600 mb-1">
-                    <TrendingUp className="h-4 w-4" />
-                    <span>Conversão</span>
-                  </div>
-                  <p className="text-lg font-bold text-green-600">{campaign.conversion}%</p>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => toggleStatus(campaign.id, campaign.status)}
-                >
-                  {campaign.status === "active" ? "Pausar" : "Ativar"}
-                </Button>
-                <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50" onClick={() => handleDelete(campaign.id)}>
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
+              )}
             </div>
           </Card>
         ))}
