@@ -23,17 +23,21 @@ export default function DashboardClientPage() {
 
   useEffect(() => {
     const loadDashboard = async () => {
-      const supabase = createBrowserClient()
-      const { data: { session } } = await supabase.auth.getSession()
+      let token = null
+      if (user) {
+        const supabase = createBrowserClient()
+        const { data: { session } } = await supabase.auth.getSession()
+        token = session?.access_token || null
+      }
 
-      if (!session?.access_token) {
+      if (!token) {
         setIsLoading(false)
         return
       }
 
       try {
         const response = await fetch("/api/dashboard/stats", {
-          headers: { Authorization: `Bearer ${session.access_token}` },
+          headers: { Authorization: `Bearer ${token}` },
         })
 
         if (!response.ok) {
@@ -53,7 +57,7 @@ export default function DashboardClientPage() {
     }
 
     loadDashboard()
-  }, [])
+  }, [user])
 
   if (isLoading) {
     return <LoadingScreen text="Carregando Dashboard..." variant="purple" />
