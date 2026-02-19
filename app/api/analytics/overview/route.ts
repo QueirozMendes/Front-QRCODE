@@ -1,23 +1,33 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { createClient } from "@supabase/supabase-js"
+
+function getSupabaseAdmin() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY!
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+}
 
 export async function GET(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser()
+    const authHeader = request.headers.get("authorization")
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return NextResponse.json({ error: "Não autorizado" }, { status: 401 })
+    }
 
+    const token = authHeader.replace("Bearer ", "")
+    const admin = getSupabaseAdmin()
+
+    const { data: { user }, error: authError } = await admin.auth.getUser(token)
     if (authError || !user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return NextResponse.json({ error: "Token inválido" }, { status: 401 })
     }
 
     const searchParams = request.nextUrl.searchParams
     const dateRange = searchParams.get("range") || "7d"
     const campaignId = searchParams.get("campaign")
 
-    // Calculate date range
     const now = new Date()
     const startDate = new Date()
 
@@ -36,9 +46,9 @@ export async function GET(request: NextRequest) {
         break
     }
 
-    let scansQuery = supabase
+    let scansQuery = admin
       .from("scans")
-      .select("*", { count: "exact" })
+      .select("*")
       .eq("user_id", user.id)
       .gte("scanned_at", startDate.toISOString())
 
@@ -46,47 +56,64 @@ export async function GET(request: NextRequest) {
       scansQuery = scansQuery.eq("campaign_id", campaignId)
     }
 
-    const { data: scans, count: totalScans, error: scansError } = await scansQuery
+    const [scansRes, leadsRes, qrcodesRes, campaignsRes] = await Promise.all([
+      scansQuery,
+      admin
+        .from("leads")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .gte("created_at", startDate.toISOString()),
+      admin
+        .from("qrcodes")
+        .select("id, scan_count, campaign_id")
+        .eq("user_id", user.id),
+      admin
+        .from("campaigns")
+        .select("id, name")
+        .eq("user_id", user.id)
+        .eq("status", "active")
+        .order("created_at", { ascending: false })
+        .limit(5),
+    ])
 
-    if (scansError) throw scansError
+    const scans = scansRes.data || []
+    const totalScans = scans.length
+    const totalLeads = leadsRes.count || 0
+    const qrcodes = qrcodesRes.data || []
 
-    const { count: totalLeads, error: leadsError } = await supabase
-      .from("leads")
-      .select("*", { count: "exact" })
-      .eq("user_id", user.id)
-      .gte("created_at", startDate.toISOString())
+    const conversionRate = totalScans > 0
+      ? (((totalLeads) / totalScans) * 100).toFixed(1)
+      : "0"
 
-    if (leadsError) throw leadsError
+    const campaignScanCounts: Record<string, number> = {}
+    for (const scan of scans) {
+      if (scan.campaign_id) {
+        campaignScanCounts[scan.campaign_id] = (campaignScanCounts[scan.campaign_id] || 0) + 1
+      }
+    }
 
-    const conversionRate = totalScans && totalScans > 0 ? (((totalLeads || 0) / totalScans) * 100).toFixed(1) : 0
+    const topCampaigns = (campaignsRes.data || []).map((c: any) => {
+      const campaignQRs = qrcodes.filter((qr: any) => qr.campaign_id === c.id)
+      return {
+        ...c,
+        scans: campaignScanCounts[c.id] || 0,
+        qrcodeCount: campaignQRs.length,
+      }
+    }).sort((a: any, b: any) => b.scans - a.scans)
 
-    const { data: topCampaigns, error: campaignsError } = await supabase
-      .from("campaigns")
-      .select(`
-        id,
-        name,
-        scans:scans(count),
-        qrcodes:qrcodes(count)
-      `)
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(5)
-
-    if (campaignsError) throw campaignsError
-
-    const deviceStats = scans?.reduce((acc: any, scan: any) => {
+    const deviceStats = scans.reduce((acc: any, scan: any) => {
       const device = scan.device_type || "unknown"
       acc[device] = (acc[device] || 0) + 1
       return acc
     }, {})
 
-    const locationStats = scans?.reduce((acc: any, scan: any) => {
-      const country = scan.country || "Unknown"
+    const locationStats = scans.reduce((acc: any, scan: any) => {
+      const country = scan.country || "Desconhecido"
       acc[country] = (acc[country] || 0) + 1
       return acc
     }, {})
 
-    const scansPerDay = scans?.reduce((acc: any, scan: any) => {
+    const scansPerDay = scans.reduce((acc: any, scan: any) => {
       const date = new Date(scan.scanned_at).toISOString().split("T")[0]
       acc[date] = (acc[date] || 0) + 1
       return acc
@@ -94,19 +121,19 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       overview: {
-        totalScans: totalScans || 0,
-        totalLeads: totalLeads || 0,
-        conversionRate: Number.parseFloat(conversionRate as string),
-        totalCampaigns: topCampaigns?.length || 0,
+        totalScans,
+        totalLeads,
+        conversionRate: Number.parseFloat(conversionRate),
+        totalCampaigns: (campaignsRes.data || []).length,
       },
-      topCampaigns: topCampaigns || [],
-      deviceStats: deviceStats || {},
-      locationStats: locationStats || {},
-      scansPerDay: scansPerDay || {},
+      topCampaigns,
+      deviceStats,
+      locationStats,
+      scansPerDay,
       dateRange,
     })
   } catch (error) {
-    console.error("[v0] Error fetching analytics:", error)
-    return NextResponse.json({ error: "Failed to fetch analytics" }, { status: 500 })
+    console.error("Error fetching analytics:", error)
+    return NextResponse.json({ error: "Erro interno" }, { status: 500 })
   }
 }

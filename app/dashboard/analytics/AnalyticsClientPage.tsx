@@ -22,23 +22,42 @@ import {
 import { TrendingUp, Users, Target, QrCode, Download, MapPin, Smartphone, HelpCircle } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
+import { useAuth } from "@/contexts/AuthContext"
+import { createBrowserClient } from "@/lib/supabase/client"
 
 export default function AnalyticsClientPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [dateRange, setDateRange] = useState("7d")
   const [selectedCampaign, setSelectedCampaign] = useState("all")
   const [analyticsData, setAnalyticsData] = useState<any>(null)
+  const { accessToken, isLoading: authLoading } = useAuth()
 
   useEffect(() => {
+    if (authLoading) return
+
     const fetchAnalytics = async () => {
       setIsLoading(true)
       try {
+        let token = accessToken
+        if (!token) {
+          const supabase = createBrowserClient()
+          const { data: { session } } = await supabase.auth.getSession()
+          token = session?.access_token || null
+        }
+
+        if (!token) {
+          setIsLoading(false)
+          return
+        }
+
         const params = new URLSearchParams({
           range: dateRange,
           campaign: selectedCampaign,
         })
 
-        const response = await fetch(`/api/analytics/overview?${params}`)
+        const response = await fetch(`/api/analytics/overview?${params}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
         if (!response.ok) throw new Error("Failed to fetch analytics")
 
         const data = await response.json()
@@ -51,7 +70,7 @@ export default function AnalyticsClientPage() {
     }
 
     fetchAnalytics()
-  }, [dateRange, selectedCampaign])
+  }, [dateRange, selectedCampaign, authLoading, accessToken])
 
   if (isLoading) {
     return <LoadingScreen text="Carregando Analytics..." variant="purple" />
@@ -280,7 +299,7 @@ export default function AnalyticsClientPage() {
                       <div>
                         <h3 className="font-semibold text-slate-900">{campaign.name}</h3>
                         <p className="text-sm text-slate-600">
-                          {campaign.scans?.[0]?.count || 0} scans • {campaign.qrcodes?.[0]?.count || 0} QR Codes
+                          {campaign.scans || 0} scans • {campaign.qrcodeCount || 0} QR Codes
                         </p>
                       </div>
                     </div>
