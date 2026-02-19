@@ -465,7 +465,7 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="h-7 text-xs border-purple-200 text-purple-600 hover:bg-purple-50"
+                                className="h-7 text-xs border-purple-200 text-purple-600 hover:bg-purple-100"
                                 onClick={() => setQrPreview({ shortCode: qr.short_code, name: qr.name || "QR Code", color: qr.qr_color, bgColor: qr.qr_bg_color })}
                               >
                                 <QrCode className="h-3 w-3 mr-1" /> Ver QR Code
