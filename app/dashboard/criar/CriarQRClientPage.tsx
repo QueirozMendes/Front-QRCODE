@@ -15,7 +15,7 @@ import { useAuth } from "@/contexts/AuthContext"
 
 export default function CriarQRClientPage() {
   const router = useRouter()
-  const { user } = useAuth()
+  const { user, accessToken } = useAuth()
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
   const [limitReached, setLimitReached] = useState(false)
@@ -183,10 +183,14 @@ export default function CriarQRClientPage() {
         finalShortCode = Math.random().toString(36).substring(2, 10)
       }
 
-      const supabase = createBrowserClient()
-      const { data: { session } } = await supabase.auth.getSession()
+      let token = accessToken
+      if (!token) {
+        const supabase = createBrowserClient()
+        const { data: { session } } = await supabase.auth.getSession()
+        token = session?.access_token || null
+      }
 
-      if (!session?.access_token) {
+      if (!token) {
         alert("Sessão expirada. Faça login novamente.")
         setIsSaving(false)
         return
@@ -196,7 +200,7 @@ export default function CriarQRClientPage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${session.access_token}`,
+          "Authorization": `Bearer ${token}`,
         },
         body: JSON.stringify({
           campaignName,

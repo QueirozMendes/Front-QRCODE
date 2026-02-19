@@ -18,6 +18,7 @@ interface User {
 interface AuthContextType {
   user: User | null
   supabaseUser: SupabaseUser | null
+  accessToken: string | null
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>
   logout: () => void
   isAuthenticated: boolean
@@ -49,6 +50,7 @@ function getPermissions(role: string): string[] {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [supabaseUser, setSupabaseUser] = useState<SupabaseUser | null>(null)
+  const [accessToken, setAccessToken] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const router = useRouter()
 
@@ -61,6 +63,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         if (session?.user) {
           setSupabaseUser(session.user)
+          setAccessToken(session.access_token)
           const { data: profile } = await supabase
             .from("profiles")
             .select("*")
@@ -100,6 +103,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       async (event: string, session: any) => {
         if (event === "SIGNED_IN" && session?.user) {
           setSupabaseUser(session.user)
+          setAccessToken(session.access_token)
           const { data: profile } = await supabase
             .from("profiles")
             .select("*")
@@ -119,6 +123,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } else if (event === "SIGNED_OUT") {
           setUser(null)
           setSupabaseUser(null)
+          setAccessToken(null)
+        } else if (event === "TOKEN_REFRESHED" && session?.access_token) {
+          setAccessToken(session.access_token)
         }
       }
     )
@@ -181,6 +188,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     setUser(null)
     setSupabaseUser(null)
+    setAccessToken(null)
     router.push("/login")
   }
 
@@ -189,6 +197,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         supabaseUser,
+        accessToken,
         login,
         logout,
         isAuthenticated: !!user,
