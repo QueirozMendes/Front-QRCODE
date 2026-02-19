@@ -41,21 +41,27 @@ export default function FormulariosClientPage() {
     const loadForms = async () => {
       const supabase = createBrowserClient()
       const {
-        data: { user },
-      } = await supabase.auth.getUser()
+        data: { session },
+      } = await supabase.auth.getSession()
 
-      if (!user) {
+      if (!session?.access_token) {
         setIsLoading(false)
         return
       }
 
+      const token = session.access_token
+
       const [formsRes, qrRes] = await Promise.all([
-        supabase.from("forms").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
-        supabase.from("qrcodes").select("id, name, short_code").eq("user_id", user.id),
+        fetch("/api/forms/list", {
+          headers: { Authorization: `Bearer ${token}` },
+        }).then((r) => r.json()),
+        fetch("/api/qrcodes/list", {
+          headers: { Authorization: `Bearer ${token}` },
+        }).then((r) => r.json()),
       ])
 
-      if (formsRes.data) setForms(formsRes.data)
-      if (qrRes.data) setQrcodes(qrRes.data)
+      if (formsRes.forms) setForms(formsRes.forms)
+      if (qrRes.qrcodes) setQrcodes(qrRes.qrcodes)
 
       setIsLoading(false)
     }
@@ -63,15 +69,17 @@ export default function FormulariosClientPage() {
     loadForms()
   }, [])
 
+  const getToken = async () => {
+    const supabase = createBrowserClient()
+    const { data: { session } } = await supabase.auth.getSession()
+    return session?.access_token || null
+  }
+
   const handleCreateForm = async () => {
     if (!formName.trim()) return
 
-    const supabase = createBrowserClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-
-    if (!user) return
+    const token = await getToken()
+    if (!token) return
 
     const apiKey = generateApiKey()
 
@@ -80,24 +88,31 @@ export default function FormulariosClientPage() {
       ...customFields.filter((cf) => cf.label.trim()).map((cf) => `custom:${cf.label.trim()}`),
     ]
 
-    const { data, error } = await supabase
-      .from("forms")
-      .insert({
-        user_id: user.id,
-        name: formName,
-        fields: allFields,
-        qrcode_id: selectedQrcode || null,
-        is_active: true,
-        api_key: apiKey,
+    try {
+      const res = await fetch("/api/forms/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: formName,
+          fields: allFields,
+          qrcode_id: selectedQrcode || null,
+          api_key: apiKey,
+        }),
       })
-      .select()
-      .single()
 
-    if (!error && data) {
-      setForms([data, ...forms])
-      swalSuccess("Formulário criado!", "Seu formulário e chave de API foram gerados com sucesso.")
-    } else {
-      swalError("Erro ao criar formulário", error?.message)
+      const data = await res.json()
+
+      if (res.ok && data.form) {
+        setForms([data.form, ...forms])
+        swalSuccess("Formulário criado!", "Seu formulário e chave de API foram gerados com sucesso.")
+      } else {
+        swalError("Erro ao criar formulário", data.error)
+      }
+    } catch (err) {
+      swalError("Erro ao criar formulário", "Tente novamente.")
     }
 
     setShowCreateModal(false)
@@ -110,26 +125,57 @@ export default function FormulariosClientPage() {
   const handleDeleteForm = async (formId: string) => {
     const result = await swalConfirm("Excluir formulário?", "A chave de API será invalidada. Esta ação não pode ser desfeita.")
     if (!result.isConfirmed) return
-    const supabase = createBrowserClient()
-    const { error } = await supabase.from("forms").delete().eq("id", formId)
-    if (!error) {
-      setForms(forms.filter((f) => f.id !== formId))
-      swalSuccess("Formulário excluído!")
+
+    const token = await getToken()
+    if (!token) return
+
+    try {
+      const res = await fetch("/api/forms/delete", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ formId }),
+      })
+
+      if (res.ok) {
+        setForms(forms.filter((f) => f.id !== formId))
+        swalSuccess("Formulário excluído!")
+      }
+    } catch (err) {
+      swalError("Erro", "Não foi possível excluir.")
     }
   }
 
   const handleRegenerateKey = async (formId: string) => {
     const result = await swalConfirm("Gerar nova chave?", "A chave anterior deixará de funcionar.")
     if (!result.isConfirmed) return
-    const supabase = createBrowserClient()
+
+    const token = await getToken()
+    if (!token) return
+
     const newKey = generateApiKey()
-    const { error } = await supabase.from("forms").update({ api_key: newKey }).eq("id", formId)
-    if (!error) {
-      setForms(forms.map((f) => (f.id === formId ? { ...f, api_key: newKey } : f)))
-      if (selectedForm?.id === formId) {
-        setSelectedForm({ ...selectedForm, api_key: newKey })
+
+    try {
+      const res = await fetch("/api/forms/update-key", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ formId, apiKey: newKey }),
+      })
+
+      if (res.ok) {
+        setForms(forms.map((f) => (f.id === formId ? { ...f, api_key: newKey } : f)))
+        if (selectedForm?.id === formId) {
+          setSelectedForm({ ...selectedForm, api_key: newKey })
+        }
+        swalSuccess("Nova chave gerada!", "Atualize a chave no seu site ou sistema.")
       }
-      swalSuccess("Nova chave gerada!", "Atualize a chave no seu site ou sistema.")
+    } catch (err) {
+      swalError("Erro", "Não foi possível gerar nova chave.")
     }
   }
 

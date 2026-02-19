@@ -1,0 +1,42 @@
+import { type NextRequest, NextResponse } from "next/server"
+import { createClient } from "@supabase/supabase-js"
+
+function getSupabaseAdmin() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY!
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const authHeader = request.headers.get("authorization")
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return NextResponse.json({ error: "Não autorizado" }, { status: 401 })
+    }
+
+    const token = authHeader.replace("Bearer ", "")
+    const admin = getSupabaseAdmin()
+
+    const { data: { user }, error: authError } = await admin.auth.getUser(token)
+    if (authError || !user) {
+      return NextResponse.json({ error: "Token inválido" }, { status: 401 })
+    }
+
+    const { data: qrcodes, error } = await admin
+      .from("qrcodes")
+      .select("id, name, short_code")
+      .eq("user_id", user.id)
+      .order("name", { ascending: true })
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+
+    return NextResponse.json({ qrcodes: qrcodes || [] })
+  } catch (error) {
+    console.error("Error fetching qrcodes:", error)
+    return NextResponse.json({ error: "Erro interno" }, { status: 500 })
+  }
+}
