@@ -7,12 +7,14 @@ import { QrCode, TrendingUp, Users, Eye, ArrowUpRight, Plus, HelpCircle } from "
 import Link from "next/link"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
+import CampaignDetailModal from "@/components/CampaignDetailModal"
 import { createBrowserClient } from "@/lib/supabase/client"
 import { useAuth } from "@/contexts/AuthContext"
 
 export default function DashboardClientPage() {
   const [isLoading, setIsLoading] = useState(true)
   const { user, accessToken, isLoading: authLoading } = useAuth()
+  const [selectedCampaign, setSelectedCampaign] = useState<{ id: string; name: string } | null>(null)
   const [stats, setStats] = useState({
     qrcodes: 0,
     scans: 0,
@@ -124,7 +126,8 @@ export default function DashboardClientPage() {
               {recentCampaigns.map((campaign) => (
                 <div
                   key={campaign.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-lg border border-slate-200 hover:border-purple-200 hover:bg-purple-50/50 transition-all gap-3"
+                  onClick={() => setSelectedCampaign({ id: campaign.id, name: campaign.name })}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-lg border border-slate-200 hover:border-purple-200 hover:bg-purple-50/50 transition-all gap-3 cursor-pointer"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center space-x-2 mb-1">
@@ -167,6 +170,15 @@ export default function DashboardClientPage() {
           )}
         </Card>
       </div>
+
+      {selectedCampaign && (
+        <CampaignDetailModal
+          campaignId={selectedCampaign.id}
+          campaignName={selectedCampaign.name}
+          accessToken={accessToken}
+          onClose={() => setSelectedCampaign(null)}
+        />
+      )}
     </div>
   )
 }
