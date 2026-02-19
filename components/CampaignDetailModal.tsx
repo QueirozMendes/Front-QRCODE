@@ -37,6 +37,8 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
   const [generatingPdf, setGeneratingPdf] = useState(false)
   const [gaId, setGaId] = useState("")
   const [showGaInput, setShowGaInput] = useState(false)
+  const [qrPreview, setQrPreview] = useState<{ shortCode: string; name: string; color?: string; bgColor?: string } | null>(null)
+  const qrCanvasRef = useRef<HTMLDivElement>(null)
   const modalRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -460,6 +462,14 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
                               <span className="text-xs text-slate-400">
                                 Criado em {new Date(qr.created_at).toLocaleDateString("pt-BR")}
                               </span>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-7 text-xs border-purple-200 text-purple-600 hover:bg-purple-50"
+                                onClick={() => setQrPreview({ shortCode: qr.short_code, name: qr.name || "QR Code", color: qr.qr_color, bgColor: qr.qr_bg_color })}
+                              >
+                                <QrCode className="h-3 w-3 mr-1" /> Ver QR Code
+                              </Button>
                             </div>
                           </div>
                         </div>
@@ -572,6 +582,79 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
             </div>
           )}
         </div>
+      </div>
+
+      {qrPreview && (
+        <QrPreviewPopup
+          shortCode={qrPreview.shortCode}
+          name={qrPreview.name}
+          color={qrPreview.color}
+          bgColor={qrPreview.bgColor}
+          onClose={() => setQrPreview(null)}
+        />
+      )}
+    </div>
+  )
+}
+
+function QrPreviewPopup({ shortCode, name, color, bgColor, onClose }: { shortCode: string; name: string; color?: string; bgColor?: string; onClose: () => void }) {
+  const canvasRef = useRef<HTMLDivElement>(null)
+  const qrInstance = useRef<any>(null)
+
+  useEffect(() => {
+    let mounted = true
+    const loadQR = async () => {
+      const QRCodeStyling = (await import("qr-code-styling")).default
+      if (!mounted || !canvasRef.current) return
+
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin
+      const redirectUrl = `${appUrl}/s/${shortCode}`
+
+      qrInstance.current = new QRCodeStyling({
+        width: 280,
+        height: 280,
+        data: redirectUrl,
+        dotsOptions: { type: "rounded", color: color || "#7c3aed" },
+        backgroundOptions: { color: bgColor || "#ffffff" },
+        cornersSquareOptions: { type: "extra-rounded", color: color || "#7c3aed" },
+        cornersDotOptions: { type: "dot", color: color || "#7c3aed" },
+        imageOptions: { crossOrigin: "anonymous", margin: 5 },
+      })
+
+      canvasRef.current.innerHTML = ""
+      qrInstance.current.append(canvasRef.current)
+    }
+    loadQR()
+    return () => { mounted = false }
+  }, [shortCode, color, bgColor])
+
+  const downloadPng = () => {
+    if (qrInstance.current) {
+      qrInstance.current.download({ name: `qrcode-${name}`, extension: "png" })
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50" onClick={onClose}>
+      <div className="bg-white rounded-xl shadow-2xl p-6 max-w-sm w-full mx-4" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-semibold text-slate-900">{name}</h3>
+          <button onClick={onClose} className="p-1 hover:bg-slate-100 rounded">
+            <X className="h-4 w-4 text-slate-500" />
+          </button>
+        </div>
+
+        <div className="flex justify-center mb-4">
+          <div ref={canvasRef} className="rounded-lg overflow-hidden" />
+        </div>
+
+        <p className="text-xs text-center text-slate-500 mb-4">
+          {process.env.NEXT_PUBLIC_APP_URL || window.location.origin}/s/{shortCode}
+        </p>
+
+        <Button onClick={downloadPng} className="w-full bg-purple-600 hover:bg-purple-700">
+          <Download className="h-4 w-4 mr-2" /> Baixar PNG
+        </Button>
       </div>
     </div>
   )
