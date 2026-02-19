@@ -27,6 +27,7 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams
     const dateRange = searchParams.get("range") || "7d"
     const campaignId = searchParams.get("campaign")
+    const filterByCampaign = campaignId && campaignId !== "all"
 
     const now = new Date()
     const startDate = new Date()
@@ -44,6 +45,9 @@ export async function GET(request: NextRequest) {
       case "1y":
         startDate.setFullYear(now.getFullYear() - 1)
         break
+      case "all":
+        startDate.setFullYear(2020)
+        break
     }
 
     let scansQuery = admin
@@ -51,35 +55,54 @@ export async function GET(request: NextRequest) {
       .select("*")
       .eq("user_id", user.id)
       .gte("scanned_at", startDate.toISOString())
+      .order("scanned_at", { ascending: true })
 
-    if (campaignId && campaignId !== "all") {
+    if (filterByCampaign) {
       scansQuery = scansQuery.eq("campaign_id", campaignId)
     }
 
-    const [scansRes, leadsRes, qrcodesRes, campaignsRes] = await Promise.all([
+    let leadsQuery = admin
+      .from("leads")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gte("created_at", startDate.toISOString())
+
+    if (filterByCampaign) {
+      leadsQuery = leadsQuery.eq("campaign_id", campaignId)
+    }
+
+    let qrcodesQuery = admin
+      .from("qrcodes")
+      .select("id, scan_count, campaign_id, name, short_code")
+      .eq("user_id", user.id)
+
+    if (filterByCampaign) {
+      qrcodesQuery = qrcodesQuery.eq("campaign_id", campaignId)
+    }
+
+    const [scansRes, leadsRes, qrcodesRes, allCampaignsRes] = await Promise.all([
       scansQuery,
-      admin
-        .from("leads")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", user.id)
-        .gte("created_at", startDate.toISOString()),
-      admin
-        .from("qrcodes")
-        .select("id, scan_count, campaign_id")
-        .eq("user_id", user.id),
+      leadsQuery,
+      qrcodesQuery,
       admin
         .from("campaigns")
-        .select("id, name")
+        .select("id, name, status")
         .eq("user_id", user.id)
-        .eq("status", "active")
-        .order("created_at", { ascending: false })
-        .limit(5),
+        .order("created_at", { ascending: false }),
     ])
 
     const scans = scansRes.data || []
-    const totalScans = scans.length
     const totalLeads = leadsRes.count || 0
     const qrcodes = qrcodesRes.data || []
+    const allCampaigns = allCampaignsRes.data || []
+
+    const totalScansFromQR = qrcodes.reduce(
+      (sum: number, qr: any) => sum + (qr.scan_count || 0),
+      0
+    )
+
+    const totalScansFromTable = scans.length
+    const totalScans = Math.max(totalScansFromTable, totalScansFromQR)
 
     const conversionRate = totalScans > 0
       ? (((totalLeads) / totalScans) * 100).toFixed(1)
@@ -92,43 +115,77 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const topCampaigns = (campaignsRes.data || []).map((c: any) => {
+    const campaignsForRanking = filterByCampaign
+      ? allCampaigns.filter((c: any) => c.id === campaignId)
+      : allCampaigns
+
+    const topCampaigns = campaignsForRanking.map((c: any) => {
       const campaignQRs = qrcodes.filter((qr: any) => qr.campaign_id === c.id)
+      const scanCountFromQR = campaignQRs.reduce(
+        (sum: number, qr: any) => sum + (qr.scan_count || 0),
+        0
+      )
       return {
         ...c,
-        scans: campaignScanCounts[c.id] || 0,
+        scans: Math.max(campaignScanCounts[c.id] || 0, scanCountFromQR),
         qrcodeCount: campaignQRs.length,
       }
     }).sort((a: any, b: any) => b.scans - a.scans)
 
-    const deviceStats = scans.reduce((acc: any, scan: any) => {
+    const deviceStats: Record<string, number> = {}
+    const locationStats: Record<string, number> = {}
+    const scansPerDay: Record<string, number> = {}
+    const browserStats: Record<string, number> = {}
+    const osStats: Record<string, number> = {}
+    const hourStats: Record<string, number> = {}
+
+    for (const scan of scans) {
       const device = scan.device_type || "unknown"
-      acc[device] = (acc[device] || 0) + 1
-      return acc
-    }, {})
+      deviceStats[device] = (deviceStats[device] || 0) + 1
 
-    const locationStats = scans.reduce((acc: any, scan: any) => {
       const country = scan.country || "Desconhecido"
-      acc[country] = (acc[country] || 0) + 1
-      return acc
-    }, {})
+      locationStats[country] = (locationStats[country] || 0) + 1
 
-    const scansPerDay = scans.reduce((acc: any, scan: any) => {
       const date = new Date(scan.scanned_at).toISOString().split("T")[0]
-      acc[date] = (acc[date] || 0) + 1
-      return acc
-    }, {})
+      scansPerDay[date] = (scansPerDay[date] || 0) + 1
+
+      const browser = scan.browser || "Desconhecido"
+      browserStats[browser] = (browserStats[browser] || 0) + 1
+
+      const os = scan.os || "Desconhecido"
+      osStats[os] = (osStats[os] || 0) + 1
+
+      const hour = new Date(scan.scanned_at).getHours()
+      const hourKey = `${hour.toString().padStart(2, "0")}:00`
+      hourStats[hourKey] = (hourStats[hourKey] || 0) + 1
+    }
+
+    const topQRCodes = qrcodes
+      .filter((qr: any) => (qr.scan_count || 0) > 0)
+      .sort((a: any, b: any) => (b.scan_count || 0) - (a.scan_count || 0))
+      .slice(0, 5)
+      .map((qr: any) => ({
+        id: qr.id,
+        name: qr.name || qr.short_code,
+        scans: qr.scan_count || 0,
+      }))
 
     return NextResponse.json({
       overview: {
         totalScans,
         totalLeads,
         conversionRate: Number.parseFloat(conversionRate),
-        totalCampaigns: (campaignsRes.data || []).length,
+        totalCampaigns: allCampaigns.filter((c: any) => c.status === "active").length,
+        totalQRCodes: qrcodes.length,
       },
-      topCampaigns,
+      allCampaigns: allCampaigns.map((c: any) => ({ id: c.id, name: c.name, status: c.status })),
+      topCampaigns: topCampaigns.slice(0, 5),
+      topQRCodes,
       deviceStats,
       locationStats,
+      browserStats,
+      osStats,
+      hourStats,
       scansPerDay,
       dateRange,
     })

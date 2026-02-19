@@ -53,7 +53,7 @@ export async function GET(
 
     const { data: qrcode, error } = await supabase
       .from("qrcodes")
-      .select("id, destination_url, campaign_id, user_id, organization_id, scan_count")
+      .select("id, destination_url, campaign_id, user_id, organization_id, scan_count, name")
       .eq("short_code", shortCode)
       .single()
 
@@ -111,6 +111,30 @@ export async function GET(
     let destUrl = qrcode.destination_url
     if (!destUrl.startsWith("http://") && !destUrl.startsWith("https://")) {
       destUrl = "https://" + destUrl
+    }
+
+    let gaTrackingId: string | null = null
+    if (qrcode.campaign_id) {
+      const { data: campaign } = await supabase
+        .from("campaigns")
+        .select("ga_tracking_id")
+        .eq("id", qrcode.campaign_id)
+        .single()
+      gaTrackingId = campaign?.ga_tracking_id || null
+    }
+
+    if (gaTrackingId && /^(G|UA|AW|DC)-[A-Za-z0-9-]+$/.test(gaTrackingId)) {
+      const safeDestUrl = encodeURIComponent(destUrl)
+      const safeName = encodeURIComponent(qrcode.name || shortCode)
+      const safeCode = encodeURIComponent(shortCode)
+      const gaHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Redirecionando...</title><script async src="https://www.googletagmanager.com/gtag/js?id=${gaTrackingId}"></script><script>var d=decodeURIComponent;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaTrackingId}');gtag('event','qr_scan',{qr_code:d('${safeCode}'),qr_name:d('${safeName}'),destination:d('${safeDestUrl}')});setTimeout(function(){window.location.href=d('${safeDestUrl}');},400);</script></head><body style="display:flex;min-height:100vh;align-items:center;justify-content:center;font-family:system-ui,sans-serif;margin:0"><p style="color:#64748b">Redirecionando...</p></body></html>`
+      return new NextResponse(gaHtml, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+        },
+      })
     }
 
     return NextResponse.redirect(destUrl, 302)
