@@ -16,10 +16,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
     }
 
-    // Buscar perfil do usuário
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("full_name, organization_id")
+      .select("full_name")
       .eq("id", user.id)
       .single()
 
@@ -34,14 +33,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Dados inválidos" }, { status: 400 })
     }
 
-    // Criar preferência no Mercado Pago
     const preference = await createPaymentPreference({
       planType,
       billingCycle,
       userId: user.id,
-      organizationId: profile.organization_id,
+      organizationId: user.id,
       userEmail: user.email!,
-      userName: profile.full_name,
+      userName: profile.full_name || "",
     })
 
     return NextResponse.json({

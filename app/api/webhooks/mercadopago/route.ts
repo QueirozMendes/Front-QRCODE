@@ -28,13 +28,22 @@ export async function POST(request: NextRequest) {
       console.log("[v0] Status do pagamento:", payment.status)
 
       if (payment.status === "approved") {
-        // Pagamento aprovado - atualizar organização
         const metadata = payment.metadata
-        const organizationId = metadata.organization_id
+        const userId = metadata.user_id
         const planType = metadata.plan_type
         const billingCycle = metadata.billing_cycle
 
-        // Calcular data de expiração
+        if (!userId || !planType || !billingCycle) {
+          console.error("[v0] Metadata incompleta no pagamento:", metadata)
+          return NextResponse.json({ error: "Metadata inválida" }, { status: 400 })
+        }
+
+        const validPlans = ["start", "avancado", "master_hub"]
+        if (!validPlans.includes(planType)) {
+          console.error("[v0] Plano inválido:", planType)
+          return NextResponse.json({ error: "Plano inválido" }, { status: 400 })
+        }
+
         const now = new Date()
         const expirationDate = new Date(now)
 
@@ -44,56 +53,23 @@ export async function POST(request: NextRequest) {
           expirationDate.setFullYear(expirationDate.getFullYear() + 1)
         }
 
-        // Atualizar organização no banco de dados
         const { error: updateError } = await supabase
-          .from("organizations")
+          .from("profiles")
           .update({
-            subscription_plan: planType,
-            subscription_status: "active",
+            subscription: planType,
             subscription_start_date: now.toISOString(),
             subscription_end_date: expirationDate.toISOString(),
-            billing_cycle: billingCycle,
-            mercadopago_payment_id: paymentId,
-            updated_at: now.toISOString(),
           })
-          .eq("id", organizationId)
+          .eq("id", userId)
 
         if (updateError) {
-          console.error("[v0] Erro ao atualizar organização:", updateError)
+          console.error("[v0] Erro ao atualizar perfil:", updateError)
           throw updateError
         }
 
-        // Criar notificação para o usuário
-        const { error: notifError } = await supabase.from("notifications").insert({
-          user_id: metadata.user_id,
-          title: "Pagamento Aprovado!",
-          message: `Seu pagamento foi aprovado e o plano ${planType} está ativo.`,
-          type: "payment",
-          link: "/dashboard/assinaturas",
-          read: false,
-        })
-
-        if (notifError) {
-          console.error("[v0] Erro ao criar notificação:", notifError)
-        }
-
-        console.log("[v0] Assinatura ativada com sucesso para organização:", organizationId)
+        console.log("[v0] Assinatura ativada com sucesso para usuário:", userId, "plano:", planType)
       } else if (payment.status === "rejected") {
-        // Pagamento rejeitado - notificar usuário
-        const metadata = payment.metadata
-
-        const { error: notifError } = await supabase.from("notifications").insert({
-          user_id: metadata.user_id,
-          title: "Pagamento Rejeitado",
-          message: "Seu pagamento foi rejeitado. Por favor, tente novamente ou entre em contato com o suporte.",
-          type: "payment",
-          link: "/dashboard/assinaturas",
-          read: false,
-        })
-
-        if (notifError) {
-          console.error("[v0] Erro ao criar notificação:", notifError)
-        }
+        console.log("[v0] Pagamento rejeitado para:", payment.metadata?.user_id)
       }
     }
 

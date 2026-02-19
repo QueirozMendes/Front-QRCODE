@@ -64,6 +64,9 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - GET /api/leads/external returns API documentation as JSON
 
 ## Recent Changes
+- 2026-02-19: Created /api/campaigns/create API route (server-side, bypasses RLS) for saving QR Code campaigns
+- 2026-02-19: Fixed MercadoPago webhook to update profiles table (not organizations)
+- 2026-02-19: Fixed subscription plan type mapping in assinaturas page
 - 2026-02-18: Added external leads API for third-party form integration with API key auth
 - 2026-02-18: Added help/explanation cards to all dashboard pages (Dashboard, Campanhas, Links, Leads, Analytics, Perfil, Formulários)
 - 2026-02-18: Added Toast notification system (Toaster component + Radix Toast) to layout

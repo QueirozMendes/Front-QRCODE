@@ -178,116 +178,35 @@ export default function CriarQRClientPage() {
     setIsSaving(true)
 
     try {
-      const supabase = createBrowserClient()
-
-      const {
-        data: { user: authUser },
-      } = await supabase.auth.getUser()
-
-      if (!authUser) {
-        throw new Error("Usuário não autenticado")
-      }
-
-      console.log("[v0] Iniciando criação de campanha para usuário:", authUser.id)
-
-      const { data: campaign, error: campaignError } = await supabase
-        .from("campaigns")
-        .insert({
-          user_id: authUser.id,
-          name: campaignName,
-          status: "active",
-        })
-        .select()
-        .single()
-
-      if (campaignError) {
-        console.error("[v0] Erro ao criar campanha:", campaignError)
-        if (campaignError.message.includes("relation") || campaignError.message.includes("does not exist")) {
-          throw new Error("Banco de dados não configurado. Entre em contato com o suporte.")
-        }
-        throw new Error(`Erro ao criar campanha: ${campaignError.message}`)
-      }
-
-      console.log("[v0] Campanha criada com sucesso:", campaign)
-
       let finalShortCode = shortUrl ? shortUrl.split("/").pop() : ""
       if (!finalShortCode) {
         finalShortCode = Math.random().toString(36).substring(2, 10)
       }
 
-      const { data: qrcode, error: qrcodeError } = await supabase
-        .from("qrcodes")
-        .insert({
-          campaign_id: campaign.id,
-          user_id: authUser.id,
-          name: campaignName,
-          destination_url: url,
-          short_code: finalShortCode,
-          qr_data: url,
-          qr_color: qrColor,
-          qr_bg_color: bgColor,
-          qr_style: dotStyle,
-          is_dynamic: true,
-        })
-        .select()
-        .single()
+      const response = await fetch("/api/campaigns/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          campaignName,
+          url,
+          shortCode: finalShortCode,
+          qrColor,
+          bgColor,
+          dotStyle,
+        }),
+      })
 
-      if (qrcodeError) {
-        console.error("[v0] Erro ao criar QR Code:", qrcodeError)
-        throw new Error(`Erro ao criar QR Code: ${qrcodeError.message}`)
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || "Erro ao salvar campanha")
       }
 
-      console.log("[v0] QR Code criado com sucesso:", qrcode)
-
-      const { data: link, error: linkError } = await supabase
-        .from("links")
-        .insert({
-          qrcode_id: qrcode.id,
-          user_id: authUser.id,
-          short_code: finalShortCode,
-          destination_url: url,
-          title: campaignName,
-        })
-        .select()
-        .single()
-
-      if (linkError) {
-        console.error("[v0] Erro ao criar link:", linkError)
-        // Não bloqueia se o link falhar
-        console.log("[v0] Continuando sem link...")
-      } else {
-        console.log("[v0] Link criado com sucesso:", link)
-      }
-
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .update({
-          trial_qrcodes_created: qrcodesCreated + 1,
-        })
-        .eq("id", authUser.id)
-
-      if (profileError) {
-        console.error("[v0] Erro ao atualizar contador:", profileError)
-      }
-
-      alert("✅ Campanha salva com sucesso!")
+      alert("Campanha salva com sucesso!")
       router.push("/dashboard/campanhas")
     } catch (error: any) {
-      console.error("[v0] Erro ao salvar campanha:", error)
-
-      let errorMessage = "Erro ao salvar campanha. "
-
-      if (error.message.includes("Banco de dados não configurado")) {
-        errorMessage = "⚠️ O banco de dados ainda não foi configurado. Execute o script SQL primeiro."
-      } else if (error.message.includes("not authenticated")) {
-        errorMessage = "❌ Você precisa fazer login novamente."
-      } else if (error.message) {
-        errorMessage += error.message
-      } else {
-        errorMessage += "Por favor, tente novamente."
-      }
-
-      alert(errorMessage)
+      console.error("Erro ao salvar campanha:", error)
+      alert(error.message || "Erro ao salvar campanha. Tente novamente.")
     } finally {
       setIsSaving(false)
     }

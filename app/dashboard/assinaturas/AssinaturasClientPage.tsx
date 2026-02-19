@@ -33,7 +33,7 @@ export default function AssinaturasClientPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          planType: planType.toLowerCase().replace(" ", "_"),
+          planType: planType === "Master Hub" ? "master_hub" : planType.toLowerCase(),
           billingCycle,
         }),
       })
