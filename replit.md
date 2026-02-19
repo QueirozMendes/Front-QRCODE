@@ -64,6 +64,9 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - GET /api/leads/external returns API documentation as JSON
 
 ## Recent Changes
+- 2026-02-19: Refactored Leads page to use server-side API routes (/api/leads/list, /api/leads/delete) with Bearer token auth
+- 2026-02-19: Added Leads sub-menu in sidebar (Visão Geral + Formulários) matching Analytics pattern
+- 2026-02-19: Added lead detail panel, campaign filter, pagination, improved CSV export with UTF-8 BOM
 - 2026-02-19: Added Google Analytics configuration sub-page (/dashboard/analytics/google) with step-by-step setup instructions
 - 2026-02-19: Added expandable sub-menu in sidebar for Analytics section (Visão Geral + Configurar GA)
 - 2026-02-19: GA redirect page uses sanitized values (encodeURIComponent + regex validation) to prevent XSS

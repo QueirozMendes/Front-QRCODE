@@ -20,6 +20,8 @@ import {
   Users,
   Settings,
   TrendingUp,
+  FileText,
+  List,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -44,25 +46,42 @@ export default function DashboardSidebar() {
         { icon: Settings, label: "Configurar GA", href: "/dashboard/analytics/google" },
       ],
     },
-    { icon: Users, label: "Leads", href: "/dashboard/leads" },
+    {
+      icon: Users,
+      label: "Leads",
+      href: "/dashboard/leads",
+      subItems: [
+        { icon: List, label: "Visão Geral", href: "/dashboard/leads" },
+        { icon: FileText, label: "Formulários", href: "/dashboard/leads/formularios" },
+      ],
+    },
     { icon: User, label: "Perfil", href: "/dashboard/perfil" },
     { icon: CreditCard, label: "Assinaturas", href: "/dashboard/assinaturas" },
   ]
 
   const isAnalyticsSection = pathname.startsWith("/dashboard/analytics")
+  const isLeadsSection = pathname.startsWith("/dashboard/leads")
   const [analyticsOpen, setAnalyticsOpen] = useState(isAnalyticsSection)
+  const [leadsOpen, setLeadsOpen] = useState(isLeadsSection)
 
   useEffect(() => {
     if (isAnalyticsSection) setAnalyticsOpen(true)
   }, [isAnalyticsSection])
 
+  useEffect(() => {
+    if (isLeadsSection) setLeadsOpen(true)
+  }, [isLeadsSection])
+
+  const getSubMenuState = (href: string) => {
+    if (href === "/dashboard/analytics") return { open: analyticsOpen, toggle: () => setAnalyticsOpen(!analyticsOpen) }
+    if (href === "/dashboard/leads") return { open: leadsOpen, toggle: () => setLeadsOpen(!leadsOpen) }
+    return { open: false, toggle: () => {} }
+  }
+
   const isActive = (href: string) => {
-    if (href === "/dashboard") {
-      return pathname === href
-    }
-    if (href === "/dashboard/analytics") {
-      return pathname === href
-    }
+    if (href === "/dashboard") return pathname === href
+    if (href === "/dashboard/analytics") return pathname === href
+    if (href === "/dashboard/leads") return pathname === href
     return pathname.startsWith(href)
   }
 
@@ -116,11 +135,12 @@ export default function DashboardSidebar() {
             const Icon = item.icon
 
             if (item.subItems) {
-              const sectionActive = isAnalyticsSection
+              const sectionActive = pathname.startsWith(item.href)
+              const { open, toggle } = getSubMenuState(item.href)
               return (
                 <div key={item.href}>
                   <button
-                    onClick={() => setAnalyticsOpen(!analyticsOpen)}
+                    onClick={toggle}
                     className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all ${
                       sectionActive
                         ? "bg-purple-50 text-purple-600 font-medium"
@@ -131,13 +151,13 @@ export default function DashboardSidebar() {
                       <Icon className="h-5 w-5" />
                       <span>{item.label}</span>
                     </div>
-                    {analyticsOpen ? (
+                    {open ? (
                       <ChevronDown className="h-4 w-4" />
                     ) : (
                       <ChevronRight className="h-4 w-4" />
                     )}
                   </button>
-                  {analyticsOpen && (
+                  {open && (
                     <div className="ml-4 mt-1 space-y-1">
                       {item.subItems.map((sub: any) => {
                         const SubIcon = sub.icon
