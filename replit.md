@@ -64,6 +64,10 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - GET /api/leads/external returns API documentation as JSON
 
 ## Recent Changes
+- 2026-02-19: Added Google Analytics configuration sub-page (/dashboard/analytics/google) with step-by-step setup instructions
+- 2026-02-19: Added expandable sub-menu in sidebar for Analytics section (Visão Geral + Configurar GA)
+- 2026-02-19: GA redirect page uses sanitized values (encodeURIComponent + regex validation) to prevent XSS
+- 2026-02-19: Analytics API now filters leads, qrcodes, and totals by selected campaign (not just scans)
 - 2026-02-19: Added Campaign Detail Modal with 4 tabs (Overview charts, QR Codes/Links, Leads, Tips/Insights)
 - 2026-02-19: Added PDF report generation for campaigns (/api/campaigns/pdf using pdfkit)
 - 2026-02-19: Added Google Analytics tracking ID integration per campaign

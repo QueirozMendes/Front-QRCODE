@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import {
   LayoutDashboard,
   QrCode,
@@ -13,10 +13,13 @@ import {
   Menu,
   X,
   ChevronRight,
+  ChevronDown,
   Crown,
   CreditCard,
   LinkIcon,
   Users,
+  Settings,
+  TrendingUp,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -32,14 +35,32 @@ export default function DashboardSidebar() {
     { icon: QrCode, label: "Criar QR Code", href: "/dashboard/criar" },
     { icon: FolderKanban, label: "Campanhas", href: "/dashboard/campanhas" },
     { icon: LinkIcon, label: "Links", href: "/dashboard/links" },
-    { icon: BarChart3, label: "Analytics", href: "/dashboard/analytics" },
+    {
+      icon: BarChart3,
+      label: "Analytics",
+      href: "/dashboard/analytics",
+      subItems: [
+        { icon: TrendingUp, label: "Visão Geral", href: "/dashboard/analytics" },
+        { icon: Settings, label: "Configurar GA", href: "/dashboard/analytics/google" },
+      ],
+    },
     { icon: Users, label: "Leads", href: "/dashboard/leads" },
     { icon: User, label: "Perfil", href: "/dashboard/perfil" },
     { icon: CreditCard, label: "Assinaturas", href: "/dashboard/assinaturas" },
   ]
 
+  const isAnalyticsSection = pathname.startsWith("/dashboard/analytics")
+  const [analyticsOpen, setAnalyticsOpen] = useState(isAnalyticsSection)
+
+  useEffect(() => {
+    if (isAnalyticsSection) setAnalyticsOpen(true)
+  }, [isAnalyticsSection])
+
   const isActive = (href: string) => {
     if (href === "/dashboard") {
+      return pathname === href
+    }
+    if (href === "/dashboard/analytics") {
       return pathname === href
     }
     return pathname.startsWith(href)
@@ -91,8 +112,58 @@ export default function DashboardSidebar() {
 
         {/* Navigation */}
         <nav className="p-4 space-y-1 mt-14 lg:mt-0">
-          {menuItems.map((item) => {
+          {menuItems.map((item: any) => {
             const Icon = item.icon
+
+            if (item.subItems) {
+              const sectionActive = isAnalyticsSection
+              return (
+                <div key={item.href}>
+                  <button
+                    onClick={() => setAnalyticsOpen(!analyticsOpen)}
+                    className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all ${
+                      sectionActive
+                        ? "bg-purple-50 text-purple-600 font-medium"
+                        : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                    }`}
+                  >
+                    <div className="flex items-center space-x-3">
+                      <Icon className="h-5 w-5" />
+                      <span>{item.label}</span>
+                    </div>
+                    {analyticsOpen ? (
+                      <ChevronDown className="h-4 w-4" />
+                    ) : (
+                      <ChevronRight className="h-4 w-4" />
+                    )}
+                  </button>
+                  {analyticsOpen && (
+                    <div className="ml-4 mt-1 space-y-1">
+                      {item.subItems.map((sub: any) => {
+                        const SubIcon = sub.icon
+                        const subActive = isActive(sub.href)
+                        return (
+                          <Link
+                            key={sub.href}
+                            href={sub.href}
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className={`flex items-center space-x-3 px-4 py-2.5 rounded-lg transition-all text-sm ${
+                              subActive
+                                ? "bg-purple-50 text-purple-600 font-medium"
+                                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                            }`}
+                          >
+                            <SubIcon className="h-4 w-4" />
+                            <span>{sub.label}</span>
+                          </Link>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              )
+            }
+
             const active = isActive(item.href)
             return (
               <Link
