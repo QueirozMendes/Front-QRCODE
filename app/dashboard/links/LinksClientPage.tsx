@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { swalConfirm, swalSuccess } from "@/lib/swal"
+import { swalConfirm, swalSuccess, swalError } from "@/lib/swal"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -17,6 +17,9 @@ export default function LinksClientPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
   const [links, setLinks] = useState<any[]>([])
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editUrl, setEditUrl] = useState("")
+  const [saving, setSaving] = useState(false)
   const { accessToken, isLoading: authLoading } = useAuth()
 
   useEffect(() => {
@@ -77,6 +80,49 @@ export default function LinksClientPage() {
       }
     } catch (error) {
       console.error("Error deleting link:", error)
+    }
+  }
+
+  const handleUpdateUrl = async (qrcodeId: string) => {
+    if (!editUrl.trim()) return
+    setSaving(true)
+
+    let token = accessToken
+    if (!token) {
+      const supabase = createBrowserClient()
+      const { data: { session } } = await supabase.auth.getSession()
+      token = session?.access_token || null
+    }
+
+    if (!token) {
+      setSaving(false)
+      return
+    }
+
+    try {
+      const response = await fetch("/api/campaigns/update-url", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ qrcodeId, newUrl: editUrl }),
+      })
+
+      if (response.ok) {
+        setLinks(links.map((l) => l.id === qrcodeId ? { ...l, destination_url: editUrl } : l))
+        swalSuccess("URL atualizada!", "O QR Code agora redireciona para a nova URL.")
+        setEditingId(null)
+        setEditUrl("")
+      } else {
+        const data = await response.json()
+        swalError("Erro ao atualizar", data.error || "Tente novamente.")
+      }
+    } catch (error) {
+      console.error("Error updating URL:", error)
+      swalError("Erro ao atualizar", "Não foi possível atualizar a URL.")
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -192,10 +238,46 @@ export default function LinksClientPage() {
                           <Copy className="h-3 w-3" />
                         </button>
                       </div>
-                      <div className="flex items-center gap-2 text-sm text-slate-600">
-                        <ExternalLink className="h-3 w-3 flex-shrink-0" />
-                        <span className="truncate">{link.destination_url}</span>
-                      </div>
+                      {editingId === link.id ? (
+                        <div className="flex items-center gap-2 mt-1">
+                          <input
+                            type="url"
+                            value={editUrl}
+                            onChange={(e) => setEditUrl(e.target.value)}
+                            placeholder="Nova URL de destino"
+                            className="flex-1 px-3 py-1.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            autoFocus
+                          />
+                          <Button
+                            size="sm"
+                            className="bg-purple-600 hover:bg-purple-700 h-8 text-xs"
+                            onClick={() => handleUpdateUrl(link.id)}
+                            disabled={saving}
+                          >
+                            {saving ? "..." : "Salvar"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-8 text-xs"
+                            onClick={() => { setEditingId(null); setEditUrl("") }}
+                          >
+                            Cancelar
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                          <ExternalLink className="h-3 w-3 flex-shrink-0" />
+                          <span className="truncate">{link.destination_url}</span>
+                          <button
+                            onClick={() => { setEditingId(link.id); setEditUrl(link.destination_url) }}
+                            className="text-slate-400 hover:text-purple-600 p-1 rounded hover:bg-purple-50"
+                            title="Editar URL de destino"
+                          >
+                            <Edit className="h-3 w-3" />
+                          </button>
+                        </div>
+                      )}
                       {link.campaigns && (
                         <Badge variant="outline" className="text-xs mt-2">
                           Campanha: {link.campaigns.name}
