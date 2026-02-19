@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { createNotification } from "@/lib/notifications"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -77,6 +78,26 @@ export async function POST(request: NextRequest) {
       console.error("Error capturing lead:", leadError)
       return NextResponse.json({ error: "Failed to capture lead" }, { status: 500 })
     }
+
+    let campaignName = ""
+    if (resolvedCampaignId) {
+      const { data: camp } = await supabase
+        .from("campaigns")
+        .select("name")
+        .eq("id", resolvedCampaignId)
+        .single()
+      campaignName = camp?.name || ""
+    }
+
+    createNotification({
+      userId: resolvedUserId,
+      title: "Novo lead capturado",
+      message: campaignName
+        ? `Um novo lead (${email}) foi adicionado à campanha '${campaignName}'.`
+        : `Um novo lead (${email}) foi capturado.`,
+      type: "success",
+      link: "/dashboard/leads",
+    }).catch(() => {})
 
     return NextResponse.json({ success: true, leadId: lead.id })
   } catch (error) {

@@ -1,90 +1,123 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Bell, Plus, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useAuth } from "@/contexts/AuthContext"
+import { createBrowserClient } from "@/lib/supabase/client"
 
-// Mock de notificações
-const mockNotifications = [
-  {
-    id: 1,
-    title: "Nova campanha criada",
-    message: "Sua campanha 'Black Friday 2024' foi criada com sucesso",
-    time: "5 min atrás",
-    read: false,
-    link: "/dashboard/campanhas",
-    type: "success",
-  },
-  {
-    id: 2,
-    title: "QR Code escaneado",
-    message: "Seu QR Code 'Produto A' recebeu 150 novos scans",
-    time: "1 hora atrás",
-    read: false,
-    link: "/dashboard/analytics",
-    type: "info",
-  },
-  {
-    id: 3,
-    title: "Novo lead capturado",
-    message: "Um novo lead foi adicionado à campanha 'Lançamento'",
-    time: "2 horas atrás",
-    read: false,
-    link: "/dashboard/leads",
-    type: "success",
-  },
-  {
-    id: 4,
-    title: "Meta atingida!",
-    message: "Você atingiu 1000 scans este mês. Parabéns!",
-    time: "1 dia atrás",
-    read: true,
-    link: "/dashboard/analytics",
-    type: "success",
-  },
-  {
-    id: 5,
-    title: "Campanha expirando",
-    message: "A campanha 'Verão 2024' expira em 3 dias",
-    time: "2 dias atrás",
-    read: true,
-    link: "/dashboard/campanhas",
-    type: "warning",
-  },
-]
+interface Notification {
+  id: string
+  title: string
+  message: string
+  type: string
+  link: string
+  read: boolean
+  created_at: string
+}
+
+function formatTimeAgo(dateStr: string): string {
+  const date = new Date(dateStr)
+  const now = new Date()
+  const diffMs = now.getTime() - date.getTime()
+  const diffMin = Math.floor(diffMs / 60000)
+  const diffHours = Math.floor(diffMs / 3600000)
+  const diffDays = Math.floor(diffMs / 86400000)
+
+  if (diffMin < 1) return "agora"
+  if (diffMin < 60) return `${diffMin} min atrás`
+  if (diffHours < 24) return `${diffHours}h atrás`
+  if (diffDays === 1) return "1 dia atrás"
+  return `${diffDays} dias atrás`
+}
 
 export default function DashboardHeader() {
   const [showNotifications, setShowNotifications] = useState(false)
-  const [notifications, setNotifications] = useState(mockNotifications)
+  const [notifications, setNotifications] = useState<Notification[]>([])
+  const [loading, setLoading] = useState(true)
   const router = useRouter()
+  const { accessToken, isLoading: authLoading } = useAuth()
+
+  const fetchNotifications = async () => {
+    let token = accessToken
+    if (!token) {
+      const supabase = createBrowserClient()
+      const { data: { session } } = await supabase.auth.getSession()
+      token = session?.access_token || null
+    }
+    if (!token) {
+      setLoading(false)
+      return
+    }
+
+    try {
+      const response = await fetch("/api/notifications", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (response.ok) {
+        const data = await response.json()
+        setNotifications(data.notifications || [])
+      }
+    } catch (err) {
+      console.error("Error fetching notifications:", err)
+    }
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    if (authLoading) return
+    fetchNotifications()
+    const interval = setInterval(fetchNotifications, 60000)
+    return () => clearInterval(interval)
+  }, [authLoading, accessToken])
 
   const unreadCount = notifications.filter((n) => !n.read).length
 
-  const handleNotificationClick = (notification: (typeof mockNotifications)[0]) => {
-    // Marcar como lida
+  const handleNotificationClick = async (notification: Notification) => {
     setNotifications(notifications.map((n) => (n.id === notification.id ? { ...n, read: true } : n)))
-    // Navegar para a página
+
+    let token = accessToken
+    if (!token) {
+      const supabase = createBrowserClient()
+      const { data: { session } } = await supabase.auth.getSession()
+      token = session?.access_token || null
+    }
+    if (token) {
+      fetch("/api/notifications", {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ action: "mark_read", notificationId: notification.id }),
+      }).catch(() => {})
+    }
+
     router.push(notification.link)
     setShowNotifications(false)
   }
 
-  const markAllAsRead = () => {
+  const markAllAsRead = async () => {
     setNotifications(notifications.map((n) => ({ ...n, read: true })))
-  }
 
-  const getNotificationColor = (type: string) => {
-    switch (type) {
-      case "success":
-        return "bg-green-100 text-green-600"
-      case "warning":
-        return "bg-amber-100 text-amber-600"
-      case "info":
-        return "bg-blue-100 text-blue-600"
-      default:
-        return "bg-slate-100 text-slate-600"
+    let token = accessToken
+    if (!token) {
+      const supabase = createBrowserClient()
+      const { data: { session } } = await supabase.auth.getSession()
+      token = session?.access_token || null
+    }
+    if (token) {
+      fetch("/api/notifications", {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ action: "mark_all_read" }),
+      }).catch(() => {})
     }
   }
 
@@ -97,7 +130,6 @@ export default function DashboardHeader() {
         </div>
 
         <div className="flex items-center space-x-2 sm:space-x-3">
-          {/* Botão Criar QR Code */}
           <Link href="/dashboard/criar">
             <Button className="bg-purple-600 hover:bg-purple-700 text-white">
               <Plus className="h-4 w-4 sm:mr-2" />
@@ -105,7 +137,6 @@ export default function DashboardHeader() {
             </Button>
           </Link>
 
-          {/* Botão de Notificações */}
           <div className="relative">
             <Button
               variant="outline"
@@ -121,12 +152,10 @@ export default function DashboardHeader() {
               )}
             </Button>
 
-            {/* Dropdown de Notificações */}
             {showNotifications && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowNotifications(false)} />
                 <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-lg shadow-xl border border-slate-200 z-50 max-h-[80vh] overflow-hidden flex flex-col">
-                  {/* Header */}
                   <div className="p-4 border-b border-slate-200 flex items-center justify-between">
                     <div>
                       <h3 className="font-semibold text-slate-900">Notificações</h3>
@@ -149,7 +178,6 @@ export default function DashboardHeader() {
                     </div>
                   </div>
 
-                  {/* Lista de Notificações */}
                   <div className="overflow-y-auto flex-1">
                     {notifications.length === 0 ? (
                       <div className="p-8 text-center text-slate-500">
@@ -182,9 +210,9 @@ export default function DashboardHeader() {
                                     {notification.title}
                                   </h4>
                                   <span
-                                    className={`text-xs ${!notification.read ? "text-slate-600" : "text-slate-500"}`}
+                                    className={`text-xs whitespace-nowrap ml-2 ${!notification.read ? "text-slate-600" : "text-slate-500"}`}
                                   >
-                                    {notification.time}
+                                    {formatTimeAgo(notification.created_at)}
                                   </span>
                                 </div>
                                 <p className="text-sm text-slate-600 line-clamp-2">{notification.message}</p>
@@ -196,16 +224,17 @@ export default function DashboardHeader() {
                     )}
                   </div>
 
-                  {/* Footer */}
                   {notifications.length > 0 && (
                     <div className="p-3 border-t border-slate-200">
-                      <Link
-                        href="/dashboard/notificacoes"
-                        onClick={() => setShowNotifications(false)}
-                        className="text-sm text-purple-600 hover:text-purple-700 font-medium block text-center"
+                      <button
+                        onClick={() => {
+                          setShowNotifications(false)
+                          router.push("/dashboard")
+                        }}
+                        className="text-sm text-purple-600 hover:text-purple-700 font-medium block text-center w-full"
                       >
                         Ver todas as notificações
-                      </Link>
+                      </button>
                     </div>
                   )}
                 </div>

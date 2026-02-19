@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { createNotification } from "@/lib/notifications"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -158,6 +159,31 @@ export async function POST(request: NextRequest) {
       .from("qrcodes")
       .update({ scan_count: newCount })
       .eq("id", qrcodeId)
+
+    const scanMilestones = [10, 50, 100, 500, 1000, 5000]
+    if (scanMilestones.includes(newCount)) {
+      const { data: qrInfo } = await supabase
+        .from("qrcodes")
+        .select("name")
+        .eq("id", qrcodeId)
+        .single()
+      const milestoneTitle = `QR Code atingiu ${newCount} scans`
+      const { data: existing } = await supabase
+        .from("notifications")
+        .select("id")
+        .eq("user_id", qrcode.user_id)
+        .eq("title", milestoneTitle)
+        .maybeSingle()
+      if (!existing) {
+        createNotification({
+          userId: qrcode.user_id,
+          title: milestoneTitle,
+          message: `Seu QR Code '${qrInfo?.name || ""}' atingiu ${newCount} scans! Continue assim.`,
+          type: "info",
+          link: "/dashboard/analytics",
+        }).catch(() => {})
+      }
+    }
 
     return NextResponse.json({ success: true, scanId: scan.id })
   } catch (error) {

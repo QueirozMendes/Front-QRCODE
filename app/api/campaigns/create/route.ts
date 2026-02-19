@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { createNotification } from "@/lib/notifications"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -153,6 +154,14 @@ export async function POST(request: NextRequest) {
         })
         .eq("id", user.id)
     }
+
+    createNotification({
+      userId: user.id,
+      title: "Nova campanha criada",
+      message: `Sua campanha '${campaignName}' foi criada com sucesso.`,
+      type: "success",
+      link: "/dashboard/campanhas",
+    }).catch(() => {})
 
     return NextResponse.json({
       success: true,
