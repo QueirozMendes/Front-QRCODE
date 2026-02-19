@@ -2,6 +2,42 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@supabase/ssr"
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl
+
+  const publicPaths = [
+    "/login",
+    "/cadastro",
+    "/precos",
+    "/produtos",
+    "/recursos",
+    "/suporte",
+    "/demonstracao",
+    "/termos",
+    "/privacidade",
+    "/contato",
+    "/setup",
+  ]
+
+  const publicPrefixes = [
+    "/s/",
+    "/r/",
+    "/api/track-scan",
+    "/api/redirect/",
+    "/api/capture-lead",
+    "/api/leads/external",
+    "/api/webhooks/",
+    "/api/setup-database",
+  ]
+
+  const isPublicPath =
+    pathname === "/" ||
+    publicPaths.some((p) => pathname === p || pathname.startsWith(p + "/")) ||
+    publicPrefixes.some((p) => pathname.startsWith(p))
+
+  if (isPublicPath) {
+    return NextResponse.next()
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   })

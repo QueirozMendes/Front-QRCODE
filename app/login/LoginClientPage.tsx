@@ -49,14 +49,13 @@ export default function LoginClientPage() {
       const result = await login(formData.email, formData.password)
 
       if (result.success) {
-        // Redirecionar para o dashboard após login bem-sucedido
-        router.push("/dashboard")
+        router.replace("/dashboard")
       } else {
         setError(result.error || "Erro ao fazer login. Tente novamente.")
+        setIsLoading(false)
       }
     } catch (err) {
       setError("Erro ao processar login. Tente novamente.")
-    } finally {
       setIsLoading(false)
     }
   }

@@ -101,26 +101,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event: string, session: any) => {
-        if (event === "SIGNED_IN" && session?.user) {
-          setSupabaseUser(session.user)
-          setAccessToken(session.access_token)
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("id", session.user.id)
-            .single()
-
-          if (profile) {
-            setUser({
-              id: profile.id,
-              email: profile.email,
-              name: profile.full_name || "",
-              role: profile.role || "user",
-              subscription: profile.subscription || "trial",
-              permissions: getPermissions(profile.role || "user"),
-            })
-          }
-        } else if (event === "SIGNED_OUT") {
+        if (event === "SIGNED_OUT") {
           setUser(null)
           setSupabaseUser(null)
           setAccessToken(null)
@@ -151,24 +132,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return { success: false, error: error.message }
       }
 
-      if (data.user) {
+      if (data.user && data.session) {
         setSupabaseUser(data.user)
-        const { data: profile } = await supabase
+        setAccessToken(data.session.access_token)
+        setUser({
+          id: data.user.id,
+          email: data.user.email || email,
+          name: data.user.user_metadata?.full_name || "",
+          role: "user",
+          subscription: "trial",
+          permissions: getPermissions("user"),
+        })
+
+        supabase
           .from("profiles")
           .select("*")
           .eq("id", data.user.id)
           .single()
-
-        if (profile) {
-          setUser({
-            id: profile.id,
-            email: profile.email,
-            name: profile.full_name || "",
-            role: profile.role || "user",
-            subscription: profile.subscription || "trial",
-            permissions: getPermissions(profile.role || "user"),
+          .then(({ data: profile }: { data: any }) => {
+            if (profile) {
+              setUser({
+                id: profile.id,
+                email: profile.email,
+                name: profile.full_name || "",
+                role: profile.role || "user",
+                subscription: profile.subscription || "trial",
+                permissions: getPermissions(profile.role || "user"),
+              })
+            }
           })
-        }
 
         return { success: true }
       }
