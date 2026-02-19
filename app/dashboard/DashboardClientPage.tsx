@@ -24,49 +24,29 @@ export default function DashboardClientPage() {
   useEffect(() => {
     const loadDashboard = async () => {
       const supabase = createBrowserClient()
-      const {
-        data: { user: authUser },
-      } = await supabase.auth.getUser()
+      const { data: { session } } = await supabase.auth.getSession()
 
-      if (!authUser) {
+      if (!session?.access_token) {
         setIsLoading(false)
         return
       }
 
-      const [qrcodesRes, scansRes, leadsRes, campaignsRes] = await Promise.all([
-        supabase.from("qrcodes").select("id", { count: "exact" }).eq("user_id", authUser.id),
-        supabase.from("scans").select("id", { count: "exact" }).eq("user_id", authUser.id),
-        supabase.from("leads").select("id", { count: "exact" }).eq("user_id", authUser.id),
-        supabase
-          .from("campaigns")
-          .select("id, name, status, created_at")
-          .eq("user_id", authUser.id)
-          .order("created_at", { ascending: false })
-          .limit(5),
-      ])
+      try {
+        const response = await fetch("/api/dashboard/stats", {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        })
 
-      setStats({
-        qrcodes: qrcodesRes.count || 0,
-        scans: scansRes.count || 0,
-        leads: leadsRes.count || 0,
-        campaigns: campaignsRes.data?.length || 0,
-      })
+        if (!response.ok) {
+          console.error("Dashboard stats error:", response.status)
+          setIsLoading(false)
+          return
+        }
 
-      if (campaignsRes.data) {
-        const campaignsWithStats = await Promise.all(
-          campaignsRes.data.map(async (campaign: any) => {
-            const [scanCount, qrCount] = await Promise.all([
-              supabase.from("scans").select("id", { count: "exact" }).eq("campaign_id", campaign.id),
-              supabase.from("qrcodes").select("id", { count: "exact" }).eq("campaign_id", campaign.id),
-            ])
-            return {
-              ...campaign,
-              scans: scanCount.count || 0,
-              qrcodes: qrCount.count || 0,
-            }
-          })
-        )
-        setRecentCampaigns(campaignsWithStats)
+        const data = await response.json()
+        setStats(data.stats)
+        setRecentCampaigns(data.recentCampaigns || [])
+      } catch (err) {
+        console.error("Error loading dashboard:", err)
       }
 
       setIsLoading(false)
