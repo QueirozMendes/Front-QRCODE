@@ -22,9 +22,8 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Token inválido" }, { status: 401 })
     }
 
-    const [qrcodesRes, scansRes, leadsRes, campaignsRes] = await Promise.all([
-      admin.from("qrcodes").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-      admin.from("scans").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+    const [qrcodesRes, leadsRes, campaignsRes] = await Promise.all([
+      admin.from("qrcodes").select("id, scan_count").eq("user_id", user.id),
       admin.from("leads").select("id", { count: "exact", head: true }).eq("user_id", user.id),
       admin
         .from("campaigns")
@@ -39,18 +38,29 @@ export async function GET(req: NextRequest) {
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id)
 
+    const totalScans = (qrcodesRes.data || []).reduce(
+      (sum: number, qr: any) => sum + (qr.scan_count || 0),
+      0
+    )
+
     let recentCampaigns: any[] = []
     if (campaignsRes.data && campaignsRes.data.length > 0) {
       recentCampaigns = await Promise.all(
         campaignsRes.data.map(async (campaign: any) => {
-          const [scanCount, qrCount] = await Promise.all([
-            admin.from("scans").select("id", { count: "exact", head: true }).eq("campaign_id", campaign.id),
-            admin.from("qrcodes").select("id", { count: "exact", head: true }).eq("campaign_id", campaign.id),
-          ])
+          const { data: qrcodes } = await admin
+            .from("qrcodes")
+            .select("id, scan_count")
+            .eq("campaign_id", campaign.id)
+
+          const campaignScans = (qrcodes || []).reduce(
+            (sum: number, qr: any) => sum + (qr.scan_count || 0),
+            0
+          )
+
           return {
             ...campaign,
-            scans: scanCount.count || 0,
-            qrcodes: qrCount.count || 0,
+            scans: campaignScans,
+            qrcodes: (qrcodes || []).length,
           }
         })
       )
@@ -58,8 +68,8 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       stats: {
-        qrcodes: qrcodesRes.count || 0,
-        scans: scansRes.count || 0,
+        qrcodes: (qrcodesRes.data || []).length,
+        scans: totalScans,
         leads: leadsRes.count || 0,
         campaigns: totalCampaigns.count || 0,
       },
