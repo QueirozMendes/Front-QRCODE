@@ -31,17 +31,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Campos obrigatórios faltando" }, { status: 400 })
     }
 
+    const fieldsWithMeta = {
+      form_fields: fields,
+      _meta: {
+        api_key,
+        qrcode_id: qrcode_id || null,
+        active: true,
+      },
+    }
+
     const { data, error } = await admin
       .from("forms")
       .insert({
         user_id: user.id,
         name,
-        fields,
-        settings: {
-          api_key,
-          qrcode_id: qrcode_id || null,
-        },
-        status: "active",
+        fields: fieldsWithMeta,
       })
       .select()
       .single()
@@ -50,11 +54,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
+    const meta = data.fields?._meta || {}
     const form = {
       ...data,
-      api_key: data.settings?.api_key || api_key,
-      qrcode_id: data.settings?.qrcode_id || null,
-      is_active: data.status === "active",
+      fields: data.fields?.form_fields || [],
+      api_key: meta.api_key || api_key,
+      qrcode_id: meta.qrcode_id || null,
+      is_active: meta.active !== false,
     }
 
     return NextResponse.json({ form })

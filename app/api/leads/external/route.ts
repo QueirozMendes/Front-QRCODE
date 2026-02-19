@@ -26,21 +26,26 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { data: forms, error: formError } = await supabase
+    const { data: allForms, error: formError } = await supabase
       .from("forms")
-      .select("id, user_id, name, status, settings")
-      .eq("settings->>api_key", apiKey)
+      .select("id, user_id, name, fields, submissions_count")
 
-    const form = forms?.[0]
+    if (formError) {
+      console.error("Error fetching forms:", formError)
+      return NextResponse.json({ error: "Erro interno do servidor." }, { status: 500 })
+    }
 
-    if (formError || !form) {
+    const form = allForms?.find((f: any) => f.fields?._meta?.api_key === apiKey)
+
+    if (!form) {
       return NextResponse.json(
         { error: "Chave de API inválida. Verifique sua chave no painel QR Flow." },
         { status: 403 },
       )
     }
 
-    if (form.status !== "active") {
+    const meta = form.fields?._meta || {}
+    if (meta.active === false) {
       return NextResponse.json(
         { error: "Este formulário está desativado. Ative-o no painel QR Flow." },
         { status: 403 },
@@ -62,7 +67,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Formato de email inválido." }, { status: 400 })
     }
 
-    const qrcodeId = form.settings?.qrcode_id || null
+    const qrcodeId = meta.qrcode_id || null
 
     const { data: lead, error: leadError } = await supabase
       .from("leads")
@@ -85,15 +90,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Erro ao salvar o lead. Tente novamente." }, { status: 500 })
     }
 
-    const { data: currentForm } = await supabase
-      .from("forms")
-      .select("submissions_count")
-      .eq("id", form.id)
-      .single()
-
     await supabase
       .from("forms")
-      .update({ submissions_count: ((currentForm as any)?.submissions_count || 0) + 1 })
+      .update({ submissions_count: (form.submissions_count || 0) + 1 })
       .eq("id", form.id)
 
     return NextResponse.json({

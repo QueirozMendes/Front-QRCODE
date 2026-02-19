@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
     const { data: form } = await admin
       .from("forms")
-      .select("id, user_id, settings")
+      .select("id, user_id, fields")
       .eq("id", formId)
       .single()
 
@@ -39,11 +39,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Formulário não encontrado" }, { status: 404 })
     }
 
-    const updatedSettings = { ...(form.settings || {}), api_key: apiKey }
+    const currentFields = form.fields || {}
+    const updatedFields = {
+      ...currentFields,
+      _meta: {
+        ...(currentFields._meta || {}),
+        api_key: apiKey,
+      },
+    }
 
     const { error } = await admin
       .from("forms")
-      .update({ settings: updatedSettings })
+      .update({ fields: updatedFields })
       .eq("id", formId)
 
     if (error) {

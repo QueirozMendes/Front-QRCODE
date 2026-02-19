@@ -34,12 +34,16 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    const mappedForms = (forms || []).map((form: any) => ({
-      ...form,
-      api_key: form.settings?.api_key || null,
-      qrcode_id: form.settings?.qrcode_id || null,
-      is_active: form.status === "active",
-    }))
+    const mappedForms = (forms || []).map((form: any) => {
+      const meta = form.fields?._meta || {}
+      return {
+        ...form,
+        fields: form.fields?.form_fields || form.fields || [],
+        api_key: meta.api_key || null,
+        qrcode_id: meta.qrcode_id || null,
+        is_active: meta.active !== false,
+      }
+    })
 
     return NextResponse.json({ forms: mappedForms })
   } catch (error) {
