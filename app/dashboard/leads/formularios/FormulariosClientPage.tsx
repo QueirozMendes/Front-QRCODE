@@ -29,6 +29,7 @@ export default function FormulariosClientPage() {
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [formName, setFormName] = useState("")
   const [selectedFields, setSelectedFields] = useState<string[]>(["name", "email"])
+  const [customFields, setCustomFields] = useState<{ id: string; label: string }[]>([])
   const [showApiModal, setShowApiModal] = useState(false)
   const [selectedForm, setSelectedForm] = useState<any>(null)
   const [forms, setForms] = useState<any[]>([])
@@ -74,12 +75,17 @@ export default function FormulariosClientPage() {
 
     const apiKey = generateApiKey()
 
+    const allFields = [
+      ...selectedFields,
+      ...customFields.filter((cf) => cf.label.trim()).map((cf) => `custom:${cf.label.trim()}`),
+    ]
+
     const { data, error } = await supabase
       .from("forms")
       .insert({
         user_id: user.id,
         name: formName,
-        fields: selectedFields,
+        fields: allFields,
         qrcode_id: selectedQrcode || null,
         is_active: true,
         api_key: apiKey,
@@ -97,6 +103,7 @@ export default function FormulariosClientPage() {
     setShowCreateModal(false)
     setFormName("")
     setSelectedFields(["name", "email"])
+    setCustomFields([])
     setSelectedQrcode("")
   }
 
@@ -162,15 +169,38 @@ export default function FormulariosClientPage() {
 
   const appUrl = typeof window !== "undefined" ? window.location.origin : ""
 
+  const getFormFieldsHtml = (form: any) => {
+    const fields = form.fields || []
+    const lines: string[] = []
+    const fieldMap: Record<string, string> = {
+      name: '  <input type="text" name="name" placeholder="Seu nome" required />',
+      email: '  <input type="email" name="email" placeholder="Seu e-mail" required />',
+      phone: '  <input type="tel" name="phone" placeholder="Telefone" />',
+      company: '  <input type="text" name="company" placeholder="Empresa" />',
+      position: '  <input type="text" name="position" placeholder="Cargo" />',
+      city: '  <input type="text" name="city" placeholder="Cidade" />',
+      state: '  <input type="text" name="state" placeholder="Estado" />',
+      interest: '  <input type="text" name="interest" placeholder="Interesse" />',
+      budget: '  <input type="text" name="budget" placeholder="Orcamento" />',
+      message: '  <textarea name="message" placeholder="Mensagem"></textarea>',
+    }
+    for (const f of fields) {
+      if (f.startsWith("custom:")) {
+        const label = f.replace("custom:", "")
+        const key = label.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "")
+        lines.push(`  <input type="text" name="custom_${key}" placeholder="${label}" />`)
+      } else if (fieldMap[f]) {
+        lines.push(fieldMap[f])
+      }
+    }
+    return lines.join("\n")
+  }
+
   const getHtmlCode = (form: any) => {
     return `<!-- Formulario QR Flow - ${form.name} -->
 <!-- Cole este codigo na pagina do seu site onde deseja capturar leads -->
 <form id="qrflow-form-${form.id.slice(0, 8)}" onsubmit="enviarLead(event)">
-  <input type="text" name="name" placeholder="Seu nome" required />
-  <input type="email" name="email" placeholder="Seu e-mail" required />
-  <input type="tel" name="phone" placeholder="Telefone" />
-  <input type="text" name="company" placeholder="Empresa" />
-  <textarea name="message" placeholder="Mensagem"></textarea>
+${getFormFieldsHtml(form)}
   <button type="submit">Enviar</button>
 </form>
 
@@ -363,7 +393,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div className="space-y-2 mb-4 text-sm text-slate-600">
                   <div className="flex justify-between">
                     <span>Campos:</span>
-                    <span className="font-medium text-slate-900">{form.fields?.length || 0}</span>
+                    <span className="font-medium text-slate-900">
+                      {form.fields?.length || 0}
+                      {form.fields?.some((f: string) => f.startsWith("custom:")) && (
+                        <span className="text-purple-500 ml-1">
+                          ({form.fields.filter((f: string) => f.startsWith("custom:")).length} personalizado{form.fields.filter((f: string) => f.startsWith("custom:")).length > 1 ? "s" : ""})
+                        </span>
+                      )}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Leads recebidos:</span>
@@ -489,6 +526,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                       ))}
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Campos Personalizados</label>
+                    <p className="text-xs text-slate-500 mb-3">Adicione campos extras com o nome que voce quiser para capturar informacoes especificas.</p>
+
+                    {customFields.length > 0 && (
+                      <div className="space-y-2 mb-3">
+                        {customFields.map((cf, idx) => (
+                          <div key={cf.id} className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              value={cf.label}
+                              onChange={(e) => {
+                                const updated = [...customFields]
+                                updated[idx] = { ...cf, label: e.target.value }
+                                setCustomFields(updated)
+                              }}
+                              placeholder="Ex: CPF, Data de Nascimento, Segmento..."
+                              className="flex-1 px-3 py-2 border border-purple-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm bg-purple-50"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setCustomFields(customFields.filter((_, i) => i !== idx))}
+                              className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                            >
+                              <X className="h-4 w-4" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCustomFields([...customFields, { id: `custom_${Date.now()}`, label: "" }])
+                      }
+                      className="flex items-center gap-2 px-4 py-2 border-2 border-dashed border-purple-300 rounded-lg text-purple-600 hover:bg-purple-50 hover:border-purple-400 transition-all text-sm font-medium w-full justify-center"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Adicionar Campo Personalizado
+                    </button>
                   </div>
 
                   <div>
