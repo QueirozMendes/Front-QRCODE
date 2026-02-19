@@ -8,14 +8,13 @@ import { Check, Crown, Zap, Rocket, Loader2 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { useAuth } from "@/contexts/AuthContext"
-import { useToast } from "@/hooks/use-toast"
+import { swalError } from "@/lib/swal"
 
 export default function AssinaturasClientPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [processingPayment, setProcessingPayment] = useState<string | null>(null)
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly")
   const { user } = useAuth()
-  const { toast } = useToast()
 
   useEffect(() => {
     const timer = setTimeout(() => setIsLoading(false), 2000)
@@ -52,11 +51,7 @@ export default function AssinaturasClientPage() {
       }
     } catch (error) {
       console.error("[v0] Erro ao processar pagamento:", error)
-      toast({
-        title: "Erro ao processar pagamento",
-        description: "Não foi possível iniciar o pagamento. Tente novamente.",
-        variant: "destructive",
-      })
+      swalError("Erro ao processar pagamento", "Não foi possível iniciar o pagamento. Tente novamente.")
       setProcessingPayment(null)
     }
   }

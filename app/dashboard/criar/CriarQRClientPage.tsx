@@ -12,6 +12,7 @@ import LoadingScreen from "@/components/LoadingScreen"
 import QRCodeStyling from "qr-code-styling"
 import { createBrowserClient } from "@/lib/supabase/client"
 import { useAuth } from "@/contexts/AuthContext"
+import { swalSuccess, swalError, swalWarning } from "@/lib/swal"
 
 export default function CriarQRClientPage() {
   const router = useRouter()
@@ -118,7 +119,7 @@ export default function CriarQRClientPage() {
 
   const generateQRCode = () => {
     if (!url) {
-      alert("Por favor, insira uma URL")
+      swalWarning("Insira uma URL", "Por favor, insira a URL de destino do QR Code.")
       return
     }
 
@@ -165,29 +166,29 @@ export default function CriarQRClientPage() {
 
   const handleSaveCampaign = async () => {
     if (limitReached) {
-      alert("❌ Você atingiu o limite de QR Codes do seu plano. Faça upgrade para continuar.")
+      swalError("Limite atingido", "Você atingiu o limite de QR Codes do seu plano. Faça upgrade para continuar.")
       router.push("/dashboard/assinaturas")
       return
     }
 
     if (trialExpired) {
-      alert("❌ Seu período de teste grátis expirou. Assine um plano para continuar.")
+      swalError("Período expirado", "Seu período de teste grátis expirou. Assine um plano para continuar.")
       router.push("/dashboard/assinaturas")
       return
     }
 
     if (!campaignName.trim()) {
-      alert("Por favor, insira um nome para a campanha")
+      swalWarning("Nome obrigatório", "Por favor, insira um nome para a campanha.")
       return
     }
 
     if (!url.trim()) {
-      alert("Por favor, insira uma URL de destino")
+      swalWarning("URL obrigatória", "Por favor, insira uma URL de destino.")
       return
     }
 
     if (!qrGenerated) {
-      alert("Por favor, gere o QR Code antes de salvar")
+      swalWarning("QR Code não gerado", "Por favor, gere o QR Code antes de salvar.")
       return
     }
 
@@ -204,7 +205,7 @@ export default function CriarQRClientPage() {
       }
 
       if (!token) {
-        alert("Sessão expirada. Faça login novamente.")
+        swalError("Sessão expirada", "Faça login novamente.")
         setIsSaving(false)
         return
       }
@@ -231,11 +232,11 @@ export default function CriarQRClientPage() {
         throw new Error(data.error || "Erro ao salvar campanha")
       }
 
-      alert("Campanha salva com sucesso!")
+      await swalSuccess("Campanha salva!", "Sua campanha e QR Code foram criados com sucesso.")
       router.push("/dashboard/campanhas")
     } catch (error: any) {
       console.error("Erro ao salvar campanha:", error)
-      alert(error.message || "Erro ao salvar campanha. Tente novamente.")
+      swalError("Erro ao salvar", error.message || "Erro ao salvar campanha. Tente novamente.")
     } finally {
       setIsSaving(false)
     }

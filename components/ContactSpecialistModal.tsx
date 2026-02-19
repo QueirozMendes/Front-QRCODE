@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { X, Mail, User, Phone, Building, Send, CheckCircle } from "lucide-react"
+import { swalError } from "@/lib/swal"
 
 interface ContactSpecialistModalProps {
   isOpen: boolean
@@ -66,7 +67,7 @@ export default function ContactSpecialistModal({ isOpen, onClose }: ContactSpeci
       setIsSuccess(true)
     } catch (error) {
       console.error("[v0] Erro ao enviar formulário:", error)
-      alert("Erro ao enviar formulário. Tente novamente.")
+      swalError("Erro ao enviar", "Não foi possível enviar o formulário. Tente novamente.")
     } finally {
       setIsSubmitting(false)
     }

@@ -12,7 +12,7 @@ import {
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { createBrowserClient } from "@/lib/supabase/client"
-import { useToast } from "@/hooks/use-toast"
+import { swalSuccess, swalError, swalToast, swalConfirm } from "@/lib/swal"
 
 function generateApiKey() {
   const array = new Uint8Array(24)
@@ -36,8 +36,6 @@ export default function FormulariosClientPage() {
   const [selectedQrcode, setSelectedQrcode] = useState("")
   const [activeApiTab, setActiveApiTab] = useState<"html" | "curl" | "javascript" | "php">("html")
   const [copiedField, setCopiedField] = useState("")
-  const { toast } = useToast()
-
   useEffect(() => {
     const loadForms = async () => {
       const supabase = createBrowserClient()
@@ -91,9 +89,9 @@ export default function FormulariosClientPage() {
 
     if (!error && data) {
       setForms([data, ...forms])
-      toast({ title: "Formulario criado!", description: "Seu formulario e chave de API foram gerados com sucesso." })
+      swalSuccess("Formulário criado!", "Seu formulário e chave de API foram gerados com sucesso.")
     } else {
-      toast({ title: "Erro ao criar formulario", description: error?.message, variant: "destructive" })
+      swalError("Erro ao criar formulário", error?.message)
     }
 
     setShowCreateModal(false)
@@ -103,17 +101,19 @@ export default function FormulariosClientPage() {
   }
 
   const handleDeleteForm = async (formId: string) => {
-    if (!confirm("Tem certeza que deseja excluir este formulario? A chave de API sera invalidada.")) return
+    const result = await swalConfirm("Excluir formulário?", "A chave de API será invalidada. Esta ação não pode ser desfeita.")
+    if (!result.isConfirmed) return
     const supabase = createBrowserClient()
     const { error } = await supabase.from("forms").delete().eq("id", formId)
     if (!error) {
       setForms(forms.filter((f) => f.id !== formId))
-      toast({ title: "Formulario excluido" })
+      swalSuccess("Formulário excluído!")
     }
   }
 
   const handleRegenerateKey = async (formId: string) => {
-    if (!confirm("Gerar nova chave? A chave anterior deixara de funcionar.")) return
+    const result = await swalConfirm("Gerar nova chave?", "A chave anterior deixará de funcionar.")
+    if (!result.isConfirmed) return
     const supabase = createBrowserClient()
     const newKey = generateApiKey()
     const { error } = await supabase.from("forms").update({ api_key: newKey }).eq("id", formId)
@@ -122,7 +122,7 @@ export default function FormulariosClientPage() {
       if (selectedForm?.id === formId) {
         setSelectedForm({ ...selectedForm, api_key: newKey })
       }
-      toast({ title: "Nova chave gerada!", description: "Atualize a chave no seu site ou sistema." })
+      swalSuccess("Nova chave gerada!", "Atualize a chave no seu site ou sistema.")
     }
   }
 
@@ -130,7 +130,7 @@ export default function FormulariosClientPage() {
     navigator.clipboard.writeText(text)
     setCopiedField(field)
     setTimeout(() => setCopiedField(""), 2000)
-    toast({ title: "Copiado!" })
+    swalToast("Copiado!")
   }
 
   if (isLoading) {

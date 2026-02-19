@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { swalConfirm, swalSuccess } from "@/lib/swal"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -62,12 +63,14 @@ export default function LeadsClientPage() {
   }, [])
 
   const handleDelete = async (leadId: string) => {
-    if (!confirm("Tem certeza que deseja excluir este lead?")) return
+    const result = await swalConfirm("Excluir lead?", "Tem certeza que deseja excluir este lead?")
+    if (!result.isConfirmed) return
     const supabase = createBrowserClient()
     const { error } = await supabase.from("leads").delete().eq("id", leadId)
     if (!error) {
       setLeads(leads.filter((l) => l.id !== leadId))
       setTotalLeads(totalLeads - 1)
+      swalSuccess("Lead excluído!")
     }
   }
 

@@ -10,7 +10,7 @@ import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { useAuth } from "@/contexts/AuthContext"
 import { createBrowserClient } from "@/lib/supabase/client"
-import { useToast } from "@/hooks/use-toast"
+import { swalSuccess, swalError } from "@/lib/swal"
 
 export default function PerfilClientPage() {
   const [isLoading, setIsLoading] = useState(true)
@@ -18,7 +18,6 @@ export default function PerfilClientPage() {
   const [profileImage, setProfileImage] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { user } = useAuth()
-  const { toast } = useToast()
 
   const [nome, setNome] = useState("")
   const [email, setEmail] = useState("")
@@ -111,19 +110,12 @@ export default function PerfilClientPage() {
       }
 
       setSaveSuccess(true)
-      toast({
-        title: "Perfil atualizado!",
-        description: "Suas informações foram salvas com sucesso.",
-      })
+      swalSuccess("Perfil atualizado!", "Suas informações foram salvas com sucesso.")
 
       setTimeout(() => setSaveSuccess(false), 3000)
     } catch (error: any) {
       console.error("Error saving profile:", error)
-      toast({
-        title: "Erro ao salvar",
-        description: error.message || "Não foi possível atualizar o perfil. Tente novamente.",
-        variant: "destructive",
-      })
+      swalError("Erro ao salvar", error.message || "Não foi possível atualizar o perfil. Tente novamente.")
     } finally {
       setIsSaving(false)
     }
@@ -135,24 +127,24 @@ export default function PerfilClientPage() {
     const confirmPassword = (document.getElementById("confirmPassword") as HTMLInputElement)?.value
 
     if (!newPassword || !confirmPassword) {
-      toast({ title: "Preencha todos os campos de senha", variant: "destructive" })
+      swalError("Preencha todos os campos de senha")
       return
     }
     if (newPassword !== confirmPassword) {
-      toast({ title: "As senhas não coincidem", variant: "destructive" })
+      swalError("As senhas não coincidem")
       return
     }
     if (newPassword.length < 6) {
-      toast({ title: "A senha deve ter pelo menos 6 caracteres", variant: "destructive" })
+      swalError("A senha deve ter pelo menos 6 caracteres")
       return
     }
 
     const supabase = createBrowserClient()
     const { error } = await supabase.auth.updateUser({ password: newPassword })
     if (error) {
-      toast({ title: "Erro ao alterar senha", description: error.message, variant: "destructive" })
+      swalError("Erro ao alterar senha", error.message)
     } else {
-      toast({ title: "Senha alterada com sucesso!" })
+      swalSuccess("Senha alterada com sucesso!")
     }
   }
 

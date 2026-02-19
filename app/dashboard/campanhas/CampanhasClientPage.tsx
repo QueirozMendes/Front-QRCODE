@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { swalConfirm, swalSuccess } from "@/lib/swal"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -78,7 +79,8 @@ export default function CampanhasClientPage() {
   }
 
   const handleDelete = async (campaignId: string) => {
-    if (!confirm("Tem certeza que deseja excluir esta campanha? Esta ação não pode ser desfeita.")) return
+    const confirmResult = await swalConfirm("Excluir campanha?", "Esta ação não pode ser desfeita. Todos os QR Codes e dados serão perdidos.")
+    if (!confirmResult.isConfirmed) return
 
     const token = await getToken()
     if (!token) return

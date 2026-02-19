@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { swalConfirm, swalSuccess } from "@/lib/swal"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -47,11 +48,13 @@ export default function LinksClientPage() {
   }, [])
 
   const handleDelete = async (linkId: string) => {
-    if (!confirm("Tem certeza que deseja excluir este link?")) return
+    const result = await swalConfirm("Excluir link?", "Tem certeza que deseja excluir este link?")
+    if (!result.isConfirmed) return
     const supabase = createBrowserClient()
     const { error } = await supabase.from("links").delete().eq("id", linkId)
     if (!error) {
       setLinks(links.filter((l) => l.id !== linkId))
+      swalSuccess("Link excluído!")
     }
   }
 
