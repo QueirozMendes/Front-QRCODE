@@ -7,7 +7,10 @@ function getSupabaseAdmin() {
   if (!url || !key) {
     throw new Error("Supabase environment variables not configured")
   }
-  return createClient(url, key)
+  console.log("[campaigns/create] Service role key length:", key.length, "starts with:", key.substring(0, 10))
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
 }
 
 export async function POST(request: NextRequest) {
