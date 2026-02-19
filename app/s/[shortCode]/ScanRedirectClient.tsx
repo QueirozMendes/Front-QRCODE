@@ -1,39 +1,27 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { createBrowserClient } from "@/lib/supabase/client"
 import LoadingScreen from "@/components/LoadingScreen"
 
 export default function ScanRedirectClient({ shortCode }: { shortCode: string }) {
   const [error, setError] = useState<string | null>(null)
-  const supabase = createBrowserClient()
 
   useEffect(() => {
     async function processQRScan() {
       try {
-        const { data: link, error: linkError } = await supabase
-          .from("links")
-          .select("*, qrcodes(id, campaign_id, user_id)")
-          .eq("short_code", shortCode)
-          .single()
+        const response = await fetch(`/api/redirect/${shortCode}`)
+        const data = await response.json()
 
-        if (linkError || !link) {
+        if (!response.ok || !data.destination_url) {
           setError("QR Code não encontrado")
           return
         }
 
-        if (link.qrcodes) {
-          fetch("/api/track-scan", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              qrcodeId: link.qrcodes.id,
-              campaignId: link.qrcodes.campaign_id,
-            }),
-          }).catch(() => {})
+        let destUrl = data.destination_url
+        if (destUrl && !destUrl.startsWith("http://") && !destUrl.startsWith("https://")) {
+          destUrl = "https://" + destUrl
         }
-
-        window.location.href = link.destination_url
+        window.location.href = destUrl
       } catch (err) {
         console.error("Error processing scan:", err)
         setError("Erro ao processar QR Code")
@@ -41,7 +29,7 @@ export default function ScanRedirectClient({ shortCode }: { shortCode: string })
     }
 
     processQRScan()
-  }, [shortCode, supabase])
+  }, [shortCode])
 
   if (error) {
     return (
