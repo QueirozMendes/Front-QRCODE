@@ -275,9 +275,26 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
       doc.setTextColor(148, 163, 184)
       doc.text("Relatorio gerado automaticamente pelo QR Flow - qrflow.com.br", pageWidth / 2, 285, { align: "center" })
 
-      doc.save(`relatorio-${campaignName.replace(/\s+/g, "-").toLowerCase()}.pdf`)
+      const pdfBlob = doc.output("blob")
+      const blobUrl = URL.createObjectURL(pdfBlob)
+      const fileName = `relatorio-${campaignName.replace(/\s+/g, "-").toLowerCase()}.pdf`
+
+      const link = document.createElement("a")
+      link.href = blobUrl
+      link.download = fileName
+      link.style.display = "none"
+      document.body.appendChild(link)
+      link.click()
+
+      setTimeout(() => {
+        document.body.removeChild(link)
+        URL.revokeObjectURL(blobUrl)
+      }, 1000)
+
+      window.open(blobUrl, "_blank")
     } catch (err) {
       console.error("Error generating PDF:", err)
+      alert("Erro ao gerar PDF. Tente novamente.")
     } finally {
       setGeneratingPdf(false)
     }
