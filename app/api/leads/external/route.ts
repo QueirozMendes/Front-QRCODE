@@ -26,11 +26,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { data: form, error: formError } = await supabase
+    const { data: forms, error: formError } = await supabase
       .from("forms")
-      .select("id, user_id, name, is_active, qrcode_id")
-      .eq("api_key", apiKey)
-      .single()
+      .select("id, user_id, name, status, settings")
+      .eq("settings->>api_key", apiKey)
+
+    const form = forms?.[0]
 
     if (formError || !form) {
       return NextResponse.json(
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    if (!form.is_active) {
+    if (form.status !== "active") {
       return NextResponse.json(
         { error: "Este formulário está desativado. Ative-o no painel QR Flow." },
         { status: 403 },
@@ -61,11 +62,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Formato de email inválido." }, { status: 400 })
     }
 
+    const qrcodeId = form.settings?.qrcode_id || null
+
     const { data: lead, error: leadError } = await supabase
       .from("leads")
       .insert({
         user_id: form.user_id,
-        qrcode_id: form.qrcode_id || null,
+        qrcode_id: qrcodeId,
         form_id: form.id,
         name: name || null,
         email,

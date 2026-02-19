@@ -34,7 +34,14 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    return NextResponse.json({ forms: forms || [] })
+    const mappedForms = (forms || []).map((form: any) => ({
+      ...form,
+      api_key: form.settings?.api_key || null,
+      qrcode_id: form.settings?.qrcode_id || null,
+      is_active: form.status === "active",
+    }))
+
+    return NextResponse.json({ forms: mappedForms })
   } catch (error) {
     console.error("Error fetching forms:", error)
     return NextResponse.json({ error: "Erro interno" }, { status: 500 })

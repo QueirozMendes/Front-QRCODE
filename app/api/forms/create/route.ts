@@ -37,9 +37,11 @@ export async function POST(request: NextRequest) {
         user_id: user.id,
         name,
         fields,
-        qrcode_id: qrcode_id || null,
-        is_active: true,
-        api_key,
+        settings: {
+          api_key,
+          qrcode_id: qrcode_id || null,
+        },
+        status: "active",
       })
       .select()
       .single()
@@ -48,7 +50,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    return NextResponse.json({ form: data })
+    const form = {
+      ...data,
+      api_key: data.settings?.api_key || api_key,
+      qrcode_id: data.settings?.qrcode_id || null,
+      is_active: data.status === "active",
+    }
+
+    return NextResponse.json({ form })
   } catch (error) {
     console.error("Error creating form:", error)
     return NextResponse.json({ error: "Erro interno" }, { status: 500 })
