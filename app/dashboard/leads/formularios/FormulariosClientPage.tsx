@@ -12,6 +12,7 @@ import {
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { createBrowserClient } from "@/lib/supabase/client"
+import { useAuth } from "@/contexts/AuthContext"
 import { swalSuccess, swalError, swalToast, swalConfirm } from "@/lib/swal"
 
 function generateApiKey() {
@@ -37,43 +38,50 @@ export default function FormulariosClientPage() {
   const [selectedQrcode, setSelectedQrcode] = useState("")
   const [activeApiTab, setActiveApiTab] = useState<"html" | "curl" | "javascript" | "php">("html")
   const [copiedField, setCopiedField] = useState("")
-  useEffect(() => {
-    const loadForms = async () => {
-      const supabase = createBrowserClient()
-      const {
-        data: { session },
-      } = await supabase.auth.getSession()
-
-      if (!session?.access_token) {
-        setIsLoading(false)
-        return
-      }
-
-      const token = session.access_token
-
-      const [formsRes, qrRes] = await Promise.all([
-        fetch("/api/forms/list", {
-          headers: { Authorization: `Bearer ${token}` },
-        }).then((r) => r.json()),
-        fetch("/api/qrcodes/list", {
-          headers: { Authorization: `Bearer ${token}` },
-        }).then((r) => r.json()),
-      ])
-
-      if (formsRes.forms) setForms(formsRes.forms)
-      if (qrRes.qrcodes) setQrcodes(qrRes.qrcodes)
-
-      setIsLoading(false)
-    }
-
-    loadForms()
-  }, [])
+  const { accessToken, isLoading: authLoading } = useAuth()
+  const [dataLoaded, setDataLoaded] = useState(false)
 
   const getToken = async () => {
+    if (accessToken) return accessToken
     const supabase = createBrowserClient()
     const { data: { session } } = await supabase.auth.getSession()
     return session?.access_token || null
   }
+
+  const loadData = async () => {
+    const token = await getToken()
+    if (!token) {
+      setIsLoading(false)
+      return
+    }
+
+    try {
+      const [formsResponse, qrResponse] = await Promise.all([
+        fetch("/api/forms/list", {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch("/api/qrcodes/list", {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ])
+
+      const formsRes = await formsResponse.json()
+      const qrRes = await qrResponse.json()
+
+      if (formsRes.forms) setForms(formsRes.forms)
+      if (qrRes.qrcodes) setQrcodes(qrRes.qrcodes)
+      setDataLoaded(true)
+    } catch (err) {
+      console.error("Error loading forms data:", err)
+    }
+
+    setIsLoading(false)
+  }
+
+  useEffect(() => {
+    if (authLoading) return
+    loadData()
+  }, [authLoading, accessToken])
 
   const handleCreateForm = async () => {
     if (!formName.trim()) return
