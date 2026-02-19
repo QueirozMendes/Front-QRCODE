@@ -21,6 +21,7 @@ import {
   Check,
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
+import CampaignDetailModal from "@/components/CampaignDetailModal"
 import Link from "next/link"
 import { createBrowserClient } from "@/lib/supabase/client"
 import { useAuth } from "@/contexts/AuthContext"
@@ -31,6 +32,7 @@ export default function CampanhasClientPage() {
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "inactive">("all")
   const [campaigns, setCampaigns] = useState<any[]>([])
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [selectedCampaign, setSelectedCampaign] = useState<{ id: string; name: string } | null>(null)
   const { user, accessToken } = useAuth()
 
   useEffect(() => {
@@ -268,7 +270,7 @@ export default function CampanhasClientPage() {
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center space-x-3 mb-2">
-                    <h3 className="text-lg font-semibold text-slate-900 truncate">{campaign.name}</h3>
+                    <h3 className="text-lg font-semibold text-purple-700 hover:text-purple-900 truncate cursor-pointer hover:underline" onClick={() => setSelectedCampaign({ id: campaign.id, name: campaign.name })}>{campaign.name}</h3>
                     {campaign.status === "active" ? (
                       <Badge className="bg-green-100 text-green-700 border-green-200">Ativa</Badge>
                     ) : (
@@ -395,6 +397,33 @@ export default function CampanhasClientPage() {
             </Link>
           </div>
         </Card>
+      )}
+
+      {selectedCampaign && (
+        <CampaignDetailModal
+          campaignId={selectedCampaign.id}
+          campaignName={selectedCampaign.name}
+          accessToken={accessToken}
+          onClose={() => setSelectedCampaign(null)}
+          onUrlUpdated={() => {
+            const loadCampaigns = async () => {
+              const token = await getToken()
+              if (!token) return
+              try {
+                const response = await fetch("/api/campaigns/list", {
+                  headers: { "Authorization": `Bearer ${token}` },
+                })
+                if (response.ok) {
+                  const data = await response.json()
+                  setCampaigns(data.campaigns || [])
+                }
+              } catch (error) {
+                console.error("Error reloading campaigns:", error)
+              }
+            }
+            loadCampaigns()
+          }}
+        />
       )}
     </div>
   )

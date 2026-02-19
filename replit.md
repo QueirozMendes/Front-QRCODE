@@ -64,6 +64,14 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - GET /api/leads/external returns API documentation as JSON
 
 ## Recent Changes
+- 2026-02-19: Added Campaign Detail Modal with 4 tabs (Overview charts, QR Codes/Links, Leads, Tips/Insights)
+- 2026-02-19: Added PDF report generation for campaigns (/api/campaigns/pdf using pdfkit)
+- 2026-02-19: Added Google Analytics tracking ID integration per campaign
+- 2026-02-19: Added dynamic QR code URL editing (/api/campaigns/update-url) - change destination without changing QR art
+- 2026-02-19: Fixed short_code generation to use 7-char random codes instead of full URLs
+- 2026-02-19: QR codes now point to redirect URL (/s/{code}) making them truly dynamic
+- 2026-02-19: Created /api/campaigns/detail with full analytics aggregation (scans by date, device, browser, OS, country, sources)
+- 2026-02-19: Created /api/campaigns/list, /api/campaigns/delete, /api/campaigns/toggle (all token-based auth)
 - 2026-02-19: Created /api/campaigns/create API route (server-side, bypasses RLS) for saving QR Code campaigns
 - 2026-02-19: Fixed MercadoPago webhook to update profiles table (not organizations)
 - 2026-02-19: Fixed subscription plan type mapping in assinaturas page

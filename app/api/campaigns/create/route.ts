@@ -80,24 +80,34 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: `Erro ao criar campanha: ${campaignError.message}` }, { status: 500 })
     }
 
-    let finalShortCode = shortCode || ""
-    if (!finalShortCode) {
-      const array = new Uint8Array(6)
+    const generateShortCode = () => {
+      const chars = "abcdefghijklmnopqrstuvwxyz0123456789"
+      const array = new Uint8Array(7)
       crypto.getRandomValues(array)
-      finalShortCode = Array.from(array, (b) => b.toString(36).padStart(2, "0")).join("").substring(0, 8)
+      return Array.from(array, (b) => chars[b % chars.length]).join("")
     }
 
-    const { data: existingCode } = await admin
-      .from("qrcodes")
-      .select("id")
-      .eq("short_code", finalShortCode)
-      .maybeSingle()
+    let finalShortCode = generateShortCode()
 
-    if (existingCode) {
-      const array = new Uint8Array(6)
-      crypto.getRandomValues(array)
-      finalShortCode = Array.from(array, (b) => b.toString(36).padStart(2, "0")).join("").substring(0, 8)
+    let codeUnique = false
+    for (let attempts = 0; attempts < 10; attempts++) {
+      const { data: existingCode } = await admin
+        .from("qrcodes")
+        .select("id")
+        .eq("short_code", finalShortCode)
+        .maybeSingle()
+      if (!existingCode) {
+        codeUnique = true
+        break
+      }
+      finalShortCode = generateShortCode()
     }
+    if (!codeUnique) {
+      return NextResponse.json({ error: "Não foi possível gerar um código único. Tente novamente." }, { status: 409 })
+    }
+
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br"
+    const redirectUrl = `${appUrl}/s/${finalShortCode}`
 
     const { data: qrcode, error: qrcodeError } = await admin
       .from("qrcodes")
@@ -107,7 +117,7 @@ export async function POST(request: NextRequest) {
         name: campaignName,
         destination_url: destinationUrl,
         short_code: finalShortCode,
-        qr_data: destinationUrl,
+        qr_data: redirectUrl,
         qr_color: qrColor || "#7c3aed",
         qr_bg_color: bgColor || "#ffffff",
         qr_style: dotStyle || "rounded",

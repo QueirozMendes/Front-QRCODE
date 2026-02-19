@@ -109,8 +109,11 @@ export default function CriarQRClientPage() {
   }
 
   const generateShortUrl = () => {
-    const randomStr = Math.random().toString(36).substring(2, 8)
-    setShortUrl(`qrhub.com/${randomStr}`)
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789"
+    const array = new Uint8Array(7)
+    crypto.getRandomValues(array)
+    const code = Array.from(array, (b) => chars[b % chars.length]).join("")
+    setShortUrl(code)
   }
 
   const generateQRCode = () => {
@@ -119,9 +122,21 @@ export default function CriarQRClientPage() {
       return
     }
 
+    let code = shortUrl
+    if (!code) {
+      const chars = "abcdefghijklmnopqrstuvwxyz0123456789"
+      const array = new Uint8Array(7)
+      crypto.getRandomValues(array)
+      code = Array.from(array, (b) => chars[b % chars.length]).join("")
+      setShortUrl(code)
+    }
+
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin
+    const redirectUrl = `${appUrl}/s/${code}`
+
     if (qrCode.current) {
       qrCode.current.update({
-        data: url,
+        data: redirectUrl,
         dotsOptions: { type: dotStyle, color: qrColor },
         backgroundOptions: { color: bgColor },
         cornersSquareOptions: { type: cornerStyle, color: qrColor },
@@ -141,7 +156,8 @@ export default function CriarQRClientPage() {
 
   const copyShortUrl = () => {
     if (shortUrl) {
-      navigator.clipboard.writeText(`https://${shortUrl}`)
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin
+      navigator.clipboard.writeText(`${appUrl}/s/${shortUrl}`)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     }
@@ -178,10 +194,7 @@ export default function CriarQRClientPage() {
     setIsSaving(true)
 
     try {
-      let finalShortCode = shortUrl ? shortUrl.split("/").pop() : ""
-      if (!finalShortCode) {
-        finalShortCode = Math.random().toString(36).substring(2, 10)
-      }
+      let finalShortCode = shortUrl || ""
 
       let token = accessToken
       if (!token) {
@@ -327,7 +340,7 @@ export default function CriarQRClientPage() {
 
               {shortUrl && (
                 <div className="flex items-center justify-between p-3 bg-purple-50 border border-purple-200 rounded-lg">
-                  <code className="text-sm text-purple-700">https://{shortUrl}</code>
+                  <code className="text-sm text-purple-700">{(process.env.NEXT_PUBLIC_APP_URL || window.location.origin)}/s/{shortUrl}</code>
                   <Button onClick={copyShortUrl} variant="ghost" size="sm" className="text-purple-600">
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </Button>
