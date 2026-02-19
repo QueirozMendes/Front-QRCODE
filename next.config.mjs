@@ -15,6 +15,7 @@ const nextConfig = {
     unoptimized: true,
   },
   allowedDevOrigins: devOrigins,
+  swcMinify: true,
 }
 
 export default nextConfig

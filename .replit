@@ -11,6 +11,8 @@ channel = "stable-25_05"
 NEXT_PUBLIC_APP_URL = "https://2a60ce57-a9c0-4538-85b3-fe355ba542e0-00-6uz20gh2pu3r.picard.replit.dev"
 NEXT_PUBLIC_SUPPORT_EMAIL = "gabrielmqueiroz12@gmail.com"
 
+[userenv.production]
+
 [workflows]
 runButton = "Project"
 
