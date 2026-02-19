@@ -12,7 +12,7 @@ import { useAuth } from "@/contexts/AuthContext"
 
 export default function DashboardClientPage() {
   const [isLoading, setIsLoading] = useState(true)
-  const { user } = useAuth()
+  const { user, accessToken, isLoading: authLoading } = useAuth()
   const [stats, setStats] = useState({
     qrcodes: 0,
     scans: 0,
@@ -22,9 +22,11 @@ export default function DashboardClientPage() {
   const [recentCampaigns, setRecentCampaigns] = useState<any[]>([])
 
   useEffect(() => {
+    if (authLoading) return
+
     const loadDashboard = async () => {
-      let token = null
-      if (user) {
+      let token = accessToken
+      if (!token) {
         const supabase = createBrowserClient()
         const { data: { session } } = await supabase.auth.getSession()
         token = session?.access_token || null
@@ -57,7 +59,7 @@ export default function DashboardClientPage() {
     }
 
     loadDashboard()
-  }, [user])
+  }, [authLoading, accessToken])
 
   if (isLoading) {
     return <LoadingScreen text="Carregando Dashboard..." variant="purple" />
