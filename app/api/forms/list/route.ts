@@ -42,6 +42,7 @@ export async function GET(request: NextRequest) {
         api_key: meta.api_key || null,
         qrcode_id: meta.qrcode_id || null,
         is_active: meta.active !== false,
+        _meta_style: meta.style || null,
       }
     })
 

@@ -7,13 +7,14 @@ import { Badge } from "@/components/ui/badge"
 import {
   Plus, Copy, Trash2, FileText, Code, Check, X, HelpCircle,
   Globe, Key, ArrowRight, CheckCircle, ExternalLink, RefreshCw,
-  Zap, BookOpen, Terminal, AlertTriangle
+  Zap, BookOpen, Terminal, AlertTriangle, Palette
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { createBrowserClient } from "@/lib/supabase/client"
 import { useAuth } from "@/contexts/AuthContext"
 import { swalSuccess, swalError, swalToast, swalConfirm } from "@/lib/swal"
+import FormStyleEditor, { defaultStyle, generateStyledHtmlCode, type FormStyle } from "@/components/dashboard/FormStyleEditor"
 
 function generateApiKey() {
   const array = new Uint8Array(24)
@@ -36,10 +37,12 @@ export default function FormulariosClientPage() {
   const [forms, setForms] = useState<any[]>([])
   const [qrcodes, setQrcodes] = useState<any[]>([])
   const [selectedQrcode, setSelectedQrcode] = useState("")
-  const [activeApiTab, setActiveApiTab] = useState<"html" | "curl" | "javascript" | "php">("html")
+  const [activeApiTab, setActiveApiTab] = useState<"html" | "curl" | "javascript" | "php" | "editor">("html")
   const [copiedField, setCopiedField] = useState("")
   const { accessToken, isLoading: authLoading } = useAuth()
   const [dataLoaded, setDataLoaded] = useState(false)
+  const [formStyle, setFormStyle] = useState<FormStyle>(defaultStyle)
+  const [savingStyle, setSavingStyle] = useState(false)
 
   const getToken = async () => {
     if (accessToken) return accessToken
@@ -185,6 +188,34 @@ export default function FormulariosClientPage() {
     } catch (err) {
       swalError("Erro", "Não foi possível gerar nova chave.")
     }
+  }
+
+  const handleSaveStyle = async () => {
+    if (!selectedForm) return
+    const token = await getToken()
+    if (!token) return
+
+    setSavingStyle(true)
+    try {
+      const res = await fetch("/api/forms/update-style", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ formId: selectedForm.id, style: formStyle }),
+      })
+
+      if (res.ok) {
+        setForms(forms.map((f) => (f.id === selectedForm.id ? { ...f, _meta_style: formStyle } : f)))
+        swalSuccess("Estilo salvo!", "O visual do formulario foi atualizado.")
+      } else {
+        swalError("Erro", "Nao foi possivel salvar o estilo.")
+      }
+    } catch (err) {
+      swalError("Erro", "Nao foi possivel salvar o estilo.")
+    }
+    setSavingStyle(false)
   }
 
   const copyToClipboard = (text: string, field: string) => {
@@ -484,7 +515,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     onClick={() => {
                       setSelectedForm(form)
                       setShowApiModal(true)
-                      setActiveApiTab("html")
+                      setActiveApiTab("editor")
+                      const savedStyle = form._meta_style || (form.fields?._meta?.style) || null
+                      setFormStyle(savedStyle ? { ...defaultStyle, ...savedStyle } : defaultStyle)
                     }}
                   >
                     <Code className="h-4 w-4 mr-1" />
@@ -665,7 +698,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         {showApiModal && selectedForm && (
           <>
             <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowApiModal(false)} />
-            <div className="fixed inset-2 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-4xl bg-white rounded-lg shadow-xl z-50 flex flex-col max-h-[95vh]">
+            <div className={`fixed inset-2 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full bg-white rounded-lg shadow-xl z-50 flex flex-col max-h-[95vh] ${activeApiTab === "editor" ? "sm:max-w-6xl" : "sm:max-w-4xl"}`}>
               <div className="p-6 border-b border-slate-200 flex items-center justify-between">
                 <div>
                   <h2 className="text-xl font-bold text-slate-900">Integracao: {selectedForm.name}</h2>
@@ -748,6 +781,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                   <div className="flex gap-1 mb-3 bg-slate-100 rounded-lg p-1">
                     {([
+                      { id: "editor" as const, label: "Editor Visual", icon: "🎨" },
                       { id: "html" as const, label: "HTML", icon: "🌐" },
                       { id: "javascript" as const, label: "JavaScript", icon: "⚡" },
                       { id: "curl" as const, label: "cURL / Terminal", icon: "💻" },
@@ -763,39 +797,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }`}
                       >
                         <span className="mr-1">{tab.icon}</span>
-                        {tab.label}
+                        <span className="hidden sm:inline">{tab.label}</span>
                       </button>
                     ))}
                   </div>
 
-                  <div className="relative">
-                    <pre className="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto text-sm max-h-80">
-                      <code>
-                        {activeApiTab === "html" && getHtmlCode(selectedForm)}
-                        {activeApiTab === "curl" && getCurlCode(selectedForm)}
-                        {activeApiTab === "javascript" && getJsCode(selectedForm)}
-                        {activeApiTab === "php" && getPhpCode(selectedForm)}
-                      </code>
-                    </pre>
-                    <Button
-                      size="sm"
-                      className="absolute top-2 right-2 bg-purple-600 hover:bg-purple-700"
-                      onClick={() => {
-                        const code =
-                          activeApiTab === "html" ? getHtmlCode(selectedForm) :
-                          activeApiTab === "curl" ? getCurlCode(selectedForm) :
-                          activeApiTab === "javascript" ? getJsCode(selectedForm) :
-                          getPhpCode(selectedForm)
-                        copyToClipboard(code, "code")
-                      }}
-                    >
-                      {copiedField === "code" ? (
-                        <><CheckCircle className="h-4 w-4 mr-1" /> Copiado!</>
-                      ) : (
-                        <><Copy className="h-4 w-4 mr-1" /> Copiar Codigo</>
-                      )}
-                    </Button>
-                  </div>
+                  {activeApiTab === "editor" ? (
+                    <FormStyleEditor
+                      form={selectedForm}
+                      style={formStyle}
+                      onStyleChange={setFormStyle}
+                      onSave={handleSaveStyle}
+                      onCopyCode={(code) => copyToClipboard(code, "code")}
+                      saving={savingStyle}
+                      appUrl={appUrl}
+                    />
+                  ) : (
+                    <div className="relative">
+                      <pre className="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto text-sm max-h-80">
+                        <code>
+                          {activeApiTab === "html" && generateStyledHtmlCode(selectedForm, formStyle, appUrl)}
+                          {activeApiTab === "curl" && getCurlCode(selectedForm)}
+                          {activeApiTab === "javascript" && getJsCode(selectedForm)}
+                          {activeApiTab === "php" && getPhpCode(selectedForm)}
+                        </code>
+                      </pre>
+                      <Button
+                        size="sm"
+                        className="absolute top-2 right-2 bg-purple-600 hover:bg-purple-700"
+                        onClick={() => {
+                          const code =
+                            activeApiTab === "html" ? generateStyledHtmlCode(selectedForm, formStyle, appUrl) :
+                            activeApiTab === "curl" ? getCurlCode(selectedForm) :
+                            activeApiTab === "javascript" ? getJsCode(selectedForm) :
+                            getPhpCode(selectedForm)
+                          copyToClipboard(code, "code")
+                        }}
+                      >
+                        {copiedField === "code" ? (
+                          <><CheckCircle className="h-4 w-4 mr-1" /> Copiado!</>
+                        ) : (
+                          <><Copy className="h-4 w-4 mr-1" /> Copiar Codigo</>
+                        )}
+                      </Button>
+                    </div>
+                  )}
                 </div>
 
                 <Card className="p-4 bg-blue-50 border-blue-200">
