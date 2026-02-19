@@ -9,6 +9,7 @@ import { LinkIcon, Plus, Search, Copy, Edit, Trash2, Eye, BarChart3, ExternalLin
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { createBrowserClient } from "@/lib/supabase/client"
+import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
 
 export default function LinksClientPage() {
@@ -16,20 +17,27 @@ export default function LinksClientPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
   const [links, setLinks] = useState<any[]>([])
+  const { accessToken, isLoading: authLoading } = useAuth()
 
   useEffect(() => {
-    const loadLinks = async () => {
-      const supabase = createBrowserClient()
-      const { data: { session } } = await supabase.auth.getSession()
+    if (authLoading) return
 
-      if (!session?.access_token) {
+    const loadLinks = async () => {
+      let token = accessToken
+      if (!token) {
+        const supabase = createBrowserClient()
+        const { data: { session } } = await supabase.auth.getSession()
+        token = session?.access_token || null
+      }
+
+      if (!token) {
         setIsLoading(false)
         return
       }
 
       try {
         const response = await fetch("/api/links/list", {
-          headers: { Authorization: `Bearer ${session.access_token}` },
+          headers: { Authorization: `Bearer ${token}` },
         })
         const data = await response.json()
         if (response.ok && data.links) {
@@ -45,7 +53,7 @@ export default function LinksClientPage() {
     }
 
     loadLinks()
-  }, [])
+  }, [authLoading, accessToken])
 
   const handleDelete = async (linkId: string) => {
     const result = await swalConfirm("Excluir link?", "O QR Code e seus dados de scan também serão removidos.")
