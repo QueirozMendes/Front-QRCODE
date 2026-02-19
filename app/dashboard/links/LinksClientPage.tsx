@@ -109,13 +109,15 @@ export default function LinksClientPage() {
         body: JSON.stringify({ qrcodeId, newUrl: editUrl }),
       })
 
-      if (response.ok) {
-        setLinks(links.map((l) => l.id === qrcodeId ? { ...l, destination_url: editUrl } : l))
+      const data = await response.json()
+      if (response.ok && data.success) {
+        const confirmedUrl = data.verified_url || editUrl
+        setLinks(links.map((l) => l.id === qrcodeId ? { ...l, destination_url: confirmedUrl } : l))
         swalSuccess("URL atualizada!", "O QR Code agora redireciona para a nova URL.")
         setEditingId(null)
         setEditUrl("")
       } else {
-        const data = await response.json()
+        console.error("Update failed:", data)
         swalError("Erro ao atualizar", data.error || "Tente novamente.")
       }
     } catch (error) {
