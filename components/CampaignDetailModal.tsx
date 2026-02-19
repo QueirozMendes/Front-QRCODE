@@ -109,22 +109,173 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
   const generatePdf = async () => {
     setGeneratingPdf(true)
     try {
-      const response = await fetch("/api/campaigns/pdf", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ campaignId }),
-      })
-      if (response.ok) {
-        const blob = await response.blob()
-        const url = window.URL.createObjectURL(blob)
-        const a = document.createElement("a")
-        a.href = url
-        a.download = `relatorio-${campaignName.replace(/\s+/g, "-").toLowerCase()}.pdf`
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        window.URL.revokeObjectURL(url)
+      const { default: jsPDF } = await import("jspdf")
+      const doc = new jsPDF("p", "mm", "a4")
+      const pageWidth = doc.internal.pageSize.getWidth()
+      const margin = 15
+      let y = 20
+
+      const addText = (text: string, size: number, color: [number, number, number], options?: { align?: "center" | "left" | "right"; bold?: boolean; maxWidth?: number }) => {
+        doc.setFontSize(size)
+        doc.setTextColor(color[0], color[1], color[2])
+        if (options?.bold) doc.setFont("helvetica", "bold")
+        else doc.setFont("helvetica", "normal")
+        const maxW = options?.maxWidth || (pageWidth - margin * 2)
+        if (options?.align === "center") {
+          doc.text(text, pageWidth / 2, y, { align: "center", maxWidth: maxW })
+        } else {
+          doc.text(text, margin, y, { maxWidth: maxW })
+        }
       }
+
+      const checkPage = (needed: number) => {
+        if (y + needed > 280) {
+          doc.addPage()
+          y = 20
+        }
+      }
+
+      doc.setFillColor(124, 58, 237)
+      doc.rect(0, 0, pageWidth, 40, "F")
+      doc.setTextColor(255, 255, 255)
+      doc.setFontSize(22)
+      doc.setFont("helvetica", "bold")
+      doc.text("QR Flow", pageWidth / 2, 18, { align: "center" })
+      doc.setFontSize(10)
+      doc.setFont("helvetica", "normal")
+      doc.text("Relatorio de Campanha", pageWidth / 2, 28, { align: "center" })
+      y = 55
+
+      addText(data.campaign.name, 18, [30, 41, 59], { bold: true })
+      y += 8
+      const statusText = data.campaign.status === "active" ? "Ativa" : "Pausada"
+      addText(`Status: ${statusText}  |  Criada em: ${new Date(data.campaign.created_at).toLocaleDateString("pt-BR")}`, 9, [100, 116, 139])
+      y += 5
+      addText(`Relatorio gerado em: ${new Date().toLocaleDateString("pt-BR")} as ${new Date().toLocaleTimeString("pt-BR")}`, 9, [100, 116, 139])
+      y += 12
+
+      doc.setFillColor(248, 250, 252)
+      doc.roundedRect(margin, y, pageWidth - margin * 2, 30, 3, 3, "F")
+      doc.setDrawColor(226, 232, 240)
+      doc.roundedRect(margin, y, pageWidth - margin * 2, 30, 3, 3, "S")
+
+      const boxW = (pageWidth - margin * 2) / 4
+      const metrics = [
+        { label: "Total Scans", value: String(data.totalScans || 0) },
+        { label: "Total Leads", value: String(data.totalLeads || 0) },
+        { label: "Conversao", value: `${data.totalScans > 0 ? ((data.totalLeads / data.totalScans) * 100).toFixed(1) : "0"}%` },
+        { label: "QR Codes", value: String(data.qrcodes?.length || 0) },
+      ]
+      metrics.forEach((m, i) => {
+        const cx = margin + boxW * i + boxW / 2
+        doc.setFontSize(16)
+        doc.setFont("helvetica", "bold")
+        doc.setTextColor(124, 58, 237)
+        doc.text(m.value, cx, y + 14, { align: "center" })
+        doc.setFontSize(8)
+        doc.setFont("helvetica", "normal")
+        doc.setTextColor(100, 116, 139)
+        doc.text(m.label, cx, y + 22, { align: "center" })
+      })
+      y += 40
+
+      if (data.qrcodes && data.qrcodes.length > 0) {
+        checkPage(30)
+        addText("QR Codes", 14, [30, 41, 59], { bold: true })
+        y += 8
+        const appUrl = typeof window !== "undefined" ? window.location.origin : ""
+        data.qrcodes.forEach((qr: any) => {
+          checkPage(25)
+          doc.setFillColor(245, 243, 255)
+          doc.roundedRect(margin, y - 3, pageWidth - margin * 2, 20, 2, 2, "F")
+          addText(qr.name || "QR Code", 10, [30, 41, 59], { bold: true })
+          y += 5
+          addText(`Link: ${appUrl}/s/${qr.short_code}  |  Destino: ${qr.destination_url}  |  Scans: ${qr.scan_count || 0}`, 8, [100, 116, 139])
+          y += 10
+        })
+        y += 5
+      }
+
+      const scansByDevice = data.scansByDevice || []
+      if (scansByDevice.length > 0) {
+        checkPage(30)
+        addText("Dispositivos", 14, [30, 41, 59], { bold: true })
+        y += 8
+        const deviceLabels: Record<string, string> = { mobile: "Celular", desktop: "Computador", tablet: "Tablet" }
+        scansByDevice.forEach((d: any) => {
+          checkPage(8)
+          const pct = data.totalScans > 0 ? ((d.count / data.totalScans) * 100).toFixed(1) : "0"
+          addText(`${deviceLabels[d.device_type] || d.device_type}: ${d.count} (${pct}%)`, 10, [71, 85, 105])
+          y += 6
+        })
+        y += 8
+      }
+
+      const scansByBrowser = data.scansByBrowser || []
+      if (scansByBrowser.length > 0) {
+        checkPage(30)
+        addText("Navegadores", 14, [30, 41, 59], { bold: true })
+        y += 8
+        scansByBrowser.forEach((b: any) => {
+          checkPage(8)
+          addText(`${b.browser}: ${b.count} scans`, 10, [71, 85, 105])
+          y += 6
+        })
+        y += 8
+      }
+
+      const scansByCountry = data.scansByCountry || []
+      if (scansByCountry.length > 0) {
+        checkPage(30)
+        addText("Localizacao", 14, [30, 41, 59], { bold: true })
+        y += 8
+        scansByCountry.slice(0, 10).forEach((c: any) => {
+          checkPage(8)
+          addText(`${c.country || "Desconhecido"}: ${c.count} scans`, 10, [71, 85, 105])
+          y += 6
+        })
+        y += 8
+      }
+
+      if (data.leads && data.leads.length > 0) {
+        doc.addPage()
+        y = 20
+        addText("Leads Capturados", 14, [30, 41, 59], { bold: true })
+        y += 4
+        addText(`Total: ${data.leads.length} leads`, 9, [100, 116, 139])
+        y += 8
+        data.leads.slice(0, 50).forEach((lead: any, i: number) => {
+          checkPage(20)
+          addText(`${i + 1}. ${lead.name || lead.email}`, 10, [30, 41, 59], { bold: true })
+          y += 5
+          if (lead.email) { addText(`   Email: ${lead.email}`, 9, [100, 116, 139]); y += 4 }
+          if (lead.phone) { addText(`   Telefone: ${lead.phone}`, 9, [100, 116, 139]); y += 4 }
+          addText(`   Data: ${new Date(lead.created_at).toLocaleDateString("pt-BR")}`, 9, [100, 116, 139])
+          y += 7
+        })
+      }
+
+      checkPage(40)
+      y += 5
+      addText("Recomendacoes", 14, [30, 41, 59], { bold: true })
+      y += 8
+      const tips = []
+      if ((data.totalScans || 0) === 0) tips.push("Seu QR Code ainda nao recebeu scans. Compartilhe-o em materiais impressos e digitais.")
+      if ((data.totalScans || 0) > 0 && (data.totalLeads || 0) === 0) tips.push("Adicione um formulario de captura na pagina de destino para gerar leads.")
+      tips.push("Use UTM parameters para rastrear diferentes canais de divulgacao.")
+      tips.push("Coloque o QR Code em: cartoes de visita, cardapios, embalagens, banners, flyers, e-mails e redes sociais.")
+      tips.forEach((tip, i) => {
+        checkPage(10)
+        addText(`${i + 1}. ${tip}`, 9, [71, 85, 105])
+        y += 7
+      })
+
+      y += 10
+      doc.setFontSize(7)
+      doc.setTextColor(148, 163, 184)
+      doc.text("Relatorio gerado automaticamente pelo QR Flow - qrflow.com.br", pageWidth / 2, 285, { align: "center" })
+
+      doc.save(`relatorio-${campaignName.replace(/\s+/g, "-").toLowerCase()}.pdf`)
     } catch (err) {
       console.error("Error generating PDF:", err)
     } finally {
