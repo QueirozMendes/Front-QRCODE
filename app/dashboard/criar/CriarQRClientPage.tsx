@@ -183,9 +183,21 @@ export default function CriarQRClientPage() {
         finalShortCode = Math.random().toString(36).substring(2, 10)
       }
 
+      const supabase = createBrowserClient()
+      const { data: { session } } = await supabase.auth.getSession()
+
+      if (!session?.access_token) {
+        alert("Sessão expirada. Faça login novamente.")
+        setIsSaving(false)
+        return
+      }
+
       const response = await fetch("/api/campaigns/create", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`,
+        },
         body: JSON.stringify({
           campaignName,
           url,
