@@ -20,25 +20,25 @@ export default function LinksClientPage() {
   useEffect(() => {
     const loadLinks = async () => {
       const supabase = createBrowserClient()
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
+      const { data: { session } } = await supabase.auth.getSession()
 
-      if (!user) {
+      if (!session?.access_token) {
         setIsLoading(false)
         return
       }
 
-      const { data, error } = await supabase
-        .from("qrcodes")
-        .select("*, campaigns(id, name)")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-
-      if (error) {
+      try {
+        const response = await fetch("/api/links/list", {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        })
+        const data = await response.json()
+        if (response.ok && data.links) {
+          setLinks(data.links)
+        } else {
+          console.error("Error loading links:", data.error)
+        }
+      } catch (error) {
         console.error("Error loading links:", error)
-      } else if (data) {
-        setLinks(data)
       }
 
       setIsLoading(false)
@@ -51,10 +51,24 @@ export default function LinksClientPage() {
     const result = await swalConfirm("Excluir link?", "O QR Code e seus dados de scan também serão removidos.")
     if (!result.isConfirmed) return
     const supabase = createBrowserClient()
-    const { error } = await supabase.from("qrcodes").delete().eq("id", linkId)
-    if (!error) {
-      setLinks(links.filter((l) => l.id !== linkId))
-      swalSuccess("Link excluído!")
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session?.access_token) return
+
+    try {
+      const response = await fetch("/api/links/delete", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ qrcodeId: linkId }),
+      })
+      if (response.ok) {
+        setLinks(links.filter((l) => l.id !== linkId))
+        swalSuccess("Link excluído!")
+      }
+    } catch (error) {
+      console.error("Error deleting link:", error)
     }
   }
 
