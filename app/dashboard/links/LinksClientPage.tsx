@@ -30,8 +30,8 @@ export default function LinksClientPage() {
       }
 
       const { data, error } = await supabase
-        .from("links")
-        .select("*, qrcodes(id, name, campaign_id)")
+        .from("qrcodes")
+        .select("*, campaigns(id, name)")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
 
@@ -48,10 +48,10 @@ export default function LinksClientPage() {
   }, [])
 
   const handleDelete = async (linkId: string) => {
-    const result = await swalConfirm("Excluir link?", "Tem certeza que deseja excluir este link?")
+    const result = await swalConfirm("Excluir link?", "O QR Code e seus dados de scan também serão removidos.")
     if (!result.isConfirmed) return
     const supabase = createBrowserClient()
-    const { error } = await supabase.from("links").delete().eq("id", linkId)
+    const { error } = await supabase.from("qrcodes").delete().eq("id", linkId)
     if (!error) {
       setLinks(links.filter((l) => l.id !== linkId))
       swalSuccess("Link excluído!")
@@ -64,8 +64,9 @@ export default function LinksClientPage() {
 
   const filteredLinks = links.filter((link) => {
     const matchesSearch =
-      (link.title || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (link.short_code || "").toLowerCase().includes(searchTerm.toLowerCase())
+      (link.name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (link.short_code || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (link.destination_url || "").toLowerCase().includes(searchTerm.toLowerCase())
     return matchesSearch
   })
 
@@ -73,7 +74,7 @@ export default function LinksClientPage() {
     navigator.clipboard.writeText(text)
   }
 
-  const totalClicks = links.reduce((sum, l) => sum + (l.click_count || 0), 0)
+  const totalClicks = links.reduce((sum, l) => sum + (l.scan_count || 0), 0)
 
   return (
     <div>
@@ -97,7 +98,7 @@ export default function LinksClientPage() {
               </div>
             </div>
             <p className="text-2xl font-bold text-slate-900">{totalClicks.toLocaleString()}</p>
-            <p className="text-sm text-slate-600 mt-1">Clicks Totais</p>
+            <p className="text-sm text-slate-600 mt-1">Scans Totais</p>
           </Card>
           <Card className="p-4 sm:p-6">
             <div className="flex items-center justify-between mb-2">
@@ -159,7 +160,7 @@ export default function LinksClientPage() {
                       <LinkIcon className="h-5 w-5 text-purple-600" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-slate-900 truncate">{link.title || "Sem título"}</h3>
+                      <h3 className="font-semibold text-slate-900 truncate">{link.name || "Sem título"}</h3>
                       <div className="flex items-center gap-2 text-sm text-purple-600 mb-2">
                         <span className="truncate">/s/{link.short_code}</span>
                         <button
@@ -173,9 +174,9 @@ export default function LinksClientPage() {
                         <ExternalLink className="h-3 w-3 flex-shrink-0" />
                         <span className="truncate">{link.destination_url}</span>
                       </div>
-                      {link.qrcodes && (
+                      {link.campaigns && (
                         <Badge variant="outline" className="text-xs mt-2">
-                          QR Code: {link.qrcodes.name}
+                          Campanha: {link.campaigns.name}
                         </Badge>
                       )}
                     </div>
@@ -184,8 +185,8 @@ export default function LinksClientPage() {
 
                 <div className="flex flex-col sm:flex-row lg:flex-col gap-4 lg:w-48">
                   <div>
-                    <p className="text-xs text-slate-600">Total de Clicks</p>
-                    <p className="text-lg font-bold text-slate-900">{link.click_count || 0}</p>
+                    <p className="text-xs text-slate-600">Total de Scans</p>
+                    <p className="text-lg font-bold text-slate-900">{link.scan_count || 0}</p>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-slate-600">
                     <Calendar className="h-3 w-3" />
