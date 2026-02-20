@@ -134,30 +134,39 @@ export default function PerfilClientPage() {
     }
   }
 
-  const handleChangePassword = async () => {
-    const currentPassword = (document.getElementById("currentPassword") as HTMLInputElement)?.value
-    const newPassword = (document.getElementById("newPassword") as HTMLInputElement)?.value
-    const confirmPassword = (document.getElementById("confirmPassword") as HTMLInputElement)?.value
+  const [newPassword, setNewPassword] = useState("")
+  const [confirmPassword, setConfirmPassword] = useState("")
+  const [isChangingPassword, setIsChangingPassword] = useState(false)
 
+  const handleChangePassword = async () => {
     if (!newPassword || !confirmPassword) {
-      swalError("Preencha todos os campos de senha")
+      swalError("Preencha todos os campos", "Digite a nova senha e confirme para continuar.")
       return
     }
     if (newPassword !== confirmPassword) {
-      swalError("As senhas não coincidem")
+      swalError("As senhas não coincidem", "A nova senha e a confirmação precisam ser iguais.")
       return
     }
     if (newPassword.length < 6) {
-      swalError("A senha deve ter pelo menos 6 caracteres")
+      swalError("Senha muito curta", "A senha deve ter pelo menos 6 caracteres.")
       return
     }
 
-    const supabase = createBrowserClient()
-    const { error } = await supabase.auth.updateUser({ password: newPassword })
-    if (error) {
-      swalError("Erro ao alterar senha", error.message)
-    } else {
-      swalSuccess("Senha alterada com sucesso!")
+    setIsChangingPassword(true)
+    try {
+      const supabase = createBrowserClient()
+      const { error } = await supabase.auth.updateUser({ password: newPassword })
+      if (error) {
+        swalError("Erro ao alterar senha", error.message)
+      } else {
+        swalSuccess("Senha alterada!", "Sua senha foi alterada com sucesso.")
+        setNewPassword("")
+        setConfirmPassword("")
+      }
+    } catch (err: any) {
+      swalError("Erro ao alterar senha", err.message || "Tente novamente.")
+    } finally {
+      setIsChangingPassword(false)
     }
   }
 
@@ -323,24 +332,38 @@ export default function PerfilClientPage() {
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-2">Nova Senha</label>
                     <input
-                      id="newPassword"
                       type="password"
-                      placeholder="Digite nova senha"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Mínimo 6 caracteres"
                       className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-2">Confirmar Nova Senha</label>
                     <input
-                      id="confirmPassword"
                       type="password"
-                      placeholder="Confirme a nova senha"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Repita a nova senha"
                       className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                     />
                   </div>
                 </div>
-                <Button variant="outline" className="w-full sm:w-auto bg-transparent" onClick={handleChangePassword}>
-                  Alterar Senha
+                <Button
+                  variant="outline"
+                  className="w-full sm:w-auto bg-transparent"
+                  onClick={handleChangePassword}
+                  disabled={isChangingPassword}
+                >
+                  {isChangingPassword ? (
+                    <>
+                      <div className="h-4 w-4 mr-2 border-2 border-purple-600 border-t-transparent rounded-full animate-spin" />
+                      Alterando...
+                    </>
+                  ) : (
+                    "Alterar Senha"
+                  )}
                 </Button>
               </div>
             </Card>
