@@ -59,11 +59,15 @@ export async function GET(request: NextRequest) {
       })
     }
 
-    const [qrRes, scanRes, leadRes] = await Promise.all([
+    const [qrRes, scanRes, leadRes, qrScanCounts] = await Promise.all([
       supabaseAdmin.from("qrcodes").select("id", { count: "exact", head: true }).eq("user_id", user.id),
       supabaseAdmin.from("scans").select("id", { count: "exact", head: true }).eq("user_id", user.id),
       supabaseAdmin.from("leads").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+      supabaseAdmin.from("qrcodes").select("scan_count").eq("user_id", user.id),
     ])
+
+    const totalScansFromQR = (qrScanCounts.data || []).reduce((sum: number, qr: any) => sum + (qr.scan_count || 0), 0)
+    const scansCount = Math.max(scanRes.count || 0, totalScansFromQR)
 
     return NextResponse.json({
       profile: {
@@ -72,7 +76,7 @@ export async function GET(request: NextRequest) {
       },
       stats: {
         qrcodes: qrRes.count || 0,
-        scans: scanRes.count || 0,
+        scans: scansCount,
         leads: leadRes.count || 0,
         memberSince: profile.created_at || user.created_at,
       },
