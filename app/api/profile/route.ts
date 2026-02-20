@@ -101,17 +101,21 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "A senha deve ter pelo menos 6 caracteres" }, { status: 400 })
     }
 
+    console.log("[PATCH /api/profile] Changing password for user:", user.id)
+
     const supabaseAdmin = getSupabaseAdmin()
-    const { error } = await supabaseAdmin.auth.admin.updateUserById(user.id, { password })
+    const { data, error } = await supabaseAdmin.auth.admin.updateUserById(user.id, { password })
 
     if (error) {
-      console.error("Error changing password:", error)
+      console.error("[PATCH /api/profile] Error changing password:", error)
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
+    console.log("[PATCH /api/profile] Password changed successfully for user:", user.id, "updated_at:", data?.user?.updated_at)
+
     return NextResponse.json({ success: true })
   } catch (error: any) {
-    console.error("Password change error:", error)
+    console.error("[PATCH /api/profile] Password change error:", error)
     return NextResponse.json({ error: "Erro interno do servidor" }, { status: 500 })
   }
 }
