@@ -15,23 +15,47 @@ import {
   Play,
   TrendingUp,
   Target,
+  Shield,
+  Globe,
+  Zap,
+  FileText,
+  Plug,
+  LineChart,
+  Smartphone,
+  Link2,
+  RefreshCw,
+  Lock,
+  Eye,
+  MousePointerClick,
+  MapPin,
+  Clock,
+  Settings,
+  Download,
+  Layers,
+  Star,
+  Building2,
+  ShoppingBag,
+  UtensilsCrossed,
+  Stethoscope,
+  GraduationCap,
+  Megaphone,
 } from "lucide-react"
 import { useState, useEffect } from "react"
 import Navigation from "@/components/Navigation"
 import Link from "next/link"
 import ContactSpecialistModal from "@/components/ContactSpecialistModal"
-import Footer from "@/components/Footer" // Assuming Footer component exists
+import Footer from "@/components/Footer"
 import { createBrowserClient } from "@supabase/ssr"
 import { useRouter } from "next/navigation"
 
 export default function ClientPage() {
-  const router = useRouter() // Importando useRouter
+  const router = useRouter()
 
   const [isChatOpen, setIsChatOpen] = useState(false)
   const [messages, setMessages] = useState([
     {
       id: 1,
-      text: "Olá! Sou a Valéris, sua assistente de QR Codes. Como posso ajudar você hoje?",
+      text: "Ola! Sou a Valeris, sua assistente de QR Codes. Como posso ajudar voce hoje?",
       sender: "bot",
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     },
@@ -39,7 +63,7 @@ export default function ClientPage() {
   const [inputMessage, setInputMessage] = useState("")
   const [isLoading, setIsLoading] = useState(true)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false) // Added for modal
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false)
 
   const [trialForm, setTrialForm] = useState({
     name: "",
@@ -72,11 +96,9 @@ export default function ClientPage() {
     try {
       await fetch("/api/send-email", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          formType: "Trial Grátis - Homepage",
+          formType: "Trial Gratis - Homepage",
           formData: trialForm,
         }),
       })
@@ -86,10 +108,8 @@ export default function ClientPage() {
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       )
 
-      // Gerar senha temporária
       const tempPassword = `${Math.random().toString(36).slice(-8)}QR!`
 
-      // Criar usuário no Supabase Auth
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: trialForm.email,
         password: tempPassword,
@@ -105,7 +125,6 @@ export default function ClientPage() {
       if (authError) throw authError
 
       if (authData.user) {
-        // Criar perfil com trial de 7 dias
         const { error: profileError } = await supabase.from("profiles").insert({
           id: authData.user.id,
           email: trialForm.email,
@@ -122,13 +141,9 @@ export default function ClientPage() {
 
         if (profileError) throw profileError
 
-        // Enviar email com senha temporária (simulado)
-        console.log("[v0] Senha temporária gerada:", tempPassword)
-
-        // Redirecionar para login com mensagem de sucesso
         router.push(
           `/login?success=true&message=${encodeURIComponent(
-            "Conta criada com sucesso! Verifique seu email para confirmar e acessar sua senha temporária.",
+            "Conta criada com sucesso! Verifique seu email para confirmar e acessar sua senha temporaria.",
           )}`,
         )
       }
@@ -167,81 +182,42 @@ export default function ClientPage() {
     return () => observer.disconnect()
   }, [])
 
-  const getValérisResponse = (userMessage: string): string => {
+  const getValerisResponse = (userMessage: string): string => {
     const message = userMessage.toLowerCase()
 
-    // Produtos específicos - respostas mais detalhadas
-    if (message.includes("qr dinâmico") || message.includes("qr code dinâmico")) {
-      return "QR Codes Dinâmicos são nossa especialidade! 🔄\n\n✅ **Edite destinos** sem reimprimir\n✅ **Rastreie cada scan** com geolocalização\n✅ **Capture dados** completos dos usuários\n✅ **Personalize** cores, logos e design\n✅ **Integre** com CRM automaticamente\n✅ **Crie campanhas** segmentadas\n\nDiferente dos QR estáticos, você tem controle total! Perfeito para:\n• Marketing offline → online\n• Eventos e check-ins\n• Cardápios digitais\n• Materiais impressos\n• Campanhas promocionais\n\nQuer ver uma demonstração? Temos uma página completa sobre QR Dinâmicos!"
+    if (message.includes("qr dinamico") || message.includes("qr code dinamico")) {
+      return "QR Codes Dinamicos sao nossa especialidade!\n\n- Edite destinos sem reimprimir\n- Rastreie cada scan com geolocalizacao\n- Capture dados completos dos usuarios\n- Personalize cores, logos e design\n- Integre com CRM automaticamente\n- Crie campanhas segmentadas\n\nDiferente dos QR estaticos, voce tem controle total! Quer ver uma demonstracao?"
     }
 
-    if (message.includes("analytics") || message.includes("relatório") || message.includes("métricas")) {
-      return "Nossos Analytics são incríveis! 📊\n\n🎯 **Métricas em tempo real:**\n• Número de scans por período\n• Geolocalização dos usuários\n• Dispositivos utilizados\n• Horários de maior engajamento\n• Taxa de conversão por campanha\n\n📈 **Dashboards inteligentes:**\n• Gráficos interativos\n• Comparativos de performance\n• ROI por campanha\n• Heatmaps de localização\n• Relatórios personalizados\n\n🔄 **Integração com:**\n• Google Analytics\n• Facebook Pixel\n• Seu CRM atual\n\nTudo para você tomar decisões baseadas em dados reais!"
+    if (message.includes("analytics") || message.includes("relatorio") || message.includes("metricas")) {
+      return "Nossos Analytics sao completos!\n\n- Metricas em tempo real\n- Geolocalizacao dos usuarios\n- Dispositivos utilizados\n- Horarios de maior engajamento\n- Taxa de conversao por campanha\n- Graficos interativos\n- Integracao com Google Analytics\n- Relatorios em PDF\n\nTudo para voce tomar decisoes baseadas em dados reais!"
     }
 
     if (message.includes("crm") || message.includes("lead") || message.includes("cliente")) {
-      return "Nosso CRM é um diferencial incrível! 📊\n\n🎯 **Captura automática de leads:**\n• Nome, email, telefone\n• Localização geográfica\n• Dispositivo utilizado\n• Horário de interação\n• Origem da campanha\n\n⭐ **Scoring inteligente:**\n• Qualificação automática\n• Pontuação por engajamento\n• Segmentação por comportamento\n• Priorização de follow-up\n\n🔄 **Integrações nativas:**\n• Salesforce, HubSpot, Pipedrive\n• RD Station, ActiveCampaign\n• Zapier para outras ferramentas\n\nImaginei: alguém escaneia seu QR Code e já vira lead qualificado na sua base! Sua equipe de vendas vai amar."
+      return "Nosso CRM e um diferencial!\n\n- Captura automatica de leads\n- Nome, email, telefone, empresa\n- Localizacao geografica\n- Dispositivo utilizado\n- Origem da campanha\n- Formularios personalizaveis\n- API para integracoes\n- Exportacao CSV\n\nAlguem escaneia seu QR Code e ja vira lead qualificado na sua base!"
     }
 
-    if (message.includes("personalização") || message.includes("design") || message.includes("cores")) {
-      return "Personalização Total é nosso forte! 🎨\n\n🌈 **Cores infinitas:**\n• Qualquer cor que sua marca precisar\n• Gradientes personalizados\n• Combinações ilimitadas\n• Preview em tempo real\n\n🏢 **Identidade da marca:**\n• Upload do seu logo\n• Ajuste de tamanho e posição\n• Transparência configurável\n• Múltiplos formatos suportados\n\n✨ **Estilos únicos:**\n• Formatos de módulos diferentes\n• Bordas personalizadas\n• Padrões de fundo\n• Efeitos visuais\n\nSeu QR Code vai ter a cara da sua empresa! Quer ver exemplos na nossa galeria?"
+    if (message.includes("preco") || message.includes("valor") || message.includes("custo") || message.includes("plano")) {
+      return "Nossos planos:\n\nStart - R$ 70/mes\n- 10 usuarios inclusos\n- Gerador de QR Code\n- Analytics basico\n\nAvancado - R$ 100/mes\n- 20 usuarios inclusos\n- QR codes ilimitados\n- Analytics completo\n\nMaster Hub - R$ 180,99/mes\n- 50 usuarios inclusos\n- CRM de Leads completo\n- Suporte 24/7\n\nCustom Hub - R$ 299,99/mes\n- 80 usuarios inclusos\n- Recursos personalizados\n- Consultoria estrategica\n\nTodos com 7 dias gratis!"
     }
 
-    // Recursos específicos
-    if (message.includes("campanha") || message.includes("marketing")) {
-      return "Campanhas inteligentes são nossa especialidade! 🚀\n\n📋 **Tipos de campanha:**\n• Geração de leads qualificados\n• Aumento de vendas online\n• Eventos e check-ins\n• Promoções sazonais\n• Pesquisas de satisfação\n\n🎯 **Estratégias comprovadas:**\n• Segmentação de público\n• A/B testing automático\n• Otimização por localização\n• Campanhas multicanal\n\n📈 **Cases de sucesso:**\n• Imobiliária: +340% leads\n• Eventos: -60% custos operacionais\n• Restaurante: +250% pedidos online\n\nTemos uma página completa sobre estratégias de campanhas! Quer que eu te mostre?"
-    }
-
-    if (message.includes("integração") || message.includes("api") || message.includes("conectar")) {
-      return "Nossas integrações são poderosas! ⚡\n\n🔗 **Conectores nativos:**\n• CRM: Salesforce, HubSpot, Pipedrive\n• Email: Mailchimp, ActiveCampaign\n• Analytics: Google Analytics, Mixpanel\n• Automação: Zapier, Make, Power Automate\n\n💻 **API completa:**\n• RESTful moderna e documentada\n• Webhooks em tempo real\n• Autenticação OAuth 2.0\n• Rate limiting inteligente\n• SDKs para principais linguagens\n\n🛠️ **Casos de uso:**\n• E-commerce + CRM automático\n• Eventos + Email marketing\n• Restaurantes + Analytics\n• Imobiliárias + Lead scoring\n\nQuer ver a documentação da API ou exemplos práticos?"
-    }
-
-    if (message.includes("geração") || message.includes("criar qr") || message.includes("gerar")) {
-      return "Geração de QR Codes é super fácil! ⚡\n\n🎯 **Processo simples:**\n1. Escolha o tipo de conteúdo\n2. Configure design e cores\n3. Adicione seu logo\n4. Defina configurações de tracking\n5. Gere e baixe em alta qualidade\n\n📱 **Tipos suportados:**\n• URLs e links\n• Textos e mensagens\n• Contatos (vCard)\n• WiFi e redes\n• Eventos de calendário\n• Localização GPS\n\n🎨 **Formatos de saída:**\n• PNG, JPG, SVG, PDF\n• Alta resolução para impressão\n• Tamanhos personalizados\n• Transparência configurável\n\nTudo em poucos cliques! Quer começar agora?"
-    }
-
-    if (message.includes("rastreamento") || message.includes("tracking") || message.includes("acompanhar")) {
-      return "Rastreamento completo em tempo real! 📍\n\n📊 **Dados capturados:**\n• Localização geográfica precisa\n• Data e horário de cada scan\n• Tipo de dispositivo usado\n• Sistema operacional\n• Navegador utilizado\n• IP e dados de rede\n\n🔍 **Analytics avançados:**\n• Mapas de calor por região\n• Gráficos de engajamento\n• Comparativos temporais\n• Segmentação por público\n• ROI por campanha\n\n⚡ **Tempo real:**\n• Notificações instantâneas\n• Dashboards atualizados\n• Alertas personalizados\n• Webhooks automáticos\n\nVocê sabe exatamente quem, quando e onde escaneou!"
-    }
-
-    // Pagamento e preços - resposta mais específica
-    if (
-      message.includes("preço") ||
-      message.includes("valor") ||
-      message.includes("custo") ||
-      message.includes("plano")
-    ) {
-      return "Nossos planos são:\n\n🚀 **Start** - R$ 70/mês (R$ 672/ano)\n• 10 usuários inclusos\n• Gerador de QR Code\n• Gerenciamento básico de Links\n• Suporte por email\n• Analytics básico\n\n💼 **Avançado** - R$ 100/mês (R$ 960/ano)\n• 20 usuários inclusos\n• Todas as funcionalidades do Start\n• Gerenciamento avançado de Links\n• QR codes ilimitados\n• Customização avançada\n• Analytics completo\n• Suporte prioritário\n\n🏢 **Master Hub** - R$ 180,99/mês (R$ 1.735,90/ano)\n• 50 usuários inclusos\n• Todas as funcionalidades do Avançado\n• Campanhas avançadas\n• CRM de Leads completo\n• Relatórios detalhados\n• Suporte 24/7\n• Integração API\n• Automação de marketing\n\n⭐ **Custom Hub** - R$ 299,99/mês\n• 80 usuários inclusos\n• +R$ 5/usuário adicional\n• Todas as funcionalidades do Master Hub\n• Usuários ilimitados (R$ 5/usuário adicional)\n• Recursos personalizados\n• Suporte dedicado\n• Treinamento personalizado\n• SLA garantido\n• Integração prioritária\n• Consultoria estratégica\n\nTodos têm 7 dias grátis! Qual plano te interessa mais?"
-    }
-
-    // Como funciona - resposta mais detalhada
     if (message.includes("como funciona") || message.includes("funciona") || message.includes("usar")) {
-      return "É super simples usar o QR Flow! 🎯\n\n1️⃣ **Crie** seu QR Code personalizado\n• Escolha cores e design\n• Adicione seu logo\n• Configure o destino\n\n2️⃣ **Configure** tracking avançado\n• Defina campanhas\n• Configure integrações\n• Ative notificações\n\n3️⃣ **Compartilhe** em qualquer lugar\n• Materiais impressos\n• Redes sociais\n• Email marketing\n• Sites e apps\n\n4️⃣ **Acompanhe** resultados em tempo real\n• Dashboard completo\n• Relatórios detalhados\n• Insights automáticos\n\n5️⃣ **Edite** quando quiser sem reimprimir\n• Mude destinos\n• Atualize ofertas\n• Teste A/B\n\nO melhor: capturamos dados de quem escaneia automaticamente!"
+      return "E super simples!\n\n1. Crie seu QR Code personalizado\n2. Configure tracking avancado\n3. Compartilhe em qualquer lugar\n4. Acompanhe resultados em tempo real\n5. Edite quando quiser sem reimprimir\n\nO melhor: capturamos dados de quem escaneia automaticamente!"
     }
 
-    // Teste grátis - mais persuasivo
-    if (message.includes("teste") || message.includes("grátis") || message.includes("gratuito")) {
-      return "Perfeito! Nosso teste é completamente GRÁTIS! 🎉\n\n✅ **7 dias completos** de acesso\n✅ **Todas as funcionalidades** liberadas\n✅ **Sem cartão de crédito** necessário\n✅ **Suporte completo** incluído\n✅ **Sem compromisso** - cancele quando quiser\n✅ **Dados preservados** se decidir continuar\n\n🚀 **O que você pode fazer:**\n• Criar até 10 QR Codes\n• Testar todas as integrações\n• Acessar analytics completos\n• Usar nossa API\n• Personalizar designs\n\nEm 5 minutos você já está criando seus primeiros QR Codes! Posso te ajudar a começar agora mesmo."
+    if (message.includes("teste") || message.includes("gratis") || message.includes("gratuito")) {
+      return "Nosso teste e completamente GRATIS!\n\n- 7 dias completos de acesso\n- Todas as funcionalidades liberadas\n- Sem cartao de credito necessario\n- Sem compromisso\n\nEm 5 minutos voce ja esta criando seus primeiros QR Codes!"
     }
 
-    // Empresa e confiança
-    if (message.includes("empresa") || message.includes("confiança") || message.includes("seguro")) {
-      return "Somos uma empresa 100% brasileira! 🇧🇷\n\n🏢 **Sobre o QR Flow:**\n• Especialistas em QR Codes dinâmicos\n• Fundada em 2023\n• Equipe técnica experiente\n• Foco em resultados para empresas\n\n🛡️ **Segurança garantida:**\n• Dados seguros - LGPD compliant\n• Criptografia end-to-end\n• Backups automáticos\n• Monitoramento 24/7\n\n⚡ **Confiabilidade:**\n• Uptime 99.9% garantido\n• Infraestrutura na AWS\n• CDN global para velocidade\n• Suporte em português\n\n📞 **Suporte dedicado:**\n• Chat ao vivo\n• Email prioritário\n• Documentação completa\n• Treinamentos personalizados\n\nJá ajudamos centenas de empresas a aumentar suas vendas!"
+    if (message.includes("integracao") || message.includes("api") || message.includes("conectar")) {
+      return "Nossas integracoes sao poderosas!\n\n- Salesforce, HubSpot, Pipedrive\n- RD Station, Mailchimp, ActiveCampaign\n- Zapier, Make, n8n\n- Google Sheets, Google Analytics\n- API REST completa\n- Webhooks em tempo real\n- Formularios embeddaveis\n\nConecte com mais de 5.000 ferramentas!"
     }
 
-    // Saudações mais calorosas
-    if (
-      message.includes("oi") ||
-      message.includes("olá") ||
-      message.includes("bom dia") ||
-      message.includes("boa tarde") ||
-      message.includes("boa noite")
-    ) {
-      return "Oi! Que alegria falar com você! 😊\n\nSou a Valéris, assistente de IA do QR Flow. Estou aqui para te ajudar a descobrir como nossos QR Codes dinâmicos podem revolucionar suas campanhas e aumentar suas vendas!\n\n🎯 **Posso te ajudar com:**\n• Como funciona o sistema\n• Preços e planos detalhados\n• Funcionalidades específicas\n• Estratégias de campanhas\n• Integrações disponíveis\n• Cases de sucesso\n• Teste grátis de 7 dias\n\nO que você gostaria de saber primeiro?"
+    if (message.includes("oi") || message.includes("ola") || message.includes("bom dia") || message.includes("boa tarde") || message.includes("boa noite")) {
+      return "Oi! Que alegria falar com voce!\n\nSou a Valeris, assistente do QR Flow. Posso ajudar com:\n\n- Como funciona o sistema\n- Precos e planos\n- Funcionalidades\n- Integracoes disponiveis\n- Teste gratis de 7 dias\n\nO que voce gostaria de saber?"
     }
 
-    // Resposta padrão mais engajadora
-    return "Ótima pergunta! 🤔\n\nPosso te ajudar com tudo sobre o QR Flow:\n\n🎯 **Produtos:**\n• QR Codes Dinâmicos\n• Analytics Avançados\n• CRM Integrado\n• Personalização Total\n\n📚 **Recursos:**\n• Estratégias de Campanhas\n• Guias de Integração\n• Melhores Práticas\n• Cases de Sucesso\n\n💰 **Comercial:**\n• Preços e planos\n• Teste grátis de 7 dias\n• Demonstrações personalizadas\n\nO que especificamente te interessa mais? Estou aqui para te ajudar a encontrar a melhor solução!"
+    return "Posso te ajudar com tudo sobre o QR Flow:\n\n- QR Codes Dinamicos\n- Analytics Avancados\n- CRM Integrado\n- Integracoes\n- Precos e planos\n- Teste gratis\n\nO que te interessa mais?"
   }
 
   const handleSendMessage = () => {
@@ -259,36 +235,20 @@ export default function ClientPage() {
     setInputMessage("")
 
     setTimeout(() => {
-      const valérisResponse = {
+      const valerisResponse = {
         id: messages.length + 2,
-        sender: "valéris",
-        text: getValérisResponse(userInput),
+        sender: "bot",
+        text: getValerisResponse(userInput),
         timestamp: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
       }
 
-      setMessages((prev) => [...prev, valérisResponse])
+      setMessages((prev) => [...prev, valerisResponse])
     }, 1000)
   }
 
   const toggleFaq = (index: number) => {
     setOpenFaq(openFaq === index ? null : index)
   }
-
-  const [marketingSpend, setMarketingSpend] = useState(10000)
-  const [campaignsPerMonth, setCampaignsPerMonth] = useState(5)
-  const [currentConversionRate, setCurrentConversionRate] = useState(2.5)
-  const [averageTicket, setAverageTicket] = useState(500)
-  const [leadsPerMonth, setLeadsPerMonth] = useState(200)
-
-  const currentConversions = (leadsPerMonth * currentConversionRate) / 100
-  const currentRevenue = currentConversions * averageTicket
-
-  const projectedConversionRate = currentConversionRate + 1.5 // Aumento de 1.5% com QR Flow
-  const projectedConversions = (leadsPerMonth * projectedConversionRate) / 100
-  const projectedRevenue = projectedConversions * averageTicket
-
-  const revenueIncrease = projectedRevenue - 119.99
-  const roi = ((revenueIncrease - 119.99) / 119.99) * 100
 
   if (isLoading) {
     return (
@@ -316,7 +276,9 @@ export default function ClientPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <section className="relative overflow-hidden bg-gradient-to-br from-purple-50 via-white to-violet-50 py-12 sm:py-16 lg:py-20 animate-on-scroll">
+
+      {/* ===== HERO SECTION ===== */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-purple-50 via-white to-violet-50 py-12 sm:py-16 lg:py-24 animate-on-scroll">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-200 rounded-full blur-3xl opacity-30 animate-float-gentle"></div>
           <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-violet-200 rounded-full blur-3xl opacity-30 animate-float-gentle-delayed"></div>
@@ -327,27 +289,28 @@ export default function ClientPage() {
           <div className="text-center max-w-4xl mx-auto space-y-6 sm:space-y-8">
             <Badge
               variant="secondary"
-              className="bg-purple-100 text-purple-800 border-purple-200 font-medium animate-scale-in animate-button-press cursor-pointer text-xs sm:text-sm"
+              className="bg-purple-100 text-purple-800 border-purple-200 font-medium animate-scale-in cursor-pointer text-xs sm:text-sm"
             >
               <TrendingUp className="w-3 h-3 mr-1" />
-              Mais conversões. Menos retrabalho.
+              Plataforma #1 de QR Codes Dinamicos no Brasil
             </Badge>
             <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-balance leading-tight text-slate-900 animate-fade-in-up px-2">
-              Mais leads capturados.
-              <br />
-              Menos tempo criando QR Codes.
+              Crie QR Codes Dinamicos que
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-violet-600"> Capturam Leads </span>
+              e Aumentam Vendas
             </h1>
             <p className="text-lg sm:text-xl text-slate-600 text-pretty max-w-3xl mx-auto animate-fade-in-up animation-delay-200 px-4">
-              Com o QR Flow, sua empresa gera mais leads de campanhas offline com QR Codes dinâmicos que se conectam ao
-              seu CRM automaticamente.
+              A plataforma completa para criar, personalizar e rastrear QR Codes dinamicos com analytics avancados,
+              CRM integrado e integracoes com Salesforce, HubSpot, RD Station e mais de 5.000 ferramentas.
+              Transforme campanhas offline em leads qualificados automaticamente.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center animate-fade-in-up animation-delay-400 px-4">
               <Link href="/cadastro">
                 <Button
                   size="lg"
-                  className="text-base sm:text-lg px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium animate-hover-lift animate-button-press shadow-lg hover:shadow-xl w-full sm:w-auto"
+                  className="text-base sm:text-lg px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium animate-hover-lift shadow-lg hover:shadow-xl w-full sm:w-auto"
                 >
-                  Teste grátis por 7 dias
+                  Teste gratis por 7 dias
                   <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
                 </Button>
               </Link>
@@ -355,124 +318,263 @@ export default function ClientPage() {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="text-base sm:text-lg px-6 py-3 sm:py-4 border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium bg-transparent animate-hover-lift animate-button-press w-full sm:w-auto"
+                  className="text-base sm:text-lg px-6 py-3 sm:py-4 border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium bg-transparent animate-hover-lift w-full sm:w-auto"
                 >
                   <Play className="mr-2 h-4 w-4" />
-                  Ver demonstração
+                  Ver demonstracao
                 </Button>
               </Link>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center space-y-2 sm:space-y-0 sm:space-x-6 text-sm text-slate-600 animate-fade-in-up animation-delay-600 px-4">
               <div className="flex items-center space-x-2">
                 <CheckCircle className="h-4 w-4 text-green-600" />
-                <span>Teste grátis por 7 dias</span>
+                <span>Sem cartao de credito</span>
               </div>
               <div className="flex items-center space-x-2">
                 <CheckCircle className="h-4 w-4 text-green-600" />
-                <span>Sem compromisso</span>
+                <span>Configuracao em 5 minutos</span>
               </div>
               <div className="flex items-center space-x-2">
                 <CheckCircle className="h-4 w-4 text-green-600" />
-                <span>Suporte em português</span>
+                <span>Suporte 100% em portugues</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-12 sm:mt-16 relative max-w-6xl mx-auto">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 px-4">
-              <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 animate-hover-lift group animate-fade-in-up animate-on-scroll">
-                <div className="flex items-start justify-between mb-4 sm:mb-6">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-purple-100 rounded-xl sm:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
-                    <BarChart3 className="h-6 w-6 sm:h-7 sm:w-7 text-purple-600" />
+          {/* Stats Bar */}
+          <div className="mt-12 sm:mt-16 max-w-4xl mx-auto">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 bg-white rounded-2xl p-6 shadow-lg border border-slate-100">
+              <div className="text-center">
+                <div className="text-2xl sm:text-3xl font-bold text-purple-600">5.000+</div>
+                <div className="text-xs sm:text-sm text-slate-600">QR Codes criados</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl sm:text-3xl font-bold text-purple-600">50K+</div>
+                <div className="text-xs sm:text-sm text-slate-600">Scans rastreados</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl sm:text-3xl font-bold text-purple-600">11+</div>
+                <div className="text-xs sm:text-sm text-slate-600">Integracoes nativas</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl sm:text-3xl font-bold text-purple-600">99.9%</div>
+                <div className="text-xs sm:text-sm text-slate-600">Uptime garantido</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== O QUE E QR CODE DINAMICO ===== */}
+      <section className="py-12 sm:py-20 bg-white animate-on-scroll">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-10 sm:mb-16">
+              <Badge variant="secondary" className="bg-purple-100 text-purple-800 border-purple-200 mb-4">
+                Tecnologia Exclusiva
+              </Badge>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4">
+                O que e um QR Code Dinamico e por que sua empresa precisa de um?
+              </h2>
+              <p className="text-lg text-slate-600 max-w-3xl mx-auto">
+                Diferente dos QR Codes estaticos tradicionais, os QR Codes dinamicos permitem que voce altere o destino,
+                rastreie cada scan e capture dados de quem escaneia — tudo sem precisar reimprimir o material.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center">
+              <div className="space-y-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                    <span className="text-red-600 font-bold text-lg">X</span>
                   </div>
-                  <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-200 text-xs">
-                    Em tempo real
-                  </Badge>
+                  <div>
+                    <h3 className="font-bold text-slate-900 mb-1">QR Code Estatico (tradicional)</h3>
+                    <p className="text-slate-600 text-sm">
+                      URL fixa, sem rastreamento, sem dados de quem escaneou, precisa reimprimir se mudar o destino.
+                      Voce nao sabe quantas pessoas escanearam ou de onde vieram.
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-3 sm:space-y-4">
-                  <h3 className="text-lg sm:text-xl font-bold text-slate-900">Analytics Avançados</h3>
-                  <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
-                    Rastreie cada scan em tempo real com dashboards inteligentes e métricas de conversão.
-                  </p>
-                  <div className="bg-purple-50 border border-purple-100 rounded-xl p-3">
-                    <div className="text-xl sm:text-2xl font-bold text-purple-600">5.406</div>
-                    <div className="text-xs text-purple-500">visualizações este mês</div>
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                    <CheckCircle className="h-5 w-5 text-green-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900 mb-1">QR Code Dinamico (QR Flow)</h3>
+                    <p className="text-slate-600 text-sm">
+                      Mude o destino a qualquer momento, rastreie cada scan com localizacao e dispositivo,
+                      capture leads automaticamente e integre com seu CRM. Tudo sem reimprimir nada.
+                    </p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-purple-600 via-purple-700 to-violet-700 rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-white shadow-xl hover:shadow-2xl hover:shadow-purple-500/25 animate-hover-lift group animate-fade-in-up animation-delay-200 animate-on-scroll">
-                <div className="flex items-start justify-between mb-4 sm:mb-6">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-12 transition-all duration-500">
-                    <QrCode className="h-6 w-6 sm:h-7 sm:w-7 text-white" />
-                  </div>
-                  <div className="w-3 h-3 bg-white/60 rounded-full animate-loading-pulse"></div>
-                </div>
-                <div className="space-y-3 sm:space-y-4">
-                  <h3 className="text-lg sm:text-xl font-bold text-white drop-shadow-lg">QR Codes Dinâmicos</h3>
-                  <p className="text-white drop-shadow-sm leading-relaxed text-sm sm:text-base">
-                    Edite destinos sem reimprimir. Personalize cores, logos e call-to-actions para cada campanha.
-                  </p>
-                  <div className="flex items-center space-x-2 pt-2">
-                    <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/30 rounded-lg animate-float-gentle"></div>
-                    <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/50 rounded-lg animate-float-gentle animation-delay-200"></div>
-                    <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/40 rounded-lg animate-float-gentle animation-delay-400"></div>
-                    <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/60 rounded-lg animate-float-gentle animation-delay-600"></div>
-                    <span className="text-xs text-white drop-shadow-sm">∞ cores</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 animate-hover-lift group animate-fade-in-up animation-delay-400 animate-on-scroll">
-                <div className="flex items-start justify-between mb-4 sm:mb-6">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-purple-100 rounded-xl sm:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
-                    <Users className="h-6 w-6 sm:h-7 sm:w-7 text-purple-600" />
-                  </div>
-                  <Badge className="bg-purple-500 text-white text-xs">+340%</Badge>
-                </div>
-                <div className="space-y-3 sm:space-y-4">
-                  <h3 className="text-lg sm:text-xl font-bold text-slate-900">CRM Integrado</h3>
-                  <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
-                    Capture leads automaticamente e qualifique com scoring inteligente direto no seu pipeline.
-                  </p>
-                  <div className="bg-purple-50 border border-purple-100 rounded-xl p-3">
-                    <div className="text-xl sm:text-2xl font-bold">1.847</div>
-                    <div className="text-xs text-purple-500">leads este mês</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 animate-hover-lift group animate-fade-in-up animation-delay-600 animate-on-scroll">
-                <div className="flex items-start justify-between mb-4 sm:mb-6">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-purple-100 rounded-xl sm:rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-12 transition-all duration-500">
-                    <Palette className="h-6 w-6 sm:h-7 sm:w-7 text-purple-600" />
-                  </div>
-                  <div className="flex space-x-1">
-                    <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
-                    <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                  </div>
-                </div>
-                <div className="space-y-3 sm:space-y-4">
-                  <h3 className="text-lg sm:text-xl font-bold text-slate-900">Personalização Total</h3>
-                  <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
-                    Cores infinitamente personalizáveis, logos e call-to-actions únicos. Rosa, verde, azul - qualquer
-                    cor que sua marca precisar.
-                  </p>
+              <div className="bg-gradient-to-br from-purple-50 to-violet-50 rounded-2xl p-6 sm:p-8 border border-purple-100">
+                <h3 className="font-bold text-slate-900 mb-4">Vantagens do QR Code Dinamico</h3>
+                <div className="space-y-3">
+                  {[
+                    { icon: RefreshCw, text: "Altere o destino sem reimprimir" },
+                    { icon: Eye, text: "Rastreie quem, quando e onde escaneou" },
+                    { icon: Users, text: "Capture leads automaticamente" },
+                    { icon: Palette, text: "Personalize com cores e logo da sua marca" },
+                    { icon: LineChart, text: "Analytics em tempo real com graficos" },
+                    { icon: Plug, text: "Integre com CRM e ferramentas de marketing" },
+                    { icon: Globe, text: "Geolocalizacao e dados de dispositivo" },
+                    { icon: Lock, text: "Seguro e em conformidade com a LGPD" },
+                  ].map((item, index) => (
+                    <div key={index} className="flex items-center gap-3">
+                      <item.icon className="h-4 w-4 text-purple-600 flex-shrink-0" />
+                      <span className="text-sm text-slate-700">{item.text}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      {/* ===== FUNCIONALIDADES PRINCIPAIS ===== */}
+      <section id="funcionalidades" className="py-12 sm:py-20 bg-gradient-to-br from-slate-50 to-purple-50 animate-on-scroll">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="text-center mb-10 sm:mb-16">
+            <Badge variant="secondary" className="bg-purple-100 text-purple-800 border-purple-200 mb-4">
+              Funcionalidades Completas
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4">
+              Tudo que voce precisa para gerenciar QR Codes, campanhas e leads
+            </h2>
+            <p className="text-lg text-slate-600 max-w-3xl mx-auto">
+              O QR Flow e a plataforma mais completa do Brasil para criar QR Codes dinamicos,
+              gerenciar campanhas de marketing e capturar leads qualificados com analytics avancados.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-7xl mx-auto">
+            {/* QR Codes Dinamicos */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift group animate-on-scroll">
+              <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <QrCode className="h-7 w-7 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">Gerador de QR Codes Dinamicos</h3>
+              <p className="text-slate-600 mb-4">
+                Crie QR Codes dinamicos profissionais em segundos. Personalize cores, adicione logo da sua marca,
+                escolha estilos e baixe em alta resolucao (PNG, SVG, PDF). Altere o destino quando quiser sem reimprimir.
+              </p>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Cores e gradientes personalizaveis</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Upload de logo e marca d'agua</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Formatos: PNG, SVG, PDF, JPG</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />URLs dinamicas editaveis</li>
+              </ul>
+            </div>
+
+            {/* Analytics */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift group animate-on-scroll">
+              <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <BarChart3 className="h-7 w-7 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">Analytics e Rastreamento em Tempo Real</h3>
+              <p className="text-slate-600 mb-4">
+                Acompanhe cada scan em tempo real com dashboards interativos. Saiba quem escaneou, de onde,
+                qual dispositivo usou e a que horas. Tome decisoes baseadas em dados reais.
+              </p>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Graficos de scans por periodo</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Geolocalizacao e mapas</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Dispositivo, navegador e SO</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Integracao com Google Analytics</li>
+              </ul>
+            </div>
+
+            {/* Campanhas */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift group animate-on-scroll">
+              <div className="w-14 h-14 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <Target className="h-7 w-7 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">Gestao de Campanhas de Marketing</h3>
+              <p className="text-slate-600 mb-4">
+                Organize seus QR Codes em campanhas. Acompanhe o desempenho de cada campanha com metricas
+                detalhadas, compare resultados e gere relatorios em PDF automaticamente.
+              </p>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Campanhas ilimitadas (planos pagos)</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Relatorios em PDF automaticos</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Tracking ID do Google Analytics</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Ativar/desativar campanhas</li>
+              </ul>
+            </div>
+
+            {/* CRM de Leads */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift group animate-on-scroll">
+              <div className="w-14 h-14 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <Users className="h-7 w-7 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">CRM de Leads Integrado</h3>
+              <p className="text-slate-600 mb-4">
+                Capture leads automaticamente quando alguem escaneia seu QR Code. Gerencie contatos,
+                filtre por campanha, visualize detalhes e exporte para CSV. Tudo em um unico painel.
+              </p>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Captura automatica de leads</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Filtro por campanha e periodo</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Exportacao CSV com UTF-8</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Painel de detalhes do lead</li>
+              </ul>
+            </div>
+
+            {/* Formularios */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift group animate-on-scroll">
+              <div className="w-14 h-14 bg-gradient-to-br from-pink-500 to-pink-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <FileText className="h-7 w-7 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">Formularios de Captura Personalizaveis</h3>
+              <p className="text-slate-600 mb-4">
+                Crie formularios de captura de leads com campos personalizados. Use nosso editor visual estilo Canva
+                para personalizar cores, fontes, sombras e layout. Gere codigo HTML para embedar em qualquer site.
+              </p>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Editor visual com preview em tempo real</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />6 temas prontos (Moderno, Escuro, etc.)</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Campos customizados ilimitados</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Codigo HTML pronto para copiar</li>
+              </ul>
+            </div>
+
+            {/* Integracoes */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift group animate-on-scroll">
+              <div className="w-14 h-14 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <Plug className="h-7 w-7 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">Integracoes com 5.000+ Ferramentas</h3>
+              <p className="text-slate-600 mb-4">
+                Conecte o QR Flow com Salesforce, HubSpot, Pipedrive, RD Station, Mailchimp, ActiveCampaign
+                e muito mais. Use Zapier, Make ou n8n para automacoes avancadas, ou nossa API REST completa.
+              </p>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />11 integracoes nativas</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />API REST documentada</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Webhooks em tempo real</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Exemplos em cURL, JS, Python, PHP</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== COMO FUNCIONA ===== */}
       <section className="py-12 sm:py-16 bg-slate-900 animate-on-scroll">
         <div className="container mx-auto px-4 sm:px-6">
           <div className="text-center mb-8 sm:mb-12">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4 animate-fade-in-up px-4">
-              Como Funciona a Integração
+            <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 border-purple-500/30 mb-4">
+              Simples e Rapido
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4 px-4">
+              Como funciona o QR Flow em 4 passos
             </h2>
-            <p className="text-lg sm:text-xl text-slate-300 animate-fade-in-up animation-delay-200 px-4">
-              Fluxo automático de dados do scan até a conversão final
+            <p className="text-lg sm:text-xl text-slate-300 px-4">
+              Do scan ate a conversao — fluxo automatico completo
             </p>
           </div>
 
@@ -482,8 +584,8 @@ export default function ClientPage() {
                 <QrCode className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-white mb-2">1. Scan</h3>
-                <p className="text-slate-300 text-sm">Usuário escaneia QR Code</p>
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2">1. Crie seu QR Code</h3>
+                <p className="text-slate-300 text-sm">Personalize com cores, logo e estilo da sua marca em segundos</p>
               </div>
             </div>
 
@@ -491,11 +593,11 @@ export default function ClientPage() {
 
             <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4 flex-1 animate-fade-in-up animation-delay-200">
               <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl sm:rounded-2xl flex items-center justify-center animate-hover-lift">
-                <BarChart3 className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
+                <Smartphone className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-white mb-2">2. Captura</h3>
-                <p className="text-slate-300 text-sm">Dados são coletados automaticamente</p>
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2">2. Cliente escaneia</h3>
+                <p className="text-slate-300 text-sm">Dados sao capturados automaticamente: localizacao, dispositivo, horario</p>
               </div>
             </div>
 
@@ -506,8 +608,8 @@ export default function ClientPage() {
                 <Users className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-white mb-2">3. Qualifica</h3>
-                <p className="text-slate-300 text-sm">Lead é qualificado e enviado ao CRM</p>
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2">3. Lead capturado</h3>
+                <p className="text-slate-300 text-sm">Lead entra no CRM e e enviado ao seu Salesforce, HubSpot ou RD Station</p>
               </div>
             </div>
 
@@ -518,22 +620,322 @@ export default function ClientPage() {
                 <Target className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-white mb-2">4. Converte</h3>
-                <p className="text-slate-300 text-sm">Automação nutre até conversão</p>
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2">4. Venda realizada</h3>
+                <p className="text-slate-300 text-sm">Acompanhe metricas e otimize suas campanhas para mais conversoes</p>
               </div>
             </div>
           </div>
         </div>
       </section>
-      {/* Testimonials Section */}
+
+      {/* ===== DETALHAMENTO DAS FUNCIONALIDADES ===== */}
+      <section className="py-12 sm:py-20 bg-white animate-on-scroll">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="text-center mb-10 sm:mb-16">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4">
+              Recursos avancados para cada necessidade do seu negocio
+            </h2>
+            <p className="text-lg text-slate-600 max-w-3xl mx-auto">
+              Cada funcionalidade foi pensada para maximizar seus resultados de marketing e vendas
+            </p>
+          </div>
+
+          {/* Feature Detail 1: Personalizacao */}
+          <div className="max-w-6xl mx-auto space-y-16 sm:space-y-24">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
+              <div>
+                <Badge variant="secondary" className="bg-pink-100 text-pink-800 border-pink-200 mb-4">
+                  Personalizacao
+                </Badge>
+                <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
+                  Personalizacao total com a identidade da sua marca
+                </h3>
+                <p className="text-slate-600 mb-6">
+                  Crie QR Codes unicos que representam sua empresa. Escolha entre cores ilimitadas,
+                  adicione seu logotipo, altere o estilo dos modulos e crie designs que se destacam.
+                  Seus QR Codes nunca mais serao preto e branco genericos.
+                </p>
+                <div className="grid grid-cols-2 gap-4">
+                  {[
+                    { icon: Palette, title: "Cores ilimitadas", desc: "Qualquer cor, gradiente ou combinacao" },
+                    { icon: Layers, title: "Estilos de modulo", desc: "Quadrado, redondo, dots e mais" },
+                    { icon: Download, title: "Alta resolucao", desc: "PNG, SVG, PDF para impressao" },
+                    { icon: Eye, title: "Preview em tempo real", desc: "Veja como fica antes de salvar" },
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-start gap-3">
+                      <item.icon className="h-5 w-5 text-pink-600 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <div className="font-semibold text-sm text-slate-900">{item.title}</div>
+                        <div className="text-xs text-slate-500">{item.desc}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl p-8 border border-pink-100 flex items-center justify-center">
+                <div className="text-center space-y-4">
+                  <div className="inline-flex items-center gap-3">
+                    <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-pink-600 rounded-xl flex items-center justify-center">
+                      <QrCode className="h-8 w-8 text-white" />
+                    </div>
+                    <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-cyan-600 rounded-xl flex items-center justify-center">
+                      <QrCode className="h-8 w-8 text-white" />
+                    </div>
+                    <div className="w-16 h-16 bg-gradient-to-br from-green-600 to-emerald-600 rounded-xl flex items-center justify-center">
+                      <QrCode className="h-8 w-8 text-white" />
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-600 font-medium">Infinitas combinacoes de cores e estilos</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Feature Detail 2: Analytics */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
+              <div className="order-2 lg:order-1 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-100">
+                <div className="space-y-4">
+                  <div className="bg-white rounded-xl p-4 shadow-sm border border-blue-100">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium text-slate-700">Scans hoje</span>
+                      <Badge className="bg-green-100 text-green-700 border-green-200 text-xs">+23%</Badge>
+                    </div>
+                    <div className="text-3xl font-bold text-blue-600">847</div>
+                    <div className="flex items-center gap-1 mt-1">
+                      <MapPin className="h-3 w-3 text-slate-400" />
+                      <span className="text-xs text-slate-500">Sao Paulo, Rio de Janeiro, Belo Horizonte</span>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="bg-white rounded-lg p-3 shadow-sm border border-blue-100 text-center">
+                      <Smartphone className="h-4 w-4 text-blue-600 mx-auto mb-1" />
+                      <div className="text-lg font-bold text-slate-900">72%</div>
+                      <div className="text-xs text-slate-500">Mobile</div>
+                    </div>
+                    <div className="bg-white rounded-lg p-3 shadow-sm border border-blue-100 text-center">
+                      <Clock className="h-4 w-4 text-blue-600 mx-auto mb-1" />
+                      <div className="text-lg font-bold text-slate-900">14h</div>
+                      <div className="text-xs text-slate-500">Pico</div>
+                    </div>
+                    <div className="bg-white rounded-lg p-3 shadow-sm border border-blue-100 text-center">
+                      <MousePointerClick className="h-4 w-4 text-blue-600 mx-auto mb-1" />
+                      <div className="text-lg font-bold text-slate-900">4.2%</div>
+                      <div className="text-xs text-slate-500">Conversao</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="order-1 lg:order-2">
+                <Badge variant="secondary" className="bg-blue-100 text-blue-800 border-blue-200 mb-4">
+                  Analytics Avancados
+                </Badge>
+                <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
+                  Dashboards inteligentes com dados em tempo real
+                </h3>
+                <p className="text-slate-600 mb-6">
+                  Acompanhe o desempenho dos seus QR Codes com graficos interativos, mapas de geolocalizacao,
+                  metricas por dispositivo e horarios de pico. Integre com Google Analytics para uma visao 360
+                  graus das suas campanhas de marketing.
+                </p>
+                <div className="space-y-3">
+                  {[
+                    "Graficos de scans por dia, semana e mes",
+                    "Mapa de geolocalizacao por pais, estado e cidade",
+                    "Detalhamento por navegador, sistema operacional e dispositivo",
+                    "Integracao nativa com Google Analytics (GA4)",
+                    "Relatorios PDF para compartilhar com sua equipe",
+                    "Comparativo de performance entre campanhas",
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-center gap-3">
+                      <CheckCircle className="h-4 w-4 text-blue-600 flex-shrink-0" />
+                      <span className="text-sm text-slate-700">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Feature Detail 3: Integracoes */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
+              <div>
+                <Badge variant="secondary" className="bg-indigo-100 text-indigo-800 border-indigo-200 mb-4">
+                  Integracoes
+                </Badge>
+                <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
+                  Conecte com as ferramentas que voce ja usa
+                </h3>
+                <p className="text-slate-600 mb-6">
+                  O QR Flow se integra nativamente com os principais CRMs, ferramentas de email marketing
+                  e plataformas de automacao do mercado. Seus leads fluem automaticamente para onde voce precisa,
+                  sem trabalho manual.
+                </p>
+                <div className="space-y-3">
+                  {[
+                    "Salesforce, HubSpot, Pipedrive — CRMs lideres do mercado",
+                    "RD Station, Mailchimp, ActiveCampaign — email marketing",
+                    "Zapier, Make, n8n — conecte com 5.000+ apps",
+                    "Google Sheets — exporte dados para planilhas",
+                    "Google Analytics — rastreamento unificado",
+                    "API REST completa com documentacao e exemplos",
+                    "Webhooks HTTP para integracoes customizadas",
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-center gap-3">
+                      <CheckCircle className="h-4 w-4 text-indigo-600 flex-shrink-0" />
+                      <span className="text-sm text-slate-700">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl p-8 border border-indigo-100">
+                <div className="grid grid-cols-3 gap-4">
+                  {[
+                    { name: "HubSpot", emoji: "🟠" },
+                    { name: "Salesforce", emoji: "☁️" },
+                    { name: "Pipedrive", emoji: "🟢" },
+                    { name: "RD Station", emoji: "🔵" },
+                    { name: "Mailchimp", emoji: "🐵" },
+                    { name: "ActiveCampaign", emoji: "💙" },
+                    { name: "Zapier", emoji: "⚡" },
+                    { name: "Make", emoji: "🔮" },
+                    { name: "Google Sheets", emoji: "📊" },
+                  ].map((item, i) => (
+                    <div key={i} className="bg-white rounded-xl p-3 shadow-sm border border-indigo-100 text-center">
+                      <div className="text-2xl mb-1">{item.emoji}</div>
+                      <div className="text-xs font-medium text-slate-700">{item.name}</div>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-center text-sm text-indigo-600 font-medium mt-4">+ API REST para integracoes customizadas</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== CASOS DE USO POR SEGMENTO ===== */}
+      <section className="py-12 sm:py-20 bg-gradient-to-br from-slate-50 to-purple-50 animate-on-scroll">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="text-center mb-10 sm:mb-16">
+            <Badge variant="secondary" className="bg-purple-100 text-purple-800 border-purple-200 mb-4">
+              Para todos os segmentos
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4">
+              QR Codes dinamicos para cada tipo de negocio
+            </h2>
+            <p className="text-lg text-slate-600 max-w-3xl mx-auto">
+              De restaurantes a imobiliarias, de varejo a saude — descubra como empresas de diferentes
+              segmentos usam QR Codes dinamicos para vender mais
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            {[
+              {
+                icon: ShoppingBag,
+                title: "Varejo e E-commerce",
+                color: "from-orange-500 to-orange-600",
+                description: "QR Codes em embalagens, vitrines e materiais promocionais. Leve o cliente direto para a pagina do produto, capture leads em lojas fisicas e acompanhe o ROI de cada campanha offline.",
+                result: "+250% em conversoes offline-online",
+              },
+              {
+                icon: Building2,
+                title: "Imobiliarias",
+                color: "from-blue-500 to-blue-600",
+                description: "QR Codes em placas de imoveis, panfletos e stands. Saiba quantas pessoas se interessaram por cada propriedade, capture contatos automaticamente e envie para seu CRM.",
+                result: "+340% em captacao de leads",
+              },
+              {
+                icon: UtensilsCrossed,
+                title: "Restaurantes e Bares",
+                color: "from-red-500 to-red-600",
+                description: "Cardapio digital via QR Code, pesquisas de satisfacao, programas de fidelidade e promocoes sazonais. Atualize o cardapio sem reimprimir e colete feedback dos clientes.",
+                result: "-60% em custos de impressao",
+              },
+              {
+                icon: Stethoscope,
+                title: "Saude e Clinicas",
+                color: "from-green-500 to-green-600",
+                description: "QR Codes em receitas medicas, materiais educativos e campanhas de vacinacao. Rastreie o engajamento dos pacientes e direcione para agendamento online.",
+                result: "+180% em agendamentos online",
+              },
+              {
+                icon: GraduationCap,
+                title: "Educacao",
+                color: "from-purple-500 to-purple-600",
+                description: "QR Codes em materiais didaticos, livros e eventos academicos. Direcione alunos para conteudos complementares, capture inscricoes e acompanhe engajamento.",
+                result: "+200% em engajamento de alunos",
+              },
+              {
+                icon: Megaphone,
+                title: "Agencias de Marketing",
+                color: "from-pink-500 to-pink-600",
+                description: "Gerencie campanhas de multiplos clientes com QR Codes dinamicos. Relatorios detalhados por campanha, white-label e API para automacao de processos.",
+                result: "ROI mensuravel por campanha",
+              },
+            ].map((useCase, i) => (
+              <div key={i} className="bg-white rounded-2xl p-6 shadow-lg border border-slate-100 animate-hover-lift group animate-on-scroll">
+                <div className={`w-12 h-12 bg-gradient-to-br ${useCase.color} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                  <useCase.icon className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 mb-2">{useCase.title}</h3>
+                <p className="text-sm text-slate-600 mb-4">{useCase.description}</p>
+                <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+                  <span className="text-sm font-semibold text-green-700">{useCase.result}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== SEGURANCA E LGPD ===== */}
+      <section className="py-12 sm:py-16 bg-white animate-on-scroll">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="max-w-5xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
+              <div>
+                <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-200 mb-4">
+                  Seguranca e Privacidade
+                </Badge>
+                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
+                  Seus dados protegidos e em conformidade com a LGPD
+                </h2>
+                <p className="text-slate-600 mb-6">
+                  O QR Flow foi construido com seguranca como prioridade. Todos os dados sao criptografados,
+                  armazenados em servidores seguros e tratados em conformidade com a Lei Geral de Protecao
+                  de Dados (LGPD). Sua empresa e seus clientes estao protegidos.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                {[
+                  { icon: Shield, title: "LGPD Compliant", desc: "100% em conformidade com a lei brasileira de protecao de dados" },
+                  { icon: Lock, title: "Criptografia", desc: "Dados criptografados em transito e em repouso" },
+                  { icon: Globe, title: "Infraestrutura Cloud", desc: "Servidores seguros com backups automaticos diarios" },
+                  { icon: Settings, title: "Controle de acesso", desc: "Gerencie quem acessa o que dentro da sua empresa" },
+                ].map((item, i) => (
+                  <div key={i} className="bg-green-50 rounded-xl p-4 border border-green-100">
+                    <item.icon className="h-6 w-6 text-green-600 mb-2" />
+                    <h4 className="font-semibold text-sm text-slate-900 mb-1">{item.title}</h4>
+                    <p className="text-xs text-slate-600">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== DEPOIMENTOS ===== */}
       <section className="py-12 sm:py-16 bg-gradient-to-br from-slate-50 to-purple-50 animate-on-scroll">
         <div className="container mx-auto px-4 sm:px-6">
           <div className="text-center mb-8 sm:mb-12">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4 animate-fade-in-up px-4">
-              Empresas que já aumentaram suas vendas
+            <Badge variant="secondary" className="bg-purple-100 text-purple-800 border-purple-200 mb-4">
+              Depoimentos
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4 px-4">
+              Empresas que ja aumentaram suas vendas com QR Flow
             </h2>
-            <p className="text-lg sm:text-xl text-slate-600 animate-fade-in-up animation-delay-200 px-4">
-              Veja como nossos clientes transformaram campanhas offline em leads qualificados
+            <p className="text-lg sm:text-xl text-slate-600 px-4">
+              Veja como nossos clientes transformaram campanhas offline em leads qualificados e vendas
             </p>
           </div>
 
@@ -549,12 +951,12 @@ export default function ClientPage() {
                 </div>
               </div>
               <p className="text-slate-700 leading-relaxed mb-4 text-sm sm:text-base">
-                "Aumentamos nossa captação de leads em 340% usando QR Codes dinâmicos em eventos. O melhor é que todos
-                os dados vão direto para nosso CRM!"
+                "Aumentamos nossa captacao de leads em 340% usando QR Codes dinamicos em eventos corporativos.
+                O melhor e que todos os dados vao direto para nosso HubSpot automaticamente via integracao nativa!"
               </p>
               <div className="flex items-center space-x-1">
                 {[...Array(5)].map((_, i) => (
-                  <div key={i} className="w-3 h-3 sm:w-4 sm:h-4 bg-purple-400 rounded-full"></div>
+                  <Star key={i} className="w-4 h-4 text-yellow-400 fill-yellow-400" />
                 ))}
               </div>
             </div>
@@ -566,16 +968,16 @@ export default function ClientPage() {
                 </div>
                 <div>
                   <h4 className="font-bold text-slate-900 text-sm sm:text-base">Roberto Santos</h4>
-                  <p className="text-xs sm:text-sm text-slate-600">CEO - Imobiliária Prime</p>
+                  <p className="text-xs sm:text-sm text-slate-600">CEO - Imobiliaria Prime</p>
                 </div>
               </div>
               <p className="text-slate-700 leading-relaxed mb-4 text-sm sm:text-base">
-                "Colocamos QR Codes nas placas dos imóveis e agora sabemos exatamente quantas pessoas visitaram cada
-                propriedade. Vendas aumentaram 180%!"
+                "Colocamos QR Codes nas placas dos imoveis e agora sabemos exatamente quantas pessoas visitaram
+                cada propriedade, de qual bairro vieram e a que horas. Vendas aumentaram 180% em 3 meses!"
               </p>
               <div className="flex items-center space-x-1">
                 {[...Array(5)].map((_, i) => (
-                  <div key={i} className="w-3 h-3 sm:w-4 sm:h-4 bg-purple-400 rounded-full"></div>
+                  <Star key={i} className="w-4 h-4 text-yellow-400 fill-yellow-400" />
                 ))}
               </div>
             </div>
@@ -591,227 +993,223 @@ export default function ClientPage() {
                 </div>
               </div>
               <p className="text-slate-700 leading-relaxed mb-4 text-sm sm:text-base">
-                "Nosso cardápio digital via QR Code não só reduziu custos de impressão, mas também nos deu dados
-                valiosos sobre preferências dos clientes."
+                "O cardapio digital via QR Code dinamico nao so reduziu custos de impressao em 60%, mas tambem
+                nos deu dados valiosos sobre preferencias dos clientes. Agora personalizamos ofertas com base nos dados!"
               </p>
               <div className="flex items-center space-x-1">
                 {[...Array(5)].map((_, i) => (
-                  <div key={i} className="w-3 h-3 sm:w-4 sm:h-4 bg-purple-400 rounded-full"></div>
+                  <Star key={i} className="w-4 h-4 text-yellow-400 fill-yellow-400" />
                 ))}
               </div>
             </div>
           </div>
         </div>
       </section>
-      {/* Pricing Section */}
-      <section id="precos" className="py-12 sm:py-16 bg-white animate-on-scroll">
+
+      {/* ===== PRECOS ===== */}
+      <section id="precos" className="py-12 sm:py-20 bg-white animate-on-scroll">
         <div className="container mx-auto px-4 sm:px-6">
           <div className="text-center mb-8 sm:mb-12">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4 animate-fade-in-up px-4">
+            <Badge variant="secondary" className="bg-purple-100 text-purple-800 border-purple-200 mb-4">
+              Planos e Precos
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4 px-4">
               Planos que crescem com sua empresa
             </h2>
-            <p className="text-lg sm:text-xl text-slate-600 animate-fade-in-up animation-delay-200 px-4">
-              Escolha o plano ideal para suas necessidades. Todos com 7 dias grátis!
+            <p className="text-lg sm:text-xl text-slate-600 px-4">
+              Escolha o plano ideal. Todos com teste gratis de 7 dias, sem cartao de credito!
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 max-w-7xl mx-auto">
-            {/* Start Plan */}
-            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift animate-fade-in-up">
+            {/* Start */}
+            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift">
               <div className="text-center mb-6 sm:mb-8">
                 <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">Start</h3>
                 <div className="mb-4">
                   <span className="text-2xl sm:text-3xl font-bold text-slate-900">R$ 70</span>
-                  <span className="text-slate-600">/mês</span>
+                  <span className="text-slate-600">/mes</span>
                 </div>
-                <p className="text-sm text-slate-600">R$ 672/ano (2 meses grátis)</p>
+                <p className="text-sm text-slate-600">R$ 672/ano (2 meses gratis)</p>
               </div>
               <ul className="space-y-3 mb-6 sm:mb-8">
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                  <span className="text-slate-700 text-sm sm:text-base">10 usuários inclusos</span>
-                </li>
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                  <span className="text-slate-700 text-sm sm:text-base">Gerador de QR Code</span>
-                </li>
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                  <span className="text-slate-700 text-sm sm:text-base">Gerenciamento básico</span>
-                </li>
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                  <span className="text-slate-700 text-sm sm:text-base">Suporte por email</span>
-                </li>
+                {["10 usuarios inclusos", "Gerador de QR Code dinamico", "Links dinamicos gerenciaveis", "Analytics basico com graficos", "Suporte por email"].map((item, i) => (
+                  <li key={i} className="flex items-center space-x-3">
+                    <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
+                    <span className="text-slate-700 text-sm">{item}</span>
+                  </li>
+                ))}
               </ul>
               <Link href="/cadastro">
-                <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base">
-                  Começar teste grátis
+                <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm">
+                  Comecar teste gratis
                 </Button>
               </Link>
             </div>
 
-            {/* Advanced Plan */}
-            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift animate-fade-in-up animation-delay-200">
+            {/* Avancado */}
+            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift">
               <div className="text-center mb-6 sm:mb-8">
-                <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">Avançado</h3>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">Avancado</h3>
                 <div className="mb-4">
                   <span className="text-2xl sm:text-3xl font-bold text-slate-900">R$ 100</span>
-                  <span className="text-slate-600">/mês</span>
+                  <span className="text-slate-600">/mes</span>
                 </div>
-                <p className="text-sm text-slate-600">R$ 960/ano (2 meses grátis)</p>
+                <p className="text-sm text-slate-600">R$ 960/ano (2 meses gratis)</p>
               </div>
               <ul className="space-y-3 mb-6 sm:mb-8">
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                  <span className="text-slate-700 text-sm sm:text-base">20 usuários inclusos</span>
-                </li>
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                  <span className="text-slate-700 text-sm sm:text-base">QR codes ilimitados</span>
-                </li>
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                  <span className="text-slate-700 text-sm sm:text-base">Customização avançada</span>
-                </li>
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                  <span className="text-slate-700 text-sm sm:text-base">Analytics completo</span>
-                </li>
+                {["20 usuarios inclusos", "QR Codes ilimitados", "Personalizacao avancada com logo", "Analytics completo + Google Analytics", "Campanhas de marketing", "Suporte prioritario"].map((item, i) => (
+                  <li key={i} className="flex items-center space-x-3">
+                    <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
+                    <span className="text-slate-700 text-sm">{item}</span>
+                  </li>
+                ))}
               </ul>
               <Link href="/cadastro">
-                <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base">
-                  Começar teste grátis
+                <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm">
+                  Comecar teste gratis
                 </Button>
               </Link>
             </div>
 
-            {/* Master Hub Plan - Most Popular */}
-            <div className="bg-gradient-to-br from-purple-600 to-violet-600 rounded-xl sm:rounded-2xl p-6 sm:p-8 text-white relative animate-hover-lift animate-fade-in-up animation-delay-400 sm:col-span-2 lg:col-span-1">
+            {/* Master Hub */}
+            <div className="bg-gradient-to-br from-purple-600 to-violet-600 rounded-xl sm:rounded-2xl p-6 sm:p-8 text-white relative animate-hover-lift sm:col-span-2 lg:col-span-1">
               <div className="absolute -top-3 sm:-top-4 left-1/2 transform -translate-x-1/2">
-                <Badge className="bg-purple-500 text-white border-purple-400 text-xs">Mais Popular</Badge>
+                <Badge className="bg-yellow-400 text-yellow-900 border-yellow-500 text-xs font-bold">Mais Popular</Badge>
               </div>
               <div className="text-center mb-6 sm:mb-8">
                 <h3 className="text-lg sm:text-xl font-bold mb-2">Master Hub</h3>
                 <div className="mb-4">
                   <span className="text-2xl sm:text-3xl font-bold">R$ 180,99</span>
-                  <span className="text-purple-100">/mês</span>
+                  <span className="text-purple-100">/mes</span>
                 </div>
-                <p className="text-sm text-purple-100">R$ 1.735,90/ano (2 meses grátis)</p>
+                <p className="text-sm text-purple-100">R$ 1.735,90/ano (2 meses gratis)</p>
               </div>
               <ul className="space-y-3 mb-6 sm:mb-8">
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-300 flex-shrink-0" />
-                  <span className="text-sm sm:text-base">50 usuários inclusos</span>
-                </li>
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-300 flex-shrink-0" />
-                  <span className="text-sm sm:text-base">Campanhas avançadas</span>
-                </li>
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-300 flex-shrink-0" />
-                  <span className="text-sm sm:text-base">CRM de Leads completo</span>
-                </li>
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-300 flex-shrink-0" />
-                  <span className="text-sm sm:text-base">Suporte 24/7</span>
-                </li>
+                {["50 usuarios inclusos", "Todas funcionalidades do Avancado", "CRM de Leads completo", "Formularios personalizaveis", "Integracoes nativas (11+)", "Relatorios PDF automaticos", "API REST completa", "Suporte 24/7"].map((item, i) => (
+                  <li key={i} className="flex items-center space-x-3">
+                    <CheckCircle className="h-4 w-4 text-green-300 flex-shrink-0" />
+                    <span className="text-sm">{item}</span>
+                  </li>
+                ))}
               </ul>
               <Button
                 onClick={() => setIsContactModalOpen(true)}
-                className="w-full bg-white text-purple-600 hover:bg-purple-50 text-sm sm:text-base"
+                className="w-full bg-white text-purple-600 hover:bg-purple-50 text-sm font-bold"
               >
                 Falar com especialista
               </Button>
             </div>
 
-            {/* Custom Hub Plan */}
-            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift animate-fade-in-up animation-delay-600">
+            {/* Custom Hub */}
+            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift">
               <div className="text-center mb-6 sm:mb-8">
                 <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">Custom Hub</h3>
                 <div className="mb-4">
                   <span className="text-2xl sm:text-3xl font-bold text-slate-900">R$ 299,99</span>
-                  <span className="text-slate-600">/mês</span>
+                  <span className="text-slate-600">/mes</span>
                 </div>
-                <p className="text-sm text-slate-600">80 usuários + R$ 5/adicional</p>
+                <p className="text-sm text-slate-600">80 usuarios + R$ 5/adicional</p>
               </div>
               <ul className="space-y-3 mb-6 sm:mb-8">
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                  <span className="text-slate-700 text-sm sm:text-base">Usuários ilimitados</span>
-                </li>
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                  <span className="text-slate-700 text-sm sm:text-base">Recursos personalizados</span>
-                </li>
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                  <span className="text-slate-700 text-sm sm:text-base">Suporte dedicado</span>
-                </li>
-                <li className="flex items-center space-x-3">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                  <span className="text-slate-700 text-sm sm:text-base">Consultoria estratégica</span>
-                </li>
+                {["Todas funcionalidades do Master", "Usuarios ilimitados", "Recursos personalizados", "Suporte dedicado", "Treinamento personalizado", "SLA garantido", "Consultoria estrategica"].map((item, i) => (
+                  <li key={i} className="flex items-center space-x-3">
+                    <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
+                    <span className="text-slate-700 text-sm">{item}</span>
+                  </li>
+                ))}
               </ul>
-              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base">
+              <Button
+                onClick={() => setIsContactModalOpen(true)}
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm"
+              >
                 Falar com especialista
               </Button>
             </div>
           </div>
         </div>
       </section>
-      {/* FAQ Section */}
-      <section className="py-16 bg-slate-50 animate-on-scroll">
+
+      {/* ===== FAQ EXPANDIDO ===== */}
+      <section className="py-12 sm:py-20 bg-slate-50 animate-on-scroll">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mb-4 animate-fade-in-up">
+          <div className="text-center mb-10 sm:mb-12">
+            <Badge variant="secondary" className="bg-purple-100 text-purple-800 border-purple-200 mb-4">
               Perguntas Frequentes
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4">
+              Tudo que voce precisa saber sobre o QR Flow
             </h2>
-            <p className="text-xl text-slate-600 animate-fade-in-up animation-delay-200">
-              Tire suas dúvidas sobre o QR Flow
+            <p className="text-lg text-slate-600">
+              Tire suas duvidas sobre QR Codes dinamicos, integracoes, planos e funcionalidades
             </p>
           </div>
 
           <div className="max-w-3xl mx-auto space-y-4">
             {[
               {
-                question: "Como funciona o teste grátis de 7 dias?",
+                question: "O que e um QR Code dinamico e qual a diferenca para um QR Code estatico?",
                 answer:
-                  "Você tem acesso completo a todas as funcionalidades por 7 dias, sem precisar inserir cartão de crédito. Pode cancelar a qualquer momento sem custos.",
+                  "Um QR Code dinamico permite que voce altere o destino (URL) a qualquer momento sem precisar reimprimir o material. Alem disso, ele rastreia cada scan com dados como localizacao, dispositivo e horario. Ja um QR Code estatico tem a URL fixa e nao oferece nenhum tipo de rastreamento ou analytics.",
               },
               {
-                question: "Posso integrar com meu CRM atual?",
+                question: "Como funciona o teste gratis de 7 dias?",
                 answer:
-                  "Sim! Temos integrações nativas com Salesforce, HubSpot, Pipedrive, RD Station e muitos outros. Também oferecemos API completa para integrações customizadas.",
+                  "Voce cria sua conta gratuitamente e tem acesso completo a todas as funcionalidades por 7 dias. Pode criar ate 5 QR Codes, 5 campanhas, usar analytics, formularios e integracoes. Nao e necessario cartao de credito e voce pode cancelar a qualquer momento sem custos.",
+              },
+              {
+                question: "Quais CRMs e ferramentas posso integrar com o QR Flow?",
+                answer:
+                  "Temos integracoes nativas com Salesforce, HubSpot, Pipedrive, RD Station, Mailchimp, ActiveCampaign, Zapier, Make (Integromat), n8n e Google Sheets. Tambem oferecemos API REST completa com documentacao e exemplos em cURL, JavaScript, Python e PHP para integracoes customizadas com qualquer ferramenta.",
               },
               {
                 question: "Quantos QR Codes posso criar?",
                 answer:
-                  "No plano Start você tem limite de QR Codes. Nos planos Avançado e superiores, você pode criar QR Codes ilimitados.",
+                  "No plano Start voce tem um limite de QR Codes. Nos planos Avancado, Master Hub e Custom Hub, voce pode criar QR Codes ilimitados. No teste gratis, o limite e de 5 QR Codes para que voce teste todas as funcionalidades.",
               },
               {
-                question: "Os dados dos leads ficam seguros?",
+                question: "Os dados dos leads ficam seguros? O QR Flow e compativel com a LGPD?",
                 answer:
-                  "Absolutamente! Somos 100% compatíveis com a LGPD, usamos criptografia end-to-end e nossa infraestrutura fica na AWS com backups automáticos.",
+                  "Sim! O QR Flow e 100% compativel com a LGPD (Lei Geral de Protecao de Dados). Todos os dados sao criptografados em transito e em repouso, armazenados em servidores seguros com backups automaticos. Voce tem controle total sobre os dados coletados e pode exportar ou excluir quando necessario.",
               },
               {
-                question: "Posso personalizar completamente os QR Codes?",
+                question: "Posso personalizar completamente a aparencia dos QR Codes?",
                 answer:
-                  "Sim! Você pode personalizar cores, adicionar seu logo, escolher formatos diferentes e até criar call-to-actions únicos para cada campanha.",
+                  "Sim! Voce pode personalizar cores (infinitas opcoes), adicionar o logotipo da sua empresa, escolher diferentes estilos de modulo (quadrado, redondo, dots), ajustar bordas e exportar em alta resolucao nos formatos PNG, SVG, PDF e JPG. Seus QR Codes terao a identidade visual da sua marca.",
+              },
+              {
+                question: "Como funciona a captura de leads via QR Code?",
+                answer:
+                  "Quando alguem escaneia seu QR Code, voce pode direcionalo para um formulario de captura personalizado. Os dados preenchidos (nome, email, telefone, etc.) sao automaticamente salvos no CRM do QR Flow e podem ser enviados para seu Salesforce, HubSpot ou outra ferramenta via integracao nativa ou API.",
+              },
+              {
+                question: "Posso usar o QR Flow para criar cardapios digitais?",
+                answer:
+                  "Sim! O QR Flow e perfeito para cardapios digitais. Crie um QR Code dinamico que aponta para seu cardapio online. Quando mudar o cardapio, basta atualizar o destino do QR Code — sem reimprimir as mesas. Voce ainda acompanha quantas pessoas acessaram e de quais mesas.",
+              },
+              {
+                question: "O que acontece quando meu periodo de teste termina?",
+                answer:
+                  "Ao final dos 7 dias de teste, voce pode escolher um plano pago para continuar usando o QR Flow. Seus dados, QR Codes e configuracoes sao preservados. Se decidir nao continuar, sua conta ficara inativa, mas seus dados serao mantidos por 30 dias caso deseje reativar.",
+              },
+              {
+                question: "O QR Flow funciona com MercadoPago?",
+                answer:
+                  "Sim! O pagamento dos planos e feito via MercadoPago, o que garante seguranca e praticidade para empresas brasileiras. Voce pode pagar com cartao de credito, boleto, Pix e outros metodos disponiveis no MercadoPago.",
               },
             ].map((faq, index) => (
               <div
                 key={index}
                 className="bg-white rounded-lg border border-slate-200 animate-fade-in-up"
-                style={{ animationDelay: `${index * 100}ms` }}
+                style={{ animationDelay: `${index * 50}ms` }}
               >
                 <button
                   onClick={() => toggleFaq(index)}
                   className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50 transition-colors"
                 >
-                  <span className="font-medium text-slate-900">{faq.question}</span>
+                  <span className="font-medium text-slate-900 pr-4">{faq.question}</span>
                   <ChevronDown
-                    className={`h-5 w-5 text-slate-500 transition-transform ${openFaq === index ? "rotate-180" : ""}`}
+                    className={`h-5 w-5 text-slate-500 transition-transform flex-shrink-0 ${openFaq === index ? "rotate-180" : ""}`}
                   />
                 </button>
                 {openFaq === index && (
@@ -824,15 +1222,17 @@ export default function ClientPage() {
           </div>
         </div>
       </section>
-      {/* Lead Capture Form */}
-      <section className="py-16 bg-gradient-to-br from-purple-600 to-violet-600 animate-on-scroll">
+
+      {/* ===== CTA FINAL ===== */}
+      <section className="py-16 sm:py-20 bg-gradient-to-br from-purple-600 to-violet-600 animate-on-scroll">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center text-white">
             <h2 className="text-3xl lg:text-4xl font-bold mb-4 animate-fade-in-up">
-              Pronto para aumentar suas vendas?
+              Pronto para transformar suas campanhas com QR Codes dinamicos?
             </h2>
             <p className="text-xl text-purple-100 mb-8 animate-fade-in-up animation-delay-200">
-              Comece seu teste grátis agora e veja como o QR Flow pode transformar suas campanhas
+              Junte-se a centenas de empresas brasileiras que ja usam QR Flow para capturar mais leads,
+              rastrear campanhas offline e aumentar vendas. Comece gratis agora!
             </p>
 
             <form
@@ -889,26 +1289,28 @@ export default function ClientPage() {
                 type="submit"
                 size="lg"
                 disabled={trialLoading}
-                className="w-full bg-white text-purple-600 hover:bg-purple-50 font-medium disabled:opacity-50"
+                className="w-full bg-white text-purple-600 hover:bg-purple-50 font-bold disabled:opacity-50"
               >
-                {trialLoading ? "Criando sua conta..." : "Começar teste grátis de 7 dias"}
+                {trialLoading ? "Criando sua conta..." : "Comecar meu teste gratis de 7 dias"}
                 {!trialLoading && <ArrowRight className="ml-2 h-5 w-5" />}
               </Button>
               <p className="text-sm text-purple-100 mt-4">
-                ✅ Sem cartão de crédito • ✅ Sem compromisso • ✅ Suporte em português
+                Sem cartao de credito | Sem compromisso | Suporte 100% em portugues
               </p>
             </form>
           </div>
         </div>
       </section>
-      {/* Footer */}
-      <Footer /> {/* Assuming Footer component exists and is imported */}
+
+      <Footer />
       <ContactSpecialistModal isOpen={isContactModalOpen} onClose={() => setIsContactModalOpen(false)} />
+
+      {/* Chat Button */}
       <button
         onClick={() => setIsChatOpen(!isChatOpen)}
-        className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-r from-purple-600 to-violet-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center z-50 animate-hover-lift animate-button-press text-lg sm:text-xl"
+        className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-r from-purple-600 to-violet-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center z-50 animate-hover-lift text-lg sm:text-xl"
       >
-        {isChatOpen ? "✕" : "💬"}
+        {isChatOpen ? "X" : "💬"}
       </button>
       {isChatOpen && (
         <div className="fixed bottom-20 sm:bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-96 max-w-sm sm:max-w-none h-[70vh] sm:h-[500px] bg-white rounded-xl sm:rounded-2xl shadow-2xl border border-slate-200 z-50 flex flex-col animate-scale-in">
@@ -918,15 +1320,12 @@ export default function ClientPage() {
                 <span className="text-xs sm:text-sm font-bold">V</span>
               </div>
               <div>
-                <h4 className="font-bold text-sm sm:text-base">Valéris</h4>
+                <h4 className="font-bold text-sm sm:text-base">Valeris</h4>
                 <p className="text-xs text-purple-100">Assistente de QR Codes</p>
               </div>
             </div>
-            <button
-              onClick={() => setIsChatOpen(false)}
-              className="text-white/80 hover:text-white transition-colors text-lg"
-            >
-              ✕
+            <button onClick={() => setIsChatOpen(false)} className="text-white/80 hover:text-white transition-colors text-lg">
+              X
             </button>
           </div>
 
