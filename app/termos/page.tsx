@@ -3,8 +3,8 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Termos de Uso | QR Hub",
-  description: "Termos de Uso e Condições da plataforma QR Hub",
+  title: "Termos de Uso | QR Flow",
+  description: "Termos de Uso e Condições da plataforma QR Flow",
 }
 
 const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "gabrielmqueiroz12@gmail.com"
@@ -26,7 +26,7 @@ export default function TermosPage() {
             <section className="mb-8">
               <h2 className="text-2xl font-semibold text-gray-900 mb-4">1. Aceitação dos Termos</h2>
               <p className="text-gray-700 mb-4">
-                Ao acessar e usar a plataforma <strong>QR Hub</strong> ("Serviço", "Plataforma"), você concorda em
+                Ao acessar e usar a plataforma <strong>QR Flow</strong> ("Serviço", "Plataforma"), você concorda em
                 cumprir e estar vinculado a estes Termos de Uso. Se você não concordar com qualquer parte destes termos,
                 não utilize nossos serviços.
               </p>
@@ -34,7 +34,7 @@ export default function TermosPage() {
 
             <section className="mb-8">
               <h2 className="text-2xl font-semibold text-gray-900 mb-4">2. Descrição do Serviço</h2>
-              <p className="text-gray-700 mb-4">O QR Hub é uma plataforma SaaS que oferece:</p>
+              <p className="text-gray-700 mb-4">O QR Flow é uma plataforma SaaS que oferece:</p>
               <ul className="list-disc pl-6 text-gray-700 mb-4 space-y-2">
                 <li>Criação e gerenciamento de QR Codes dinâmicos</li>
                 <li>Edição de destinos sem necessidade de reimpressão</li>
@@ -102,7 +102,7 @@ export default function TermosPage() {
 
             <section className="mb-8">
               <h2 className="text-2xl font-semibold text-gray-900 mb-4">5. Uso Aceitável</h2>
-              <p className="text-gray-700 mb-4">Você concorda em NÃO usar o QR Hub para:</p>
+              <p className="text-gray-700 mb-4">Você concorda em NÃO usar o QR Flow para:</p>
               <ul className="list-disc pl-6 text-gray-700 mb-4 space-y-2">
                 <li>Atividades ilegais ou fraudulentas</li>
                 <li>Disseminar malware, vírus ou conteúdo malicioso</li>
@@ -121,7 +121,7 @@ export default function TermosPage() {
               <h2 className="text-2xl font-semibold text-gray-900 mb-4">6. Propriedade Intelectual</h2>
               <h3 className="text-xl font-semibold text-gray-800 mb-3">6.1 Nossa Propriedade</h3>
               <p className="text-gray-700 mb-4">
-                O QR Hub, incluindo código, design, marca, logo e conteúdo são propriedade exclusiva da empresa e
+                O QR Flow, incluindo código, design, marca, logo e conteúdo são propriedade exclusiva da empresa e
                 protegidos por leis de propriedade intelectual.
               </p>
 
@@ -208,7 +208,7 @@ export default function TermosPage() {
               <h2 className="text-2xl font-semibold text-gray-900 mb-4">13. Contato</h2>
               <p className="text-gray-700 mb-4">Para dúvidas sobre estes Termos de Uso:</p>
               <div className="bg-purple-50 p-6 rounded-lg">
-                <p className="text-gray-900 font-semibold mb-2">QR Hub - Soluções em QR Code Dinâmico</p>
+                <p className="text-gray-900 font-semibold mb-2">QR Flow - Soluções em QR Code Dinâmico</p>
                 <p className="text-gray-700">Email: {SUPPORT_EMAIL}</p>
                 <p className="text-gray-700">Suporte: Através da plataforma ou e-mail acima</p>
               </div>

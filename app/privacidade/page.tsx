@@ -3,8 +3,8 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Política de Privacidade | QR Hub",
-  description: "Política de Privacidade e Proteção de Dados do QR Hub - LGPD Compliant",
+  title: "Política de Privacidade | QR Flow",
+  description: "Política de Privacidade e Proteção de Dados do QR Flow - LGPD Compliant",
 }
 
 const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "gabrielmqueiroz12@gmail.com"
@@ -26,7 +26,7 @@ export default function PrivacidadePage() {
             <section className="mb-8">
               <h2 className="text-2xl font-semibold text-gray-900 mb-4">1. Introdução</h2>
               <p className="text-gray-700 mb-4">
-                A <strong>QR Hub</strong> ("nós", "nosso" ou "empresa") está comprometida em proteger sua privacidade.
+                A <strong>QR Flow</strong> ("nós", "nosso" ou "empresa") está comprometida em proteger sua privacidade.
                 Esta Política de Privacidade explica como coletamos, usamos, divulgamos e protegemos suas informações
                 pessoais em conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018).
               </p>
@@ -199,7 +199,7 @@ export default function PrivacidadePage() {
                 Para dúvidas sobre esta Política de Privacidade ou exercer seus direitos:
               </p>
               <div className="bg-purple-50 p-6 rounded-lg">
-                <p className="text-gray-900 font-semibold mb-2">QR Hub - Soluções em QR Code Dinâmico</p>
+                <p className="text-gray-900 font-semibold mb-2">QR Flow - Soluções em QR Code Dinâmico</p>
                 <p className="text-gray-700">Email: {SUPPORT_EMAIL}</p>
                 <p className="text-gray-700">Encarregado de Dados (DPO): Gabriel Mendes Queiroz</p>
               </div>

@@ -118,7 +118,7 @@ export default function ProdutosClientPage() {
       <section className="py-20">
         <div className="container mx-auto px-4">
           <div className="text-center max-w-4xl mx-auto">
-            <Badge className="mb-6 bg-amber-100 text-amber-800 border-amber-200">Produtos QR Hub</Badge>
+            <Badge className="mb-6 bg-amber-100 text-amber-800 border-amber-200">Produtos QR Flow</Badge>
             <h1 className="text-4xl md:text-6xl font-bold text-slate-900 mb-6">
               Soluções Completas para
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-yellow-500">
@@ -267,7 +267,7 @@ export default function ProdutosClientPage() {
                 <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-lg flex items-center justify-center">
                   <QrCode className="w-5 h-5 text-white" />
                 </div>
-                <span className="text-xl font-bold">QR Hub</span>
+                <span className="text-xl font-bold">QR Flow</span>
               </div>
               <p className="text-slate-400">
                 A plataforma completa para criar, personalizar e rastrear QR Codes dinâmicos que impulsionam seus
@@ -346,7 +346,7 @@ export default function ProdutosClientPage() {
             </div>
           </div>
           <div className="border-t border-slate-800 mt-12 pt-8 text-center text-slate-400">
-            <p>© 2025 QR Hub. Todos os direitos reservados.</p>
+            <p>© 2025 QR Flow. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>

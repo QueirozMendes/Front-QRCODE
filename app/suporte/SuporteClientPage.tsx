@@ -136,7 +136,7 @@ export default function SuporteClientPage() {
             <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-balance leading-tight text-slate-900 animate-fade-in-up px-2">
               Central de Suporte
               <br />
-              <span className="text-purple-600">QR Hub</span>
+              <span className="text-purple-600">QR Flow</span>
             </h1>
             <p className="text-lg sm:text-xl text-slate-600 text-pretty max-w-3xl mx-auto animate-fade-in-up animation-delay-200 px-4">
               Estamos aqui para ajudar você a aproveitar ao máximo nossa plataforma de QR Codes dinâmicos. Encontre
@@ -355,7 +355,7 @@ export default function SuporteClientPage() {
               Perguntas Frequentes
             </h2>
             <p className="text-lg sm:text-xl text-slate-600 animate-fade-in-up animation-delay-200 px-4">
-              Encontre respostas para as dúvidas mais comuns sobre o QR Hub
+              Encontre respostas para as dúvidas mais comuns sobre o QR Flow
             </p>
           </div>
 
@@ -542,7 +542,7 @@ export default function SuporteClientPage() {
                 <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
                   <QrCode className="h-6 w-6 text-white" />
                 </div>
-                <span className="text-xl font-bold">QR Hub</span>
+                <span className="text-xl font-bold">QR Flow</span>
               </div>
               <p className="text-slate-300 leading-relaxed mb-6">
                 A plataforma completa para criar, gerenciar e otimizar QR Codes dinâmicos que convertem visitantes em
@@ -642,7 +642,7 @@ export default function SuporteClientPage() {
 
           <div className="border-t border-slate-800 pt-8">
             <div className="flex flex-col md:flex-row items-center justify-between">
-              <p className="text-slate-400 text-sm">© 2024 QR Hub. Todos os direitos reservados.</p>
+              <p className="text-slate-400 text-sm">© 2024 QR Flow. Todos os direitos reservados.</p>
               <div className="flex space-x-6 mt-4 md:mt-0">
                 <a href="/privacidade" className="text-slate-400 hover:text-white text-sm transition-colors">
                   Privacidade

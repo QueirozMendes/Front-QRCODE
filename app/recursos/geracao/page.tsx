@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import GeracaoClientPage from "./GeracaoClientPage"
 
 export const metadata: Metadata = {
-  title: "Geração de QR Codes - Guia Completo e Melhores Práticas | QR Hub",
+  title: "Geração de QR Codes - Guia Completo e Melhores Práticas | QR Flow",
   description:
     "Aprenda a gerar QR Codes otimizados para diferentes objetivos. Guia completo com tipos, configurações, bulk generation e APIs.",
   keywords:

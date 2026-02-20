@@ -66,7 +66,7 @@ export async function createPaymentPreference(data: CreatePreferenceData) {
         items: [
           {
             id: `${data.planType}_${data.billingCycle}`,
-            title: `QR Hub - Plano ${planName} (${cycle})`,
+            title: `QR Flow - Plano ${planName} (${cycle})`,
             description: `Assinatura ${cycle.toLowerCase()} do plano ${planName}`,
             quantity: 1,
             unit_price: price,
@@ -90,7 +90,7 @@ export async function createPaymentPreference(data: CreatePreferenceData) {
           plan_type: data.planType,
           billing_cycle: data.billingCycle,
         },
-        statement_descriptor: "QR Hub",
+        statement_descriptor: "QR Flow",
         external_reference: `${data.organizationId}_${Date.now()}`,
       },
     })

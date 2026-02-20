@@ -2,9 +2,9 @@ import type { Metadata } from "next"
 import ProdutosClientPage from "./ProdutosClientPage"
 
 export const metadata: Metadata = {
-  title: "Produtos QR Hub - QR Codes Dinâmicos, Analytics e CRM Integrado",
+  title: "Produtos QR Flow - QR Codes Dinâmicos, Analytics e CRM Integrado",
   description:
-    "Descubra todos os produtos do QR Hub: QR Codes dinâmicos personalizáveis, analytics avançados, CRM integrado e ferramentas de personalização para suas campanhas de marketing.",
+    "Descubra todos os produtos do QR Flow: QR Codes dinâmicos personalizáveis, analytics avançados, CRM integrado e ferramentas de personalização para suas campanhas de marketing.",
   keywords: [
     "QR codes dinâmicos",
     "analytics marketing",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     "conversão marketing",
   ],
   openGraph: {
-    title: "Produtos QR Hub - Soluções Completas para Marketing Digital",
+    title: "Produtos QR Flow - Soluções Completas para Marketing Digital",
     description:
       "QR Codes dinâmicos, analytics avançados e CRM integrado para impulsionar suas campanhas de marketing.",
     type: "website",
@@ -27,13 +27,13 @@ export const metadata: Metadata = {
         url: "/og-produtos.jpg",
         width: 1200,
         height: 630,
-        alt: "QR Hub - Produtos para Marketing Digital",
+        alt: "QR Flow - Produtos para Marketing Digital",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Produtos QR Hub - Soluções Completas para Marketing Digital",
+    title: "Produtos QR Flow - Soluções Completas para Marketing Digital",
     description: "QR Codes dinâmicos, analytics avançados e CRM integrado para suas campanhas.",
     images: ["/twitter-produtos.jpg"],
   },

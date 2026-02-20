@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import CRMClientPage from "./CRMClientPage"
 
 export const metadata: Metadata = {
-  title: "CRM Integrado para QR Codes - Capture e Qualifique Leads | QR Hub",
+  title: "CRM Integrado para QR Codes - Capture e Qualifique Leads | QR Flow",
   description:
     "Transforme cada scan em oportunidade de negócio. CRM integrado com captura automática de leads, scoring inteligente e automação de follow-up.",
   keywords:

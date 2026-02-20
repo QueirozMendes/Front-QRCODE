@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import AnalyticsClientPage from "./AnalyticsClientPage"
 
 export const metadata: Metadata = {
-  title: "Analytics Avançados para QR Codes - Métricas e Insights | QR Hub",
+  title: "Analytics Avançados para QR Codes - Métricas e Insights | QR Flow",
   description:
     "Dashboards inteligentes com métricas de conversão, geolocalização e performance em tempo real. Otimize suas campanhas com dados precisos.",
   keywords:

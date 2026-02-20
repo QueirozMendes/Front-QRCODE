@@ -1,7 +1,7 @@
 import FormulariosClientPage from "./FormulariosClientPage"
 
 export const metadata = {
-  title: "Formulários de Captura | QR Hub",
+  title: "Formulários de Captura | QR Flow",
   description: "Crie formulários personalizados para captar leads",
 }
 

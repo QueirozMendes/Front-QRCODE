@@ -86,7 +86,7 @@ export default function LoginClientPage() {
                 Bem-vindo de volta
               </h1>
               <p className="text-lg text-slate-600 animate-fade-in-up animation-delay-200">
-                Faça login para acessar sua conta QR Hub
+                Faça login para acessar sua conta QR Flow
               </p>
             </div>
 
@@ -234,7 +234,7 @@ export default function LoginClientPage() {
                 <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
                   <QrCode className="h-5 w-5 text-white" />
                 </div>
-                <span className="text-lg font-bold">QR Hub</span>
+                <span className="text-lg font-bold">QR Flow</span>
               </div>
               <p className="text-slate-400 text-sm leading-relaxed">
                 A plataforma mais completa de QR Codes dinâmicos do Brasil.
@@ -306,7 +306,7 @@ export default function LoginClientPage() {
           </div>
 
           <div className="border-t border-slate-800 mt-8 sm:mt-12 pt-6 sm:pt-8 text-center text-sm text-slate-400">
-            <p>&copy; 2025 QR Hub. Todos os direitos reservados.</p>
+            <p>&copy; 2025 QR Flow. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>

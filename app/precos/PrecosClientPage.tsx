@@ -270,7 +270,7 @@ export default function PrecosClientPage() {
           <div className="animate-fade-in">
             <h2 className="text-4xl font-bold text-white mb-4">Pronto para Começar?</h2>
             <p className="text-xl text-purple-100 mb-8 max-w-2xl mx-auto">
-              Junte-se a milhares de empresas que já transformaram suas campanhas com QR Hub
+              Junte-se a milhares de empresas que já transformaram suas campanhas com QR Flow
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button className="bg-white text-purple-600 hover:bg-purple-50 px-8 py-3 rounded-lg font-medium transition-all duration-300 animate-button-press">
@@ -293,7 +293,7 @@ export default function PrecosClientPage() {
                 <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
                   <QrCode className="h-6 w-6 text-white" />
                 </div>
-                <span className="text-xl font-bold">QR Hub</span>
+                <span className="text-xl font-bold">QR Flow</span>
               </div>
               <p className="text-slate-400 mb-4">
                 A plataforma mais completa para QR Codes dinâmicos e campanhas de marketing digital.
@@ -365,7 +365,7 @@ export default function PrecosClientPage() {
           </div>
 
           <div className="border-t border-slate-800 pt-8 text-center text-slate-400">
-            <p>&copy; 2024 QR Hub. Todos os direitos reservados.</p>
+            <p>&copy; 2024 QR Flow. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>

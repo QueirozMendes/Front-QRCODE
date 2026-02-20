@@ -402,7 +402,7 @@ export default function GeracaoClientPage() {
                 <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-violet-500 rounded-lg flex items-center justify-center">
                   <QrCode className="w-5 h-5 text-white" />
                 </div>
-                <span className="text-xl font-bold">QR Hub</span>
+                <span className="text-xl font-bold">QR Flow</span>
               </div>
               <p className="text-slate-400">
                 A plataforma completa para criar, personalizar e rastrear QR Codes dinâmicos que impulsionam seus
@@ -481,7 +481,7 @@ export default function GeracaoClientPage() {
             </div>
           </div>
           <div className="border-t border-slate-800 mt-12 pt-8 text-center text-slate-400">
-            <p>© 2025 QR Hub. Todos os direitos reservados.</p>
+            <p>© 2025 QR Flow. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>

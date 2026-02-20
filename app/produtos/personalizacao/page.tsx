@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import PersonalizacaoClientPage from "./PersonalizacaoClientPage"
 
 export const metadata: Metadata = {
-  title: "Personalização Total de QR Codes - Cores, Logos e Design | QR Hub",
+  title: "Personalização Total de QR Codes - Cores, Logos e Design | QR Flow",
   description:
     "Personalize completamente seus QR Codes com cores infinitas, logos, frames e call-to-actions. Mantenha sua identidade visual em todas as campanhas.",
   keywords:

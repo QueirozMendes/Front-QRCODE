@@ -1,7 +1,7 @@
 import PerfilClientPage from "./PerfilClientPage"
 
 export const metadata = {
-  title: "Perfil - QR Hub",
+  title: "Perfil - QR Flow",
   description: "Gerencie suas informações pessoais",
 }
 

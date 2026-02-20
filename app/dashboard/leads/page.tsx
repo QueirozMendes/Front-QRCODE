@@ -1,7 +1,7 @@
 import LeadsClientPage from "./LeadsClientPage"
 
 export const metadata = {
-  title: "Leads | QR Hub",
+  title: "Leads | QR Flow",
   description: "Gerencie seus leads capturados",
 }
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import RecursosPageClient from "./RecursosPageClient"
 
 export const metadata: Metadata = {
-  title: "Recursos QR Hub - Guias, Tutoriais e Melhores Práticas | QR Hub",
+  title: "Recursos QR Flow - Guias, Tutoriais e Melhores Práticas | QR Flow",
   description:
     "Aprenda a usar QR Codes de forma estratégica. Guias completos, tutoriais práticos, casos de uso e melhores práticas para maximizar seus resultados.",
   keywords:

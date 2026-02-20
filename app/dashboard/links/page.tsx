@@ -1,7 +1,7 @@
 import LinksClientPage from "./LinksClientPage"
 
 export const metadata = {
-  title: "Links | QR Hub",
+  title: "Links | QR Flow",
   description: "Gerencie seus links dinâmicos",
 }
 

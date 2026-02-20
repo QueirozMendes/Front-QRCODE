@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import RastreamentoClientPage from "./RastreamentoClientPage"
 
 export const metadata: Metadata = {
-  title: "Rastreamento de QR Codes - Analytics e Métricas Avançadas | QR Hub",
+  title: "Rastreamento de QR Codes - Analytics e Métricas Avançadas | QR Flow",
   description:
     "Aprenda a rastrear e analisar performance de QR Codes. Métricas importantes, dashboards, relatórios e otimização baseada em dados.",
   keywords:

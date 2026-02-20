@@ -63,7 +63,21 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - API keys are generated client-side using `crypto.getRandomValues()` (cryptographically secure)
 - GET /api/leads/external returns API documentation as JSON
 
+## Signup/Auth System
+- Signup: POST /api/auth/signup (server-side, uses admin.auth.admin.createUser)
+- Rate limited: 5 attempts per IP per 15 minutes
+- Auto-creates profile with trial subscription (7 days, 5 QR codes, 5 campaigns)
+- If profile creation fails, user auth is rolled back (cleaned up)
+- Login: client-side via AuthContext (signInWithPassword), stores accessToken
+- All API routes use Bearer token auth (Authorization header)
+- Profile API: GET/PUT /api/profile with Bearer token auth
+
 ## Recent Changes
+- 2026-02-20: Created server-side signup API (/api/auth/signup) with rate limiting, input validation, profile creation with rollback on failure
+- 2026-02-20: Rewrote registration page with plan info sidebar, improved UX, proper server-side account creation
+- 2026-02-20: Fixed brand name "QR Hub" → "QR Flow" across 63 files (177 occurrences)
+- 2026-02-20: Fixed profile page auth (cookie-based → Bearer token), password change with React state management
+- 2026-02-20: Comprehensive Portuguese accent corrections across all files (170+ fixes)
 - 2026-02-20: Major landing page rewrite with comprehensive SEO content: 10+ sections covering all features, use cases by industry, integrations detail, security/LGPD, expanded FAQ (10 questions), JSON-LD structured data (Organization, SoftwareApplication, FAQPage), 38 SEO keywords
 - 2026-02-20: Added Integrations hub page (/dashboard/leads/integracoes) with 11 platforms (HubSpot, Salesforce, Pipedrive, RD Station, Mailchimp, ActiveCampaign, Zapier, Make, n8n, Google Sheets, Webhook)
 - 2026-02-20: Added search, category filters, detail modals with step-by-step guides, and full API documentation with code examples (cURL, JS, Python, PHP)

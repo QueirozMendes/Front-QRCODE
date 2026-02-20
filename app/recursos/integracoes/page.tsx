@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import IntegracoesClientPage from "./IntegracoesClientPage"
 
 export const metadata: Metadata = {
-  title: "Integrações QR Code - Conecte com suas Ferramentas | QR Hub",
+  title: "Integrações QR Code - Conecte com suas Ferramentas | QR Flow",
   description:
     "Integre QR Codes dinâmicos com CRM, marketing automation, analytics e mais. API completa, webhooks e conectores nativos para maximizar seus resultados.",
   keywords:

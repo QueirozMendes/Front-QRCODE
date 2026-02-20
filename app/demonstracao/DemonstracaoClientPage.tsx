@@ -27,7 +27,7 @@ export default function DemonstracaoClientPage() {
             <div className="w-10 h-10 bg-purple-600 rounded-xl flex items-center justify-center">
               <QrCode className="h-6 w-6 text-white" />
             </div>
-            <span className="ml-3 text-xl font-bold text-slate-900">QR Hub</span>
+            <span className="ml-3 text-xl font-bold text-slate-900">QR Flow</span>
           </Link>
           <Link href="/cadastro">
             <Button className="bg-purple-600 hover:bg-purple-700">Criar conta grátis</Button>

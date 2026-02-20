@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import CampanhasClientPage from "./CampanhasClientPage"
 
 export const metadata: Metadata = {
-  title: "Campanhas de QR Code - Estratégias e Melhores Práticas | QR Hub",
+  title: "Campanhas de QR Code - Estratégias e Melhores Práticas | QR Flow",
   description:
     "Aprenda a criar campanhas de QR Code eficazes que geram resultados. Guias completos, estratégias comprovadas e cases de sucesso para maximizar suas conversões.",
   keywords:

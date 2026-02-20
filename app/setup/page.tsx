@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Setup do Banco de Dados - QR Hub",
+  title: "Setup do Banco de Dados - QR Flow",
   description: "Configure o banco de dados do sistema",
 }
 
