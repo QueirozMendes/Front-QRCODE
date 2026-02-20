@@ -142,7 +142,7 @@ export default function DashboardSidebar() {
         </div>
 
         {/* Navigation */}
-        <nav className="p-4 space-y-1 mt-14 lg:mt-0">
+        <nav className="p-4 space-y-1 mt-14 lg:mt-0 overflow-y-auto" style={{ maxHeight: "calc(100vh - 220px)" }}>
           {menuItems.map((item: any) => {
             const Icon = item.icon
 
@@ -220,7 +220,7 @@ export default function DashboardSidebar() {
 
         {/* User Section */}
         <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-200 bg-white">
-          <div className="flex items-center space-x-3 px-4 py-3 rounded-lg bg-slate-50">
+          <Link href="/dashboard/perfil" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center space-x-3 px-4 py-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer">
             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-600 to-purple-700 flex items-center justify-center text-white font-semibold relative">
               {getUserInitials()}
               {user?.role === "master" && (
@@ -238,7 +238,7 @@ export default function DashboardSidebar() {
               </div>
               <div className="text-xs text-slate-600 truncate">{user?.email || "usuario@email.com"}</div>
             </div>
-          </div>
+          </Link>
           <Button
             variant="ghost"
             onClick={logout}
