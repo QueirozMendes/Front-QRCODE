@@ -87,6 +87,35 @@ export async function GET(request: NextRequest) {
   }
 }
 
+export async function PATCH(request: NextRequest) {
+  try {
+    const user = await getAuthUser(request)
+    if (!user) {
+      return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
+    }
+
+    const body = await request.json()
+    const { password } = body
+
+    if (!password || password.length < 6) {
+      return NextResponse.json({ error: "A senha deve ter pelo menos 6 caracteres" }, { status: 400 })
+    }
+
+    const supabaseAdmin = getSupabaseAdmin()
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(user.id, { password })
+
+    if (error) {
+      console.error("Error changing password:", error)
+      return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+
+    return NextResponse.json({ success: true })
+  } catch (error: any) {
+    console.error("Password change error:", error)
+    return NextResponse.json({ error: "Erro interno do servidor" }, { status: 500 })
+  }
+}
+
 export async function PUT(request: NextRequest) {
   try {
     const user = await getAuthUser(request)

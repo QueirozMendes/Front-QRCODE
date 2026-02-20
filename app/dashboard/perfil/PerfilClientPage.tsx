@@ -155,10 +155,19 @@ export default function PerfilClientPage() {
 
     setIsChangingPassword(true)
     try {
-      const supabase = createBrowserClient()
-      const { error } = await supabase.auth.updateUser({ password: newPassword })
-      if (error) {
-        swalError("Erro ao alterar senha", error.message)
+      const token = accessToken
+      if (!token) {
+        swalError("Sessão expirada", "Faça login novamente para alterar a senha.")
+        return
+      }
+      const response = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ password: newPassword }),
+      })
+      const result = await response.json()
+      if (!response.ok) {
+        swalError("Erro ao alterar senha", result.error || "Tente novamente.")
       } else {
         swalSuccess("Senha alterada!", "Sua senha foi alterada com sucesso.")
         setNewPassword("")
