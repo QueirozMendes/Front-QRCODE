@@ -51,7 +51,7 @@ export default function WhatsAppClientPage() {
         const data = await res.json()
         if (data.config) {
           setConfig(data.config)
-          setPhoneNumber(data.config.phone_number || "")
+          setPhoneNumber(formatPhone(data.config.phone_number || ""))
           setNotifyOnScan(data.config.notify_on_scan)
           setNotifyOnLead(data.config.notify_on_lead)
           setNotifyOnMilestone(data.config.notify_on_milestone)
@@ -95,6 +95,18 @@ export default function WhatsAppClientPage() {
       swalError("Erro", "Erro ao salvar configurações")
     }
     setSaving(false)
+  }
+
+  const formatPhone = (value: string) => {
+    const digits = value.replace(/\D/g, "").slice(0, 11)
+    if (digits.length <= 2) return digits
+    if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
+  }
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatPhone(e.target.value)
+    setPhoneNumber(formatted)
   }
 
   const addTemplate = () => {
@@ -147,7 +159,7 @@ export default function WhatsAppClientPage() {
                 <div className="flex items-center gap-2 px-3 bg-slate-100 rounded-lg border border-slate-200">
                   <span className="text-sm text-slate-600">🇧🇷 +55</span>
                 </div>
-                <input type="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="11 99999-9999" className="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" />
+                <input type="tel" value={phoneNumber} onChange={handlePhoneChange} placeholder="(11) 99999-9999" className="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" />
               </div>
               <p className="text-xs text-slate-500 mt-1">Este número receberá as notificações via WhatsApp</p>
             </div>
