@@ -208,12 +208,12 @@ export default function FormulariosClientPage() {
 
       if (res.ok) {
         setForms(forms.map((f) => (f.id === selectedForm.id ? { ...f, _meta_style: formStyle } : f)))
-        swalSuccess("Estilo salvo!", "O visual do formulario foi atualizado.")
+        swalSuccess("Estilo salvo!", "O visual do formulário foi atualizado.")
       } else {
-        swalError("Erro", "Nao foi possivel salvar o estilo.")
+        swalError("Erro", "Não foi possível salvar o estilo.")
       }
     } catch (err) {
-      swalError("Erro", "Nao foi possivel salvar o estilo.")
+      swalError("Erro", "Não foi possível salvar o estilo.")
     }
     setSavingStyle(false)
   }
@@ -226,7 +226,7 @@ export default function FormulariosClientPage() {
   }
 
   if (isLoading) {
-    return <LoadingScreen text="Carregando Formularios..." variant="purple" />
+    return <LoadingScreen text="Carregando Formulários..." variant="purple" />
   }
 
   const availableFields = [
@@ -238,7 +238,7 @@ export default function FormulariosClientPage() {
     { id: "city", label: "Cidade", type: "text", required: false },
     { id: "state", label: "Estado", type: "text", required: false },
     { id: "interest", label: "Interesse", type: "select", required: false },
-    { id: "budget", label: "Orcamento", type: "select", required: false },
+    { id: "budget", label: "Orçamento", type: "select", required: false },
     { id: "message", label: "Mensagem", type: "textarea", required: false },
   ]
 
@@ -266,7 +266,7 @@ export default function FormulariosClientPage() {
       city: '  <input type="text" name="city" placeholder="Cidade" />',
       state: '  <input type="text" name="state" placeholder="Estado" />',
       interest: '  <input type="text" name="interest" placeholder="Interesse" />',
-      budget: '  <input type="text" name="budget" placeholder="Orcamento" />',
+      budget: '  <input type="text" name="budget" placeholder="Orçamento" />',
       message: '  <textarea name="message" placeholder="Mensagem"></textarea>',
     }
     for (const f of fields) {
@@ -282,8 +282,8 @@ export default function FormulariosClientPage() {
   }
 
   const getHtmlCode = (form: any) => {
-    return `<!-- Formulario QR Flow - ${form.name} -->
-<!-- Cole este codigo na pagina do seu site onde deseja capturar leads -->
+    return `<!-- Formulário QR Flow - ${form.name} -->
+<!-- Cole este código na página do seu site onde deseja capturar leads -->
 <form id="qrflow-form-${form.id.slice(0, 8)}" onsubmit="enviarLead(event)">
 ${getFormFieldsHtml(form)}
   <button type="submit">Enviar</button>
@@ -325,7 +325,7 @@ curl -X POST '${appUrl}/api/leads/external' \\
   -H 'Content-Type: application/json' \\
   -H 'x-api-key: ${form.api_key || "SUA_CHAVE_API"}' \\
   -d '{
-    "name": "Joao Silva",
+    "name": "João Silva",
     "email": "joao@empresa.com",
     "phone": "(11) 99999-9999",
     "company": "Empresa ABC",
@@ -334,7 +334,7 @@ curl -X POST '${appUrl}/api/leads/external' \\
   }
 
   const getJsCode = (form: any) => {
-    return `// Integre no seu site ou aplicacao JavaScript/Node.js
+    return `// Integre no seu site ou aplicação JavaScript/Node.js
 // Ideal para: React, Vue, Angular, Next.js, Express, etc.
 
 async function enviarLeadParaQRFlow(dadosLead) {
@@ -391,7 +391,7 @@ function enviarLeadQRFlow($dados) {
     return json_decode($response, true);
 }
 
-// Exemplo: capturar dados do formulario do WordPress
+// Exemplo: capturar dados do formulário do WordPress
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $resultado = enviarLeadQRFlow([
         'name'    => $_POST['nome'],
@@ -415,7 +415,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <div className="p-4 sm:p-6 lg:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Formularios de Captura</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Formulários de Captura</h1>
             <p className="text-slate-600 mt-1">Capture leads dos seus QR Codes ou integre com seu site existente</p>
           </div>
           <Button onClick={() => setShowCreateModal(true)} className="bg-purple-600 hover:bg-purple-700">
@@ -541,16 +541,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ) : (
           <Card className="p-12 text-center">
             <FileText className="h-16 w-16 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">Nenhum formulario criado</h3>
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">Nenhum formulário criado</h3>
             <p className="text-slate-600 mb-2">
-              Crie seu primeiro formulario para comecar a capturar leads.
+              Crie seu primeiro formulário para começar a capturar leads.
             </p>
             <p className="text-sm text-slate-500 mb-6">
-              Voce pode vincular a um QR Code ou usar a API para integrar com seu site existente.
+              Você pode vincular a um QR Code ou usar a API para integrar com seu site existente.
             </p>
             <Button onClick={() => setShowCreateModal(true)} className="bg-purple-600 hover:bg-purple-700">
               <Plus className="h-4 w-4 mr-2" />
-              Criar Primeiro Formulario
+              Criar Primeiro Formulário
             </Button>
           </Card>
         )}
@@ -560,29 +560,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowCreateModal(false)} />
             <div className="fixed inset-4 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-2xl bg-white rounded-lg shadow-xl z-50 flex flex-col max-h-[90vh]">
               <div className="p-6 border-b border-slate-200">
-                <h2 className="text-xl font-bold text-slate-900">Criar Novo Formulario</h2>
+                <h2 className="text-xl font-bold text-slate-900">Criar Novo Formulário</h2>
                 <p className="text-sm text-slate-600 mt-1">
-                  Ao criar um formulario, uma chave de API sera gerada automaticamente para integracao com seu site.
+                  Ao criar um formulário, uma chave de API será gerada automaticamente para integração com seu site.
                 </p>
               </div>
 
               <div className="p-6 overflow-y-auto flex-1">
                 <div className="space-y-6">
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Nome do Formulario</label>
-                    <p className="text-xs text-slate-500 mb-2">De um nome para identificar facilmente este formulario (ex: "Contato Site Principal")</p>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Nome do Formulário</label>
+                    <p className="text-xs text-slate-500 mb-2">Dê um nome para identificar facilmente este formulário (ex: "Contato Site Principal")</p>
                     <input
                       type="text"
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
-                      placeholder="Ex: Formulario de Contato do Site"
+                      placeholder="Ex: Formulário de Contato do Site"
                       className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                     />
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Selecione os Campos</label>
-                    <p className="text-xs text-slate-500 mb-3">Escolha quais informacoes voce quer capturar dos seus leads. Nome e email sao obrigatorios.</p>
+                    <p className="text-xs text-slate-500 mb-3">Escolha quais informações você quer capturar dos seus leads. Nome e email são obrigatórios.</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {availableFields.map((field) => (
                         <div
@@ -599,7 +599,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                               <div className="flex items-center gap-2">
                                 <span className="font-medium text-sm text-slate-900">{field.label}</span>
                                 {field.required && (
-                                  <Badge className="bg-red-100 text-red-700 border-0 text-xs">Obrigatorio</Badge>
+                                  <Badge className="bg-red-100 text-red-700 border-0 text-xs">Obrigatório</Badge>
                                 )}
                               </div>
                             </div>
@@ -620,7 +620,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Campos Personalizados</label>
-                    <p className="text-xs text-slate-500 mb-3">Adicione campos extras com o nome que voce quiser para capturar informacoes especificas.</p>
+                    <p className="text-xs text-slate-500 mb-3">Adicione campos extras com o nome que você quiser para capturar informações específicas.</p>
 
                     {customFields.length > 0 && (
                       <div className="space-y-2 mb-3">
@@ -665,7 +665,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <label className="block text-sm font-medium text-slate-700 mb-1">
                       Vincular a um QR Code (opcional)
                     </label>
-                    <p className="text-xs text-slate-500 mb-2">Se vincular, os leads capturados apareceram associados ao QR Code selecionado.</p>
+                    <p className="text-xs text-slate-500 mb-2">Se vincular, os leads capturados aparecerão associados ao QR Code selecionado.</p>
                     <select
                       value={selectedQrcode}
                       onChange={(e) => setSelectedQrcode(e.target.value)}
@@ -704,8 +704,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div className={`fixed inset-2 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full bg-white rounded-lg shadow-xl z-50 flex flex-col max-h-[95vh] ${activeApiTab === "editor" ? "sm:max-w-6xl" : "sm:max-w-4xl"}`}>
               <div className="p-6 border-b border-slate-200 flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900">Integracao: {selectedForm.name}</h2>
-                  <p className="text-sm text-slate-600 mt-1">Use os codigos abaixo para enviar leads do seu site para o QR Flow</p>
+                  <h2 className="text-xl font-bold text-slate-900">Integração: {selectedForm.name}</h2>
+                  <p className="text-sm text-slate-600 mt-1">Use os códigos abaixo para enviar leads do seu site para o QR Flow</p>
                 </div>
                 <button onClick={() => setShowApiModal(false)} className="p-2 hover:bg-slate-100 rounded-lg">
                   <X className="h-5 w-5 text-slate-500" />
@@ -719,7 +719,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div>
                       <h4 className="font-semibold text-amber-900 text-sm">Importante sobre a Chave de API</h4>
                       <p className="text-xs text-amber-800 mt-1">
-                        Sua chave de API identifica seu formulario. Nao compartilhe publicamente. Se achar que foi comprometida, gere uma nova chave abaixo.
+                        Sua chave de API identifica seu formulário. Não compartilhe publicamente. Se achar que foi comprometida, gere uma nova chave abaixo.
                       </p>
                     </div>
                   </div>
@@ -732,7 +732,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   </h3>
                   <div className="flex items-center gap-2">
                     <div className="flex-1 bg-slate-100 rounded-lg px-4 py-3 font-mono text-sm text-slate-800 break-all">
-                      {selectedForm.api_key || "Chave nao gerada"}
+                      {selectedForm.api_key || "Chave não gerada"}
                     </div>
                     <Button
                       size="sm"
@@ -779,7 +779,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     Como integrar com seu site
                   </h3>
                   <p className="text-sm text-slate-600 mb-4">
-                    Escolha abaixo a linguagem do seu site e copie o codigo. Se voce nao sabe qual escolher, use a opcao <strong>HTML</strong> - funciona em qualquer site.
+                    Escolha abaixo a linguagem do seu site e copie o código. Se você não sabe qual escolher, use a opção <strong>HTML</strong> - funciona em qualquer site.
                   </p>
 
                   <div className="flex gap-1 mb-3 bg-slate-100 rounded-lg p-1">
@@ -840,7 +840,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         {copiedField === "code" ? (
                           <><CheckCircle className="h-4 w-4 mr-1" /> Copiado!</>
                         ) : (
-                          <><Copy className="h-4 w-4 mr-1" /> Copiar Codigo</>
+                          <><Copy className="h-4 w-4 mr-1" /> Copiar Código</>
                         )}
                       </Button>
                     </div>
@@ -853,11 +853,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     Passo a passo para integrar
                   </h4>
                   <ol className="text-xs text-blue-800 space-y-2 list-decimal list-inside">
-                    <li><strong>Copie a chave de API</strong> acima - ela identifica o seu formulario.</li>
+                    <li><strong>Copie a chave de API</strong> acima - ela identifica o seu formulário.</li>
                     <li><strong>Escolha a linguagem</strong> do seu site (HTML, JavaScript, PHP, etc).</li>
-                    <li><strong>Copie o codigo</strong> e cole no seu site, no local onde esta o seu formulario de contato.</li>
-                    <li><strong>Adapte os campos</strong> do codigo para corresponder aos campos do seu formulario existente (name, email, phone, etc).</li>
-                    <li><strong>Teste!</strong> Preencha o formulario no seu site e verifique se o lead aparece na pagina <strong>Leads</strong> do QR Flow.</li>
+                    <li><strong>Copie o código</strong> e cole no seu site, no local onde está o seu formulário de contato.</li>
+                    <li><strong>Adapte os campos</strong> do código para corresponder aos campos do seu formulário existente (name, email, phone, etc).</li>
+                    <li><strong>Teste!</strong> Preencha o formulário no seu site e verifique se o lead aparece na página <strong>Leads</strong> do QR Flow.</li>
                   </ol>
                 </Card>
 
@@ -866,7 +866,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   <div className="grid grid-cols-2 gap-1 text-xs">
                     <div className="flex justify-between p-2 bg-white rounded">
                       <span className="font-mono text-purple-700">email</span>
-                      <Badge className="bg-red-100 text-red-700 border-0 text-xs">obrigatorio</Badge>
+                      <Badge className="bg-red-100 text-red-700 border-0 text-xs">obrigatório</Badge>
                     </div>
                     <div className="flex justify-between p-2 bg-white rounded">
                       <span className="font-mono text-purple-700">name</span>

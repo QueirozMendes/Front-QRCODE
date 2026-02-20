@@ -143,7 +143,7 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
       doc.text("QR Flow", pageWidth / 2, 18, { align: "center" })
       doc.setFontSize(10)
       doc.setFont("helvetica", "normal")
-      doc.text("Relatorio de Campanha", pageWidth / 2, 28, { align: "center" })
+      doc.text("Relatório de Campanha", pageWidth / 2, 28, { align: "center" })
       y = 55
 
       addText(data.campaign.name, 18, [30, 41, 59], { bold: true })
@@ -151,7 +151,7 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
       const statusText = data.campaign.status === "active" ? "Ativa" : "Pausada"
       addText(`Status: ${statusText}  |  Criada em: ${new Date(data.campaign.created_at).toLocaleDateString("pt-BR")}`, 9, [100, 116, 139])
       y += 5
-      addText(`Relatorio gerado em: ${new Date().toLocaleDateString("pt-BR")} as ${new Date().toLocaleTimeString("pt-BR")}`, 9, [100, 116, 139])
+      addText(`Relatório gerado em: ${new Date().toLocaleDateString("pt-BR")} às ${new Date().toLocaleTimeString("pt-BR")}`, 9, [100, 116, 139])
       y += 12
 
       doc.setFillColor(248, 250, 252)
@@ -163,7 +163,7 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
       const metrics = [
         { label: "Total Scans", value: String(data.totalScans || 0) },
         { label: "Total Leads", value: String(data.totalLeads || 0) },
-        { label: "Conversao", value: `${data.totalScans > 0 ? ((data.totalLeads / data.totalScans) * 100).toFixed(1) : "0"}%` },
+        { label: "Conversão", value: `${data.totalScans > 0 ? ((data.totalLeads / data.totalScans) * 100).toFixed(1) : "0"}%` },
         { label: "QR Codes", value: String(data.qrcodes?.length || 0) },
       ]
       metrics.forEach((m, i) => {
@@ -227,7 +227,7 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
       const scansByCountry = data.scansByCountry || []
       if (scansByCountry.length > 0) {
         checkPage(30)
-        addText("Localizacao", 14, [30, 41, 59], { bold: true })
+        addText("Localização", 14, [30, 41, 59], { bold: true })
         y += 8
         scansByCountry.slice(0, 10).forEach((c: any) => {
           checkPage(8)
@@ -257,13 +257,13 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
 
       checkPage(40)
       y += 5
-      addText("Recomendacoes", 14, [30, 41, 59], { bold: true })
+      addText("Recomendações", 14, [30, 41, 59], { bold: true })
       y += 8
       const tips = []
-      if ((data.totalScans || 0) === 0) tips.push("Seu QR Code ainda nao recebeu scans. Compartilhe-o em materiais impressos e digitais.")
-      if ((data.totalScans || 0) > 0 && (data.totalLeads || 0) === 0) tips.push("Adicione um formulario de captura na pagina de destino para gerar leads.")
-      tips.push("Use UTM parameters para rastrear diferentes canais de divulgacao.")
-      tips.push("Coloque o QR Code em: cartoes de visita, cardapios, embalagens, banners, flyers, e-mails e redes sociais.")
+      if ((data.totalScans || 0) === 0) tips.push("Seu QR Code ainda não recebeu scans. Compartilhe-o em materiais impressos e digitais.")
+      if ((data.totalScans || 0) > 0 && (data.totalLeads || 0) === 0) tips.push("Adicione um formulário de captura na página de destino para gerar leads.")
+      tips.push("Use UTM parameters para rastrear diferentes canais de divulgação.")
+      tips.push("Coloque o QR Code em: cartões de visita, cardápios, embalagens, banners, flyers, e-mails e redes sociais.")
       tips.forEach((tip, i) => {
         checkPage(10)
         addText(`${i + 1}. ${tip}`, 9, [71, 85, 105])
@@ -273,7 +273,7 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
       y += 10
       doc.setFontSize(7)
       doc.setTextColor(148, 163, 184)
-      doc.text("Relatorio gerado automaticamente pelo QR Flow - qrflow.com.br", pageWidth / 2, 285, { align: "center" })
+      doc.text("Relatório gerado automaticamente pelo QR Flow - qrflow.com.br", pageWidth / 2, 285, { align: "center" })
 
       const pdfBlob = doc.output("blob")
       const blobUrl = URL.createObjectURL(pdfBlob)

@@ -60,7 +60,7 @@ const fontOptions = [
 const shadowOptions = [
   { value: "none", label: "Nenhuma" },
   { value: "small", label: "Leve" },
-  { value: "medium", label: "Media" },
+  { value: "medium", label: "Média" },
   { value: "large", label: "Grande" },
 ]
 
@@ -128,7 +128,7 @@ export function generateStyledHtmlCode(form: any, style: FormStyle, appUrl: stri
     city: { type: "text", placeholder: "Cidade", required: false },
     state: { type: "text", placeholder: "Estado", required: false },
     interest: { type: "text", placeholder: "Interesse", required: false },
-    budget: { type: "text", placeholder: "Orcamento", required: false },
+    budget: { type: "text", placeholder: "Orçamento", required: false },
     message: { type: "textarea", placeholder: "Mensagem", required: false },
   }
 
@@ -143,7 +143,7 @@ export function generateStyledHtmlCode(form: any, style: FormStyle, appUrl: stri
       </div>\n`
     } else if (fieldMap[f]) {
       const info = fieldMap[f]
-      const labelText = f === "name" ? "Nome" : f === "email" ? "E-mail" : f === "phone" ? "Telefone" : f === "company" ? "Empresa" : f === "position" ? "Cargo" : f === "city" ? "Cidade" : f === "state" ? "Estado" : f === "interest" ? "Interesse" : f === "budget" ? "Orcamento" : f === "message" ? "Mensagem" : f
+      const labelText = f === "name" ? "Nome" : f === "email" ? "E-mail" : f === "phone" ? "Telefone" : f === "company" ? "Empresa" : f === "position" ? "Cargo" : f === "city" ? "Cidade" : f === "state" ? "Estado" : f === "interest" ? "Interesse" : f === "budget" ? "Orçamento" : f === "message" ? "Mensagem" : f
       if (info.type === "textarea") {
         fieldsHtml += `      <div class="${formId}-field">
         <label class="${formId}-label">${labelText}</label>
@@ -167,8 +167,8 @@ export function generateStyledHtmlCode(form: any, style: FormStyle, appUrl: stri
     : style.fontFamily.includes("Nunito") ? "@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');"
     : ""
 
-  return `<!-- Formulario QR Flow - ${form.name} -->
-<!-- Cole este codigo completo na pagina do seu site -->
+  return `<!-- Formulário QR Flow - ${form.name} -->
+<!-- Cole este código completo na página do seu site -->
 <style>
   ${fontImport}
   .${formId}-container {
@@ -319,7 +319,7 @@ export default function FormStyleEditor({ form, style, onStyleChange, onSave, on
   const fieldLabels: Record<string, string> = {
     name: "Nome", email: "E-mail", phone: "Telefone", company: "Empresa",
     position: "Cargo", city: "Cidade", state: "Estado", interest: "Interesse",
-    budget: "Orcamento", message: "Mensagem",
+    budget: "Orçamento", message: "Mensagem",
   }
 
   return (
@@ -330,7 +330,7 @@ export default function FormStyleEditor({ form, style, onStyleChange, onSave, on
             { id: "cores" as const, label: "Cores", icon: Palette },
             { id: "tipografia" as const, label: "Fonte", icon: Type },
             { id: "layout" as const, label: "Layout", icon: Layout },
-            { id: "conteudo" as const, label: "Conteudo", icon: Square },
+            { id: "conteudo" as const, label: "Conteúdo", icon: Square },
           ]).map((tab) => (
             <button
               key={tab.id}
@@ -367,9 +367,9 @@ export default function FormStyleEditor({ form, style, onStyleChange, onSave, on
 
         {activeSection === "cores" && (
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cores do Formulario</h4>
+            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cores do Formulário</h4>
             <ColorInput label="Fundo" value={style.bgColor} onChange={(v) => update("bgColor", v)} />
-            <ColorInput label="Texto titulo" value={style.textColor} onChange={(v) => update("textColor", v)} />
+            <ColorInput label="Texto título" value={style.textColor} onChange={(v) => update("textColor", v)} />
             <ColorInput label="Labels" value={style.labelColor} onChange={(v) => update("labelColor", v)} />
             <hr className="border-slate-100" />
             <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Campos de entrada</h4>
@@ -377,9 +377,9 @@ export default function FormStyleEditor({ form, style, onStyleChange, onSave, on
             <ColorInput label="Borda do campo" value={style.inputBorderColor} onChange={(v) => update("inputBorderColor", v)} />
             <ColorInput label="Texto do campo" value={style.inputTextColor} onChange={(v) => update("inputTextColor", v)} />
             <hr className="border-slate-100" />
-            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Botao</h4>
-            <ColorInput label="Cor do botao" value={style.buttonColor} onChange={(v) => update("buttonColor", v)} />
-            <ColorInput label="Texto do botao" value={style.buttonTextColor} onChange={(v) => update("buttonTextColor", v)} />
+            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Botão</h4>
+            <ColorInput label="Cor do botão" value={style.buttonColor} onChange={(v) => update("buttonColor", v)} />
+            <ColorInput label="Texto do botão" value={style.buttonTextColor} onChange={(v) => update("buttonTextColor", v)} />
           </div>
         )}
 
@@ -387,7 +387,7 @@ export default function FormStyleEditor({ form, style, onStyleChange, onSave, on
           <div className="space-y-3">
             <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Fonte</h4>
             <div>
-              <label className="text-xs text-slate-600 mb-1 block">Familia da fonte</label>
+              <label className="text-xs text-slate-600 mb-1 block">Família da fonte</label>
               <select
                 value={style.fontFamily}
                 onChange={(e) => update("fontFamily", e.target.value)}
@@ -403,10 +403,10 @@ export default function FormStyleEditor({ form, style, onStyleChange, onSave, on
 
         {activeSection === "layout" && (
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Dimensoes</h4>
+            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Dimensões</h4>
             <div>
               <label className="text-xs text-slate-600 mb-1 flex justify-between">
-                <span>Largura maxima</span>
+                <span>Largura máxima</span>
                 <span className="font-mono text-purple-600">{style.formMaxWidth}px</span>
               </label>
               <input type="range" min={300} max={700} value={style.formMaxWidth}
@@ -415,7 +415,7 @@ export default function FormStyleEditor({ form, style, onStyleChange, onSave, on
             </div>
             <div>
               <label className="text-xs text-slate-600 mb-1 flex justify-between">
-                <span>Espacamento interno</span>
+                <span>Espaçamento interno</span>
                 <span className="font-mono text-purple-600">{style.formPadding}px</span>
               </label>
               <input type="range" min={12} max={60} value={style.formPadding}
@@ -454,9 +454,9 @@ export default function FormStyleEditor({ form, style, onStyleChange, onSave, on
 
         {activeSection === "conteudo" && (
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Titulo</h4>
+            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Título</h4>
             <div className="flex items-center gap-2">
-              <label className="text-xs text-slate-600">Mostrar titulo</label>
+              <label className="text-xs text-slate-600">Mostrar título</label>
               <button
                 onClick={() => update("titleShow", !style.titleShow)}
                 className={`w-10 h-5 rounded-full transition-colors ${style.titleShow ? "bg-purple-600" : "bg-slate-300"}`}
@@ -469,17 +469,17 @@ export default function FormStyleEditor({ form, style, onStyleChange, onSave, on
                 type="text"
                 value={style.titleText}
                 onChange={(e) => update("titleText", e.target.value)}
-                placeholder="Titulo do formulario"
+                placeholder="Título do formulário"
                 className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
               />
             )}
             <hr className="border-slate-100" />
-            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Botao</h4>
+            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Botão</h4>
             <input
               type="text"
               value={style.buttonText}
               onChange={(e) => update("buttonText", e.target.value)}
-              placeholder="Texto do botao"
+              placeholder="Texto do botão"
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
             />
             <hr className="border-slate-100" />
@@ -488,7 +488,7 @@ export default function FormStyleEditor({ form, style, onStyleChange, onSave, on
               type="text"
               value={style.successMessage}
               onChange={(e) => update("successMessage", e.target.value)}
-              placeholder="Mensagem apos envio"
+              placeholder="Mensagem após envio"
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
             />
           </div>
@@ -510,7 +510,7 @@ export default function FormStyleEditor({ form, style, onStyleChange, onSave, on
           onClick={() => onCopyCode(generateStyledHtmlCode(form, style, appUrl))}
         >
           <Copy className="h-4 w-4 mr-1" />
-          Copiar Codigo com Estilo
+          Copiar Código com Estilo
         </Button>
       </div>
 

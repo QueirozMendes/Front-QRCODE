@@ -2,11 +2,11 @@ import ClientPage from "./ClientPage"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "QR Flow - Gerador de QR Code Dinamico com Analytics, CRM e Integracoes | Plataforma #1 do Brasil",
+  title: "QR Flow - Gerador de QR Code Dinâmico com Analytics, CRM e Integrações | Plataforma #1 do Brasil",
   description:
-    "Crie QR Codes dinamicos personalizados com rastreamento em tempo real, analytics avancados, CRM de leads integrado e integracoes com Salesforce, HubSpot, Pipedrive, RD Station. Capture leads automaticamente, gerencie campanhas de marketing e aumente suas vendas. Teste gratis por 7 dias.",
+    "Crie QR Codes dinâmicos personalizados com rastreamento em tempo real, analytics avançados, CRM de leads integrado e integrações com Salesforce, HubSpot, Pipedrive, RD Station. Capture leads automaticamente, gerencie campanhas de marketing e aumente suas vendas. Teste grátis por 7 dias.",
   keywords: [
-    "QR code dinamico",
+    "QR code dinâmico",
     "gerador QR code",
     "QR code personalizado",
     "criar QR code",
@@ -23,32 +23,32 @@ export const metadata: Metadata = {
     "QR code RD Station",
     "QR code Pipedrive",
     "QR code restaurante",
-    "cardapio digital QR code",
-    "QR code imobiliaria",
+    "cardápio digital QR code",
+    "QR code imobiliária",
     "QR code varejo",
     "QR code evento",
     "QR code personalizado com cores",
-    "gerador QR code online gratis",
-    "QR code dinamico Brasil",
+    "gerador QR code online grátis",
+    "QR code dinâmico Brasil",
     "plataforma QR code",
     "gerenciador QR code",
     "QR code analytics tempo real",
-    "QR code geolocalizacao",
-    "formulario captura leads",
-    "integracoes CRM",
+    "QR code geolocalização",
+    "formulário captura leads",
+    "integrações CRM",
     "Zapier QR code",
     "API QR code",
     "webhook leads",
     "marketing offline online",
-    "conversao campanhas offline",
+    "conversão campanhas offline",
     "QR code LGPD",
     "QR code seguro",
     "MercadoPago QR code",
   ],
   openGraph: {
-    title: "QR Flow - Crie QR Codes Dinamicos que Capturam Leads e Aumentam Vendas",
+    title: "QR Flow - Crie QR Codes Dinâmicos que Capturam Leads e Aumentam Vendas",
     description:
-      "Plataforma completa para criar QR Codes dinamicos com personalizacao total, analytics em tempo real, CRM integrado e integracoes com Salesforce, HubSpot, RD Station e +5.000 ferramentas. Teste gratis!",
+      "Plataforma completa para criar QR Codes dinâmicos com personalização total, analytics em tempo real, CRM integrado e integrações com Salesforce, HubSpot, RD Station e +5.000 ferramentas. Teste grátis!",
     type: "website",
     url: "https://qrflow.com.br",
     siteName: "QR Flow",
@@ -58,15 +58,15 @@ export const metadata: Metadata = {
         url: "/og-home.jpg",
         width: 1200,
         height: 630,
-        alt: "QR Flow - Plataforma de QR Codes Dinamicos com Analytics e CRM",
+        alt: "QR Flow - Plataforma de QR Codes Dinâmicos com Analytics e CRM",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "QR Flow - QR Codes Dinamicos com Analytics e CRM Integrado",
+    title: "QR Flow - QR Codes Dinâmicos com Analytics e CRM Integrado",
     description:
-      "Crie, personalize e rastreie QR Codes dinamicos. Capture leads automaticamente e integre com Salesforce, HubSpot, RD Station. Teste gratis!",
+      "Crie, personalize e rastreie QR Codes dinâmicos. Capture leads automaticamente e integre com Salesforce, HubSpot, RD Station. Teste grátis!",
     images: ["/twitter-home.jpg"],
   },
   alternates: {
@@ -92,7 +92,7 @@ function JsonLd() {
     name: "QR Flow",
     url: "https://qrflow.com.br",
     logo: "https://qrflow.com.br/icon.svg",
-    description: "Plataforma brasileira para criacao e gerenciamento de QR Codes dinamicos com analytics, CRM e integracoes.",
+    description: "Plataforma brasileira para criação e gerenciamento de QR Codes dinâmicos com analytics, CRM e integrações.",
     foundingDate: "2023",
     contactPoint: {
       "@type": "ContactPoint",
@@ -109,7 +109,7 @@ function JsonLd() {
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     url: "https://qrflow.com.br",
-    description: "Gerador de QR Codes dinamicos com rastreamento, analytics avancados, CRM de leads e integracoes com Salesforce, HubSpot, Pipedrive e RD Station.",
+    description: "Gerador de QR Codes dinâmicos com rastreamento, analytics avançados, CRM de leads e integrações com Salesforce, HubSpot, Pipedrive e RD Station.",
     offers: [
       {
         "@type": "Offer",
@@ -121,7 +121,7 @@ function JsonLd() {
       },
       {
         "@type": "Offer",
-        name: "Avancado",
+        name: "Avançado",
         price: "100.00",
         priceCurrency: "BRL",
         priceValidUntil: "2027-12-31",
@@ -159,10 +159,10 @@ function JsonLd() {
     mainEntity: [
       {
         "@type": "Question",
-        name: "O que e um QR Code dinamico e qual a diferenca para um QR Code estatico?",
+        name: "O que é um QR Code dinâmico e qual a diferença para um QR Code estático?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Um QR Code dinamico permite que voce altere o destino (URL) a qualquer momento sem precisar reimprimir o material. Alem disso, ele rastreia cada scan com dados como localizacao, dispositivo e horario. Ja um QR Code estatico tem a URL fixa e nao oferece nenhum tipo de rastreamento ou analytics.",
+          text: "Um QR Code dinâmico permite que você altere o destino (URL) a qualquer momento sem precisar reimprimir o material. Além disso, ele rastreia cada scan com dados como localização, dispositivo e horário. Já um QR Code estático tem a URL fixa e não oferece nenhum tipo de rastreamento ou analytics.",
         },
       },
       {
@@ -170,31 +170,31 @@ function JsonLd() {
         name: "Quais CRMs e ferramentas posso integrar com o QR Flow?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Temos integracoes nativas com Salesforce, HubSpot, Pipedrive, RD Station, Mailchimp, ActiveCampaign, Zapier, Make, n8n e Google Sheets. Tambem oferecemos API REST completa para integracoes customizadas.",
+          text: "Temos integrações nativas com Salesforce, HubSpot, Pipedrive, RD Station, Mailchimp, ActiveCampaign, Zapier, Make, n8n e Google Sheets. Também oferecemos API REST completa para integrações customizadas.",
         },
       },
       {
         "@type": "Question",
-        name: "Como funciona o teste gratis de 7 dias?",
+        name: "Como funciona o teste grátis de 7 dias?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Voce cria sua conta gratuitamente e tem acesso completo a todas as funcionalidades por 7 dias. Nao e necessario cartao de credito e voce pode cancelar a qualquer momento sem custos.",
+          text: "Você cria sua conta gratuitamente e tem acesso completo a todas as funcionalidades por 7 dias. Não é necessário cartão de crédito e você pode cancelar a qualquer momento sem custos.",
         },
       },
       {
         "@type": "Question",
-        name: "O QR Flow e compativel com a LGPD?",
+        name: "O QR Flow é compatível com a LGPD?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Sim! O QR Flow e 100% compativel com a LGPD. Todos os dados sao criptografados em transito e em repouso, armazenados em servidores seguros com backups automaticos.",
+          text: "Sim! O QR Flow é 100% compatível com a LGPD. Todos os dados são criptografados em trânsito e em repouso, armazenados em servidores seguros com backups automáticos.",
         },
       },
       {
         "@type": "Question",
-        name: "Posso usar o QR Flow para criar cardapios digitais?",
+        name: "Posso usar o QR Flow para criar cardápios digitais?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Sim! Crie um QR Code dinamico que aponta para seu cardapio online. Quando mudar o cardapio, basta atualizar o destino do QR Code sem reimprimir as mesas.",
+          text: "Sim! Crie um QR Code dinâmico que aponta para seu cardápio online. Quando mudar o cardápio, basta atualizar o destino do QR Code sem reimprimir as mesas.",
         },
       },
     ],

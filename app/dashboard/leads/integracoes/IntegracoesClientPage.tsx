@@ -30,7 +30,7 @@ const integrations: Integration[] = [
   {
     id: "hubspot",
     name: "HubSpot",
-    description: "Envie leads automaticamente para o HubSpot CRM. Crie contatos, empresas e negocios a partir dos seus formularios QR Flow.",
+    description: "Envie leads automaticamente para o HubSpot CRM. Crie contatos, empresas e negócios a partir dos seus formulários QR Flow.",
     logo: "🟠",
     category: "crm",
     status: "available",
@@ -38,10 +38,10 @@ const integrations: Integration[] = [
     docsUrl: "https://developers.hubspot.com/docs/api/crm/contacts",
     webhookSupport: true,
     steps: [
-      { title: "Obtenha sua chave de API", description: "No HubSpot, va em Configuracoes > Integracoes > API privada e crie um token de acesso." },
-      { title: "Configure o webhook", description: "Use a URL de webhook do QR Flow no seu formulario para enviar dados automaticamente." },
-      { title: "Mapeie os campos", description: "Configure a correspondencia entre os campos do formulario QR Flow e as propriedades do HubSpot." },
-      { title: "Teste a integracao", description: "Envie um lead de teste e verifique se o contato foi criado no HubSpot." },
+      { title: "Obtenha sua chave de API", description: "No HubSpot, vá em Configurações > Integrações > API privada e crie um token de acesso." },
+      { title: "Configure o webhook", description: "Use a URL de webhook do QR Flow no seu formulário para enviar dados automaticamente." },
+      { title: "Mapeie os campos", description: "Configure a correspondência entre os campos do formulário QR Flow e as propriedades do HubSpot." },
+      { title: "Teste a integração", description: "Envie um lead de teste e verifique se o contato foi criado no HubSpot." },
     ],
   },
   {
@@ -55,16 +55,16 @@ const integrations: Integration[] = [
     docsUrl: "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/",
     webhookSupport: true,
     steps: [
-      { title: "Crie um Connected App", description: "No Salesforce Setup, va em App Manager e crie um novo Connected App com OAuth habilitado." },
+      { title: "Crie um Connected App", description: "No Salesforce Setup, vá em App Manager e crie um novo Connected App com OAuth habilitado." },
       { title: "Configure as credenciais", description: "Anote o Consumer Key e Consumer Secret do seu Connected App." },
       { title: "Configure o webhook no QR Flow", description: "Use a API do QR Flow para enviar leads capturados para o endpoint do Salesforce." },
-      { title: "Mapeie os campos", description: "Associe os campos do formulario com os campos de Lead ou Contact no Salesforce." },
+      { title: "Mapeie os campos", description: "Associe os campos do formulário com os campos de Lead ou Contact no Salesforce." },
     ],
   },
   {
     id: "pipedrive",
     name: "Pipedrive",
-    description: "Conecte com o Pipedrive para criar pessoas, organizacoes e negocios automaticamente quando capturar novos leads.",
+    description: "Conecte com o Pipedrive para criar pessoas, organizações e negócios automaticamente quando capturar novos leads.",
     logo: "🟢",
     category: "crm",
     status: "available",
@@ -72,16 +72,16 @@ const integrations: Integration[] = [
     docsUrl: "https://developers.pipedrive.com/docs/api/v1",
     webhookSupport: true,
     steps: [
-      { title: "Obtenha o token API", description: "No Pipedrive, va em Configuracoes > Ferramentas pessoais > Token de API pessoal." },
-      { title: "Crie um webhook de saida", description: "Use a API REST do QR Flow para enviar leads ao Pipedrive via requisicoes HTTP." },
-      { title: "Configure os campos", description: "Mapeie os campos do formulario QR Flow para campos de Pessoa/Organizacao no Pipedrive." },
-      { title: "Ative o fluxo", description: "Ative a integracao e teste com um lead de exemplo." },
+      { title: "Obtenha o token API", description: "No Pipedrive, vá em Configurações > Ferramentas pessoais > Token de API pessoal." },
+      { title: "Crie um webhook de saída", description: "Use a API REST do QR Flow para enviar leads ao Pipedrive via requisições HTTP." },
+      { title: "Configure os campos", description: "Mapeie os campos do formulário QR Flow para campos de Pessoa/Organização no Pipedrive." },
+      { title: "Ative o fluxo", description: "Ative a integração e teste com um lead de exemplo." },
     ],
   },
   {
     id: "rdstation",
     name: "RD Station",
-    description: "Envie leads para o RD Station Marketing e CRM. Ideal para empresas brasileiras que usam a plataforma de automacao de marketing.",
+    description: "Envie leads para o RD Station Marketing e CRM. Ideal para empresas brasileiras que usam a plataforma de automação de marketing.",
     logo: "🔵",
     category: "marketing",
     status: "available",
@@ -89,10 +89,10 @@ const integrations: Integration[] = [
     docsUrl: "https://developers.rdstation.com/",
     webhookSupport: true,
     steps: [
-      { title: "Crie um app no RD Station", description: "Acesse a area de desenvolvedores do RD Station e crie um novo aplicativo para obter as credenciais." },
-      { title: "Obtenha o token de acesso", description: "Use o fluxo OAuth para obter um token de acesso valido." },
-      { title: "Configure o envio de conversoes", description: "Use a API de conversoes do RD Station para enviar leads capturados pelo QR Flow." },
-      { title: "Defina o identificador", description: "Configure o identificador da conversao para rastrear a origem dos leads." },
+      { title: "Crie um app no RD Station", description: "Acesse a área de desenvolvedores do RD Station e crie um novo aplicativo para obter as credenciais." },
+      { title: "Obtenha o token de acesso", description: "Use o fluxo OAuth para obter um token de acesso válido." },
+      { title: "Configure o envio de conversões", description: "Use a API de conversões do RD Station para enviar leads capturados pelo QR Flow." },
+      { title: "Defina o identificador", description: "Configure o identificador da conversão para rastrear a origem dos leads." },
     ],
   },
   {
@@ -106,8 +106,8 @@ const integrations: Integration[] = [
     docsUrl: "https://mailchimp.com/developer/marketing/api/",
     webhookSupport: true,
     steps: [
-      { title: "Gere uma API Key", description: "No Mailchimp, va em Account > Extras > API Keys e gere uma nova chave." },
-      { title: "Identifique sua lista", description: "Copie o ID da audiencia/lista onde deseja adicionar os contatos." },
+      { title: "Gere uma API Key", description: "No Mailchimp, vá em Account > Extras > API Keys e gere uma nova chave." },
+      { title: "Identifique sua lista", description: "Copie o ID da audiência/lista onde deseja adicionar os contatos." },
       { title: "Configure o webhook", description: "Use a API do QR Flow para enviar novos leads para a API do Mailchimp automaticamente." },
       { title: "Teste o fluxo", description: "Capture um lead e verifique se aparece na lista do Mailchimp." },
     ],
@@ -115,7 +115,7 @@ const integrations: Integration[] = [
   {
     id: "activecampaign",
     name: "ActiveCampaign",
-    description: "Crie contatos e dispare automacoes no ActiveCampaign quando novos leads forem capturados via QR code.",
+    description: "Crie contatos e dispare automações no ActiveCampaign quando novos leads forem capturados via QR code.",
     logo: "💙",
     category: "marketing",
     status: "available",
@@ -123,16 +123,16 @@ const integrations: Integration[] = [
     docsUrl: "https://developers.activecampaign.com/reference",
     webhookSupport: true,
     steps: [
-      { title: "Obtenha as credenciais", description: "No ActiveCampaign, va em Configuracoes > Desenvolvedor para encontrar a URL e chave da API." },
+      { title: "Obtenha as credenciais", description: "No ActiveCampaign, vá em Configurações > Desenvolvedor para encontrar a URL e chave da API." },
       { title: "Configure o envio", description: "Use a API do QR Flow para encaminhar leads ao ActiveCampaign via API REST." },
-      { title: "Associe a uma lista e automacao", description: "Defina para qual lista o contato sera adicionado e qual automacao sera disparada." },
-      { title: "Valide o fluxo", description: "Teste capturando um lead e verifique a automacao no ActiveCampaign." },
+      { title: "Associe a uma lista e automação", description: "Defina para qual lista o contato será adicionado e qual automação será disparada." },
+      { title: "Valide o fluxo", description: "Teste capturando um lead e verifique a automação no ActiveCampaign." },
     ],
   },
   {
     id: "zapier",
     name: "Zapier",
-    description: "Conecte o QR Flow a mais de 5.000 aplicativos atraves do Zapier. Crie fluxos automatizados sem precisar programar.",
+    description: "Conecte o QR Flow a mais de 5.000 aplicativos através do Zapier. Crie fluxos automatizados sem precisar programar.",
     logo: "⚡",
     category: "automation",
     status: "available",
@@ -141,15 +141,15 @@ const integrations: Integration[] = [
     webhookSupport: true,
     steps: [
       { title: "Crie um Zap", description: "No Zapier, crie um novo Zap e selecione 'Webhooks by Zapier' como trigger." },
-      { title: "Copie a URL do webhook", description: "O Zapier fornecera uma URL de webhook unica. Copie esta URL." },
+      { title: "Copie a URL do webhook", description: "O Zapier fornecerá uma URL de webhook única. Copie esta URL." },
       { title: "Configure no QR Flow", description: "Use a URL do webhook como destino para os leads capturados via API do QR Flow." },
-      { title: "Conecte o destino", description: "Adicione uma acao no Zapier para enviar os dados ao CRM, planilha ou ferramenta desejada." },
+      { title: "Conecte o destino", description: "Adicione uma ação no Zapier para enviar os dados ao CRM, planilha ou ferramenta desejada." },
     ],
   },
   {
     id: "make",
     name: "Make (Integromat)",
-    description: "Crie cenarios avancados de automacao com o Make. Conecte QR Flow a centenas de ferramentas com logica condicional.",
+    description: "Crie cenários avançados de automação com o Make. Conecte QR Flow a centenas de ferramentas com lógica condicional.",
     logo: "🔮",
     category: "automation",
     status: "available",
@@ -157,16 +157,16 @@ const integrations: Integration[] = [
     docsUrl: "https://www.make.com/en/integrations",
     webhookSupport: true,
     steps: [
-      { title: "Crie um cenario", description: "No Make, crie um novo cenario e adicione o modulo 'Webhooks' como trigger." },
+      { title: "Crie um cenário", description: "No Make, crie um novo cenário e adicione o módulo 'Webhooks' como trigger." },
       { title: "Configure o webhook", description: "Selecione 'Custom webhook' e copie a URL gerada pelo Make." },
       { title: "Envie dados do QR Flow", description: "Configure sua API para enviar leads capturados para a URL do webhook do Make." },
-      { title: "Adicione modulos de destino", description: "Conecte modulos como Google Sheets, CRM, email, etc. para processar os dados." },
+      { title: "Adicione módulos de destino", description: "Conecte módulos como Google Sheets, CRM, email, etc. para processar os dados." },
     ],
   },
   {
     id: "n8n",
     name: "n8n",
-    description: "Automacao open-source e auto-hospedada. Integre QR Flow com qualquer ferramenta usando fluxos visuais poderosos.",
+    description: "Automação open-source e auto-hospedada. Integre QR Flow com qualquer ferramenta usando fluxos visuais poderosos.",
     logo: "🔄",
     category: "automation",
     status: "available",
@@ -174,10 +174,10 @@ const integrations: Integration[] = [
     docsUrl: "https://docs.n8n.io/",
     webhookSupport: true,
     steps: [
-      { title: "Crie um workflow", description: "No n8n, crie um novo workflow com o no 'Webhook' como trigger." },
-      { title: "Copie a URL do webhook", description: "O n8n gerara uma URL de webhook. Copie a URL de producao." },
+      { title: "Crie um workflow", description: "No n8n, crie um novo workflow com o nó 'Webhook' como trigger." },
+      { title: "Copie a URL do webhook", description: "O n8n gerará uma URL de webhook. Copie a URL de produção." },
       { title: "Integre com a API do QR Flow", description: "Envie os leads capturados para o webhook do n8n usando a API do QR Flow." },
-      { title: "Processe os dados", description: "Adicione nos para enviar ao seu CRM, banco de dados ou notificacao." },
+      { title: "Processe os dados", description: "Adicione nós para enviar ao seu CRM, banco de dados ou notificação." },
     ],
   },
   {
@@ -191,16 +191,16 @@ const integrations: Integration[] = [
     docsUrl: "https://developers.google.com/sheets/api",
     webhookSupport: false,
     steps: [
-      { title: "Crie uma planilha", description: "Crie uma planilha no Google Sheets com colunas correspondentes aos campos do formulario." },
-      { title: "Configure via Zapier/Make", description: "Use o Zapier ou Make como intermediario para enviar dados da API do QR Flow ao Google Sheets." },
+      { title: "Crie uma planilha", description: "Crie uma planilha no Google Sheets com colunas correspondentes aos campos do formulário." },
+      { title: "Configure via Zapier/Make", description: "Use o Zapier ou Make como intermediário para enviar dados da API do QR Flow ao Google Sheets." },
       { title: "Mapeie os campos", description: "Associe cada campo do lead a uma coluna na planilha." },
-      { title: "Automatize", description: "Cada novo lead capturado sera adicionado automaticamente como nova linha." },
+      { title: "Automatize", description: "Cada novo lead capturado será adicionado automaticamente como nova linha." },
     ],
   },
   {
     id: "webhook",
     name: "Webhook Personalizado",
-    description: "Envie leads para qualquer URL via webhook HTTP POST. Maximo de flexibilidade para integracoes customizadas.",
+    description: "Envie leads para qualquer URL via webhook HTTP POST. Máximo de flexibilidade para integrações customizadas.",
     logo: "🔗",
     category: "custom",
     status: "available",
@@ -208,8 +208,8 @@ const integrations: Integration[] = [
     docsUrl: "",
     webhookSupport: true,
     steps: [
-      { title: "Defina a URL de destino", description: "Informe a URL do seu servidor que recebera os dados via POST." },
-      { title: "Configure os headers", description: "Adicione headers de autenticacao se necessario (API key, Bearer token, etc.)." },
+      { title: "Defina a URL de destino", description: "Informe a URL do seu servidor que receberá os dados via POST." },
+      { title: "Configure os headers", description: "Adicione headers de autenticação se necessário (API key, Bearer token, etc.)." },
       { title: "Teste o envio", description: "Envie um lead de teste e verifique se o seu servidor recebeu os dados corretamente." },
       { title: "Monitore", description: "Acompanhe os envios e retentativas no painel do QR Flow." },
     ],
@@ -219,13 +219,13 @@ const integrations: Integration[] = [
 const categoryLabels: Record<string, string> = {
   crm: "CRM",
   marketing: "Marketing",
-  automation: "Automacao",
+  automation: "Automação",
   ecommerce: "E-commerce",
   custom: "Personalizado",
 }
 
 const statusLabels: Record<string, { label: string; variant: "default" | "secondary" | "outline" }> = {
-  available: { label: "Disponivel", variant: "default" },
+  available: { label: "Disponível", variant: "default" },
   coming_soon: { label: "Em breve", variant: "secondary" },
   beta: { label: "Beta", variant: "outline" },
 }
@@ -256,7 +256,7 @@ export default function IntegracoesClientPage() {
     all: "Todas",
     crm: "CRM",
     marketing: "Marketing",
-    automation: "Automacao",
+    automation: "Automação",
     custom: "Personalizado",
   }
 
@@ -334,19 +334,19 @@ echo $response;`
   return (
     <div className="space-y-6">
       <div className="mb-2">
-        <h1 className="text-2xl font-bold text-slate-900">Integracoes</h1>
-        <p className="text-slate-500 mt-1">Conecte seus leads com CRMs, ferramentas de marketing e automacao</p>
+        <h1 className="text-2xl font-bold text-slate-900">Integrações</h1>
+        <p className="text-slate-500 mt-1">Conecte seus leads com CRMs, ferramentas de marketing e automação</p>
       </div>
 
       <Card className="bg-gradient-to-r from-purple-50 to-indigo-50 border-purple-200 p-5">
         <div className="flex items-start gap-3">
           <HelpCircle className="h-5 w-5 text-purple-600 mt-0.5 flex-shrink-0" />
           <div>
-            <h3 className="font-semibold text-purple-900">Como funcionam as integracoes?</h3>
+            <h3 className="font-semibold text-purple-900">Como funcionam as integrações?</h3>
             <p className="text-sm text-purple-700 mt-1">
               O QR Flow oferece uma API completa para enviar leads capturados para qualquer plataforma.
-              Voce pode usar integracoes nativas com CRMs populares ou conectar via webhook e ferramentas
-              de automacao como Zapier e Make. Cada formulario possui uma chave de API unica para autenticacao segura.
+              Você pode usar integrações nativas com CRMs populares ou conectar via webhook e ferramentas
+              de automação como Zapier e Make. Cada formulário possui uma chave de API única para autenticação segura.
             </p>
           </div>
         </div>
@@ -357,7 +357,7 @@ echo $response;`
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input
             type="text"
-            placeholder="Buscar integracoes..."
+            placeholder="Buscar integrações..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
@@ -432,7 +432,7 @@ echo $response;`
       {filteredIntegrations.length === 0 && (
         <div className="text-center py-12">
           <Plug className="h-12 w-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500">Nenhuma integracao encontrada para "{searchTerm}"</p>
+          <p className="text-slate-500">Nenhuma integração encontrada para "{searchTerm}"</p>
         </div>
       )}
 
@@ -444,7 +444,7 @@ echo $response;`
             </div>
             <div>
               <h3 className="font-semibold text-slate-900">API REST Completa</h3>
-              <p className="text-sm text-slate-500">Documentacao para integracoes customizadas</p>
+              <p className="text-sm text-slate-500">Documentação para integrações customizadas</p>
             </div>
           </div>
           <Button
@@ -453,7 +453,7 @@ echo $response;`
             className="gap-2"
           >
             {showApiDocs ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-            {showApiDocs ? "Fechar" : "Ver Documentacao"}
+            {showApiDocs ? "Fechar" : "Ver Documentação"}
           </Button>
         </div>
 
@@ -482,12 +482,12 @@ echo $response;`
             <div>
               <h4 className="font-semibold text-slate-900 mb-2 flex items-center gap-2">
                 <Shield className="h-4 w-4 text-purple-600" />
-                Autenticacao
+                Autenticação
               </h4>
               <p className="text-sm text-slate-600 mb-3">
-                Use a chave de API do seu formulario no header <code className="bg-slate-100 px-1.5 py-0.5 rounded text-purple-600">x-api-key</code> ou
-                como parametro <code className="bg-slate-100 px-1.5 py-0.5 rounded text-purple-600">?api_key=SUA_CHAVE</code>.
-                Cada formulario possui uma chave unica, encontrada na aba Formularios.
+                Use a chave de API do seu formulário no header <code className="bg-slate-100 px-1.5 py-0.5 rounded text-purple-600">x-api-key</code> ou
+                como parâmetro <code className="bg-slate-100 px-1.5 py-0.5 rounded text-purple-600">?api_key=SUA_CHAVE</code>.
+                Cada formulário possui uma chave única, encontrada na aba Formulários.
               </p>
             </div>
 
@@ -502,8 +502,8 @@ echo $response;`
                     <tr className="bg-slate-50">
                       <th className="text-left px-4 py-2.5 font-medium text-slate-700 border-b border-slate-200">Campo</th>
                       <th className="text-left px-4 py-2.5 font-medium text-slate-700 border-b border-slate-200">Tipo</th>
-                      <th className="text-left px-4 py-2.5 font-medium text-slate-700 border-b border-slate-200">Obrigatorio</th>
-                      <th className="text-left px-4 py-2.5 font-medium text-slate-700 border-b border-slate-200">Descricao</th>
+                      <th className="text-left px-4 py-2.5 font-medium text-slate-700 border-b border-slate-200">Obrigatório</th>
+                      <th className="text-left px-4 py-2.5 font-medium text-slate-700 border-b border-slate-200">Descrição</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -516,25 +516,25 @@ echo $response;`
                     <tr className="border-b border-slate-100">
                       <td className="px-4 py-2.5 font-mono text-purple-600">name</td>
                       <td className="px-4 py-2.5 text-slate-600">string</td>
-                      <td className="px-4 py-2.5"><Badge variant="outline">Nao</Badge></td>
+                      <td className="px-4 py-2.5"><Badge variant="outline">Não</Badge></td>
                       <td className="px-4 py-2.5 text-slate-600">Nome completo</td>
                     </tr>
                     <tr className="border-b border-slate-100">
                       <td className="px-4 py-2.5 font-mono text-purple-600">phone</td>
                       <td className="px-4 py-2.5 text-slate-600">string</td>
-                      <td className="px-4 py-2.5"><Badge variant="outline">Nao</Badge></td>
+                      <td className="px-4 py-2.5"><Badge variant="outline">Não</Badge></td>
                       <td className="px-4 py-2.5 text-slate-600">Telefone</td>
                     </tr>
                     <tr className="border-b border-slate-100">
                       <td className="px-4 py-2.5 font-mono text-purple-600">company</td>
                       <td className="px-4 py-2.5 text-slate-600">string</td>
-                      <td className="px-4 py-2.5"><Badge variant="outline">Nao</Badge></td>
+                      <td className="px-4 py-2.5"><Badge variant="outline">Não</Badge></td>
                       <td className="px-4 py-2.5 text-slate-600">Empresa</td>
                     </tr>
                     <tr>
                       <td className="px-4 py-2.5 font-mono text-purple-600">message</td>
                       <td className="px-4 py-2.5 text-slate-600">string</td>
-                      <td className="px-4 py-2.5"><Badge variant="outline">Nao</Badge></td>
+                      <td className="px-4 py-2.5"><Badge variant="outline">Não</Badge></td>
                       <td className="px-4 py-2.5 text-slate-600">Mensagem adicional</td>
                     </tr>
                   </tbody>
@@ -545,7 +545,7 @@ echo $response;`
             <div>
               <h4 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
                 <BookOpen className="h-4 w-4 text-purple-600" />
-                Exemplos de codigo
+                Exemplos de código
               </h4>
               <ApiCodeTabs
                 curlExample={curlExample}
@@ -633,7 +633,7 @@ echo $response;`
                 </h4>
                 <p className="text-sm text-purple-700">
                   Todos os leads capturados pelo QR Flow podem ser enviados para o {selectedIntegration.name} usando
-                  nossa API REST. Acesse a documentacao completa na secao abaixo ou na aba Formularios para obter
+                  nossa API REST. Acesse a documentação completa na seção abaixo ou na aba Formulários para obter
                   sua chave de API.
                 </p>
               </div>
@@ -653,7 +653,7 @@ echo $response;`
                   </Button>
                 </div>
                 <p className="text-xs text-slate-500 mt-2">
-                  Use esta URL como destino de webhook. Autentique com o header x-api-key do seu formulario.
+                  Use esta URL como destino de webhook. Autentique com o header x-api-key do seu formulário.
                 </p>
               </div>
 
@@ -666,7 +666,7 @@ echo $response;`
                     className="inline-flex items-center gap-2 text-sm text-purple-600 hover:text-purple-700 font-medium"
                   >
                     <ExternalLink className="h-4 w-4" />
-                    Documentacao oficial do {selectedIntegration.name}
+                    Documentação oficial do {selectedIntegration.name}
                   </a>
                 </div>
               )}
