@@ -1,7 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
-import { createServerClient } from "@supabase/ssr"
-import { cookies } from "next/headers"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -9,60 +7,23 @@ function getSupabaseAdmin() {
   if (!url || !key) {
     throw new Error("Supabase environment variables not configured")
   }
-  return createClient(url, key)
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
 }
 
 async function getAuthUser(request: NextRequest) {
-  const cookieStore = cookies()
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll()
-        },
-        setAll() {},
-      },
-    }
-  )
-  const { data: { user } } = await supabase.auth.getUser()
-  return user
-}
-
-export async function PUT(request: NextRequest) {
-  try {
-    const user = await getAuthUser(request)
-    if (!user) {
-      return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
-    }
-
-    const body = await request.json()
-    const { full_name, avatar_url } = body
-
-    const supabaseAdmin = getSupabaseAdmin()
-
-    const { data, error } = await supabaseAdmin
-      .from("profiles")
-      .update({
-        full_name: full_name || null,
-        avatar_url: avatar_url || null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", user.id)
-      .select()
-      .single()
-
-    if (error) {
-      console.error("Error updating profile:", error)
-      return NextResponse.json({ error: "Erro ao atualizar perfil: " + error.message }, { status: 500 })
-    }
-
-    return NextResponse.json({ success: true, profile: data })
-  } catch (error: any) {
-    console.error("Profile update error:", error)
-    return NextResponse.json({ error: "Erro interno do servidor" }, { status: 500 })
+  const authHeader = request.headers.get("Authorization")
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return null
   }
+
+  const token = authHeader.split(" ")[1]
+  const admin = getSupabaseAdmin()
+  const { data: { user }, error } = await admin.auth.getUser(token)
+
+  if (error || !user) return null
+  return user
 }
 
 export async function GET(request: NextRequest) {
@@ -82,7 +43,20 @@ export async function GET(request: NextRequest) {
 
     if (error) {
       console.error("Error fetching profile:", error)
-      return NextResponse.json({ error: "Perfil não encontrado" }, { status: 404 })
+      return NextResponse.json({
+        profile: {
+          id: user.id,
+          email: user.email,
+          full_name: user.user_metadata?.full_name || user.user_metadata?.name || "",
+          avatar_url: null,
+        },
+        stats: {
+          qrcodes: 0,
+          scans: 0,
+          leads: 0,
+          memberSince: user.created_at,
+        },
+      })
     }
 
     const [qrRes, scanRes, leadRes] = await Promise.all([
@@ -92,16 +66,82 @@ export async function GET(request: NextRequest) {
     ])
 
     return NextResponse.json({
-      profile,
+      profile: {
+        ...profile,
+        email: profile.email || user.email,
+      },
       stats: {
         qrcodes: qrRes.count || 0,
         scans: scanRes.count || 0,
         leads: leadRes.count || 0,
-        memberSince: user.created_at,
+        memberSince: profile.created_at || user.created_at,
       },
     })
   } catch (error: any) {
     console.error("Profile fetch error:", error)
+    return NextResponse.json({ error: "Erro interno do servidor" }, { status: 500 })
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  try {
+    const user = await getAuthUser(request)
+    if (!user) {
+      return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
+    }
+
+    const body = await request.json()
+    const { full_name, avatar_url } = body
+
+    const supabaseAdmin = getSupabaseAdmin()
+
+    const { data: existingProfile } = await supabaseAdmin
+      .from("profiles")
+      .select("id")
+      .eq("id", user.id)
+      .single()
+
+    let data
+    let error
+
+    if (existingProfile) {
+      const result = await supabaseAdmin
+        .from("profiles")
+        .update({
+          full_name: full_name || null,
+          avatar_url: avatar_url || null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", user.id)
+        .select()
+        .single()
+      data = result.data
+      error = result.error
+    } else {
+      const result = await supabaseAdmin
+        .from("profiles")
+        .insert({
+          id: user.id,
+          email: user.email,
+          full_name: full_name || null,
+          avatar_url: avatar_url || null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .select()
+        .single()
+      data = result.data
+      error = result.error
+    }
+
+    if (error) {
+      console.error("Error saving profile:", error)
+      return NextResponse.json({ error: "Erro ao atualizar perfil: " + error.message }, { status: 500 })
+    }
+
+    return NextResponse.json({ success: true, profile: data })
+  } catch (error: any) {
+    console.error("Profile update error:", error)
     return NextResponse.json({ error: "Erro interno do servidor" }, { status: 500 })
   }
 }

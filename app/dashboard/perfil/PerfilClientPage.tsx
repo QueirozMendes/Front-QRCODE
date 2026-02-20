@@ -17,7 +17,7 @@ export default function PerfilClientPage() {
   const [isSaving, setIsSaving] = useState(false)
   const [profileImage, setProfileImage] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const { user } = useAuth()
+  const { user, accessToken } = useAuth()
 
   const [nome, setNome] = useState("")
   const [email, setEmail] = useState("")
@@ -28,8 +28,14 @@ export default function PerfilClientPage() {
 
   useEffect(() => {
     const loadProfile = async () => {
+      if (!accessToken) {
+        setIsLoading(false)
+        return
+      }
       try {
-        const response = await fetch("/api/profile")
+        const response = await fetch("/api/profile", {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        })
         if (response.ok) {
           const data = await response.json()
           if (data.profile) {
@@ -42,25 +48,29 @@ export default function PerfilClientPage() {
               qrcodes: data.stats.qrcodes || 0,
               scans: data.stats.scans || 0,
               leads: data.stats.leads || 0,
-              memberSince: new Date(data.stats.memberSince).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }),
+              memberSince: data.stats.memberSince
+                ? new Date(data.stats.memberSince).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
+                : "",
             })
           }
         } else {
-          const supabase = createBrowserClient()
-          const { data: { user: authUser } } = await supabase.auth.getUser()
-          if (authUser) {
-            setEmail(authUser.email || "")
-            setNome(authUser.user_metadata?.full_name || authUser.user_metadata?.name || "")
+          if (user) {
+            setEmail(user.email || "")
+            setNome(user.name || "")
           }
         }
       } catch (err) {
         console.error("Error loading profile:", err)
+        if (user) {
+          setEmail(user.email || "")
+          setNome(user.name || "")
+        }
       }
       setIsLoading(false)
     }
 
     loadProfile()
-  }, [])
+  }, [accessToken, user])
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -96,7 +106,10 @@ export default function PerfilClientPage() {
     try {
       const response = await fetch("/api/profile", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
         body: JSON.stringify({
           full_name: nome,
           avatar_url: profileImage,
