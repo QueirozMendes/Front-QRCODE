@@ -15,8 +15,10 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 
 ## Project Structure
 - `app/` - Next.js App Router pages and API routes
-- `app/api/` - API routes (capture-lead, send-email, setup-database, track-scan, webhooks, analytics, mercadopago)
-- `app/dashboard/` - Dashboard pages (analytics, campaigns, links, leads, subscriptions, profile)
+- `app/api/` - API routes (capture-lead, send-email, setup-database, track-scan, webhooks, analytics, mercadopago, folders, teams, automations, domains, whatsapp)
+- `app/dashboard/` - Dashboard pages (analytics, campaigns, links, leads, subscriptions, profile, pastas, equipe, automacoes, whatsapp, dominios)
+- `lib/qr-types.ts` - QR Code type definitions (URL, vCard, WiFi, WhatsApp, Email, SMS, Pix, Location)
+- `lib/qr-templates.ts` - 20 professional design templates organized by category
 - `components/` - Reusable UI components (shadcn/ui based)
 - `lib/` - Utility libraries (supabase client/server, mercadopago, constants)
 - `hooks/` - Custom React hooks
@@ -72,7 +74,25 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - All API routes use Bearer token auth (Authorization header)
 - Profile API: GET/PUT /api/profile with Bearer token auth
 
+## New Features (Advanced)
+- **8 QR Code Types**: URL (dynamic), vCard, WiFi, WhatsApp, Email, SMS, Pix, Location
+- **20 Design Templates**: Organized by category (corporate, events, restaurant, retail, real estate, health, education, creative)
+- **Folders System**: Organize QR Codes in folders with colors, icons, descriptions
+- **Team Management**: Multi-user with 3 roles (admin, member, viewer) and granular permissions
+- **Marketing Automations**: 6 trigger types x 6 action types, execution logging
+- **WhatsApp Integration**: Notifications, message templates, provider config
+- **Custom Domains**: White-label with DNS verification (CNAME + TXT)
+- **Database Migration**: scripts/020_new_features_migration.sql (7 new tables)
+
 ## Recent Changes
+- 2026-02-20: Added 5 new dashboard pages: Pastas, Equipe, Automações, WhatsApp, Domínios
+- 2026-02-20: Added 5 new API routes: /api/folders, /api/teams, /api/automations, /api/whatsapp, /api/domains
+- 2026-02-20: Added 8 QR Code types (URL, vCard, WiFi, WhatsApp, Email, SMS, Pix, Location) with type-specific encoding
+- 2026-02-20: Added 20 professional QR Code design templates with categories
+- 2026-02-20: Rewrote QR Code creator page with type selector, template browser, and enhanced customization
+- 2026-02-20: Updated sidebar with new menu items (Pastas, Equipe, Automações, WhatsApp, Domínios)
+- 2026-02-20: Updated subscription plans to reflect new features across all tiers
+- 2026-02-20: Created SQL migration script (020_new_features_migration.sql) with 7 new tables
 - 2026-02-20: Created server-side signup API (/api/auth/signup) with rate limiting, input validation, profile creation with rollback on failure
 - 2026-02-20: Rewrote registration page with plan info sidebar, improved UX, proper server-side account creation
 - 2026-02-20: Fixed brand name "QR Hub" → "QR Flow" across 63 files (177 occurrences)

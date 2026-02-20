@@ -23,6 +23,11 @@ import {
   FileText,
   List,
   Plug,
+  FolderOpen,
+  UserPlus,
+  Zap,
+  MessageCircle,
+  Globe,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -38,6 +43,7 @@ export default function DashboardSidebar() {
     { icon: QrCode, label: "Criar QR Code", href: "/dashboard/criar" },
     { icon: FolderKanban, label: "Campanhas", href: "/dashboard/campanhas" },
     { icon: LinkIcon, label: "Links", href: "/dashboard/links" },
+    { icon: FolderOpen, label: "Pastas", href: "/dashboard/pastas" },
     {
       icon: BarChart3,
       label: "Analytics",
@@ -57,6 +63,10 @@ export default function DashboardSidebar() {
         { icon: Plug, label: "Integrações", href: "/dashboard/leads/integracoes" },
       ],
     },
+    { icon: UserPlus, label: "Equipe", href: "/dashboard/equipe" },
+    { icon: Zap, label: "Automações", href: "/dashboard/automacoes" },
+    { icon: MessageCircle, label: "WhatsApp", href: "/dashboard/whatsapp" },
+    { icon: Globe, label: "Domínios", href: "/dashboard/dominios" },
     { icon: User, label: "Perfil", href: "/dashboard/perfil" },
     { icon: CreditCard, label: "Assinaturas", href: "/dashboard/assinaturas" },
   ]
