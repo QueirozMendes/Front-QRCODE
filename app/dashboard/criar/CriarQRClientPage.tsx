@@ -265,6 +265,38 @@ export default function CriarQRClientPage() {
         </div>
       </div>
 
+      <Card className="p-5 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+        <div className="flex items-start gap-3">
+          <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <Palette className="h-4 w-4 text-purple-600" />
+          </div>
+          <div className="space-y-2">
+            <h3 className="font-semibold text-purple-900 text-sm">Como criar seu QR Code</h3>
+            <p className="text-xs text-purple-800 leading-relaxed">
+              Siga os passos abaixo para criar um QR Code dinâmico personalizado. Você pode alterar a URL de destino a qualquer momento sem precisar reimprimir o código.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1">
+              <div className="bg-white/60 rounded-lg p-2 border border-purple-100 text-center">
+                <p className="text-xs font-semibold text-purple-900">1. Nome e URL</p>
+                <p className="text-[10px] text-purple-700 mt-0.5">Defina o nome da campanha e a URL de destino</p>
+              </div>
+              <div className="bg-white/60 rounded-lg p-2 border border-purple-100 text-center">
+                <p className="text-xs font-semibold text-purple-900">2. Personalize</p>
+                <p className="text-[10px] text-purple-700 mt-0.5">Escolha cores, formato dos pontos e adicione logo</p>
+              </div>
+              <div className="bg-white/60 rounded-lg p-2 border border-purple-100 text-center">
+                <p className="text-xs font-semibold text-purple-900">3. Gere e Visualize</p>
+                <p className="text-[10px] text-purple-700 mt-0.5">Clique em &quot;Gerar QR Code&quot; para ver o resultado</p>
+              </div>
+              <div className="bg-white/60 rounded-lg p-2 border border-purple-100 text-center">
+                <p className="text-xs font-semibold text-purple-900">4. Salve</p>
+                <p className="text-[10px] text-purple-700 mt-0.5">Salve a campanha e baixe em PNG ou SVG</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Card>
+
       {showLimitWarning && (
         <Card className="p-4 bg-amber-50 border-amber-200">
           <div className="flex items-start space-x-3">

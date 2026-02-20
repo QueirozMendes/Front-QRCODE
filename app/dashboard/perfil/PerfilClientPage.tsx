@@ -188,15 +188,23 @@ export default function PerfilClientPage() {
       <DashboardHeader />
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-6">
-        <Card className="p-4 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+        <Card className="p-5 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0 mt-0.5">
               <User className="h-4 w-4 text-purple-600" />
             </div>
-            <div>
-              <h3 className="font-semibold text-purple-900 text-sm mb-1">Seu Perfil</h3>
-              <p className="text-xs text-purple-800">
-                Aqui voce pode atualizar suas informacoes pessoais, trocar sua foto de perfil e alterar sua senha. Clique em "Salvar Alteracoes" apos editar seus dados para que as mudancas sejam salvas.
+            <div className="space-y-2">
+              <h3 className="font-semibold text-purple-900 text-sm">Seu Perfil</h3>
+              <p className="text-xs text-purple-800 leading-relaxed">
+                Aqui você pode gerenciar suas informações pessoais e de segurança da sua conta QR Flow.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-1 text-[11px] text-purple-700">
+                <span className="flex items-center gap-1"><Camera className="h-3 w-3" /> <strong>Foto:</strong> Clique na câmera para trocar sua foto</span>
+                <span className="flex items-center gap-1"><User className="h-3 w-3" /> <strong>Nome:</strong> Edite seu nome e clique em Salvar</span>
+                <span className="flex items-center gap-1"><Key className="h-3 w-3" /> <strong>Senha:</strong> Altere sua senha na seção Segurança</span>
+              </div>
+              <p className="text-[11px] text-purple-700 pt-0.5">
+                <strong>Importante:</strong> Após editar seus dados, clique em &quot;Salvar Alterações&quot; para que as mudanças sejam salvas. O email da conta não pode ser alterado.
               </p>
             </div>
           </div>

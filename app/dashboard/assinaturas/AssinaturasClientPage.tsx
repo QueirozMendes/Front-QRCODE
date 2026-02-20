@@ -158,11 +158,32 @@ export default function AssinaturasClientPage() {
       <DashboardHeader />
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto">
-        {/* Header */}
         <div className="text-center max-w-3xl mx-auto">
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">Escolha o plano ideal para você</h1>
           <p className="text-lg text-slate-600">Comece gratuitamente e faça upgrade quando precisar de mais recursos</p>
         </div>
+
+        <Card className="p-5 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200 max-w-3xl mx-auto">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <Crown className="h-4 w-4 text-purple-600" />
+            </div>
+            <div className="space-y-2">
+              <h3 className="font-semibold text-purple-900 text-sm">Como funcionam os planos?</h3>
+              <p className="text-xs text-purple-800 leading-relaxed">
+                Cada plano oferece diferentes recursos e limites. Ao assinar, você tem acesso imediato a todos os recursos do plano escolhido. O pagamento é processado de forma segura pelo MercadoPago.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-1 text-[11px] text-purple-700">
+                <span className="flex items-center gap-1"><Zap className="h-3 w-3" /> <strong>Start:</strong> Ideal para iniciantes, até 5 QR Codes</span>
+                <span className="flex items-center gap-1"><Rocket className="h-3 w-3" /> <strong>Avançado:</strong> QR Codes ilimitados + links dinâmicos</span>
+                <span className="flex items-center gap-1"><Crown className="h-3 w-3" /> <strong>Master Hub:</strong> Tudo incluso + CRM + formulários + API</span>
+              </div>
+              <p className="text-[11px] text-purple-700 pt-0.5">
+                <strong>Dica:</strong> Escolha o plano anual para economizar até 17%. Você pode cancelar ou trocar de plano a qualquer momento.
+              </p>
+            </div>
+          </div>
+        </Card>
 
         {/* Billing Toggle */}
         <div className="flex items-center justify-center space-x-4">

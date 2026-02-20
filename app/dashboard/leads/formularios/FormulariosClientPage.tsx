@@ -420,7 +420,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </div>
           <Button onClick={() => setShowCreateModal(true)} className="bg-purple-600 hover:bg-purple-700">
             <Plus className="h-4 w-4 mr-2" />
-            Criar Formulario
+            Criar Formulário
           </Button>
         </div>
 
@@ -429,31 +429,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
               <HelpCircle className="h-5 w-5 text-purple-600" />
             </div>
-            <div>
-              <h3 className="font-semibold text-purple-900 mb-1">Como funciona?</h3>
-              <p className="text-sm text-purple-800 mb-3">
-                Os formularios permitem capturar dados de contato (leads) dos seus clientes. Existem duas formas de usar:
+            <div className="space-y-2">
+              <h3 className="font-semibold text-purple-900 text-sm">O que são Formulários?</h3>
+              <p className="text-xs text-purple-800 leading-relaxed">
+                Os formulários permitem capturar dados de contato (leads) dos seus clientes automaticamente. Existem duas formas de usar:
               </p>
               <div className="grid sm:grid-cols-2 gap-3">
                 <div className="bg-white/70 rounded-lg p-3 border border-purple-200">
                   <div className="flex items-center gap-2 mb-1">
                     <FileText className="h-4 w-4 text-purple-600" />
-                    <span className="font-medium text-sm text-purple-900">Formulario QR Flow</span>
+                    <span className="font-medium text-xs text-purple-900">Formulário QR Flow</span>
                   </div>
-                  <p className="text-xs text-purple-700">
-                    Crie um formulario aqui e vincule a um QR Code. Quando alguem escanear, vera o formulario e os dados virao direto para ca.
+                  <p className="text-[11px] text-purple-700">
+                    Crie um formulário aqui e vincule a um QR Code. Quando alguém escanear, verá o formulário e os dados virão direto para cá.
                   </p>
                 </div>
                 <div className="bg-white/70 rounded-lg p-3 border border-purple-200">
                   <div className="flex items-center gap-2 mb-1">
                     <Globe className="h-4 w-4 text-purple-600" />
-                    <span className="font-medium text-sm text-purple-900">Seu Site / Sistema</span>
+                    <span className="font-medium text-xs text-purple-900">Seu Site / Sistema</span>
                   </div>
-                  <p className="text-xs text-purple-700">
-                    Ja tem um formulario no seu site? Use nossa API para enviar os leads diretamente para o QR Flow. Basta adicionar um codigo ao seu site.
+                  <p className="text-[11px] text-purple-700">
+                    Já tem um formulário no seu site? Use nossa API para enviar os leads diretamente para o QR Flow. Basta adicionar um código ao seu site.
                   </p>
                 </div>
               </div>
+              <p className="text-[11px] text-purple-700 pt-0.5">
+                <strong>Dica:</strong> Cada formulário gera uma chave de API exclusiva. Use-a para integrar com ferramentas externas como Zapier, Make ou seu próprio sistema.
+              </p>
             </div>
           </div>
         </Card>
@@ -688,7 +691,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   className="flex-1 bg-purple-600 hover:bg-purple-700"
                   disabled={!formName.trim()}
                 >
-                  Criar Formulario
+                  Criar Formulário
                 </Button>
               </div>
             </div>

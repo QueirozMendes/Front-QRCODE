@@ -183,15 +183,22 @@ export default function LinksClientPage() {
           </Card>
         </div>
 
-        <Card className="p-4 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+        <Card className="p-5 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0 mt-0.5">
               <HelpCircle className="h-4 w-4 text-purple-600" />
             </div>
-            <div>
-              <h3 className="font-semibold text-purple-900 text-sm mb-1">Como funciona?</h3>
-              <p className="text-xs text-purple-800">
-                Links são os destinos dos seus QR Codes. Quando alguém escaneia um QR Code, é redirecionado para o link configurado. Você pode alterar o destino a qualquer momento sem precisar reimprimir o QR Code — esse é o poder dos QR Codes dinâmicos!
+            <div className="space-y-2">
+              <h3 className="font-semibold text-purple-900 text-sm">O que são Links Dinâmicos?</h3>
+              <p className="text-xs text-purple-800 leading-relaxed">
+                Cada QR Code criado gera um link dinâmico (ex: /s/abc123). Quando alguém escaneia, é redirecionado para o destino configurado. A grande vantagem? Você pode <strong>alterar o destino a qualquer momento</strong> sem precisar reimprimir o QR Code!
+              </p>
+              <div className="flex flex-wrap gap-3 pt-1 text-[11px] text-purple-700">
+                <span className="flex items-center gap-1"><Eye className="h-3 w-3" /> <strong>Scans:</strong> Quantas vezes o link foi acessado</span>
+                <span className="flex items-center gap-1"><BarChart3 className="h-3 w-3" /> <strong>Média:</strong> Média de scans por link</span>
+              </div>
+              <p className="text-[11px] text-purple-700 pt-0.5">
+                <strong>Dica:</strong> Clique no ícone de lápis ao lado da URL para alterar o destino do QR Code sem precisar criar um novo.
               </p>
             </div>
           </div>

@@ -228,15 +228,23 @@ export default function LeadsClientPage() {
           </Card>
         </div>
 
-        <Card className="p-4 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+        <Card className="p-5 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0 mt-0.5">
               <HelpCircle className="h-4 w-4 text-purple-600" />
             </div>
-            <div>
-              <h3 className="font-semibold text-purple-900 text-sm mb-1">Como funciona?</h3>
-              <p className="text-xs text-purple-800">
-                Leads s&atilde;o os contatos capturados atrav&eacute;s dos seus formul&aacute;rios e QR Codes. Cada pessoa que preenche um formul&aacute;rio de captura aparece aqui com nome, email e outras informa&ccedil;&otilde;es. Voc&ecirc; pode exportar esses dados para usar no seu CRM ou ferramenta de email marketing.
+            <div className="space-y-2">
+              <h3 className="font-semibold text-purple-900 text-sm">O que são Leads?</h3>
+              <p className="text-xs text-purple-800 leading-relaxed">
+                Leads são os contatos capturados através dos seus formulários e QR Codes. Cada pessoa que preenche um formulário de captura aparece aqui com nome, email, telefone e outras informações.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-1 text-[11px] text-purple-700">
+                <span className="flex items-center gap-1"><Mail className="h-3 w-3" /> <strong>Com Email:</strong> Leads com email para contato</span>
+                <span className="flex items-center gap-1"><Phone className="h-3 w-3" /> <strong>Com Telefone:</strong> Leads com telefone disponível</span>
+                <span className="flex items-center gap-1"><Building2 className="h-3 w-3" /> <strong>Com Empresa:</strong> Leads corporativos identificados</span>
+              </div>
+              <p className="text-[11px] text-purple-700 pt-0.5">
+                <strong>Dica:</strong> Use o botão &quot;Exportar CSV&quot; para baixar todos os leads e importar no seu CRM, planilha ou ferramenta de email marketing. Você também pode filtrar por campanha e usar a busca para encontrar leads específicos.
               </p>
             </div>
           </div>

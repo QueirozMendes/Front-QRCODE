@@ -250,15 +250,26 @@ export default function AnalyticsClientPage() {
           </div>
         </Card>
 
-        <Card className="p-4 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+        <Card className="p-5 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0 mt-0.5">
               <HelpCircle className="h-4 w-4 text-purple-600" />
             </div>
-            <div>
-              <h3 className="font-semibold text-purple-900 text-sm mb-1">Como funciona?</h3>
-              <p className="text-xs text-purple-800">
-                Aqui você acompanha em detalhes o desempenho dos seus QR Codes e campanhas. Veja quantas pessoas escanearam, de quais dispositivos e localizações, e quais horários têm mais acessos. Use os filtros acima para analisar períodos e campanhas específicas.
+            <div className="space-y-2">
+              <h3 className="font-semibold text-purple-900 text-sm">Entenda seus Analytics</h3>
+              <p className="text-xs text-purple-800 leading-relaxed">
+                Aqui você acompanha em detalhes o desempenho dos seus QR Codes e campanhas em tempo real. Use os filtros acima para analisar períodos e campanhas específicas.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1 text-[11px] text-purple-700">
+                <span className="flex items-center gap-1"><QrCode className="h-3 w-3" /> <strong>Scans:</strong> Total de escaneamentos recebidos</span>
+                <span className="flex items-center gap-1"><Users className="h-3 w-3" /> <strong>Leads:</strong> Contatos capturados pelos formulários</span>
+                <span className="flex items-center gap-1"><Target className="h-3 w-3" /> <strong>Conversão:</strong> % de scans que geraram leads</span>
+                <span className="flex items-center gap-1"><Smartphone className="h-3 w-3" /> <strong>Dispositivos:</strong> Mobile, Desktop ou Tablet</span>
+                <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> <strong>Horários:</strong> Horas com mais atividade</span>
+                <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> <strong>Localização:</strong> Países dos usuários</span>
+              </div>
+              <p className="text-[11px] text-purple-700 pt-0.5">
+                <strong>Dica:</strong> Exporte o relatório em CSV para análise detalhada ou apresentação para sua equipe.
               </p>
             </div>
           </div>

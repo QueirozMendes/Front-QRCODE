@@ -210,15 +210,23 @@ export default function CampanhasClientPage() {
         </Card>
       </div>
 
-      <Card className="p-4 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+      <Card className="p-5 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
         <div className="flex items-start gap-3">
-          <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0 mt-0.5">
             <HelpCircle className="h-4 w-4 text-purple-600" />
           </div>
-          <div>
-            <h3 className="font-semibold text-purple-900 text-sm mb-1">Como funciona?</h3>
-            <p className="text-xs text-purple-800">
-              Campanhas agrupam seus QR Codes por objetivo (ex: &apos;Promoção de Verão&apos;, &apos;Evento de Lançamento&apos;). Crie uma campanha, depois vincule QR Codes a ela para organizar e acompanhar os resultados de cada ação.
+          <div className="space-y-2">
+            <h3 className="font-semibold text-purple-900 text-sm">O que são Campanhas?</h3>
+            <p className="text-xs text-purple-800 leading-relaxed">
+              Campanhas organizam seus QR Codes por objetivo — como &apos;Promoção de Verão&apos;, &apos;Evento de Lançamento&apos; ou &apos;Cardápio Digital&apos;. Cada campanha agrupa QR Codes relacionados para você acompanhar os resultados separadamente.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1 text-[11px] text-purple-700">
+              <span className="flex items-center gap-1"><Eye className="h-3 w-3" /> <strong>Scans:</strong> Total de escaneamentos da campanha</span>
+              <span className="flex items-center gap-1"><Users className="h-3 w-3" /> <strong>Leads:</strong> Contatos capturados via formulários</span>
+              <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" /> <strong>Conversão:</strong> % de scans que viraram leads</span>
+            </div>
+            <p className="text-[11px] text-purple-700 pt-0.5">
+              <strong>Dica:</strong> Clique no nome de uma campanha para ver detalhes completos, incluindo gráficos de desempenho, lista de QR Codes e leads capturados.
             </p>
           </div>
         </div>
