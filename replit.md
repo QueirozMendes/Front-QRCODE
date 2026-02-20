@@ -64,6 +64,9 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - GET /api/leads/external returns API documentation as JSON
 
 ## Recent Changes
+- 2026-02-20: Added Integrations hub page (/dashboard/leads/integracoes) with 11 platforms (HubSpot, Salesforce, Pipedrive, RD Station, Mailchimp, ActiveCampaign, Zapier, Make, n8n, Google Sheets, Webhook)
+- 2026-02-20: Added search, category filters, detail modals with step-by-step guides, and full API documentation with code examples (cURL, JS, Python, PHP)
+- 2026-02-20: Added "Integracoes" sub-item to Leads sidebar menu
 - 2026-02-19: Refactored Leads page to use server-side API routes (/api/leads/list, /api/leads/delete) with Bearer token auth
 - 2026-02-19: Added Leads sub-menu in sidebar (Visão Geral + Formulários) matching Analytics pattern
 - 2026-02-19: Added lead detail panel, campaign filter, pagination, improved CSV export with UTF-8 BOM

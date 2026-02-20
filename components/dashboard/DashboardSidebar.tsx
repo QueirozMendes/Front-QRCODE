@@ -22,6 +22,7 @@ import {
   TrendingUp,
   FileText,
   List,
+  Plug,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -53,6 +54,7 @@ export default function DashboardSidebar() {
       subItems: [
         { icon: List, label: "Visão Geral", href: "/dashboard/leads" },
         { icon: FileText, label: "Formulários", href: "/dashboard/leads/formularios" },
+        { icon: Plug, label: "Integrações", href: "/dashboard/leads/integracoes" },
       ],
     },
     { icon: User, label: "Perfil", href: "/dashboard/perfil" },
