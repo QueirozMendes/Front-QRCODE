@@ -21,6 +21,7 @@ interface AuthContextType {
   accessToken: string | null
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>
   logout: () => void
+  refreshProfile: () => Promise<void>
   isAuthenticated: boolean
   isLoading: boolean
 }
@@ -116,6 +117,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
+  const refreshProfile = async () => {
+    try {
+      const supabase = createBrowserClient()
+      const { data: { session } } = await supabase.auth.getSession()
+      if (session?.user) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", session.user.id)
+          .single()
+        if (profile) {
+          setUser({
+            id: profile.id,
+            email: profile.email,
+            name: profile.full_name || "",
+            role: profile.role || "user",
+            subscription: profile.subscription || "trial",
+            permissions: getPermissions(profile.role || "user"),
+          })
+        }
+      }
+    } catch (error) {
+      console.error("Error refreshing profile:", error)
+    }
+  }
+
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
     try {
       const supabase = createBrowserClient()
@@ -192,6 +219,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         accessToken,
         login,
         logout,
+        refreshProfile,
         isAuthenticated: !!user,
         isLoading,
       }}

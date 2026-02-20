@@ -17,7 +17,7 @@ export default function PerfilClientPage() {
   const [isSaving, setIsSaving] = useState(false)
   const [profileImage, setProfileImage] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const { user, accessToken } = useAuth()
+  const { user, accessToken, refreshProfile } = useAuth()
 
   const [nome, setNome] = useState("")
   const [email, setEmail] = useState("")
@@ -123,6 +123,7 @@ export default function PerfilClientPage() {
       }
 
       setSaveSuccess(true)
+      await refreshProfile()
       swalSuccess("Perfil atualizado!", "Suas informações foram salvas com sucesso.")
 
       setTimeout(() => setSaveSuccess(false), 3000)
