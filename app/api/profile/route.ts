@@ -89,10 +89,11 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const user = await getAuthUser(request)
-    if (!user) {
+    const authHeader = request.headers.get("Authorization")
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
     }
+    const token = authHeader.split(" ")[1]
 
     const body = await request.json()
     const { password } = body
@@ -101,17 +102,32 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "A senha deve ter pelo menos 6 caracteres" }, { status: 400 })
     }
 
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    if (!url || !anonKey) {
+      return NextResponse.json({ error: "Configuração do servidor incompleta" }, { status: 500 })
+    }
+
+    const supabaseUser = createClient(url, anonKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { autoRefreshToken: false, persistSession: false },
+    })
+
+    const { data: { user }, error: userError } = await supabaseUser.auth.getUser(token)
+    if (userError || !user) {
+      return NextResponse.json({ error: "Sessão inválida" }, { status: 401 })
+    }
+
     console.log("[PATCH /api/profile] Changing password for user:", user.id)
 
-    const supabaseAdmin = getSupabaseAdmin()
-    const { data, error } = await supabaseAdmin.auth.admin.updateUserById(user.id, { password })
+    const { data, error } = await supabaseUser.auth.updateUser({ password })
 
     if (error) {
       console.error("[PATCH /api/profile] Error changing password:", error)
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    console.log("[PATCH /api/profile] Password changed successfully for user:", user.id, "updated_at:", data?.user?.updated_at)
+    console.log("[PATCH /api/profile] Password changed successfully for user:", user.id)
 
     return NextResponse.json({ success: true })
   } catch (error: any) {
