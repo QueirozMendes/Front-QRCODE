@@ -140,15 +140,18 @@ export default function PerfilClientPage() {
   const [isChangingPassword, setIsChangingPassword] = useState(false)
 
   const handleChangePassword = async () => {
-    if (!newPassword || !confirmPassword) {
+    const pwd = newPassword.trim()
+    const confirmPwd = confirmPassword.trim()
+
+    if (!pwd || !confirmPwd) {
       swalError("Preencha todos os campos", "Digite a nova senha e confirme para continuar.")
       return
     }
-    if (newPassword !== confirmPassword) {
-      swalError("As senhas não coincidem", "A nova senha e a confirmação precisam ser iguais.")
+    if (pwd !== confirmPwd) {
+      swalError("As senhas não coincidem", `A nova senha e a confirmação precisam ser iguais. Verifique se não há espaços extras.`)
       return
     }
-    if (newPassword.length < 6) {
+    if (pwd.length < 6) {
       swalError("Senha muito curta", "A senha deve ter pelo menos 6 caracteres.")
       return
     }
@@ -163,7 +166,7 @@ export default function PerfilClientPage() {
       const response = await fetch("/api/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ password: newPassword }),
+        body: JSON.stringify({ password: pwd }),
       })
       const result = await response.json()
       if (!response.ok) {
@@ -346,6 +349,7 @@ export default function PerfilClientPage() {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Mínimo 6 caracteres"
+                      autoComplete="new-password"
                       className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                     />
                   </div>
@@ -356,8 +360,21 @@ export default function PerfilClientPage() {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Repita a nova senha"
-                      className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      autoComplete="new-password"
+                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                        confirmPassword && newPassword
+                          ? confirmPassword.trim() === newPassword.trim()
+                            ? "border-green-400 bg-green-50"
+                            : "border-red-400 bg-red-50"
+                          : "border-slate-300"
+                      }`}
                     />
+                    {confirmPassword && newPassword && confirmPassword.trim() !== newPassword.trim() && (
+                      <p className="text-xs text-red-500 mt-1">As senhas não coincidem</p>
+                    )}
+                    {confirmPassword && newPassword && confirmPassword.trim() === newPassword.trim() && (
+                      <p className="text-xs text-green-600 mt-1">Senhas coincidem</p>
+                    )}
                   </div>
                 </div>
                 <Button
