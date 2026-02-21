@@ -118,6 +118,8 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "Sessão inválida" }, { status: 401 })
     }
 
+    await supabaseUser.auth.setSession({ access_token: token, refresh_token: token })
+
     console.log("[PATCH /api/profile] Changing password for user:", user.id)
 
     const { data, error } = await supabaseUser.auth.updateUser({ password })
