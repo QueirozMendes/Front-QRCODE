@@ -9,7 +9,7 @@ function getSupabaseAdmin() {
 
 async function tableExists(admin: any): Promise<boolean> {
   const { error } = await admin.from("notifications").select("id").limit(1)
-  return !(error && error.code === "42P01")
+  return !(error && (error.code === "42P01" || error.code === "PGRST205"))
 }
 
 export async function GET(req: NextRequest) {

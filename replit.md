@@ -41,13 +41,26 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - `allowedDevOrigins` in next.config.mjs uses hostname-only format (no protocol) with `REPLIT_DEV_DOMAIN`
 - Placeholder env vars set for development: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `MERCADOPAGO_ACCESS_TOKEN`
 
-## Database Schema (Supabase)
-- `profiles` - User profiles (id, email, full_name, role, subscription, trial limits)
-- `campaigns` - Marketing campaigns
-- `qrcodes` - QR codes with scan_count, linked to campaigns
-- `scans` - QR code scan events with device/geo data
-- `leads` - Captured leads from QR code forms
-- `forms` - Custom lead capture forms
+## Database Schema (Supabase) - 17 Tables
+- `profiles` - User profiles (id, email, full_name, role, subscription, trial limits, notification_preferences)
+- `organizations` - Organizations/companies
+- `organization_members` - Organization membership (org_id, user_id, role)
+- `campaigns` - Marketing campaigns (ga_tracking_id, metadata)
+- `folders` - Folder categories for organizing QR Codes (color, icon, sort_order)
+- `qrcodes` - QR codes (23 cols: scan_count, qr_type, qr_type_data, template_id, folder_id, qr_corner_style, qr_gradient)
+- `links` - Short links with click tracking
+- `scans` - QR code scan events (21 cols: device, browser, OS, geo, UTM params)
+- `forms` - Custom lead capture forms (api_key for external integration)
+- `form_submissions` - Form submission data
+- `leads` - Captured leads (tags, form_id, score, status, source)
+- `team_members` - Team management (owner_id, role, permissions, status)
+- `custom_domains` - White-label domains (verification_token, ssl_status, dns_records)
+- `automations` - Marketing automations (trigger_type, action_type, conditions)
+- `automation_logs` - Automation execution history
+- `whatsapp_config` - WhatsApp integration settings (provider, templates, notification prefs)
+- `notifications` - Notification center (type, read status, link, metadata)
+- Full schema script: `scripts/complete_database_schema.sql`
+- DB connection: `aws-0-us-west-2.pooler.supabase.com:6543` (project ref: soooerigstteznhhsrop)
 - Master user: gabrielmqueiroz12@gmail.com (role: master, subscription: master_hub)
 - Trial users get 7-day period, 5 QR code limit, 5 campaign limit
 
