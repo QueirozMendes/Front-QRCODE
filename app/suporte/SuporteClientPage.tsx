@@ -74,7 +74,7 @@ export default function SuporteClientPage() {
     {
       question: "Quantos QR Codes posso criar em cada plano?",
       answer:
-        "No plano Start você tem um limite de QR Codes baseado no seu uso mensal. Nos planos Avançado, Master Hub e Custom Hub, você pode criar QR Codes ilimitados. Todos os QR Codes são dinâmicos, permitindo edição do destino sem reimprimir.",
+        "No plano Start você pode ter até 50 QR Codes ativos. Nos planos Avançado e Master Hub, você pode criar QR Codes ilimitados. Todos os QR Codes são dinâmicos, permitindo edição do destino sem reimprimir.",
     },
     {
       question: "Os dados dos meus leads ficam seguros?",
@@ -89,7 +89,7 @@ export default function SuporteClientPage() {
     {
       question: "Como funciona o suporte técnico?",
       answer:
-        "Oferecemos suporte em português através de múltiplos canais: chat ao vivo (horário comercial), email (resposta em até 4 horas), telefone para planos superiores, e base de conhecimento completa. Planos Master Hub e Custom Hub têm suporte prioritário 24/7.",
+        "Oferecemos suporte em português através de múltiplos canais: chat ao vivo (horário comercial), email (resposta em até 4 horas), telefone para planos superiores, e base de conhecimento completa. O plano Master Hub tem suporte prioritário 24/7 com gerente dedicado.",
     },
     {
       question: "Posso cancelar minha assinatura a qualquer momento?",
@@ -104,7 +104,7 @@ export default function SuporteClientPage() {
     {
       question: "Vocês oferecem treinamento para minha equipe?",
       answer:
-        "Sim! Oferecemos treinamentos personalizados para planos Master Hub e Custom Hub. Incluem sessões ao vivo, materiais didáticos, certificação da equipe e acompanhamento pós-treinamento. Para outros planos, temos webinars gratuitos e documentação completa.",
+        "Sim! Oferecemos treinamentos personalizados para o plano Master Hub. Incluem sessões ao vivo, materiais didáticos, certificação da equipe e acompanhamento pós-treinamento. Para outros planos, temos webinars gratuitos e documentação completa.",
     },
     {
       question: "Qual a diferença entre QR Code estático e dinâmico?",
@@ -307,7 +307,7 @@ export default function SuporteClientPage() {
                 </div>
                 <div className="flex items-center justify-center space-x-2">
                   <Mail className="h-4 w-4 text-blue-500" />
-                  <span>suporte@qrhub.com</span>
+                  <span>suporte@qrflow.com.br</span>
                 </div>
               </div>
               <Button
@@ -562,52 +562,37 @@ export default function SuporteClientPage() {
             </div>
 
             <div>
-              <h4 className="font-bold text-lg mb-6">Produtos</h4>
+              <h4 className="font-bold text-lg mb-6">Produto</h4>
               <ul className="space-y-3">
                 <li>
-                  <a href="/produtos/qr-dinamicos" className="text-slate-300 hover:text-white transition-colors">
-                    QR Codes Dinâmicos
+                  <a href="/produtos" className="text-slate-300 hover:text-white transition-colors">
+                    Produtos
                   </a>
                 </li>
                 <li>
-                  <a href="/produtos/analytics" className="text-slate-300 hover:text-white transition-colors">
-                    Analytics Avançados
+                  <a href="/precos" className="text-slate-300 hover:text-white transition-colors">
+                    Preços
                   </a>
                 </li>
                 <li>
-                  <a href="/produtos/crm" className="text-slate-300 hover:text-white transition-colors">
-                    CRM Integrado
-                  </a>
-                </li>
-                <li>
-                  <a href="/produtos/personalizacao" className="text-slate-300 hover:text-white transition-colors">
-                    Personalização
+                  <a href="/recursos" className="text-slate-300 hover:text-white transition-colors">
+                    Recursos
                   </a>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-bold text-lg mb-6">Recursos</h4>
+              <h4 className="font-bold text-lg mb-6">Legal</h4>
               <ul className="space-y-3">
                 <li>
-                  <a href="/recursos/geracao" className="text-slate-300 hover:text-white transition-colors">
-                    Geração de QR Codes
+                  <a href="/termos" className="text-slate-300 hover:text-white transition-colors">
+                    Termos de Uso
                   </a>
                 </li>
                 <li>
-                  <a href="/recursos/rastreamento" className="text-slate-300 hover:text-white transition-colors">
-                    Rastreamento
-                  </a>
-                </li>
-                <li>
-                  <a href="/recursos/campanhas" className="text-slate-300 hover:text-white transition-colors">
-                    Campanhas
-                  </a>
-                </li>
-                <li>
-                  <a href="/recursos/integracoes" className="text-slate-300 hover:text-white transition-colors">
-                    Integrações
+                  <a href="/privacidade" className="text-slate-300 hover:text-white transition-colors">
+                    Privacidade
                   </a>
                 </li>
               </ul>
@@ -622,18 +607,18 @@ export default function SuporteClientPage() {
                   </a>
                 </li>
                 <li>
-                  <a href="/documentacao" className="text-slate-300 hover:text-white transition-colors">
-                    Documentação
+                  <a href="/recursos" className="text-slate-300 hover:text-white transition-colors">
+                    Recursos
                   </a>
                 </li>
                 <li>
-                  <a href="/contato" className="text-slate-300 hover:text-white transition-colors">
-                    Contato
+                  <a href="/produtos" className="text-slate-300 hover:text-white transition-colors">
+                    Produtos
                   </a>
                 </li>
                 <li>
-                  <a href="/status" className="text-slate-300 hover:text-white transition-colors">
-                    Status do Sistema
+                  <a href="/precos" className="text-slate-300 hover:text-white transition-colors">
+                    Preços
                   </a>
                 </li>
               </ul>
@@ -642,7 +627,7 @@ export default function SuporteClientPage() {
 
           <div className="border-t border-slate-800 pt-8">
             <div className="flex flex-col md:flex-row items-center justify-between">
-              <p className="text-slate-400 text-sm">© 2024 QR Flow. Todos os direitos reservados.</p>
+              <p className="text-slate-400 text-sm">© 2025 QR Flow. Todos os direitos reservados.</p>
               <div className="flex space-x-6 mt-4 md:mt-0">
                 <a href="/privacidade" className="text-slate-400 hover:text-white text-sm transition-colors">
                   Privacidade

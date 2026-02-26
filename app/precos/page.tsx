@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     description:
       "Escolha o plano ideal para suas campanhas de QR Codes dinâmicos. Planos flexíveis com analytics completos e CRM integrado.",
     type: "website",
-    url: "https://qrhub.com/precos",
+    url: "https://qrflow.com.br/precos",
   },
 }
 

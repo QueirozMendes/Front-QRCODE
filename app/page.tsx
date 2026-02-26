@@ -114,7 +114,7 @@ function JsonLd() {
       {
         "@type": "Offer",
         name: "Start",
-        price: "70.00",
+        price: "49.90",
         priceCurrency: "BRL",
         priceValidUntil: "2027-12-31",
         availability: "https://schema.org/InStock",
@@ -122,7 +122,7 @@ function JsonLd() {
       {
         "@type": "Offer",
         name: "Avançado",
-        price: "100.00",
+        price: "99.90",
         priceCurrency: "BRL",
         priceValidUntil: "2027-12-31",
         availability: "https://schema.org/InStock",
@@ -130,15 +130,7 @@ function JsonLd() {
       {
         "@type": "Offer",
         name: "Master Hub",
-        price: "180.99",
-        priceCurrency: "BRL",
-        priceValidUntil: "2027-12-31",
-        availability: "https://schema.org/InStock",
-      },
-      {
-        "@type": "Offer",
-        name: "Custom Hub",
-        price: "299.99",
+        price: "199.90",
         priceCurrency: "BRL",
         priceValidUntil: "2027-12-31",
         availability: "https://schema.org/InStock",

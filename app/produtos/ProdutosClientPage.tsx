@@ -13,14 +13,15 @@ const products = [
     title: "QR Codes Dinâmicos",
     description: "Crie QR Codes editáveis que você pode modificar sem reimprimir",
     longDescription:
-      "Nossos QR Codes dinâmicos permitem que você altere o destino, personalize cores e acompanhe métricas em tempo real, sem precisar reimprimir materiais.",
+      "Crie e gerencie 8 tipos de QR Codes dinâmicos: URL, vCard, WiFi, WhatsApp, Email, SMS, Pix e Localização. Altere o destino a qualquer momento sem reimprimir, organize com pastas e escolha entre 20 templates profissionais.",
     icon: QrCode,
     features: [
-      "Edição sem reimpressão",
-      "Personalização completa",
-      "Rastreamento em tempo real",
-      "URLs ilimitadas",
-      "Bulk generation",
+      "8 tipos de QR Code (URL, vCard, WiFi, WhatsApp, Email, SMS, Pix, Localização)",
+      "20 templates de design profissionais",
+      "Edição do destino sem reimpressão",
+      "Organização por pastas",
+      "Personalização completa de cores e logos",
+      "Rastreamento em tempo real de cada scan",
     ],
     benefits: [
       "Economia de custos de impressão",
@@ -28,7 +29,7 @@ const products = [
       "Dados precisos de performance",
       "Escalabilidade para grandes volumes",
     ],
-    href: "/produtos/qr-dinamicos",
+    href: "/cadastro",
     color: "from-amber-500 to-yellow-500",
   },
   {
@@ -36,17 +37,18 @@ const products = [
     title: "Analytics Avançados",
     description: "Dashboards inteligentes com métricas de conversão e performance",
     longDescription:
-      "Acompanhe cada scan, analise comportamento do usuário e otimize suas campanhas com dados precisos e insights acionáveis.",
+      "Acompanhe cada scan com dados detalhados de dispositivo, navegador, sistema operacional e geolocalização. Configure parâmetros UTM, integre com Google Analytics e exporte relatórios em PDF.",
     icon: BarChart3,
     features: [
-      "Métricas em tempo real",
+      "Rastreamento de dispositivo, navegador e sistema operacional",
       "Geolocalização de scans",
-      "Análise de dispositivos",
-      "Funil de conversão",
-      "Relatórios customizados",
+      "Parâmetros UTM para campanhas",
+      "Integração com Google Analytics",
+      "Relatórios exportáveis em PDF",
+      "Métricas em tempo real no dashboard",
     ],
     benefits: ["Decisões baseadas em dados", "ROI mensurável", "Otimização contínua", "Insights de comportamento"],
-    href: "/produtos/analytics",
+    href: "/cadastro",
     color: "from-blue-500 to-cyan-500",
   },
   {
@@ -54,14 +56,15 @@ const products = [
     title: "CRM Integrado",
     description: "Capture leads automaticamente e qualifique com scoring inteligente",
     longDescription:
-      "Transforme cada scan em uma oportunidade de negócio com captura automática de leads e integração direta ao seu pipeline de vendas.",
+      "Capture leads através de formulários personalizáveis e API externa. Qualifique com lead scoring, organize com tags, exporte em CSV e integre com 11 plataformas do mercado.",
     icon: Users,
     features: [
-      "Captura automática de leads",
+      "Formulários de captura de leads personalizáveis",
+      "API externa para integração de leads",
       "Lead scoring inteligente",
-      "Integração com CRMs",
-      "Segmentação avançada",
-      "Automação de follow-up",
+      "Organização por tags",
+      "Exportação de leads em CSV",
+      "Integração com 11 plataformas (HubSpot, Salesforce, RD Station, etc.)",
     ],
     benefits: [
       "Mais leads qualificados",
@@ -69,25 +72,26 @@ const products = [
       "Nurturing automatizado",
       "Conversão aumentada",
     ],
-    href: "/produtos/crm",
+    href: "/cadastro",
     color: "from-green-500 to-emerald-500",
   },
   {
     id: "personalizacao",
     title: "Personalização Total",
-    description: "Cores, logos e call-to-actions personalizados para sua marca",
+    description: "Domínios customizados, templates por segmento e gestão de equipe",
     longDescription:
-      "Crie QR Codes que refletem perfeitamente sua identidade visual com personalização completa de cores, logos e elementos visuais.",
+      "Personalize seus QR Codes com domínios próprios (white-label), escolha entre templates organizados por 8 categorias de segmento, adicione gradientes e logos, e gerencie sua equipe com diferentes níveis de acesso.",
     icon: Palette,
     features: [
-      "Cores infinitamente personalizáveis",
-      "Upload de logos",
-      "Frames customizados",
-      "Call-to-actions personalizados",
-      "Templates profissionais",
+      "Domínios customizados (white-label)",
+      "Templates por segmento (8 categorias)",
+      "Suporte a gradientes e cores personalizadas",
+      "Upload de logo da empresa",
+      "Gestão de equipe com papéis e permissões",
+      "Identidade visual consistente em todos os QR Codes",
     ],
     benefits: ["Consistência de marca", "Maior reconhecimento", "Profissionalismo elevado", "Diferenciação no mercado"],
-    href: "/produtos/personalizacao",
+    href: "/cadastro",
     color: "from-purple-500 to-pink-500",
   },
 ]
@@ -131,20 +135,24 @@ export default function ProdutosClientPage() {
               analytics avançados e integração completa com seu CRM.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button
-                size="lg"
-                className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600"
-              >
-                Começar Teste Grátis
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-amber-200 text-amber-600 hover:bg-amber-50 bg-transparent"
-              >
-                Agendar Demonstração
-              </Button>
+              <Link href="/cadastro">
+                <Button
+                  size="lg"
+                  className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600"
+                >
+                  Começar Teste Grátis
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </Link>
+              <Link href="/suporte">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="border-amber-200 text-amber-600 hover:bg-amber-50 bg-transparent"
+                >
+                  Agendar Demonstração
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
@@ -199,7 +207,7 @@ export default function ProdutosClientPage() {
                   </div>
                   <Link href={product.href}>
                     <Button className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600">
-                      Saiba Mais
+                      Começar Agora
                       <ArrowRight className="ml-2 w-4 h-4" />
                     </Button>
                   </Link>
@@ -248,12 +256,16 @@ export default function ProdutosClientPage() {
             vendas.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-white text-amber-600 hover:bg-gray-50">
-              Teste grátis por 7 dias
-            </Button>
-            <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
-              Falar com especialista
-            </Button>
+            <Link href="/cadastro">
+              <Button size="lg" className="bg-white text-amber-600 hover:bg-gray-50">
+                Teste grátis por 7 dias
+              </Button>
+            </Link>
+            <Link href="/suporte">
+              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
+                Falar com especialista
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
@@ -278,48 +290,33 @@ export default function ProdutosClientPage() {
               <h3 className="font-semibold mb-4">Produto</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/produtos/qr-dinamicos" className="hover:text-white transition-colors">
-                    QR Codes Dinâmicos
+                  <Link href="/produtos" className="hover:text-white transition-colors">
+                    Produtos
                   </Link>
                 </li>
                 <li>
-                  <Link href="/produtos/analytics" className="hover:text-white transition-colors">
-                    Analytics
+                  <Link href="/precos" className="hover:text-white transition-colors">
+                    Preços
                   </Link>
                 </li>
                 <li>
-                  <Link href="/produtos/crm" className="hover:text-white transition-colors">
-                    CRM Integrado
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/produtos/personalizacao" className="hover:text-white transition-colors">
-                    Personalização
+                  <Link href="/recursos" className="hover:text-white transition-colors">
+                    Recursos
                   </Link>
                 </li>
               </ul>
             </div>
             <div>
-              <h3 className="font-semibold mb-4">Recursos</h3>
+              <h3 className="font-semibold mb-4">Legal</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/recursos" className="hover:text-white transition-colors">
-                    Todos os Recursos
+                  <Link href="/termos" className="hover:text-white transition-colors">
+                    Termos de Uso
                   </Link>
                 </li>
                 <li>
-                  <Link href="/recursos/geracao" className="hover:text-white transition-colors">
-                    Geração
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/recursos/rastreamento" className="hover:text-white transition-colors">
-                    Rastreamento
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/recursos/campanhas" className="hover:text-white transition-colors">
-                    Campanhas
+                  <Link href="/privacidade" className="hover:text-white transition-colors">
+                    Privacidade
                   </Link>
                 </li>
               </ul>
@@ -328,18 +325,18 @@ export default function ProdutosClientPage() {
               <h3 className="font-semibold mb-4">Suporte</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/ajuda" className="hover:text-white transition-colors">
-                    Central de Ajuda
+                  <Link href="/suporte" className="hover:text-white transition-colors">
+                    Central de Suporte
                   </Link>
                 </li>
                 <li>
-                  <Link href="/documentacao" className="hover:text-white transition-colors">
+                  <Link href="/recursos" className="hover:text-white transition-colors">
+                    Recursos
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/produtos" className="hover:text-white transition-colors">
                     Documentação
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/contato" className="hover:text-white transition-colors">
-                    Contato
                   </Link>
                 </li>
               </ul>

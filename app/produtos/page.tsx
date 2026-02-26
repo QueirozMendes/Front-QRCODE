@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     description:
       "QR Codes dinâmicos, analytics avançados e CRM integrado para impulsionar suas campanhas de marketing.",
     type: "website",
-    url: "https://qrhub.com/produtos",
+    url: "https://qrflow.com.br/produtos",
     images: [
       {
         url: "/og-produtos.jpg",
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     images: ["/twitter-produtos.jpg"],
   },
   alternates: {
-    canonical: "https://qrhub.com/produtos",
+    canonical: "https://qrflow.com.br/produtos",
   },
 }
 

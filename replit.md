@@ -110,6 +110,7 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - 2026-02-20: Rewrote registration page with plan info sidebar, improved UX, proper server-side account creation
 - 2026-02-20: Fixed brand name "QR Hub" → "QR Flow" across 63 files (177 occurrences)
 - 2026-02-20: Fixed profile page auth (cookie-based → Bearer token), password change with React state management
+- 2026-02-26: Aligned all public pages (Preços, Produtos, Suporte, Recursos, Home) with system features: plan names Start/Avançado/Master Hub, prices R$49,90/R$99,90/R$199,90, correct features per plan, removed Custom Hub references, fixed all footer links to existing pages, fixed qrhub.com → qrflow.com.br in metadata/SEO, corrected JSON-LD schema prices
 - 2026-02-20: Comprehensive Portuguese accent corrections across all files (170+ fixes)
 - 2026-02-20: Major landing page rewrite with comprehensive SEO content: 10+ sections covering all features, use cases by industry, integrations detail, security/LGPD, expanded FAQ (10 questions), JSON-LD structured data (Organization, SoftwareApplication, FAQPage), 38 SEO keywords
 - 2026-02-20: Added Integrations hub page (/dashboard/leads/integracoes) with 11 platforms (HubSpot, Salesforce, Pipedrive, RD Station, Mailchimp, ActiveCampaign, Zapier, Make, n8n, Google Sheets, Webhook)

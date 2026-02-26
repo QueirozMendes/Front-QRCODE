@@ -27,69 +27,69 @@ const resourceCategories = [
   {
     icon: Zap,
     title: "Geração de QR Codes",
-    description: "Aprenda a criar QR Codes otimizados para diferentes objetivos e campanhas",
+    description: "Crie QR Codes dinâmicos com 8 tipos diferentes e 20 templates de design profissional",
     href: "/recursos/geracao",
     color: "from-amber-500 to-yellow-500",
-    topics: ["Tipos de QR Codes", "Configurações avançadas", "Bulk generation", "APIs e integrações"],
+    topics: ["8 tipos: URL, vCard, WiFi, WhatsApp, Email, SMS, Pix, Localização", "20 templates de design por segmento", "Organização por pastas", "Personalização com logo e gradientes"],
   },
   {
     icon: BarChart3,
     title: "Rastreamento e Analytics",
-    description: "Monitore performance e otimize campanhas com dados precisos",
+    description: "Monitore scans em tempo real com dados de dispositivo, navegador, localização e UTM",
     href: "/recursos/rastreamento",
     color: "from-blue-500 to-cyan-500",
-    topics: ["Métricas importantes", "Dashboards", "Relatórios", "Análise de ROI"],
+    topics: ["Rastreamento por dispositivo, navegador e SO", "Geolocalização e horários de pico", "Parâmetros UTM e integração Google Analytics", "Relatórios em PDF e dashboards em tempo real"],
   },
   {
     icon: Target,
     title: "Campanhas Eficazes",
-    description: "Estratégias comprovadas para campanhas de marketing com QR Codes",
+    description: "Gerencie campanhas com QR Codes dinâmicos, automações e WhatsApp integrado",
     href: "/recursos/campanhas",
     color: "from-green-500 to-emerald-500",
-    topics: ["Planejamento", "Execução", "Otimização", "Casos de sucesso"],
+    topics: ["Campanhas ilimitadas (plano Avançado)", "Automações de marketing", "Integração com WhatsApp", "Ativação/desativação de QR Codes"],
   },
   {
     icon: Settings,
     title: "Integrações",
-    description: "Conecte QR Codes com suas ferramentas de marketing e vendas",
+    description: "Conecte com CRM, capture leads, exporte dados e integre com 11 plataformas",
     href: "/recursos/integracoes",
     color: "from-purple-500 to-pink-500",
-    topics: ["CRM", "E-mail marketing", "Analytics", "Automação"],
+    topics: ["CRM integrado com captura de leads", "11 integrações com plataformas externas", "API de acesso e webhooks", "Exportação CSV e formulários personalizados"],
   },
 ]
 
 const guides = [
   {
-    title: "Guia Completo: QR Codes para Iniciantes",
-    description: "Tudo que você precisa saber para começar a usar QR Codes no seu negócio",
-    duration: "15 min de leitura",
+    title: "Geração de QR Codes: 8 Tipos para Cada Necessidade",
+    description: "Conheça os 8 tipos de QR Codes disponíveis: URL, vCard, WiFi, WhatsApp, Email, SMS, Pix e Localização",
+    duration: "10 min de leitura",
     level: "Iniciante",
-    topics: ["O que são QR Codes", "Como funcionam", "Primeiros passos", "Ferramentas necessárias"],
-    href: "/guias/iniciantes",
+    topics: ["8 tipos de QR Code dinâmico", "Quando usar cada tipo", "Personalização com templates", "Organização por pastas"],
+    href: "/recursos/geracao",
   },
   {
-    title: "Estratégias Avançadas de Marketing com QR Codes",
-    description: "Técnicas profissionais para maximizar conversões e engajamento",
-    duration: "25 min de leitura",
+    title: "Analytics Avançados: Rastreie Cada Scan",
+    description: "Monitore dispositivos, navegadores, geolocalização, UTM e integre com Google Analytics",
+    duration: "15 min de leitura",
     level: "Avançado",
-    topics: ["Segmentação", "Personalização", "Automação", "Análise de dados"],
-    href: "/guias/estrategias-avancadas",
+    topics: ["Rastreamento de dispositivo e SO", "Geolocalização dos scans", "Parâmetros UTM", "Relatórios em PDF"],
+    href: "/recursos/rastreamento",
   },
   {
-    title: "QR Codes para E-commerce: Guia Prático",
-    description: "Como usar QR Codes para aumentar vendas online e offline",
-    duration: "20 min de leitura",
+    title: "Campanhas de Marketing com QR Codes",
+    description: "Crie campanhas eficazes com automações, WhatsApp e ativação dinâmica de QR Codes",
+    duration: "12 min de leitura",
     level: "Intermediário",
-    topics: ["Catálogos digitais", "Checkout rápido", "Reviews", "Remarketing"],
-    href: "/guias/ecommerce",
+    topics: ["Criar e gerenciar campanhas", "Automações de marketing", "Integração WhatsApp", "Ativar/desativar QR Codes"],
+    href: "/recursos/campanhas",
   },
   {
-    title: "Medindo ROI de Campanhas com QR Codes",
-    description: "Métricas essenciais e como calcular o retorno do investimento",
-    duration: "18 min de leitura",
+    title: "Integrações: Conecte com seu Ecossistema",
+    description: "Integre QR Codes com CRM, capture leads, use API e conecte com 11 plataformas",
+    duration: "15 min de leitura",
     level: "Intermediário",
-    topics: ["KPIs importantes", "Ferramentas de análise", "Relatórios", "Otimização"],
-    href: "/guias/roi",
+    topics: ["CRM integrado e captura de leads", "Formulários personalizados", "API e webhooks", "Exportação CSV"],
+    href: "/recursos/integracoes",
   },
 ]
 
@@ -169,28 +169,28 @@ const useCaseStudies = [
 
 const tools = [
   {
-    name: "Gerador de QR Code Gratuito",
-    description: "Crie QR Codes básicos gratuitamente para testar",
+    name: "Teste Grátis por 7 Dias",
+    description: "Crie até 5 QR Codes dinâmicos gratuitamente durante o período de teste",
     type: "Ferramenta Online",
-    href: "/ferramentas/gerador-gratuito",
+    href: "/cadastro",
   },
   {
-    name: "Calculadora de ROI",
-    description: "Calcule o retorno potencial das suas campanhas",
-    type: "Calculadora",
-    href: "/ferramentas/calculadora-roi",
+    name: "Demonstração Interativa",
+    description: "Veja na prática como funciona a plataforma QR Flow",
+    type: "Ferramenta Online",
+    href: "/cadastro",
   },
   {
-    name: "Templates de Campanha",
-    description: "Modelos prontos para diferentes tipos de campanha",
-    type: "Download",
-    href: "/ferramentas/templates",
+    name: "20 Templates de Design",
+    description: "Templates profissionais organizados por segmento: restaurantes, imóveis, eventos e mais",
+    type: "Ferramenta Online",
+    href: "/cadastro",
   },
   {
-    name: "Checklist de Melhores Práticas",
-    description: "Lista completa para otimizar suas campanhas",
-    type: "PDF",
-    href: "/ferramentas/checklist",
+    name: "Conheça os Planos",
+    description: "Compare os planos Start, Avançado e Master Hub e escolha o ideal para você",
+    type: "Ferramenta Online",
+    href: "/precos",
   },
 ]
 
@@ -480,13 +480,17 @@ export default function RecursosPageClient() {
             resultados hoje mesmo.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-white text-amber-600 hover:bg-gray-50">
-              <Zap className="mr-2 w-5 h-5" />
-              Começar Agora
-            </Button>
-            <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
-              Falar com Especialista
-            </Button>
+            <Link href="/cadastro">
+              <Button size="lg" className="bg-white text-amber-600 hover:bg-gray-50">
+                <Zap className="mr-2 w-5 h-5" />
+                Começar Agora
+              </Button>
+            </Link>
+            <Link href="/suporte">
+              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
+                Falar com Especialista
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
@@ -511,48 +515,33 @@ export default function RecursosPageClient() {
               <h3 className="font-semibold mb-4">Produto</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/produtos/qr-dinamicos" className="hover:text-white transition-colors">
-                    QR Codes Dinâmicos
+                  <Link href="/produtos" className="hover:text-white transition-colors">
+                    Produtos
                   </Link>
                 </li>
                 <li>
-                  <Link href="/produtos/analytics" className="hover:text-white transition-colors">
-                    Analytics
+                  <Link href="/precos" className="hover:text-white transition-colors">
+                    Preços
                   </Link>
                 </li>
                 <li>
-                  <Link href="/produtos/crm" className="hover:text-white transition-colors">
-                    CRM Integrado
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/produtos/personalizacao" className="hover:text-white transition-colors">
-                    Personalização
+                  <Link href="/recursos" className="hover:text-white transition-colors">
+                    Recursos
                   </Link>
                 </li>
               </ul>
             </div>
             <div>
-              <h3 className="font-semibold mb-4">Recursos</h3>
+              <h3 className="font-semibold mb-4">Legal</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/recursos/geracao" className="hover:text-white transition-colors">
-                    Geração
+                  <Link href="/termos" className="hover:text-white transition-colors">
+                    Termos de Uso
                   </Link>
                 </li>
                 <li>
-                  <Link href="/recursos/rastreamento" className="hover:text-white transition-colors">
-                    Rastreamento
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/recursos/campanhas" className="hover:text-white transition-colors">
-                    Campanhas
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/recursos/integracoes" className="hover:text-white transition-colors">
-                    Integrações
+                  <Link href="/privacidade" className="hover:text-white transition-colors">
+                    Privacidade
                   </Link>
                 </li>
               </ul>
@@ -561,18 +550,18 @@ export default function RecursosPageClient() {
               <h3 className="font-semibold mb-4">Suporte</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/ajuda" className="hover:text-white transition-colors">
-                    Central de Ajuda
+                  <Link href="/suporte" className="hover:text-white transition-colors">
+                    Central de Suporte
                   </Link>
                 </li>
                 <li>
-                  <Link href="/documentacao" className="hover:text-white transition-colors">
-                    Documentação
+                  <Link href="/precos" className="hover:text-white transition-colors">
+                    Planos e Preços
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contato" className="hover:text-white transition-colors">
-                    Contato
+                  <Link href="/cadastro" className="hover:text-white transition-colors">
+                    Criar Conta
                   </Link>
                 </li>
               </ul>

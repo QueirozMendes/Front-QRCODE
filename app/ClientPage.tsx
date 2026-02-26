@@ -33,6 +33,7 @@ import {
   Download,
   Layers,
   Star,
+  Crown,
   Building2,
   ShoppingBag,
   UtensilsCrossed,
@@ -198,7 +199,7 @@ export default function ClientPage() {
     }
 
     if (message.includes("preco") || message.includes("valor") || message.includes("custo") || message.includes("plano")) {
-      return "Nossos planos:\n\nStart - R$ 70/mês\n- 10 usuários inclusos\n- Gerador de QR Code\n- Analytics básico\n\nAvançado - R$ 100/mês\n- 20 usuários inclusos\n- QR codes ilimitados\n- Analytics completo\n\nMaster Hub - R$ 180,99/mês\n- 50 usuários inclusos\n- CRM de Leads completo\n- Suporte 24/7\n\nCustom Hub - R$ 299,99/mês\n- 80 usuários inclusos\n- Recursos personalizados\n- Consultoria estratégica\n\nTodos com 7 dias grátis!"
+      return "Nossos planos:\n\nStart - R$ 49,90/mês\n- Até 5 QR Codes ativos\n- 8 tipos de QR Code\n- 20 templates de design\n- Analytics básico\n- Suporte por email\n\nAvançado - R$ 99,90/mês\n- QR Codes ilimitados\n- Multi-usuários (equipe)\n- Automações de marketing\n- Integração WhatsApp\n- Analytics avançado\n- Suporte prioritário\n\nMaster Hub - R$ 199,90/mês\n- Tudo do Avançado\n- Domínio personalizado (white-label)\n- CRM completo + API\n- Relatórios PDF\n- Suporte VIP 24/7\n\nTodos com 7 dias grátis!"
     }
 
     if (message.includes("como funciona") || message.includes("funciona") || message.includes("usar")) {
@@ -314,7 +315,7 @@ export default function ClientPage() {
                   <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
                 </Button>
               </Link>
-              <Link href="/demonstração">
+              <Link href="/suporte">
                 <Button
                   variant="outline"
                   size="lg"
@@ -1021,19 +1022,31 @@ export default function ClientPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto">
             {/* Start */}
             <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift">
               <div className="text-center mb-6 sm:mb-8">
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <Zap className="h-6 w-6 text-white" />
+                </div>
                 <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">Start</h3>
-                <div className="mb-4">
-                  <span className="text-2xl sm:text-3xl font-bold text-slate-900">R$ 70</span>
+                <p className="text-sm text-slate-500 mb-4">Perfeito para começar com QR Codes dinâmicos</p>
+                <div className="mb-2">
+                  <span className="text-3xl sm:text-4xl font-bold text-slate-900">R$ 49,90</span>
                   <span className="text-slate-600">/mês</span>
                 </div>
-                <p className="text-sm text-slate-600">R$ 672/ano (2 meses grátis)</p>
+                <p className="text-sm text-slate-500">ou R$ 499,00/ano (economia de 17%)</p>
               </div>
               <ul className="space-y-3 mb-6 sm:mb-8">
-                {["10 usuários inclusos", "Gerador de QR Code dinâmico", "Links dinâmicos gerenciáveis", "Analytics básico com gráficos", "Suporte por email"].map((item, i) => (
+                {[
+                  "Até 50 QR Codes ativos",
+                  "10 campanhas ativas",
+                  "3 tipos de QR Code (URL, WiFi, WhatsApp)",
+                  "Personalização básica",
+                  "Analytics básico com gráficos",
+                  "Relatórios mensais",
+                  "Suporte por email",
+                ].map((item, i) => (
                   <li key={i} className="flex items-center space-x-3">
                     <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
                     <span className="text-slate-700 text-sm">{item}</span>
@@ -1048,17 +1061,75 @@ export default function ClientPage() {
             </div>
 
             {/* Avançado */}
-            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift">
+            <div className="bg-gradient-to-br from-purple-600 to-violet-600 rounded-xl sm:rounded-2xl p-6 sm:p-8 text-white relative animate-hover-lift scale-105">
+              <div className="absolute -top-3 sm:-top-4 left-1/2 transform -translate-x-1/2">
+                <Badge className="bg-yellow-400 text-yellow-900 border-yellow-500 text-xs font-bold">Mais Popular</Badge>
+              </div>
               <div className="text-center mb-6 sm:mb-8">
-                <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">Avançado</h3>
-                <div className="mb-4">
-                  <span className="text-2xl sm:text-3xl font-bold text-slate-900">R$ 100</span>
-                  <span className="text-slate-600">/mês</span>
+                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <Star className="h-6 w-6 text-white" />
                 </div>
-                <p className="text-sm text-slate-600">R$ 960/ano (2 meses grátis)</p>
+                <h3 className="text-lg sm:text-xl font-bold mb-2">Avançado</h3>
+                <p className="text-sm text-purple-100 mb-4">Para profissionais que querem escalar</p>
+                <div className="mb-2">
+                  <span className="text-3xl sm:text-4xl font-bold">R$ 99,90</span>
+                  <span className="text-purple-100">/mês</span>
+                </div>
+                <p className="text-sm text-purple-100">ou R$ 999,00/ano (economia de 17%)</p>
               </div>
               <ul className="space-y-3 mb-6 sm:mb-8">
-                {["20 usuários inclusos", "QR Codes ilimitados", "Personalização avancada com logo", "Analytics completo + Google Analytics", "Campanhas de marketing", "Suporte prioritário"].map((item, i) => (
+                {[
+                  "Até 500 QR Codes",
+                  "Campanhas ilimitadas",
+                  "8 tipos de QR Code + 20 templates",
+                  "Analytics avançado + Google Analytics",
+                  "Gestão de equipe (3 cargos)",
+                  "Automações de marketing",
+                  "Integração WhatsApp",
+                  "Integração CRM",
+                  "Acesso à API",
+                  "Suporte prioritário",
+                ].map((item, i) => (
+                  <li key={i} className="flex items-center space-x-3">
+                    <CheckCircle className="h-4 w-4 text-green-300 flex-shrink-0" />
+                    <span className="text-sm">{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/cadastro">
+                <Button className="w-full bg-white text-purple-600 hover:bg-purple-50 text-sm font-bold">
+                  Começar teste grátis
+                </Button>
+              </Link>
+            </div>
+
+            {/* Master Hub */}
+            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift">
+              <div className="text-center mb-6 sm:mb-8">
+                <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <Crown className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">Master Hub</h3>
+                <p className="text-sm text-slate-500 mb-4">Solução completa para empresas</p>
+                <div className="mb-2">
+                  <span className="text-3xl sm:text-4xl font-bold text-slate-900">R$ 199,90</span>
+                  <span className="text-slate-600">/mês</span>
+                </div>
+                <p className="text-sm text-slate-500">ou R$ 1.999,00/ano (economia de 17%)</p>
+              </div>
+              <ul className="space-y-3 mb-6 sm:mb-8">
+                {[
+                  "QR Codes ilimitados",
+                  "Tudo do Avançado incluído",
+                  "Domínios personalizados (white-label)",
+                  "CRM avançado",
+                  "Gerente dedicado",
+                  "Treinamento personalizado",
+                  "Suporte 24/7",
+                  "SLA garantido",
+                  "API ilimitada",
+                  "Integrações customizadas",
+                ].map((item, i) => (
                   <li key={i} className="flex items-center space-x-3">
                     <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
                     <span className="text-slate-700 text-sm">{item}</span>
@@ -1070,61 +1141,6 @@ export default function ClientPage() {
                   Começar teste grátis
                 </Button>
               </Link>
-            </div>
-
-            {/* Master Hub */}
-            <div className="bg-gradient-to-br from-purple-600 to-violet-600 rounded-xl sm:rounded-2xl p-6 sm:p-8 text-white relative animate-hover-lift sm:col-span-2 lg:col-span-1">
-              <div className="absolute -top-3 sm:-top-4 left-1/2 transform -translate-x-1/2">
-                <Badge className="bg-yellow-400 text-yellow-900 border-yellow-500 text-xs font-bold">Mais Popular</Badge>
-              </div>
-              <div className="text-center mb-6 sm:mb-8">
-                <h3 className="text-lg sm:text-xl font-bold mb-2">Master Hub</h3>
-                <div className="mb-4">
-                  <span className="text-2xl sm:text-3xl font-bold">R$ 180,99</span>
-                  <span className="text-purple-100">/mês</span>
-                </div>
-                <p className="text-sm text-purple-100">R$ 1.735,90/ano (2 meses grátis)</p>
-              </div>
-              <ul className="space-y-3 mb-6 sm:mb-8">
-                {["50 usuários inclusos", "Todas funcionalidades do Avançado", "CRM de Leads completo", "Formulários personalizáveis", "Integrações nativas (11+)", "Relatórios PDF automáticos", "API REST completa", "Suporte 24/7"].map((item, i) => (
-                  <li key={i} className="flex items-center space-x-3">
-                    <CheckCircle className="h-4 w-4 text-green-300 flex-shrink-0" />
-                    <span className="text-sm">{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button
-                onClick={() => setIsContactModalOpen(true)}
-                className="w-full bg-white text-purple-600 hover:bg-purple-50 text-sm font-bold"
-              >
-                Falar com especialista
-              </Button>
-            </div>
-
-            {/* Custom Hub */}
-            <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border-2 border-slate-200 hover:border-purple-300 transition-colors animate-hover-lift">
-              <div className="text-center mb-6 sm:mb-8">
-                <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">Custom Hub</h3>
-                <div className="mb-4">
-                  <span className="text-2xl sm:text-3xl font-bold text-slate-900">R$ 299,99</span>
-                  <span className="text-slate-600">/mês</span>
-                </div>
-                <p className="text-sm text-slate-600">80 usuários + R$ 5/adicional</p>
-              </div>
-              <ul className="space-y-3 mb-6 sm:mb-8">
-                {["Todas funcionalidades do Master", "Usuários ilimitados", "Recursos personalizados", "Suporte dedicado", "Treinamento personalizado", "SLA garantido", "Consultoria estratégica"].map((item, i) => (
-                  <li key={i} className="flex items-center space-x-3">
-                    <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
-                    <span className="text-slate-700 text-sm">{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button
-                onClick={() => setIsContactModalOpen(true)}
-                className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm"
-              >
-                Falar com especialista
-              </Button>
             </div>
           </div>
         </div>
@@ -1165,17 +1181,17 @@ export default function ClientPage() {
               {
                 question: "Quantos QR Codes posso criar?",
                 answer:
-                  "No plano Start você tem um limite de QR Codes. Nos planos Avançado, Master Hub e Custom Hub, você pode criar QR Codes ilimitados. No teste grátis, o limite é de 5 QR Codes para que você teste todas as funcionalidades.",
+                  "No plano Start você pode ter até 5 QR Codes ativos. Nos planos Avançado e Master Hub, você pode criar QR Codes ilimitados. No teste grátis, o limite é de 5 QR Codes para que você teste todas as funcionalidades.",
               },
               {
                 question: "Os dados dos leads ficam seguros? O QR Flow é compatível com a LGPD?",
                 answer:
-                  "Sim! O QR Flow é 100% compatível com a LGPD (Lei Geral de Proteção de Dados). Todos os dados são criptografados em transito e em repouso, armazenados em servidores seguros com backups automáticos. Você tem controle total sobre os dados coletados e pode exportar ou excluir quando necessário.",
+                  "Sim! O QR Flow é 100% compatível com a LGPD (Lei Geral de Proteção de Dados). Todos os dados são criptografados em trânsito e em repouso, armazenados em servidores seguros com backups automáticos. Você tem controle total sobre os dados coletados e pode exportar ou excluir quando necessário.",
               },
               {
-                question: "Posso personalizar completamente a aparencia dos QR Codes?",
+                question: "Posso personalizar completamente a aparência dos QR Codes?",
                 answer:
-                  "Sim! Você pode personalizar cores (infinitas opções), adicionar o logotipo da sua empresa, escolher diferentes estilos de modulo (quadrado, redondo, dots), ajustar bordas e exportar em alta resolução nos formatos PNG, SVG, PDF e JPG. Seus QR Codes terão a identidade visual da sua marca.",
+                  "Sim! Você pode personalizar cores (infinitas opções), adicionar o logotipo da sua empresa, escolher entre 20 templates profissionais por setor, diferentes estilos de módulo (quadrado, redondo, dots), gradientes, ajustar bordas e exportar em alta resolução nos formatos PNG, SVG, PDF e JPG. São 8 tipos de QR Code: URL, vCard, WiFi, WhatsApp, Email, SMS, Pix e Localização.",
               },
               {
                 question: "Como funciona a captura de leads via QR Code?",
@@ -1185,7 +1201,7 @@ export default function ClientPage() {
               {
                 question: "Posso usar o QR Flow para criar cardápios digitais?",
                 answer:
-                  "Sim! O QR Flow e perfeito para cardápios digitais. Crie um QR Code dinâmico que aponta para seu cardápio online. Quando mudar o cardápio, basta atualizar o destino do QR Code — sem reimprimir as mesas. Você ainda acompanha quantas pessoas acessaram e de quais mesas.",
+                  "Sim! O QR Flow é perfeito para cardápios digitais. Crie um QR Code dinâmico que aponta para seu cardápio online. Quando mudar o cardápio, basta atualizar o destino do QR Code — sem reimprimir as mesas. Você ainda acompanha quantas pessoas acessaram e de quais mesas.",
               },
               {
                 question: "O que acontece quando meu período de teste termina?",

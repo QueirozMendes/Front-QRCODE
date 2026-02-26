@@ -19,10 +19,10 @@ export const metadata: Metadata = {
     title: "Suporte QR Flow - Central de Ajuda",
     description: "Central de ajuda e suporte técnico para todas suas dúvidas sobre QR Codes dinâmicos.",
     type: "website",
-    url: "https://qrhub.com/suporte",
+    url: "https://qrflow.com.br/suporte",
   },
   alternates: {
-    canonical: "https://qrhub.com/suporte",
+    canonical: "https://qrflow.com.br/suporte",
   },
 }
 

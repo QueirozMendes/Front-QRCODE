@@ -249,7 +249,7 @@ export default function IntegracoesClientPage() {
                 </div>
                 <pre className="text-sm overflow-x-auto">
                   <code>{`// Criar QR Code dinâmico
-fetch('https://api.qrhub.com/v1/qrcodes', {
+fetch('https://api.qrflow.com.br/v1/qrcodes', {
   method: 'POST',
   headers: {
     'Authorization': 'Bearer YOUR_API_KEY',

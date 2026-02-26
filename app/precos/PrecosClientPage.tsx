@@ -32,75 +32,83 @@ export default function PrecosClientPage() {
 
   const plans = [
     {
-      name: "Starter",
+      name: "Start",
       icon: Star,
-      price: billingCycle === "monthly" ? 29 : 290,
-      originalPrice: billingCycle === "yearly" ? 348 : null,
+      priceLabel: billingCycle === "monthly" ? "49,90" : "499",
+      originalPrice: billingCycle === "yearly" ? "598" : null,
       description: "Perfeito para pequenos negócios e freelancers",
       features: [
-        "Até 1.000 QR Codes",
+        "Até 50 QR Codes",
+        "10 campanhas ativas",
         "Analytics básicos",
-        "5 campanhas ativas",
-        "Suporte por email",
+        "3 tipos de QR Code (URL, WiFi, WhatsApp)",
         "Personalização básica",
         "Relatórios mensais",
+        "Suporte por email",
       ],
-      notIncluded: ["CRM integrado", "API access", "White label"],
+      notIncluded: ["CRM integrado", "Acesso à API", "Domínio personalizado"],
       popular: false,
       color: "from-blue-500 to-blue-600",
+      cta: "Começar Agora",
+      ctaLink: "/cadastro",
     },
     {
-      name: "Professional",
+      name: "Avançado",
       icon: Crown,
-      price: billingCycle === "monthly" ? 79 : 790,
-      originalPrice: billingCycle === "yearly" ? 948 : null,
+      priceLabel: billingCycle === "monthly" ? "99,90" : "999",
+      originalPrice: billingCycle === "yearly" ? "1.198" : null,
       description: "Ideal para empresas em crescimento",
       features: [
-        "Até 10.000 QR Codes",
-        "Analytics avançados",
+        "Até 500 QR Codes",
         "Campanhas ilimitadas",
-        "CRM integrado",
+        "Analytics avançados",
+        "8 tipos de QR Code",
+        "20 templates de design",
+        "Pastas e organização",
+        "Gestão de equipe (3 cargos)",
+        "Automações de marketing",
+        "Integração WhatsApp",
+        "Integração CRM",
         "Suporte prioritário",
-        "Personalização completa",
         "Relatórios em tempo real",
-        "API access",
-        "Automação de leads",
+        "Acesso à API",
       ],
-      notIncluded: ["White label", "Gerente dedicado"],
+      notIncluded: ["Domínio personalizado (white-label)"],
       popular: true,
       color: "from-purple-500 to-purple-600",
+      cta: "Começar Agora",
+      ctaLink: "/cadastro",
     },
     {
-      name: "Enterprise",
+      name: "Master Hub",
       icon: Building,
-      price: billingCycle === "monthly" ? 199 : 1990,
-      originalPrice: billingCycle === "yearly" ? 2388 : null,
+      priceLabel: billingCycle === "monthly" ? "199,90" : "1.999",
+      originalPrice: billingCycle === "yearly" ? "2.398" : null,
       description: "Para grandes empresas e agências",
       features: [
         "QR Codes ilimitados",
-        "Analytics enterprise",
-        "Campanhas ilimitadas",
+        "Tudo do Avançado incluído",
+        "Domínios personalizados (white-label)",
         "CRM avançado",
-        "Suporte 24/7",
-        "White label completo",
-        "API ilimitada",
         "Gerente dedicado",
         "Treinamento personalizado",
+        "Suporte 24/7",
         "SLA garantido",
+        "API ilimitada",
         "Integrações customizadas",
       ],
       notIncluded: [],
       popular: false,
       color: "from-emerald-500 to-emerald-600",
+      cta: "Falar com Vendas",
+      ctaLink: "/suporte",
     },
   ]
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50">
-      {/* Navigation */}
       <Navigation />
 
-      {/* Hero Section */}
       <section className="py-20 px-6">
         <div className="container mx-auto text-center">
           <div className="animate-fade-in">
@@ -116,7 +124,6 @@ export default function PrecosClientPage() {
             </p>
           </div>
 
-          {/* Billing Toggle */}
           <div className="flex items-center justify-center mb-12 animate-fade-in animation-delay-200">
             <div className="bg-white rounded-full p-1 shadow-lg border border-slate-200">
               <button
@@ -145,7 +152,6 @@ export default function PrecosClientPage() {
         </div>
       </section>
 
-      {/* Pricing Plans */}
       <section className="py-20 px-6">
         <div className="container mx-auto">
           <div className="grid lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
@@ -180,7 +186,7 @@ export default function PrecosClientPage() {
 
                     <div className="mb-6">
                       <div className="flex items-baseline justify-center">
-                        <span className="text-5xl font-bold text-slate-900">R$ {plan.price}</span>
+                        <span className="text-5xl font-bold text-slate-900">R$ {plan.priceLabel}</span>
                         <span className="text-slate-600 ml-2">/{billingCycle === "monthly" ? "mês" : "ano"}</span>
                       </div>
                       {plan.originalPrice && (
@@ -204,15 +210,17 @@ export default function PrecosClientPage() {
                     ))}
                   </div>
 
-                  <Button
-                    className={`w-full py-3 rounded-lg font-medium transition-all duration-300 animate-button-press ${
-                      plan.popular
-                        ? "bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white"
-                        : "bg-slate-100 hover:bg-slate-200 text-slate-900"
-                    }`}
-                  >
-                    {plan.name === "Enterprise" ? "Falar com Vendas" : "Começar Agora"}
-                  </Button>
+                  <Link href={plan.ctaLink}>
+                    <Button
+                      className={`w-full py-3 rounded-lg font-medium transition-all duration-300 animate-button-press ${
+                        plan.popular
+                          ? "bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white"
+                          : "bg-slate-100 hover:bg-slate-200 text-slate-900"
+                      }`}
+                    >
+                      {plan.cta}
+                    </Button>
+                  </Link>
                 </div>
               )
             })}
@@ -220,7 +228,6 @@ export default function PrecosClientPage() {
         </div>
       </section>
 
-      {/* FAQ Section */}
       <section className="py-20 px-6 bg-white">
         <div className="container mx-auto max-w-4xl">
           <div className="text-center mb-16 animate-fade-in">
@@ -238,7 +245,7 @@ export default function PrecosClientPage() {
               {
                 question: "Existe período de teste gratuito?",
                 answer:
-                  "Sim, oferecemos 14 dias de teste gratuito em todos os planos. Não é necessário cartão de crédito para começar.",
+                  "Sim, oferecemos 7 dias de teste gratuito com até 5 QR Codes. Não é necessário cartão de crédito para começar.",
               },
               {
                 question: "Os QR Codes param de funcionar se eu cancelar?",
@@ -248,7 +255,7 @@ export default function PrecosClientPage() {
               {
                 question: "Posso usar meu próprio domínio?",
                 answer:
-                  "Sim! Nos planos Professional e Enterprise você pode usar seu próprio domínio personalizado para os QR Codes.",
+                  "Sim! No plano Master Hub você pode usar seu próprio domínio personalizado (white-label) para os QR Codes.",
               },
             ].map((faq, index) => (
               <div
@@ -264,7 +271,6 @@ export default function PrecosClientPage() {
         </div>
       </section>
 
-      {/* CTA Section */}
       <section className="py-20 px-6 bg-gradient-to-r from-purple-600 to-blue-600">
         <div className="container mx-auto text-center">
           <div className="animate-fade-in">
@@ -273,18 +279,21 @@ export default function PrecosClientPage() {
               Junte-se a milhares de empresas que já transformaram suas campanhas com QR Flow
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button className="bg-white text-purple-600 hover:bg-purple-50 px-8 py-3 rounded-lg font-medium transition-all duration-300 animate-button-press">
-                Começar Teste Grátis
-              </Button>
-              <Button className="border-2 border-white text-white hover:bg-white hover:text-purple-600 px-8 py-3 rounded-lg font-medium transition-all duration-300 animate-button-press">
-                Falar com Especialista
-              </Button>
+              <Link href="/cadastro">
+                <Button className="bg-white text-purple-600 hover:bg-purple-50 px-8 py-3 rounded-lg font-medium transition-all duration-300 animate-button-press">
+                  Começar Agora
+                </Button>
+              </Link>
+              <Link href="/suporte">
+                <Button className="border-2 border-white text-white hover:bg-white hover:text-purple-600 px-8 py-3 rounded-lg font-medium transition-all duration-300 animate-button-press">
+                  Falar com Especialista
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="bg-slate-900 text-white py-16 px-6">
         <div className="container mx-auto">
           <div className="grid md:grid-cols-4 gap-8 mb-8">
@@ -322,21 +331,16 @@ export default function PrecosClientPage() {
             </div>
 
             <div>
-              <h4 className="font-semibold mb-4">Empresa</h4>
+              <h4 className="font-semibold mb-4">Legal</h4>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/sobre" className="hover:text-white transition-colors">
-                    Sobre
+                  <Link href="/termos" className="hover:text-white transition-colors">
+                    Termos de Uso
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contato" className="hover:text-white transition-colors">
-                    Contato
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/blog" className="hover:text-white transition-colors">
-                    Blog
+                  <Link href="/privacidade" className="hover:text-white transition-colors">
+                    Privacidade
                   </Link>
                 </li>
               </ul>
@@ -346,18 +350,18 @@ export default function PrecosClientPage() {
               <h4 className="font-semibold mb-4">Suporte</h4>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/ajuda" className="hover:text-white transition-colors">
-                    Central de Ajuda
+                  <Link href="/suporte" className="hover:text-white transition-colors">
+                    Central de Suporte
                   </Link>
                 </li>
                 <li>
-                  <Link href="/documentacao" className="hover:text-white transition-colors">
+                  <Link href="/recursos" className="hover:text-white transition-colors">
+                    Recursos
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/produtos" className="hover:text-white transition-colors">
                     Documentação
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/status" className="hover:text-white transition-colors">
-                    Status
                   </Link>
                 </li>
               </ul>
@@ -365,7 +369,7 @@ export default function PrecosClientPage() {
           </div>
 
           <div className="border-t border-slate-800 pt-8 text-center text-slate-400">
-            <p>&copy; 2024 QR Flow. Todos os direitos reservados.</p>
+            <p>&copy; 2025 QR Flow. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>
