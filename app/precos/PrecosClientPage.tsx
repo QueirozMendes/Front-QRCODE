@@ -245,7 +245,7 @@ export default function PrecosClientPage() {
               {
                 question: "Existe período de teste gratuito?",
                 answer:
-                  "Sim, oferecemos 7 dias de teste gratuito com até 5 QR Codes. Não é necessário cartão de crédito para começar.",
+                  "Sim, oferecemos 3 dias de teste gratuito com até 5 QR Codes. Não é necessário cartão de crédito para começar.",
               },
               {
                 question: "Os QR Codes param de funcionar se eu cancelar?",

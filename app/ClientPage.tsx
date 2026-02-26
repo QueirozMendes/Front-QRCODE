@@ -132,7 +132,7 @@ export default function ClientPage() {
           full_name: trialForm.name,
           role: "user",
           subscription: "trial",
-          trial_ends_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          trial_ends_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
           trial_qrcodes_created: 0,
           trial_campaigns_created: 0,
           trial_qrcodes_limit: 5,
@@ -199,7 +199,7 @@ export default function ClientPage() {
     }
 
     if (message.includes("preco") || message.includes("valor") || message.includes("custo") || message.includes("plano")) {
-      return "Nossos planos:\n\nStart - R$ 49,90/mês\n- Até 5 QR Codes ativos\n- 8 tipos de QR Code\n- 20 templates de design\n- Analytics básico\n- Suporte por email\n\nAvançado - R$ 99,90/mês\n- QR Codes ilimitados\n- Multi-usuários (equipe)\n- Automações de marketing\n- Integração WhatsApp\n- Analytics avançado\n- Suporte prioritário\n\nMaster Hub - R$ 199,90/mês\n- Tudo do Avançado\n- Domínio personalizado (white-label)\n- CRM completo + API\n- Relatórios PDF\n- Suporte VIP 24/7\n\nTodos com 7 dias grátis!"
+      return "Nossos planos:\n\nStart - R$ 49,90/mês\n- Até 5 QR Codes ativos\n- 8 tipos de QR Code\n- 20 templates de design\n- Analytics básico\n- Suporte por email\n\nAvançado - R$ 99,90/mês\n- QR Codes ilimitados\n- Multi-usuários (equipe)\n- Automações de marketing\n- Integração WhatsApp\n- Analytics avançado\n- Suporte prioritário\n\nMaster Hub - R$ 199,90/mês\n- Tudo do Avançado\n- Domínio personalizado (white-label)\n- CRM completo + API\n- Relatórios PDF\n- Suporte VIP 24/7\n\nTodos com 3 dias grátis!"
     }
 
     if (message.includes("como funciona") || message.includes("funciona") || message.includes("usar")) {
@@ -207,7 +207,7 @@ export default function ClientPage() {
     }
 
     if (message.includes("teste") || message.includes("gratis") || message.includes("gratuito")) {
-      return "Nosso teste é completamente GRÁTIS!\n\n- 7 dias completos de acesso\n- Todas as funcionalidades liberadas\n- Sem cartão de crédito necessário\n- Sem compromisso\n\nEm 5 minutos você já está criando seus primeiros QR Codes!"
+      return "Nosso teste é completamente GRÁTIS!\n\n- 3 dias completos de acesso\n- Todas as funcionalidades liberadas\n- Sem cartão de crédito necessário\n- Sem compromisso\n\nEm 5 minutos você já está criando seus primeiros QR Codes!"
     }
 
     if (message.includes("integração") || message.includes("api") || message.includes("conectar")) {
@@ -215,7 +215,7 @@ export default function ClientPage() {
     }
 
     if (message.includes("oi") || message.includes("ola") || message.includes("bom dia") || message.includes("boa tarde") || message.includes("boa noite")) {
-      return "Oi! Que alegria falar com você!\n\nSou a Valeris, assistente do QR Flow. Posso ajudar com:\n\n- Como funciona o sistema\n- Preços e planos\n- Funcionalidades\n- Integrações disponíveis\n- Teste grátis de 7 dias\n\nO que você gostaria de saber?"
+      return "Oi! Que alegria falar com você!\n\nSou a Valeris, assistente do QR Flow. Posso ajudar com:\n\n- Como funciona o sistema\n- Preços e planos\n- Funcionalidades\n- Integrações disponíveis\n- Teste grátis de 3 dias\n\nO que você gostaria de saber?"
     }
 
     return "Posso te ajudar com tudo sobre o QR Flow:\n\n- QR Codes Dinâmicos\n- Analytics Avançados\n- CRM Integrado\n- Integrações\n- Preços e planos\n- Teste grátis\n\nO que te interessa mais?"
@@ -311,7 +311,7 @@ export default function ClientPage() {
                   size="lg"
                   className="text-base sm:text-lg px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium animate-hover-lift shadow-lg hover:shadow-xl w-full sm:w-auto"
                 >
-                  Teste grátis por 7 dias
+                  Teste grátis por 3 dias
                   <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
                 </Button>
               </Link>
@@ -1018,7 +1018,7 @@ export default function ClientPage() {
               Planos que crescem com sua empresa
             </h2>
             <p className="text-lg sm:text-xl text-slate-600 px-4">
-              Escolha o plano ideal. Todos com teste grátis de 7 dias, sem cartão de crédito!
+              Escolha o plano ideal. Todos com teste grátis de 3 dias, sem cartão de crédito!
             </p>
           </div>
 
@@ -1169,9 +1169,9 @@ export default function ClientPage() {
                   "Um QR Code dinâmico permite que você altere o destino (URL) a qualquer momento sem precisar reimprimir o material. Além disso, ele rastreia cada scan com dados como localização, dispositivo e horário. Já um QR Code estático tem a URL fixa e não oferece nenhum tipo de rastreamento ou analytics.",
               },
               {
-                question: "Como funciona o teste grátis de 7 dias?",
+                question: "Como funciona o teste grátis de 3 dias?",
                 answer:
-                  "Você cria sua conta gratuitamente e tem acesso completo a todas as funcionalidades por 7 dias. Pode criar até 5 QR Codes, 5 campanhas, usar analytics, formulários e integrações. Não é necessário cartão de crédito e você pode cancelar a qualquer momento sem custos.",
+                  "Você cria sua conta gratuitamente e tem acesso completo a todas as funcionalidades por 3 dias. Pode criar até 5 QR Codes, 5 campanhas, usar analytics, formulários e integrações. Não é necessário cartão de crédito e você pode cancelar a qualquer momento sem custos.",
               },
               {
                 question: "Quais CRMs e ferramentas posso integrar com o QR Flow?",
@@ -1206,7 +1206,7 @@ export default function ClientPage() {
               {
                 question: "O que acontece quando meu período de teste termina?",
                 answer:
-                  "Ao final dos 7 dias de teste, você pode escolher um plano pago para continuar usando o QR Flow. Seus dados, QR Codes e configurações são preservados. Se decidir não continuar, sua conta ficará inativa, mas seus dados serão mantidos por 30 dias caso deseje reativar.",
+                  "Ao final dos 3 dias de teste, você pode escolher um plano pago para continuar usando o QR Flow. Seus dados, QR Codes e configurações são preservados. Se decidir não continuar, sua conta ficará inativa, mas seus dados serão mantidos por 30 dias caso deseje reativar.",
               },
               {
                 question: "O QR Flow funciona com MercadoPago?",
@@ -1307,7 +1307,7 @@ export default function ClientPage() {
                 disabled={trialLoading}
                 className="w-full bg-white text-purple-600 hover:bg-purple-50 font-bold disabled:opacity-50"
               >
-                {trialLoading ? "Criando sua conta..." : "Começar meu teste grátis de 7 dias"}
+                {trialLoading ? "Criando sua conta..." : "Começar meu teste grátis de 3 dias"}
                 {!trialLoading && <ArrowRight className="ml-2 h-5 w-5" />}
               </Button>
               <p className="text-sm text-purple-100 mt-4">

@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   role TEXT DEFAULT 'user' CHECK (role IN ('user', 'admin', 'master')),
   subscription TEXT DEFAULT 'trial' CHECK (subscription IN ('trial', 'start', 'avancado', 'master_hub')),
   organization_id UUID,
-  trial_ends_at TIMESTAMPTZ DEFAULT (NOW() + INTERVAL '7 days'),
+  trial_ends_at TIMESTAMPTZ DEFAULT (NOW() + INTERVAL '3 days'),
   trial_qrcodes_created INTEGER DEFAULT 0,
   trial_campaigns_created INTEGER DEFAULT 0,
   trial_qrcodes_limit INTEGER DEFAULT 5,

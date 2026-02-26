@@ -373,7 +373,7 @@ export default function CampanhasClientPage() {
               Pronto para criar sua primeira campanha?
             </h2>
             <p className="text-xl text-white/90 text-pretty">
-              Comece hoje mesmo com nosso teste gratuito de 7 dias e veja os resultados que QR Codes dinâmicos podem
+              Comece hoje mesmo com nosso teste gratuito de 3 dias e veja os resultados que QR Codes dinâmicos podem
               trazer para seu negócio.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">

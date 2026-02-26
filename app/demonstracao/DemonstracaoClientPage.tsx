@@ -180,7 +180,7 @@ export default function DemonstracaoClientPage() {
                 <CardContent className="pt-6">
                   <h3 className="text-xl font-bold mb-2">Pronto para começar?</h3>
                   <p className="mb-4 text-purple-100">
-                    Crie sua conta grátis e tenha acesso a todas as funcionalidades por 7 dias.
+                    Crie sua conta grátis e tenha acesso a todas as funcionalidades por 3 dias.
                   </p>
                   <Link href="/cadastro">
                     <Button className="w-full bg-white text-purple-600 hover:bg-purple-50">Criar conta grátis</Button>

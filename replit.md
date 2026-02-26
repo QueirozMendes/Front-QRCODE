@@ -62,7 +62,7 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - Full schema script: `scripts/complete_database_schema.sql`
 - DB connection: `aws-0-us-west-2.pooler.supabase.com:6543` (project ref: soooerigstteznhhsrop)
 - Master user: gabrielmqueiroz12@gmail.com (role: master, subscription: master_hub)
-- Trial users get 7-day period, 5 QR code limit, 5 campaign limit
+- Trial users get 3-day period, 5 QR code limit, 5 campaign limit
 
 ## Security Notes
 - track-scan API derives user_id/organization_id from qrcode record server-side (not from client)
@@ -81,7 +81,7 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 ## Signup/Auth System
 - Signup: POST /api/auth/signup (server-side, uses admin.auth.admin.createUser)
 - Rate limited: 5 attempts per IP per 15 minutes
-- Auto-creates profile with trial subscription (7 days, 5 QR codes, 5 campaigns)
+- Auto-creates profile with trial subscription (3 days, 5 QR codes, 5 campaigns)
 - If profile creation fails, user auth is rolled back (cleaned up)
 - Login: client-side via AuthContext (signInWithPassword), stores accessToken
 - All API routes use Bearer token auth (Authorization header)

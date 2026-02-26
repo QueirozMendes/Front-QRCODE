@@ -62,9 +62,9 @@ export default function SuporteClientPage() {
 
   const faqData = [
     {
-      question: "Como funciona o teste grátis de 7 dias?",
+      question: "Como funciona o teste grátis de 3 dias?",
       answer:
-        "Você tem acesso completo a todas as funcionalidades por 7 dias, sem precisar inserir cartão de crédito. Pode cancelar a qualquer momento sem custos. Durante o período de teste, você pode criar QR Codes, acessar analytics, integrar com seu CRM e usar todas as ferramentas disponíveis no seu plano escolhido.",
+        "Você tem acesso completo a todas as funcionalidades por 3 dias, sem precisar inserir cartão de crédito. Pode cancelar a qualquer momento sem custos. Durante o período de teste, você pode criar QR Codes, acessar analytics, integrar com seu CRM e usar todas as ferramentas disponíveis no seu plano escolhido.",
     },
     {
       question: "Posso integrar com meu CRM atual?",

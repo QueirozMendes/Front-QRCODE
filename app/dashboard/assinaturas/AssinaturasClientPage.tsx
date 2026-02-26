@@ -379,7 +379,7 @@ export default function AssinaturasClientPage() {
             <div>
               <h3 className="font-semibold text-slate-900 mb-2">Como funciona o período de teste?</h3>
               <p className="text-slate-600 text-sm">
-                Todos os planos incluem 7 dias de teste grátis. Você não será cobrado durante esse período.
+                Todos os planos incluem 3 dias de teste grátis. Você não será cobrado durante esse período.
               </p>
             </div>
             <div>

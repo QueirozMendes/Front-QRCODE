@@ -218,7 +218,7 @@ export default function LoginClientPage() {
             {/* Additional Info */}
             <div className="mt-8 text-center">
               <Badge variant="secondary" className="bg-purple-100 text-purple-800 border-purple-200 font-medium">
-                Teste grátis por 7 dias • Sem cartão de crédito
+                Teste grátis por 3 dias • Sem cartão de crédito
               </Badge>
             </div>
           </div>

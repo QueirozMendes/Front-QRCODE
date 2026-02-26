@@ -168,7 +168,7 @@ export default function SetupClientPage() {
               <li>• Cria índices para melhor performance</li>
               <li>• Configura triggers automáticos</li>
               <li>• Insere o usuário master</li>
-              <li>• Configura sistema de trial de 7 dias</li>
+              <li>• Configura sistema de trial de 3 dias</li>
             </ul>
           </div>
 

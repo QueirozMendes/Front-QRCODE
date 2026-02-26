@@ -113,7 +113,7 @@ export default function CadastroClientPage() {
           </div>
           <h2 className="text-2xl font-bold text-slate-900 mb-3">Conta criada com sucesso!</h2>
           <p className="text-slate-600 mb-4">
-            Seu período de teste grátis de 7 dias foi ativado.
+            Seu período de teste grátis de 3 dias foi ativado.
           </p>
           <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-4">
             <p className="text-sm text-purple-800">
@@ -144,7 +144,7 @@ export default function CadastroClientPage() {
                 <span className="ml-3 text-2xl font-bold text-slate-900">QR Flow</span>
               </Link>
               <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-2">Crie sua conta grátis</h1>
-              <p className="text-lg text-slate-600">Comece agora com 7 dias de acesso completo. Sem cartão de crédito.</p>
+              <p className="text-lg text-slate-600">Comece agora com 3 dias de acesso completo. Sem cartão de crédito.</p>
             </div>
 
             <div className="grid lg:grid-cols-5 gap-8 items-start">

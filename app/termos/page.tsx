@@ -57,7 +57,7 @@ export default function TermosPage() {
 
               <h3 className="text-xl font-semibold text-gray-800 mb-3">3.2 Período de Teste Gratuito</h3>
               <p className="text-gray-700 mb-4">
-                Oferecemos um período de teste de <strong>7 dias grátis</strong> com:
+                Oferecemos um período de teste de <strong>3 dias grátis</strong> com:
               </p>
               <ul className="list-disc pl-6 text-gray-700 mb-4 space-y-2">
                 <li>Limite de 5 QR Codes dinâmicos</li>

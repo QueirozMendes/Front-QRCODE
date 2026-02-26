@@ -4,7 +4,7 @@ import type { Metadata } from "next"
 export const metadata: Metadata = {
   title: "QR Flow - Gerador de QR Code Dinâmico com Analytics, CRM e Integrações | Plataforma #1 do Brasil",
   description:
-    "Crie QR Codes dinâmicos personalizados com rastreamento em tempo real, analytics avançados, CRM de leads integrado e integrações com Salesforce, HubSpot, Pipedrive, RD Station. Capture leads automaticamente, gerencie campanhas de marketing e aumente suas vendas. Teste grátis por 7 dias.",
+    "Crie QR Codes dinâmicos personalizados com rastreamento em tempo real, analytics avançados, CRM de leads integrado e integrações com Salesforce, HubSpot, Pipedrive, RD Station. Capture leads automaticamente, gerencie campanhas de marketing e aumente suas vendas. Teste grátis por 3 dias.",
   keywords: [
     "QR code dinâmico",
     "gerador QR code",
@@ -167,10 +167,10 @@ function JsonLd() {
       },
       {
         "@type": "Question",
-        name: "Como funciona o teste grátis de 7 dias?",
+        name: "Como funciona o teste grátis de 3 dias?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Você cria sua conta gratuitamente e tem acesso completo a todas as funcionalidades por 7 dias. Não é necessário cartão de crédito e você pode cancelar a qualquer momento sem custos.",
+          text: "Você cria sua conta gratuitamente e tem acesso completo a todas as funcionalidades por 3 dias. Não é necessário cartão de crédito e você pode cancelar a qualquer momento sem custos.",
         },
       },
       {
