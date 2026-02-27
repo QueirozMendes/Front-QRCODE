@@ -164,16 +164,14 @@ export default function CadastroClientPage() {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
-      <div
-        className="hidden lg:flex lg:w-[480px] xl:w-[520px] flex-col justify-between relative overflow-hidden flex-shrink-0"
-        style={{ background: "linear-gradient(135deg, #6d28d9 0%, #5b21b6 40%, #581c87 100%)" }}
-      >
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl" style={{ background: "rgba(255,255,255,0.05)", transform: "translate(30%, -50%)" }}></div>
-          <div className="absolute bottom-0 left-0 w-96 h-96 rounded-full blur-3xl" style={{ background: "rgba(192,132,252,0.1)", transform: "translate(-25%, 30%)" }}></div>
+      <aside className="cadastro-sidebar" style={{ position: 'relative', overflow: 'hidden', flexShrink: 0, width: 520 }}>
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'linear-gradient(135deg, #6d28d9 0%, #5b21b6 40%, #581c87 100%)', zIndex: 0 }} aria-hidden="true" />
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, pointerEvents: 'none', zIndex: 1 }} aria-hidden="true">
+          <div style={{ position: 'absolute', top: 0, right: 0, width: 320, height: 320, background: 'rgba(255,255,255,0.05)', borderRadius: '50%', filter: 'blur(48px)', transform: 'translate(30%, -50%)' }} />
+          <div style={{ position: 'absolute', bottom: 0, left: 0, width: 384, height: 384, background: 'rgba(192,132,252,0.1)', borderRadius: '50%', filter: 'blur(48px)', transform: 'translate(-25%, 30%)' }} />
         </div>
 
-        <div className="relative z-10 flex flex-col justify-between h-full p-10 xl:p-12">
+        <div style={{ position: 'relative', zIndex: 2, padding: '2.5rem 3rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%' }}>
           <div>
             <Link href="/" className="inline-flex items-center gap-3 mb-16 group">
               <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.2)" }}>
@@ -247,7 +245,7 @@ export default function CadastroClientPage() {
             </div>
           </div>
         </div>
-      </div>
+      </aside>
 
       <div className="flex-1 flex items-center justify-center relative" style={{ background: "#f8fafc" }}>
         <div className="absolute inset-0 overflow-hidden pointer-events-none">

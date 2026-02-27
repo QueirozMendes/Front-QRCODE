@@ -126,6 +126,16 @@
   }
 }
 
+.cadastro-sidebar {
+  display: none !important;
+}
+
+@media (min-width: 1024px) {
+  .cadastro-sidebar {
+    display: flex !important;
+  }
+}
+
 /* Adding Apple-inspired animations and loading states */
 @layer utilities {
   /* Apple-style fade in animations */
