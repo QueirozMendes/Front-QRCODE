@@ -76,9 +76,8 @@ export async function GET(
     const utmContent = url.searchParams.get("utm_content")
     const utmTerm = url.searchParams.get("utm_term")
 
-    supabase
-      .from("scans")
-      .insert({
+    Promise.all([
+      supabase.from("scans").insert({
         qrcode_id: qrcode.id,
         campaign_id: qrcode.campaign_id || null,
         user_id: qrcode.user_id,
@@ -99,14 +98,9 @@ export async function GET(
         utm_content: utmContent,
         utm_term: utmTerm,
         scanned_at: new Date().toISOString(),
-      })
-      .then(() => {
-        supabase
-          .from("qrcodes")
-          .update({ scan_count: (qrcode.scan_count || 0) + 1 })
-          .eq("id", qrcode.id)
-          .then(() => {})
-      })
+      }),
+      supabase.from("qrcodes").update({ scan_count: (qrcode.scan_count || 0) + 1 }).eq("id", qrcode.id),
+    ]).catch((err) => console.error("Scan tracking error:", err))
 
     let destUrl = qrcode.destination_url
     if (!destUrl.startsWith("http://") && !destUrl.startsWith("https://")) {

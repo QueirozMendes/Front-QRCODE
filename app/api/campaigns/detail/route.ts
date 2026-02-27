@@ -40,24 +40,64 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Campanha não encontrada" }, { status: 404 })
     }
 
-    const [qrRes, scansRes, leadsRes] = await Promise.all([
-      admin.from("qrcodes").select("id, name, short_code, destination_url, scan_count, qr_color, qr_bg_color, qr_style, qr_data, created_at").eq("campaign_id", campaignId),
-      admin.from("scans").select("id, scanned_at, device_type, browser, os, country, city, referrer, utm_source, utm_medium, utm_campaign").eq("campaign_id", campaignId).order("scanned_at", { ascending: false }),
-      admin.from("leads").select("id, name, email, phone, created_at").eq("campaign_id", campaignId).order("created_at", { ascending: false }),
-    ])
+    const { data: qrcodes } = await admin
+      .from("qrcodes")
+      .select("id, name, short_code, destination_url, scan_count, qr_color, qr_bg_color, qr_style, qr_data, created_at")
+      .eq("campaign_id", campaignId)
 
-    const qrcodes = qrRes.data || []
-    const scans = scansRes.data || []
-    const leads = leadsRes.data || []
+    const qrList = qrcodes || []
+    const qrIds = qrList.map((qr: any) => qr.id)
 
-    const qrIds = qrcodes.map((qr: any) => qr.id)
+    const totalQrScans = qrList.reduce((sum: number, qr: any) => sum + (qr.scan_count || 0), 0)
+
+    let scans: any[] = []
+    let leads: any[] = []
     let links: any[] = []
+
     if (qrIds.length > 0) {
-      const { data } = await admin.from("links").select("id, qrcode_id, short_code, destination_url, click_count").in("qrcode_id", qrIds)
-      links = data || []
+      const [scansRes, scansByCampaignRes, leadsRes, linksRes] = await Promise.all([
+        admin.from("scans")
+          .select("id, scanned_at, device_type, browser, os, country, city, referrer, utm_source, utm_medium, utm_campaign")
+          .in("qrcode_id", qrIds)
+          .order("scanned_at", { ascending: false }),
+        admin.from("scans")
+          .select("id, scanned_at, device_type, browser, os, country, city, referrer, utm_source, utm_medium, utm_campaign")
+          .eq("campaign_id", campaignId)
+          .order("scanned_at", { ascending: false }),
+        admin.from("leads")
+          .select("id, name, email, phone, created_at")
+          .or(`campaign_id.eq.${campaignId}${qrIds.length > 0 ? `,qrcode_id.in.(${qrIds.join(",")})` : ""}`)
+          .order("created_at", { ascending: false }),
+        admin.from("links")
+          .select("id, qrcode_id, short_code, destination_url, click_count")
+          .in("qrcode_id", qrIds),
+      ])
+
+      const scanMap = new Map()
+      for (const s of (scansRes.data || [])) scanMap.set(s.id, s)
+      for (const s of (scansByCampaignRes.data || [])) scanMap.set(s.id, s)
+      scans = Array.from(scanMap.values()).sort((a: any, b: any) =>
+        new Date(b.scanned_at).getTime() - new Date(a.scanned_at).getTime()
+      )
+
+      leads = leadsRes.data || []
+      links = linksRes.data || []
+    } else {
+      const [scansByCampaignRes, leadsRes] = await Promise.all([
+        admin.from("scans")
+          .select("id, scanned_at, device_type, browser, os, country, city, referrer, utm_source, utm_medium, utm_campaign")
+          .eq("campaign_id", campaignId)
+          .order("scanned_at", { ascending: false }),
+        admin.from("leads")
+          .select("id, name, email, phone, created_at")
+          .eq("campaign_id", campaignId)
+          .order("created_at", { ascending: false }),
+      ])
+      scans = scansByCampaignRes.data || []
+      leads = leadsRes.data || []
     }
 
-    const qrcodesWithLinks = qrcodes.map((qr: any) => ({
+    const qrcodesWithLinks = qrList.map((qr: any) => ({
       ...qr,
       link: links.find((l: any) => l.qrcode_id === qr.id) || null,
     }))
@@ -92,7 +132,7 @@ export async function GET(request: NextRequest) {
       sourceBreakdown[source] = (sourceBreakdown[source] || 0) + 1
     })
 
-    const totalScans = scans.length
+    const totalScans = Math.max(scans.length, totalQrScans)
     const totalLeads = leads.length
     const conversion = totalScans > 0 ? ((totalLeads / totalScans) * 100).toFixed(1) : "0"
 
@@ -147,7 +187,7 @@ export async function GET(request: NextRequest) {
         conversion,
         last7Days,
         last30Days,
-        qrcodeCount: qrcodes.length,
+        qrcodeCount: qrList.length,
       },
       charts: {
         scansByDate: Object.entries(scansByDate).map(([date, count]) => ({ date, count })).sort((a, b) => a.date.localeCompare(b.date)),

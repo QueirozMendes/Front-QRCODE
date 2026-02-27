@@ -37,3 +37,14 @@ QR Flow is built on **Next.js 14** using the App Router, with **TypeScript** for
 -   **UI Components**: Radix UI, shadcn/ui
 -   **Styling**: Tailwind CSS 4, `tw-animate-css`
 -   **Local Database (Backup/Control)**: Replit PostgreSQL
+-   **Email Notifications**: Nodemailer (Gmail)
+
+## Recent Changes
+- 2026-02-27: Fixed campaign detail modal showing 0 scans - now fetches scans by both campaign_id AND qrcode_id with deduplication
+- 2026-02-27: Fixed scan tracking in redirect routes (/r and /s) from fire-and-forget to Promise.all
+- 2026-02-27: Added Gmail email notifications via Nodemailer for all form submissions (sender: "Contato QRFLOW - Site")
+- 2026-02-27: Fixed trial form error (profiles_id_fkey) - uses server-side /api/auth/signup
+- 2026-02-27: Added Brazilian phone mask (XX) XXXXX-XXXX to all phone inputs
+- 2026-02-27: Created local Replit PostgreSQL with 3 tables (contact_submissions, leads_backup, trial_signups)
+- 2026-02-27: Connected support page form to /api/send-email and local DB
+- 2026-02-27: Fixed "Ver demonstração" button link from /suporte to /demonstracao
