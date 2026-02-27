@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { saveTrialSignup } from "@/lib/replit-db"
 
 function getSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -153,6 +154,19 @@ export async function POST(request: NextRequest) {
           campaigns_limit: 5,
         },
       })
+    }
+
+    try {
+      await saveTrialSignup({
+        name: trimmedName,
+        email: trimmedEmail,
+        phone: body.phone || null,
+        company: body.company || null,
+        supabase_user_id: authData.user.id,
+        status: authData.session ? "confirmed" : "pending_confirmation",
+      })
+    } catch (localDbError) {
+      console.error("Error saving to local DB:", localDbError)
     }
 
     return NextResponse.json({

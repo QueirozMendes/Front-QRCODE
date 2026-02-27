@@ -21,6 +21,7 @@ import {
   Headphones,
 } from "lucide-react"
 import { useState } from "react"
+import { formatPhoneBR } from "@/lib/phone-mask"
 import Navigation from "@/components/Navigation"
 
 export default function SuporteClientPage() {
@@ -39,25 +40,52 @@ export default function SuporteClientPage() {
     setOpenFaq(openFaq === index ? null : index)
   }
 
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitSuccess, setSubmitSuccess] = useState(false)
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
+    if (name === "telefone") {
+      setFormData((prev) => ({ ...prev, telefone: formatPhoneBR(value) }))
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }))
+    }
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    // Aqui você implementaria o envio do formulário
-    console.log("Formulário enviado:", formData)
-    alert("Sua mensagem foi enviada com sucesso! Entraremos em contato em breve.")
-    setFormData({
-      nome: "",
-      email: "",
-      telefone: "",
-      empresa: "",
-      assunto: "",
-      mensagem: "",
-      prioridade: "normal",
-    })
+    setIsSubmitting(true)
+
+    try {
+      const response = await fetch("/api/send-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formType: "Suporte - Contato",
+          formData: formData,
+        }),
+      })
+
+      if (!response.ok) throw new Error("Erro ao enviar")
+
+      setSubmitSuccess(true)
+      setFormData({
+        nome: "",
+        email: "",
+        telefone: "",
+        empresa: "",
+        assunto: "",
+        mensagem: "",
+        prioridade: "normal",
+      })
+
+      setTimeout(() => setSubmitSuccess(false), 5000)
+    } catch (error) {
+      console.error("Erro ao enviar formulário:", error)
+      alert("Erro ao enviar mensagem. Tente novamente.")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const faqData = [
@@ -517,14 +545,21 @@ export default function SuporteClientPage() {
                 />
               </div>
 
+              {submitSuccess && (
+                <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg mb-4">
+                  Mensagem enviada com sucesso! Entraremos em contato em breve.
+                </div>
+              )}
+
               <div className="flex flex-col sm:flex-row gap-4 items-center">
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full sm:w-auto bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium px-8 py-3"
+                  disabled={isSubmitting}
+                  className="w-full sm:w-auto bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium px-8 py-3 disabled:opacity-50"
                 >
                   <Send className="mr-2 h-5 w-5" />
-                  Enviar Mensagem
+                  {isSubmitting ? "Enviando..." : "Enviar Mensagem"}
                 </Button>
                 <p className="text-sm text-slate-600 text-center sm:text-left">Responderemos em até 4 horas úteis</p>
               </div>

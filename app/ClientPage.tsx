@@ -2,6 +2,7 @@
 
 import type React from "react"
 
+import { formatPhoneBR } from "@/lib/phone-mask"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -46,7 +47,6 @@ import Navigation from "@/components/Navigation"
 import Link from "next/link"
 import ContactSpecialistModal from "@/components/ContactSpecialistModal"
 import Footer from "@/components/Footer"
-import { createBrowserClient } from "@supabase/ssr"
 import { useRouter } from "next/navigation"
 
 export default function ClientPage() {
@@ -76,10 +76,12 @@ export default function ClientPage() {
   const [trialError, setTrialError] = useState("")
 
   const handleTrialInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setTrialForm((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }))
+    const { name, value } = e.target
+    if (name === "phone") {
+      setTrialForm((prev) => ({ ...prev, phone: formatPhoneBR(value) }))
+    } else {
+      setTrialForm((prev) => ({ ...prev, [name]: value }))
+    }
     setTrialError("")
   }
 
@@ -95,62 +97,53 @@ export default function ClientPage() {
     setTrialError("")
 
     try {
-      await fetch("/api/send-email", {
+      fetch("/api/send-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           formType: "Trial Grátis - Homepage",
           formData: trialForm,
         }),
-      })
+      }).catch(() => {})
 
-      const supabase = createBrowserClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      )
-
-      const tempPassword = `${Math.random().toString(36).slice(-8)}QR!`
-
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: trialForm.email,
-        password: tempPassword,
-        options: {
-          data: {
-            full_name: trialForm.name,
-            company: trialForm.company,
-            phone: trialForm.phone,
-          },
-        },
-      })
-
-      if (authError) throw authError
-
-      if (authData.user) {
-        const { error: profileError } = await supabase.from("profiles").insert({
-          id: authData.user.id,
+      const signupResponse = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trialForm.name,
           email: trialForm.email,
-          full_name: trialForm.name,
-          role: "user",
-          subscription: "trial",
-          trial_ends_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-          trial_qrcodes_created: 0,
-          trial_campaigns_created: 0,
-          trial_qrcodes_limit: 5,
-          trial_campaigns_limit: 5,
-          subscription_status: "trial",
-        })
+          password: `${Math.random().toString(36).slice(-8)}QR!`,
+          phone: trialForm.phone,
+          company: trialForm.company,
+        }),
+      })
 
-        if (profileError) throw profileError
+      const signupData = await signupResponse.json()
 
+      if (!signupResponse.ok) {
+        throw new Error(signupData.error || "Erro ao criar conta")
+      }
+
+      if (signupData.needsConfirmation) {
         router.push(
           `/login?success=true&message=${encodeURIComponent(
-            "Conta criada com sucesso! Verifique seu email para confirmar e acessar sua senha temporária.",
+            "Conta criada com sucesso! Verifique seu email para confirmar o cadastro.",
+          )}`,
+        )
+      } else {
+        router.push(
+          `/login?success=true&message=${encodeURIComponent(
+            "Conta criada com sucesso! Faça login para começar.",
           )}`,
         )
       }
     } catch (error: any) {
-      console.error("[v0] Erro ao criar conta trial:", error)
-      setTrialError(error.message || "Erro ao criar conta. Tente novamente.")
+      console.error("Erro ao criar conta trial:", error)
+      if (error.message?.includes("already registered") || error.message?.includes("já cadastrado")) {
+        setTrialError("Este email já está cadastrado. Faça login para acessar sua conta.")
+      } else {
+        setTrialError(error.message || "Erro ao criar conta. Tente novamente.")
+      }
     } finally {
       setTrialLoading(false)
     }
