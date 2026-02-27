@@ -1,4 +1,4 @@
-import { MercadoPagoConfig, Preference, Payment } from "mercadopago"
+import { MercadoPagoConfig, Preference, Payment, PreApproval } from "mercadopago"
 
 function getMercadoPagoClient() {
   const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN
@@ -19,7 +19,10 @@ function getPaymentClient() {
   return new Payment(getMercadoPagoClient())
 }
 
-// Tipos para o sistema
+function getPreApprovalClient() {
+  return new PreApproval(getMercadoPagoClient())
+}
+
 export type PlanType = "start" | "avancado" | "master_hub"
 export type BillingCycle = "monthly" | "yearly"
 
@@ -32,19 +35,18 @@ export interface CreatePreferenceData {
   userName: string
 }
 
-// Preços dos planos
 export const PLAN_PRICES = {
   start: {
     monthly: 49.9,
-    yearly: 499.0, // ~17% desconto
+    yearly: 499.0,
   },
   avancado: {
     monthly: 99.9,
-    yearly: 999.0, // ~17% desconto
+    yearly: 999.0,
   },
   master_hub: {
     monthly: 199.9,
-    yearly: 1999.0, // ~17% desconto
+    yearly: 1999.0,
   },
 }
 
@@ -54,11 +56,45 @@ export const PLAN_NAMES = {
   master_hub: "Master Hub",
 }
 
-// Criar preferência de pagamento
+export async function createSubscription(data: CreatePreferenceData) {
+  const monthlyPrice = PLAN_PRICES[data.planType].monthly
+  const planName = PLAN_NAMES[data.planType]
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br"
+
+  try {
+    const preApproval = await getPreApprovalClient().create({
+      body: {
+        reason: `QR Flow - Plano ${planName} (Mensal)`,
+        auto_recurring: {
+          frequency: 1,
+          frequency_type: "months" as any,
+          transaction_amount: monthlyPrice,
+          currency_id: "BRL",
+        },
+        payer_email: data.userEmail,
+        back_url: `${appUrl}/dashboard/assinaturas?subscription=success`,
+        external_reference: JSON.stringify({
+          user_id: data.userId,
+          organization_id: data.organizationId,
+          plan_type: data.planType,
+          billing_cycle: "monthly",
+        }),
+        status: "pending",
+      },
+    })
+
+    return preApproval
+  } catch (error) {
+    console.error("[QRFlow] Erro ao criar assinatura MercadoPago:", error)
+    throw error
+  }
+}
+
 export async function createPaymentPreference(data: CreatePreferenceData) {
   const price = PLAN_PRICES[data.planType][data.billingCycle]
   const planName = PLAN_NAMES[data.planType]
   const cycle = data.billingCycle === "monthly" ? "Mensal" : "Anual"
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br"
 
   try {
     const preference = await getPreferenceClient().create({
@@ -78,12 +114,12 @@ export async function createPaymentPreference(data: CreatePreferenceData) {
           name: data.userName,
         },
         back_urls: {
-          success: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard?payment=success`,
-          failure: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/assinaturas?payment=failure`,
-          pending: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard?payment=pending`,
+          success: `${appUrl}/dashboard/assinaturas?payment=success`,
+          failure: `${appUrl}/dashboard/assinaturas?payment=failure`,
+          pending: `${appUrl}/dashboard/assinaturas?payment=pending`,
         },
         auto_return: "approved",
-        notification_url: `${process.env.NEXT_PUBLIC_APP_URL}/api/webhooks/mercadopago`,
+        notification_url: `${appUrl}/api/webhooks/mercadopago`,
         metadata: {
           user_id: data.userId,
           organization_id: data.organizationId,
@@ -91,24 +127,33 @@ export async function createPaymentPreference(data: CreatePreferenceData) {
           billing_cycle: data.billingCycle,
         },
         statement_descriptor: "QR Flow",
-        external_reference: `${data.organizationId}_${Date.now()}`,
+        external_reference: `${data.userId}_${data.planType}_${Date.now()}`,
       },
     })
 
     return preference
   } catch (error) {
-    console.error("[v0] Erro ao criar preferência Mercado Pago:", error)
+    console.error("[QRFlow] Erro ao criar preferência MercadoPago:", error)
     throw error
   }
 }
 
-// Verificar status do pagamento
 export async function getPaymentStatus(paymentId: string) {
   try {
     const payment = await getPaymentClient().get({ id: paymentId })
     return payment
   } catch (error) {
-    console.error("[v0] Erro ao buscar pagamento:", error)
+    console.error("[QRFlow] Erro ao buscar pagamento:", error)
+    throw error
+  }
+}
+
+export async function getSubscriptionStatus(subscriptionId: string) {
+  try {
+    const subscription = await getPreApprovalClient().get({ id: subscriptionId })
+    return subscription
+  } catch (error) {
+    console.error("[QRFlow] Erro ao buscar assinatura:", error)
     throw error
   }
 }

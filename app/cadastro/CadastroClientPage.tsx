@@ -30,6 +30,7 @@ export default function CadastroClientPage() {
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [success, setSuccess] = useState(false)
+  const [needsConfirmation, setNeedsConfirmation] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({
@@ -89,6 +90,13 @@ export default function CadastroClientPage() {
         return
       }
 
+      if (result.needsConfirmation) {
+        setSuccess(true)
+        setNeedsConfirmation(true)
+        setIsLoading(false)
+        return
+      }
+
       setSuccess(true)
 
       const loginResult = await login(formData.email.trim().toLowerCase(), formData.password)
@@ -109,18 +117,38 @@ export default function CadastroClientPage() {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-white to-violet-50 p-4">
         <Card className="w-full max-w-md text-center p-8">
           <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <CheckCircle className="h-10 w-10 text-green-600" />
+            {needsConfirmation ? (
+              <Mail className="h-10 w-10 text-purple-600" />
+            ) : (
+              <CheckCircle className="h-10 w-10 text-green-600" />
+            )}
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">Conta criada com sucesso!</h2>
+          <h2 className="text-2xl font-bold text-slate-900 mb-3">
+            {needsConfirmation ? "Verifique seu email" : "Conta criada com sucesso!"}
+          </h2>
           <p className="text-slate-600 mb-4">
-            Seu período de teste grátis de 3 dias foi ativado.
+            {needsConfirmation 
+              ? `Enviamos um link de confirmação para ${formData.email}. Clique no link para ativar sua conta.`
+              : "Seu período de teste grátis de 3 dias foi ativado."
+            }
           </p>
           <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-4">
             <p className="text-sm text-purple-800">
-              <strong>Incluído no seu teste:</strong> 5 QR Codes, 5 campanhas, analytics completo, formulários e integrações.
+              {needsConfirmation 
+                ? "Após confirmar seu email, faça login para acessar seu painel com 5 QR Codes, 5 campanhas, analytics completo, formulários e integrações."
+                : <><strong>Incluído no seu teste:</strong> 5 QR Codes, 5 campanhas, analytics completo, formulários e integrações.</>
+              }
             </p>
           </div>
-          <p className="text-sm text-slate-500">Redirecionando para o painel...</p>
+          {needsConfirmation ? (
+            <Link href="/login">
+              <Button className="w-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white">
+                Ir para o login
+              </Button>
+            </Link>
+          ) : (
+            <p className="text-sm text-slate-500">Redirecionando para o painel...</p>
+          )}
         </Card>
       </div>
     )
@@ -286,7 +314,7 @@ export default function CadastroClientPage() {
                 <Card className="p-5 bg-gradient-to-br from-purple-600 to-violet-700 text-white border-0 shadow-xl">
                   <div className="flex items-center gap-2 mb-3">
                     <Zap className="h-5 w-5" />
-                    <h3 className="font-bold text-lg">Teste Grátis - 7 Dias</h3>
+                    <h3 className="font-bold text-lg">Teste Grátis - 3 Dias</h3>
                   </div>
                   <p className="text-purple-100 text-sm mb-4">
                     Acesso completo a todas as funcionalidades sem compromisso. Sem cartão de crédito.

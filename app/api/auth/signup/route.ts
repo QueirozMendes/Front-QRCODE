@@ -1,11 +1,22 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 
+function getSupabaseClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !anonKey) {
+    throw new Error("Supabase environment variables not configured")
+  }
+  return createClient(url, anonKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+}
+
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) {
-    throw new Error("Supabase environment variables not configured")
+    return null
   }
   return createClient(url, key, {
     auth: { autoRefreshToken: false, persistSession: false },
@@ -69,30 +80,47 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Email inválido" }, { status: 400 })
     }
 
-    const admin = getSupabaseAdmin()
+    const supabase = getSupabaseClient()
 
-    const { data: authData, error: signUpError } = await admin.auth.admin.createUser({
+    const { data: authData, error: signUpError } = await supabase.auth.signUp({
       email: trimmedEmail,
       password,
-      email_confirm: true,
-      user_metadata: { name: trimmedName, full_name: trimmedName },
+      options: {
+        data: {
+          full_name: trimmedName,
+          name: trimmedName,
+        },
+      },
     })
 
     if (signUpError) {
       console.error("Signup error:", signUpError)
-      if (signUpError.message?.includes("already") || signUpError.message?.includes("exists") || signUpError.message?.includes("duplicate")) {
+      if (signUpError.message?.includes("already") || signUpError.message?.includes("exists") || signUpError.message?.includes("duplicate") || signUpError.message?.includes("already registered")) {
         return NextResponse.json({ error: "Este email já está cadastrado. Tente fazer login." }, { status: 409 })
       }
-      return NextResponse.json({ error: "Erro ao criar conta. Tente novamente." }, { status: 400 })
+      if (signUpError.message?.includes("rate limit") || signUpError.message?.includes("too many")) {
+        return NextResponse.json({ error: "Muitas tentativas. Aguarde alguns minutos e tente novamente." }, { status: 429 })
+      }
+      if (signUpError.message?.includes("invalid") && signUpError.message?.includes("email")) {
+        return NextResponse.json({ error: "Este email não é válido. Use um email real." }, { status: 400 })
+      }
+      return NextResponse.json({ error: signUpError.message || "Erro ao criar conta. Tente novamente." }, { status: 400 })
     }
 
     if (!authData.user) {
       return NextResponse.json({ error: "Erro ao criar usuário" }, { status: 500 })
     }
 
+    if (authData.user.identities && authData.user.identities.length === 0) {
+      return NextResponse.json({ error: "Este email já está cadastrado. Tente fazer login." }, { status: 409 })
+    }
+
     const trialEndsAt = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
 
-    const { error: profileError } = await admin
+    const admin = getSupabaseAdmin()
+    const profileClient = admin || supabase
+
+    const { error: profileError } = await profileClient
       .from("profiles")
       .upsert({
         id: authData.user.id,
@@ -111,11 +139,20 @@ export async function POST(request: NextRequest) {
 
     if (profileError) {
       console.error("Profile creation error:", profileError)
-      await admin.auth.admin.deleteUser(authData.user.id)
-      return NextResponse.json(
-        { error: "Erro ao configurar sua conta. Tente novamente." },
-        { status: 500 }
-      )
+      return NextResponse.json({
+        success: true,
+        profilePending: true,
+        user: {
+          id: authData.user.id,
+          email: authData.user.email,
+          name: trimmedName,
+        },
+        trial: {
+          ends_at: trialEndsAt,
+          qrcodes_limit: 5,
+          campaigns_limit: 5,
+        },
+      })
     }
 
     return NextResponse.json({
@@ -130,6 +167,7 @@ export async function POST(request: NextRequest) {
         qrcodes_limit: 5,
         campaigns_limit: 5,
       },
+      needsConfirmation: !authData.session,
     })
   } catch (error: any) {
     console.error("Signup error:", error)

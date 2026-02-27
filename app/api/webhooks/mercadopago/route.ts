@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
-import { getPaymentStatus } from "@/lib/mercadopago"
+import { getPaymentStatus, getSubscriptionStatus } from "@/lib/mercadopago"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -11,71 +11,119 @@ function getSupabaseAdmin() {
   return createClient(url, key)
 }
 
+async function activateSubscription(
+  supabase: any,
+  userId: string,
+  planType: string,
+  billingCycle: string,
+  paymentId?: string
+) {
+  const validPlans = ["start", "avancado", "master_hub"]
+  if (!validPlans.includes(planType)) {
+    console.error("[QRFlow] Plano inválido:", planType)
+    return false
+  }
+
+  const now = new Date()
+  const expirationDate = new Date(now)
+
+  if (billingCycle === "monthly") {
+    expirationDate.setMonth(expirationDate.getMonth() + 1)
+  } else {
+    expirationDate.setFullYear(expirationDate.getFullYear() + 1)
+  }
+
+  const updateData: any = {
+    subscription: planType,
+    subscription_start_date: now.toISOString(),
+    subscription_end_date: expirationDate.toISOString(),
+    updated_at: now.toISOString(),
+  }
+
+  if (paymentId) {
+    updateData.last_payment_id = paymentId
+  }
+
+  const { error: updateError } = await supabase
+    .from("profiles")
+    .update(updateData)
+    .eq("id", userId)
+
+  if (updateError) {
+    console.error("[QRFlow] Erro ao atualizar perfil:", updateError)
+    return false
+  }
+
+  console.log("[QRFlow] Assinatura ativada - Usuário:", userId, "Plano:", planType, "Até:", expirationDate.toISOString())
+  return true
+}
+
 export async function POST(request: NextRequest) {
   try {
     const supabase = getSupabaseAdmin()
     const body = await request.json()
 
-    console.log("[v0] Webhook Mercado Pago recebido:", body)
+    console.log("[QRFlow] Webhook MercadoPago recebido:", JSON.stringify(body))
 
-    // Mercado Pago envia notificações de diferentes tipos
     if (body.type === "payment") {
       const paymentId = body.data.id
 
-      // Buscar detalhes do pagamento
       const payment = await getPaymentStatus(paymentId)
 
-      console.log("[v0] Status do pagamento:", payment.status)
+      console.log("[QRFlow] Status do pagamento:", payment.status)
 
       if (payment.status === "approved") {
-        const metadata = payment.metadata
+        const metadata = payment.metadata || {}
         const userId = metadata.user_id
         const planType = metadata.plan_type
-        const billingCycle = metadata.billing_cycle
+        const billingCycle = metadata.billing_cycle || "monthly"
 
-        if (!userId || !planType || !billingCycle) {
-          console.error("[v0] Metadata incompleta no pagamento:", metadata)
+        if (!userId || !planType) {
+          console.error("[QRFlow] Metadata incompleta no pagamento:", metadata)
           return NextResponse.json({ error: "Metadata inválida" }, { status: 400 })
         }
 
-        const validPlans = ["start", "avancado", "master_hub"]
-        if (!validPlans.includes(planType)) {
-          console.error("[v0] Plano inválido:", planType)
-          return NextResponse.json({ error: "Plano inválido" }, { status: 400 })
+        const success = await activateSubscription(supabase, userId, planType, billingCycle, String(paymentId))
+        if (!success) {
+          return NextResponse.json({ error: "Erro ao ativar assinatura" }, { status: 500 })
         }
-
-        const now = new Date()
-        const expirationDate = new Date(now)
-
-        if (billingCycle === "monthly") {
-          expirationDate.setMonth(expirationDate.getMonth() + 1)
-        } else {
-          expirationDate.setFullYear(expirationDate.getFullYear() + 1)
-        }
-
-        const { error: updateError } = await supabase
-          .from("profiles")
-          .update({
-            subscription: planType,
-            subscription_start_date: now.toISOString(),
-            subscription_end_date: expirationDate.toISOString(),
-          })
-          .eq("id", userId)
-
-        if (updateError) {
-          console.error("[v0] Erro ao atualizar perfil:", updateError)
-          throw updateError
-        }
-
-        console.log("[v0] Assinatura ativada com sucesso para usuário:", userId, "plano:", planType)
       } else if (payment.status === "rejected") {
-        console.log("[v0] Pagamento rejeitado para:", payment.metadata?.user_id)
+        console.log("[QRFlow] Pagamento rejeitado para:", payment.metadata?.user_id)
+      }
+    }
+
+    if (body.type === "subscription_preapproval" || body.type === "subscription_authorized_payment") {
+      const preapprovalId = body.data.id
+
+      try {
+        const subscription = await getSubscriptionStatus(preapprovalId)
+
+        console.log("[QRFlow] Status da assinatura:", subscription.status)
+
+        if (subscription.status === "authorized") {
+          let refData: any = {}
+          try {
+            refData = JSON.parse(subscription.external_reference || "{}")
+          } catch {
+            console.error("[QRFlow] Erro ao parsear external_reference:", subscription.external_reference)
+          }
+
+          const userId = refData.user_id
+          const planType = refData.plan_type
+          const billingCycle = refData.billing_cycle || "monthly"
+
+          if (userId && planType) {
+            await activateSubscription(supabase, userId, planType, billingCycle, String(preapprovalId))
+          }
+        }
+      } catch (subError) {
+        console.error("[QRFlow] Erro ao processar assinatura:", subError)
       }
     }
 
     return NextResponse.json({ received: true })
   } catch (error) {
-    console.error("[v0] Erro no webhook:", error)
+    console.error("[QRFlow] Erro no webhook:", error)
     return NextResponse.json({ error: "Erro ao processar webhook" }, { status: 500 })
   }
 }

@@ -16,11 +16,14 @@ export async function middleware(request: NextRequest) {
     "/privacidade",
     "/contato",
     "/setup",
+    "/recuperar-senha",
+    "/redefinir-senha",
   ]
 
   const publicPrefixes = [
     "/s/",
     "/r/",
+    "/api/auth/",
     "/api/track-scan",
     "/api/redirect/",
     "/api/capture-lead",

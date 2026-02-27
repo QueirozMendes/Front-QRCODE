@@ -79,13 +79,25 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - GET /api/leads/external returns API documentation as JSON
 
 ## Signup/Auth System
-- Signup: POST /api/auth/signup (server-side, uses admin.auth.admin.createUser)
+- Signup: POST /api/auth/signup (server-side, uses supabase.auth.signUp with anon key)
 - Rate limited: 5 attempts per IP per 15 minutes
 - Auto-creates profile with trial subscription (3 days, 5 QR codes, 5 campaigns)
-- If profile creation fails, user auth is rolled back (cleaned up)
+- Profile creation fallback: if server-side fails, AuthContext creates profile on first login
 - Login: client-side via AuthContext (signInWithPassword), stores accessToken
+- Password recovery: /recuperar-senha (sends reset email via Supabase)
+- Password reset: /redefinir-senha (updates password via Supabase)
 - All API routes use Bearer token auth (Authorization header)
 - Profile API: GET/PUT /api/profile with Bearer token auth
+
+## Payment System (MercadoPago)
+- Subscription flow: /dashboard/assinaturas → /api/mercadopago/create-preference → MercadoPago checkout
+- Supports both one-time payments (Preference) and recurring subscriptions (PreApproval)
+- Monthly billing uses PreApproval (auto-recurring charges)
+- Yearly billing uses Preference (single annual payment)
+- Webhook: /api/webhooks/mercadopago handles payment.approved and subscription events
+- On payment approval, updates profiles.subscription and subscription dates
+- Payment status feedback shown on /dashboard/assinaturas via URL params
+- Prices: Start R$49,90/mês, Avançado R$99,90/mês, Master Hub R$199,90/mês
 
 ## New Features (Advanced)
 - **8 QR Code Types**: URL (dynamic), vCard, WiFi, WhatsApp, Email, SMS, Pix, Location
@@ -98,6 +110,14 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - **Database Migration**: scripts/020_new_features_migration.sql (7 new tables)
 
 ## Recent Changes
+- 2026-02-27: Rewrote signup API to use supabase.auth.signUp (anon key) instead of admin.auth.admin.createUser (was failing with not_admin error)
+- 2026-02-27: Added profile creation fallback in AuthContext (creates profile on first login if missing)
+- 2026-02-27: Added password recovery (/recuperar-senha) and password reset (/redefinir-senha) pages
+- 2026-02-27: Updated MercadoPago integration: added PreApproval subscriptions for recurring monthly billing
+- 2026-02-27: Updated webhook handler to process both payment and subscription events
+- 2026-02-27: Added payment status feedback (success/failure/pending) banners on subscriptions page
+- 2026-02-27: Added active plan indicator on subscriptions page
+- 2026-02-27: Improved error handling for email confirmation, rate limits, and invalid emails
 - 2026-02-20: Added 5 new dashboard pages: Pastas, Equipe, Automações, WhatsApp, Domínios
 - 2026-02-20: Added 5 new API routes: /api/folders, /api/teams, /api/automations, /api/whatsapp, /api/domains
 - 2026-02-20: Added 8 QR Code types (URL, vCard, WiFi, WhatsApp, Email, SMS, Pix, Location) with type-specific encoding

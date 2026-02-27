@@ -81,10 +81,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               permissions: getPermissions(profile.role || "user"),
             })
           } else {
+            const userName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || ""
+            const trialEndsAt = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
+            await supabase.from("profiles").upsert({
+              id: session.user.id,
+              email: session.user.email || "",
+              full_name: userName,
+              role: "user",
+              subscription: "trial",
+              trial_qrcodes_created: 0,
+              trial_qrcodes_limit: 5,
+              trial_campaigns_created: 0,
+              trial_campaigns_limit: 5,
+              trial_ends_at: trialEndsAt,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            })
             setUser({
               id: session.user.id,
               email: session.user.email || "",
-              name: session.user.user_metadata?.full_name || "",
+              name: userName,
               role: "user",
               subscription: "trial",
               permissions: getPermissions("user"),
@@ -155,6 +171,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (error) {
         if (error.message.includes("Invalid login credentials")) {
           return { success: false, error: "Email ou senha incorretos" }
+        }
+        if (error.message.includes("Email not confirmed")) {
+          return { success: false, error: "Email ainda não confirmado. Verifique sua caixa de entrada e clique no link de confirmação." }
+        }
+        if (error.message.includes("email_not_confirmed")) {
+          return { success: false, error: "Email ainda não confirmado. Verifique sua caixa de entrada e clique no link de confirmação." }
         }
         return { success: false, error: error.message }
       }
