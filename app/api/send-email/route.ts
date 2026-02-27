@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { saveContactSubmission } from "@/lib/replit-db"
-import { sendNotificationEmail } from "@/lib/sendgrid"
+import { sendNotificationEmail } from "@/lib/gmail"
 
 export async function POST(request: Request) {
   try {
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
         formData: formData,
       })
     } catch (emailError) {
-      console.error("Error sending notification email:", emailError)
+      console.error("Error sending email:", emailError)
     }
 
     return NextResponse.json({
