@@ -308,7 +308,7 @@ export default function ClientPage() {
                   <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
                 </Button>
               </Link>
-              <Link href="/suporte">
+              <Link href="/demonstracao">
                 <Button
                   variant="outline"
                   size="lg"
