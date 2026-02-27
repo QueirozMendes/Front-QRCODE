@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server"
 import { saveContactSubmission } from "@/lib/replit-db"
-
-const ADMIN_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "gabrielmqueiroz12@gmail.com"
-const OWNER_EMAIL = "gabrielmqueiroz12@gmail.com"
+import { sendNotificationEmail } from "@/lib/sendgrid"
 
 export async function POST(request: Request) {
   try {
     const data = await request.json()
     const formData = data.formData || {}
+
+    if (!data.formType) {
+      return NextResponse.json({ error: "Tipo de formulário obrigatório" }, { status: 400 })
+    }
 
     try {
       await saveContactSubmission({
@@ -25,15 +27,14 @@ export async function POST(request: Request) {
       console.error("Error saving to local DB:", localDbError)
     }
 
-    console.log("=".repeat(80))
-    console.log(`NOVA SUBMISSAO DE FORMULARIO - ${data.formType}`)
-    console.log("=".repeat(80))
-    console.log(`Para: ${ADMIN_EMAIL}`)
-    console.log(`CC: ${OWNER_EMAIL}`)
-    console.log(`Data: ${new Date().toLocaleString("pt-BR")}`)
-    console.log(`Dados:`)
-    console.log(JSON.stringify(formData, null, 2))
-    console.log("=".repeat(80))
+    try {
+      await sendNotificationEmail({
+        formType: data.formType,
+        formData: formData,
+      })
+    } catch (emailError) {
+      console.error("Error sending notification email:", emailError)
+    }
 
     return NextResponse.json({
       success: true,
