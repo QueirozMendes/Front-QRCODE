@@ -21,7 +21,7 @@ import NavigationOrange from "@/components/NavigationOrange"
 export const metadata: Metadata = {
   title: "QR Codes Dinâmicos - Editáveis e Rastreáveis | QR Flow",
   description:
-    "Crie QR Codes dinâmicos que você pode editar sem reimprimir. Rastreie scans em tempo real, personalize cores e destinos. Teste grátis por 3 dias.",
+    "Crie QR Codes dinâmicos que você pode editar sem reimprimir. Rastreie scans em tempo real, personalize cores e destinos. Teste grátis por 7 dias.",
   keywords:
     "QR code dinâmico, QR code editável, gerador QR code, QR code rastreável, QR code personalizado, marketing QR code, campanha QR code",
   openGraph: {
@@ -157,7 +157,7 @@ export default function QRDinamicosPage() {
                 <div className="flex items-center space-x-6 text-sm text-slate-600">
                   <div className="flex items-center">
                     <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
-                    Teste grátis por 3 dias
+                    Teste grátis por 7 dias
                   </div>
                   <div className="flex items-center">
                     <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
@@ -304,7 +304,7 @@ export default function QRDinamicosPage() {
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Comece Hoje Mesmo</h2>
-            <p className="text-xl text-slate-600">Teste todos os recursos por 3 dias, sem compromisso</p>
+            <p className="text-xl text-slate-600">Teste todos os recursos por 7 dias, sem compromisso</p>
           </div>
 
           <div className="max-w-md mx-auto">
@@ -347,7 +347,7 @@ export default function QRDinamicosPage() {
                 <Button className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600">
                   Começar Teste Grátis
                 </Button>
-                <p className="text-center text-sm text-slate-500">3 dias grátis • Cancele quando quiser</p>
+                <p className="text-center text-sm text-slate-500">7 dias grátis • Cancele quando quiser</p>
               </CardContent>
             </Card>
           </div>
@@ -367,7 +367,7 @@ export default function QRDinamicosPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" className="bg-white text-amber-600 hover:bg-gray-50">
               <Clock className="mr-2 w-5 h-5" />
-              Teste grátis por 3 dias
+              Teste grátis por 7 dias
             </Button>
             <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
               Falar com especialista

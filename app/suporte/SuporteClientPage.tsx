@@ -62,9 +62,9 @@ export default function SuporteClientPage() {
 
   const faqData = [
     {
-      question: "Como funciona o teste grátis de 3 dias?",
+      question: "Como funciona o teste grátis de 7 dias?",
       answer:
-        "Você tem acesso completo a todas as funcionalidades por 3 dias, sem precisar inserir cartão de crédito. Pode cancelar a qualquer momento sem custos. Durante o período de teste, você pode criar QR Codes, acessar analytics, integrar com seu CRM e usar todas as ferramentas disponíveis no seu plano escolhido.",
+        "Você tem acesso às funcionalidades por 7 dias, sem precisar inserir cartão de crédito. Durante o período de teste, você pode criar até 5 QR Codes e 5 campanhas para experimentar a plataforma. Pode cancelar a qualquer momento sem custos.",
     },
     {
       question: "Posso integrar com meu CRM atual?",
@@ -74,7 +74,7 @@ export default function SuporteClientPage() {
     {
       question: "Quantos QR Codes posso criar em cada plano?",
       answer:
-        "No plano Start você pode ter até 50 QR Codes ativos. Nos planos Avançado e Master Hub, você pode criar QR Codes ilimitados. Todos os QR Codes são dinâmicos, permitindo edição do destino sem reimprimir.",
+        "No plano Start (R$29/mês) você pode ter até 50 QR Codes ativos. No plano Avançado (R$79/mês) até 500 QR Codes. No plano Master Hub (R$199/mês) QR Codes ilimitados. Todos os QR Codes são dinâmicos, permitindo edição do destino sem reimprimir.",
     },
     {
       question: "Os dados dos meus leads ficam seguros?",
@@ -131,7 +131,7 @@ export default function SuporteClientPage() {
               className="bg-purple-100 text-purple-800 border-purple-200 font-medium animate-scale-in text-xs sm:text-sm"
             >
               <Headphones className="w-3 h-3 mr-1" />
-              Suporte em português 24/7
+              Suporte em português
             </Badge>
             <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-balance leading-tight text-slate-900 animate-fade-in-up px-2">
               Central de Suporte
@@ -324,7 +324,7 @@ export default function SuporteClientPage() {
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-3">Telefone</h3>
               <p className="text-slate-600 leading-relaxed text-sm sm:text-base mb-4">
-                Suporte prioritário para planos Master Hub+
+                Suporte prioritário para plano Master Hub
               </p>
               <div className="space-y-2 text-sm text-slate-600 mb-6">
                 <div className="flex items-center justify-center space-x-2">

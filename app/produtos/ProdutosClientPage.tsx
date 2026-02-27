@@ -258,7 +258,7 @@ export default function ProdutosClientPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/cadastro">
               <Button size="lg" className="bg-white text-amber-600 hover:bg-gray-50">
-                Teste grátis por 3 dias
+                Teste grátis por 7 dias
               </Button>
             </Link>
             <Link href="/suporte">

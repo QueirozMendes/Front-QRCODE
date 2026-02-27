@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Este email já está cadastrado. Tente fazer login." }, { status: 409 })
     }
 
-    const trialEndsAt = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
+    const trialEndsAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
 
     const admin = getSupabaseAdmin()
     const profileClient = admin || supabase

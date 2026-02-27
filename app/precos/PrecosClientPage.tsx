@@ -34,8 +34,8 @@ export default function PrecosClientPage() {
     {
       name: "Start",
       icon: Star,
-      priceLabel: billingCycle === "monthly" ? "49,90" : "499",
-      originalPrice: billingCycle === "yearly" ? "598" : null,
+      priceLabel: billingCycle === "monthly" ? "29" : "290",
+      originalPrice: billingCycle === "yearly" ? "348" : null,
       description: "Perfeito para pequenos negócios e freelancers",
       features: [
         "Até 50 QR Codes",
@@ -55,8 +55,8 @@ export default function PrecosClientPage() {
     {
       name: "Avançado",
       icon: Crown,
-      priceLabel: billingCycle === "monthly" ? "99,90" : "999",
-      originalPrice: billingCycle === "yearly" ? "1.198" : null,
+      priceLabel: billingCycle === "monthly" ? "79" : "790",
+      originalPrice: billingCycle === "yearly" ? "948" : null,
       description: "Ideal para empresas em crescimento",
       features: [
         "Até 500 QR Codes",
@@ -82,8 +82,8 @@ export default function PrecosClientPage() {
     {
       name: "Master Hub",
       icon: Building,
-      priceLabel: billingCycle === "monthly" ? "199,90" : "1.999",
-      originalPrice: billingCycle === "yearly" ? "2.398" : null,
+      priceLabel: billingCycle === "monthly" ? "199" : "1.990",
+      originalPrice: billingCycle === "yearly" ? "2.388" : null,
       description: "Para grandes empresas e agências",
       features: [
         "QR Codes ilimitados",
@@ -245,7 +245,7 @@ export default function PrecosClientPage() {
               {
                 question: "Existe período de teste gratuito?",
                 answer:
-                  "Sim, oferecemos 3 dias de teste gratuito com até 5 QR Codes. Não é necessário cartão de crédito para começar.",
+                  "Sim, oferecemos 7 dias de teste gratuito com até 5 QR Codes. Não é necessário cartão de crédito para começar.",
               },
               {
                 question: "Os QR Codes param de funcionar se eu cancelar?",

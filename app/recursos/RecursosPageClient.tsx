@@ -169,8 +169,8 @@ const useCaseStudies = [
 
 const tools = [
   {
-    name: "Teste Grátis por 3 Dias",
-    description: "Crie até 5 QR Codes dinâmicos gratuitamente durante o período de teste",
+    name: "Teste Grátis por 7 Dias",
+    description: "Crie até 5 QR Codes dinâmicos gratuitamente durante o período de teste de 7 dias",
     type: "Ferramenta Online",
     href: "/cadastro",
   },

@@ -81,7 +81,7 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 ## Signup/Auth System
 - Signup: POST /api/auth/signup (server-side, uses supabase.auth.signUp with anon key)
 - Rate limited: 5 attempts per IP per 15 minutes
-- Auto-creates profile with trial subscription (3 days, 5 QR codes, 5 campaigns)
+- Auto-creates profile with trial subscription (7 days, 5 QR codes, 5 campaigns)
 - Profile creation fallback: if server-side fails, AuthContext creates profile on first login
 - Login: client-side via AuthContext (signInWithPassword), stores accessToken
 - Password recovery: /recuperar-senha (sends reset email via Supabase)
@@ -97,7 +97,7 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - Webhook: /api/webhooks/mercadopago handles payment.approved and subscription events
 - On payment approval, updates profiles.subscription and subscription dates
 - Payment status feedback shown on /dashboard/assinaturas via URL params
-- Prices: Start R$49,90/mês, Avançado R$99,90/mês, Master Hub R$199,90/mês
+- Prices: Start R$29/mês, Avançado R$79/mês, Master Hub R$199/mês
 
 ## New Features (Advanced)
 - **8 QR Code Types**: URL (dynamic), vCard, WiFi, WhatsApp, Email, SMS, Pix, Location
@@ -110,6 +110,10 @@ A Next.js 14 application for creating and managing dynamic QR codes. Built with 
 - **Database Migration**: scripts/020_new_features_migration.sql (7 new tables)
 
 ## Recent Changes
+- 2026-02-27: Aligned all public pages (Preços, Produtos, Suporte, Recursos, Home) with system features and updated prices
+- 2026-02-27: Updated prices: Start R$29/mês, Avançado R$79/mês, Master Hub R$199/mês (backend + frontend)
+- 2026-02-27: Changed trial period from 3 days to 7 days across all pages, signup API, and AuthContext
+- 2026-02-27: Redesigned cadastro page with split layout (purple sidebar + form)
 - 2026-02-27: Rewrote signup API to use supabase.auth.signUp (anon key) instead of admin.auth.admin.createUser (was failing with not_admin error)
 - 2026-02-27: Added profile creation fallback in AuthContext (creates profile on first login if missing)
 - 2026-02-27: Added password recovery (/recuperar-senha) and password reset (/redefinir-senha) pages

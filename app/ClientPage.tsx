@@ -132,7 +132,7 @@ export default function ClientPage() {
           full_name: trialForm.name,
           role: "user",
           subscription: "trial",
-          trial_ends_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+          trial_ends_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
           trial_qrcodes_created: 0,
           trial_campaigns_created: 0,
           trial_qrcodes_limit: 5,
@@ -199,7 +199,7 @@ export default function ClientPage() {
     }
 
     if (message.includes("preco") || message.includes("valor") || message.includes("custo") || message.includes("plano")) {
-      return "Nossos planos:\n\nStart - R$ 49,90/mês\n- Até 5 QR Codes ativos\n- 8 tipos de QR Code\n- 20 templates de design\n- Analytics básico\n- Suporte por email\n\nAvançado - R$ 99,90/mês\n- QR Codes ilimitados\n- Multi-usuários (equipe)\n- Automações de marketing\n- Integração WhatsApp\n- Analytics avançado\n- Suporte prioritário\n\nMaster Hub - R$ 199,90/mês\n- Tudo do Avançado\n- Domínio personalizado (white-label)\n- CRM completo + API\n- Relatórios PDF\n- Suporte VIP 24/7\n\nTodos com 3 dias grátis!"
+      return "Nossos planos:\n\nStart - R$ 29/mês\n- Até 50 QR Codes ativos\n- 10 campanhas\n- 3 tipos de QR Code (URL, WiFi, WhatsApp)\n- Personalização básica\n- Analytics básico\n- Relatórios mensais\n- Suporte por email\n\nAvançado - R$ 79/mês\n- Até 500 QR Codes\n- Campanhas ilimitadas\n- 8 tipos de QR Code + 20 templates\n- Analytics avançado + Google Analytics\n- Gestão de equipe (3 cargos)\n- Automações de marketing\n- Integração WhatsApp e CRM\n- Pastas organizacionais\n- Acesso à API\n- Suporte prioritário\n\nMaster Hub - R$ 199/mês\n- Tudo do Avançado\n- QR Codes ilimitados\n- Domínios personalizados (white-label)\n- CRM avançado\n- Gerente dedicado\n- Treinamento personalizado\n- Suporte 24/7 + SLA\n- API ilimitada\n- Integrações customizadas\n\nTodos com teste grátis de 7 dias!"
     }
 
     if (message.includes("como funciona") || message.includes("funciona") || message.includes("usar")) {
@@ -207,7 +207,7 @@ export default function ClientPage() {
     }
 
     if (message.includes("teste") || message.includes("gratis") || message.includes("gratuito")) {
-      return "Nosso teste é completamente GRÁTIS!\n\n- 3 dias completos de acesso\n- Todas as funcionalidades liberadas\n- Sem cartão de crédito necessário\n- Sem compromisso\n\nEm 5 minutos você já está criando seus primeiros QR Codes!"
+      return "Nosso teste é completamente GRÁTIS!\n\n- 7 dias completos de acesso\n- Até 5 QR Codes e 5 campanhas\n- Todas as funcionalidades liberadas\n- Sem cartão de crédito necessário\n- Sem compromisso\n\nEm 5 minutos você já está criando seus primeiros QR Codes!"
     }
 
     if (message.includes("integração") || message.includes("api") || message.includes("conectar")) {
@@ -215,7 +215,7 @@ export default function ClientPage() {
     }
 
     if (message.includes("oi") || message.includes("ola") || message.includes("bom dia") || message.includes("boa tarde") || message.includes("boa noite")) {
-      return "Oi! Que alegria falar com você!\n\nSou a Valeris, assistente do QR Flow. Posso ajudar com:\n\n- Como funciona o sistema\n- Preços e planos\n- Funcionalidades\n- Integrações disponíveis\n- Teste grátis de 3 dias\n\nO que você gostaria de saber?"
+      return "Oi! Que alegria falar com você!\n\nSou a Valeris, assistente do QR Flow. Posso ajudar com:\n\n- Como funciona o sistema\n- Preços e planos\n- Funcionalidades\n- Integrações disponíveis\n- Teste grátis de 7 dias\n\nO que você gostaria de saber?"
     }
 
     return "Posso te ajudar com tudo sobre o QR Flow:\n\n- QR Codes Dinâmicos\n- Analytics Avançados\n- CRM Integrado\n- Integrações\n- Preços e planos\n- Teste grátis\n\nO que te interessa mais?"
@@ -311,7 +311,7 @@ export default function ClientPage() {
                   size="lg"
                   className="text-base sm:text-lg px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium animate-hover-lift shadow-lg hover:shadow-xl w-full sm:w-auto"
                 >
-                  Teste grátis por 3 dias
+                  Teste grátis por 7 dias
                   <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
                 </Button>
               </Link>
@@ -346,12 +346,12 @@ export default function ClientPage() {
           <div className="mt-12 sm:mt-16 max-w-4xl mx-auto">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 bg-white rounded-2xl p-6 shadow-lg border border-slate-100">
               <div className="text-center">
-                <div className="text-2xl sm:text-3xl font-bold text-purple-600">5.000+</div>
-                <div className="text-xs sm:text-sm text-slate-600">QR Codes criados</div>
+                <div className="text-2xl sm:text-3xl font-bold text-purple-600">8</div>
+                <div className="text-xs sm:text-sm text-slate-600">Tipos de QR Code</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl sm:text-3xl font-bold text-purple-600">50K+</div>
-                <div className="text-xs sm:text-sm text-slate-600">Scans rastreados</div>
+                <div className="text-2xl sm:text-3xl font-bold text-purple-600">20+</div>
+                <div className="text-xs sm:text-sm text-slate-600">Templates profissionais</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl sm:text-3xl font-bold text-purple-600">11+</div>
@@ -460,14 +460,14 @@ export default function ClientPage() {
               </div>
               <h3 className="text-xl font-bold text-slate-900 mb-3">Gerador de QR Codes Dinâmicos</h3>
               <p className="text-slate-600 mb-4">
-                Crie QR Codes dinâmicos profissionais em segundos. Personalize cores, adicione logo da sua marca,
-                escolha estilos e baixe em alta resolução (PNG, SVG, PDF). Altere o destino quando quiser sem reimprimir.
+                Crie QR Codes dinâmicos profissionais em segundos com 8 tipos disponíveis (URL, vCard, WiFi, WhatsApp, Email, SMS, Pix, Localização).
+                Personalize com 20+ templates, organize em pastas e altere o destino quando quiser sem reimprimir.
               </p>
               <ul className="space-y-2 text-sm text-slate-600">
-                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Cores e gradientes personalizáveis</li>
-                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Upload de logo e marca d'água</li>
-                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Formatos: PNG, SVG, PDF, JPG</li>
-                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />URLs dinâmicas editáveis</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />8 tipos de QR Code para cada necessidade</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />20+ templates profissionais por setor</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Cores, gradientes e upload de logo</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Pastas para organização e exportação em alta resolução</li>
               </ul>
             </div>
 
@@ -483,8 +483,8 @@ export default function ClientPage() {
               </p>
               <ul className="space-y-2 text-sm text-slate-600">
                 <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Gráficos de scans por período</li>
-                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Geolocalização e mapas</li>
-                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Dispositivo, navegador e SO</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Geolocalização, dispositivo, navegador e SO</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Parâmetros UTM e relatórios PDF</li>
                 <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Integração com Google Analytics</li>
               </ul>
             </div>
@@ -824,7 +824,7 @@ export default function ClientPage() {
             </h2>
             <p className="text-lg text-slate-600 max-w-3xl mx-auto">
               De restaurantes a imobiliárias, de varejo a saúde — descubra como empresas de diferentes
-              segmentos usam QR Codes dinâmicos? para vender mais
+              segmentos usam QR Codes dinâmicos para vender mais
             </p>
           </div>
 
@@ -1018,7 +1018,7 @@ export default function ClientPage() {
               Planos que crescem com sua empresa
             </h2>
             <p className="text-lg sm:text-xl text-slate-600 px-4">
-              Escolha o plano ideal. Todos com teste grátis de 3 dias, sem cartão de crédito!
+              Escolha o plano ideal. Todos com teste grátis de 7 dias, sem cartão de crédito!
             </p>
           </div>
 
@@ -1032,10 +1032,10 @@ export default function ClientPage() {
                 <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">Start</h3>
                 <p className="text-sm text-slate-500 mb-4">Perfeito para começar com QR Codes dinâmicos</p>
                 <div className="mb-2">
-                  <span className="text-3xl sm:text-4xl font-bold text-slate-900">R$ 49,90</span>
+                  <span className="text-3xl sm:text-4xl font-bold text-slate-900">R$ 29</span>
                   <span className="text-slate-600">/mês</span>
                 </div>
-                <p className="text-sm text-slate-500">ou R$ 499,00/ano (economia de 17%)</p>
+                <p className="text-sm text-slate-500">ou R$ 290/ano (economia de 17%)</p>
               </div>
               <ul className="space-y-3 mb-6 sm:mb-8">
                 {[
@@ -1072,10 +1072,10 @@ export default function ClientPage() {
                 <h3 className="text-lg sm:text-xl font-bold mb-2">Avançado</h3>
                 <p className="text-sm text-purple-100 mb-4">Para profissionais que querem escalar</p>
                 <div className="mb-2">
-                  <span className="text-3xl sm:text-4xl font-bold">R$ 99,90</span>
+                  <span className="text-3xl sm:text-4xl font-bold">R$ 79</span>
                   <span className="text-purple-100">/mês</span>
                 </div>
-                <p className="text-sm text-purple-100">ou R$ 999,00/ano (economia de 17%)</p>
+                <p className="text-sm text-purple-100">ou R$ 790/ano (economia de 17%)</p>
               </div>
               <ul className="space-y-3 mb-6 sm:mb-8">
                 {[
@@ -1083,10 +1083,10 @@ export default function ClientPage() {
                   "Campanhas ilimitadas",
                   "8 tipos de QR Code + 20 templates",
                   "Analytics avançado + Google Analytics",
-                  "Gestão de equipe (3 cargos)",
+                  "Pastas e gestão de equipe (3 cargos)",
                   "Automações de marketing",
-                  "Integração WhatsApp",
-                  "Integração CRM",
+                  "Integração WhatsApp e CRM",
+                  "Relatórios em tempo real",
                   "Acesso à API",
                   "Suporte prioritário",
                 ].map((item, i) => (
@@ -1112,10 +1112,10 @@ export default function ClientPage() {
                 <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">Master Hub</h3>
                 <p className="text-sm text-slate-500 mb-4">Solução completa para empresas</p>
                 <div className="mb-2">
-                  <span className="text-3xl sm:text-4xl font-bold text-slate-900">R$ 199,90</span>
+                  <span className="text-3xl sm:text-4xl font-bold text-slate-900">R$ 199</span>
                   <span className="text-slate-600">/mês</span>
                 </div>
-                <p className="text-sm text-slate-500">ou R$ 1.999,00/ano (economia de 17%)</p>
+                <p className="text-sm text-slate-500">ou R$ 1.990/ano (economia de 17%)</p>
               </div>
               <ul className="space-y-3 mb-6 sm:mb-8">
                 {[
@@ -1169,9 +1169,9 @@ export default function ClientPage() {
                   "Um QR Code dinâmico permite que você altere o destino (URL) a qualquer momento sem precisar reimprimir o material. Além disso, ele rastreia cada scan com dados como localização, dispositivo e horário. Já um QR Code estático tem a URL fixa e não oferece nenhum tipo de rastreamento ou analytics.",
               },
               {
-                question: "Como funciona o teste grátis de 3 dias?",
+                question: "Como funciona o teste grátis de 7 dias?",
                 answer:
-                  "Você cria sua conta gratuitamente e tem acesso completo a todas as funcionalidades por 3 dias. Pode criar até 5 QR Codes, 5 campanhas, usar analytics, formulários e integrações. Não é necessário cartão de crédito e você pode cancelar a qualquer momento sem custos.",
+                  "Você cria sua conta gratuitamente e tem acesso completo a todas as funcionalidades por 7 dias. Pode criar até 5 QR Codes, 5 campanhas, usar analytics, formulários e integrações. Não é necessário cartão de crédito e você pode cancelar a qualquer momento sem custos.",
               },
               {
                 question: "Quais CRMs e ferramentas posso integrar com o QR Flow?",
@@ -1181,7 +1181,7 @@ export default function ClientPage() {
               {
                 question: "Quantos QR Codes posso criar?",
                 answer:
-                  "No plano Start você pode ter até 5 QR Codes ativos. Nos planos Avançado e Master Hub, você pode criar QR Codes ilimitados. No teste grátis, o limite é de 5 QR Codes para que você teste todas as funcionalidades.",
+                  "No plano Start você pode ter até 50 QR Codes ativos. No plano Avançado, até 500 QR Codes. No Master Hub, QR Codes ilimitados. No teste grátis de 7 dias, o limite é de 5 QR Codes para que você teste todas as funcionalidades.",
               },
               {
                 question: "Os dados dos leads ficam seguros? O QR Flow é compatível com a LGPD?",
@@ -1206,7 +1206,7 @@ export default function ClientPage() {
               {
                 question: "O que acontece quando meu período de teste termina?",
                 answer:
-                  "Ao final dos 3 dias de teste, você pode escolher um plano pago para continuar usando o QR Flow. Seus dados, QR Codes e configurações são preservados. Se decidir não continuar, sua conta ficará inativa, mas seus dados serão mantidos por 30 dias caso deseje reativar.",
+                  "Ao final dos 7 dias de teste, você pode escolher um plano pago para continuar usando o QR Flow. Seus dados, QR Codes e configurações são preservados. Se decidir não continuar, sua conta ficará inativa, mas seus dados serão mantidos por 30 dias caso deseje reativar.",
               },
               {
                 question: "O QR Flow funciona com MercadoPago?",
@@ -1244,7 +1244,7 @@ export default function ClientPage() {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center text-white">
             <h2 className="text-3xl lg:text-4xl font-bold mb-4 animate-fade-in-up">
-              Pronto para transformar suas campanhas com QR Codes dinâmicos??
+              Pronto para transformar suas campanhas com QR Codes dinâmicos?
             </h2>
             <p className="text-xl text-purple-100 mb-8 animate-fade-in-up animation-delay-200">
               Junte-se a centenas de empresas brasileiras que já usam QR Flow para capturar mais leads,
@@ -1307,7 +1307,7 @@ export default function ClientPage() {
                 disabled={trialLoading}
                 className="w-full bg-white text-purple-600 hover:bg-purple-50 font-bold disabled:opacity-50"
               >
-                {trialLoading ? "Criando sua conta..." : "Começar meu teste grátis de 3 dias"}
+                {trialLoading ? "Criando sua conta..." : "Começar meu teste grátis de 7 dias"}
                 {!trialLoading && <ArrowRight className="ml-2 h-5 w-5" />}
               </Button>
               <p className="text-sm text-purple-100 mt-4">

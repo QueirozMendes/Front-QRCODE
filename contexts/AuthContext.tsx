@@ -82,7 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             })
           } else {
             const userName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || ""
-            const trialEndsAt = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
+            const trialEndsAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
             await supabase.from("profiles").upsert({
               id: session.user.id,
               email: session.user.email || "",

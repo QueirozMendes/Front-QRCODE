@@ -37,16 +37,16 @@ export interface CreatePreferenceData {
 
 export const PLAN_PRICES = {
   start: {
-    monthly: 49.9,
-    yearly: 499.0,
+    monthly: 29.0,
+    yearly: 290.0,
   },
   avancado: {
-    monthly: 99.9,
-    yearly: 999.0,
+    monthly: 79.0,
+    yearly: 790.0,
   },
   master_hub: {
-    monthly: 199.9,
-    yearly: 1999.0,
+    monthly: 199.0,
+    yearly: 1990.0,
   },
 }
 

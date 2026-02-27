@@ -81,7 +81,7 @@ export default function AssinaturasClientPage() {
       name: "Start",
       icon: Zap,
       color: "blue",
-      price: { monthly: 49.9, yearly: 499.0 },
+      price: { monthly: 29.0, yearly: 290.0 },
       description: "Perfeito para começar com QR Codes dinâmicos",
       features: [
         { text: "Gerador de QR Code (8 tipos)", included: true },
@@ -101,7 +101,7 @@ export default function AssinaturasClientPage() {
       name: "Avançado",
       icon: Rocket,
       color: "purple",
-      price: { monthly: 99.9, yearly: 999.0 },
+      price: { monthly: 79.0, yearly: 790.0 },
       description: "Para profissionais que querem escalar",
       features: [
         { text: "Gerador de QR Code (8 tipos)", included: true },
@@ -122,7 +122,7 @@ export default function AssinaturasClientPage() {
       name: "Master Hub",
       icon: Crown,
       color: "amber",
-      price: { monthly: 199.9, yearly: 1999.0 },
+      price: { monthly: 199.0, yearly: 1990.0 },
       description: "Solução completa para empresas",
       features: [
         { text: "Tudo do Avançado, mais:", included: true },
@@ -437,7 +437,7 @@ export default function AssinaturasClientPage() {
             <div>
               <h3 className="font-semibold text-slate-900 mb-2">Como funciona o período de teste?</h3>
               <p className="text-slate-600 text-sm">
-                Todos os planos incluem 3 dias de teste grátis. Você não será cobrado durante esse período.
+                Todos os planos incluem 7 dias de teste grátis. Você não será cobrado durante esse período.
               </p>
             </div>
             <div>
