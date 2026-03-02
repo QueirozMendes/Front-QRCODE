@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { sendWhatsAppConfigEmail } from "@/lib/gmail"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -66,6 +67,14 @@ export async function POST(request: NextRequest) {
       updated_at: new Date().toISOString(),
     }
 
+    let previousPhone: string | null = null
+    if (existing) {
+      const { data: prev } = await admin.from("whatsapp_config").select("phone_number").eq("id", existing.id).single()
+      previousPhone = prev?.phone_number || null
+    }
+    const cleanNewPhone = phone_number ? phone_number.replace(/\D/g, "") : ""
+    const isNewOrChangedPhone = !!cleanNewPhone && cleanNewPhone !== (previousPhone?.replace(/\D/g, "") || "")
+
     let result
     if (existing) {
       const { data, error } = await admin
@@ -84,6 +93,36 @@ export async function POST(request: NextRequest) {
         .single()
       if (error) throw error
       result = data
+    }
+
+    if (isNewOrChangedPhone) {
+      try {
+        const cleanPhone = cleanNewPhone
+
+        const { data: profile } = await admin
+          .from("profiles")
+          .select("full_name, email")
+          .eq("id", user.id)
+          .single()
+
+        await admin.from("notifications").insert({
+          user_id: user.id,
+          title: "WhatsApp conectado",
+          message: `Seu WhatsApp +55 ${cleanPhone.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3")} foi configurado com sucesso. Voce recebera notificacoes sobre scans, leads e metas.`,
+          type: "success",
+        })
+
+        const recipientEmail = profile?.email || user.email || ""
+        if (recipientEmail) {
+          await sendWhatsAppConfigEmail({
+            userEmail: recipientEmail,
+            userName: profile?.full_name || "",
+            phoneNumber: cleanPhone,
+          })
+        }
+      } catch (notifError: any) {
+        console.error("Erro ao enviar notificacao WhatsApp:", notifError.message)
+      }
     }
 
     return NextResponse.json({ config: result })

@@ -111,6 +111,79 @@ export async function sendTeamInviteEmail(data: {
   return true
 }
 
+export async function sendWhatsAppConfigEmail(data: {
+  userEmail: string
+  userName: string
+  phoneNumber: string
+}) {
+  const transporter = getTransporter()
+
+  const formattedPhone = data.phoneNumber.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3")
+
+  const htmlContent = `
+    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+      <div style="background:linear-gradient(135deg,#25D366,#128C7E);padding:32px 24px;text-align:center;">
+        <h1 style="color:#ffffff;margin:0 0 4px 0;font-size:24px;font-weight:700;">QR Flow</h1>
+        <p style="color:rgba(255,255,255,0.85);margin:0;font-size:14px;">Integracao WhatsApp</p>
+      </div>
+      <div style="padding:28px 24px;">
+        <div style="background:#f0fdf4;border:2px solid #22c55e;border-radius:12px;padding:20px;margin-bottom:24px;text-align:center;">
+          <div style="width:48px;height:48px;background:#22c55e;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;">
+            <span style="color:white;font-size:24px;">&#10003;</span>
+          </div>
+          <h2 style="color:#15803d;font-size:20px;margin:0 0 8px 0;">WhatsApp Conectado!</h2>
+          <p style="color:#166534;font-size:14px;margin:0;">Sua integracao foi configurada com sucesso.</p>
+        </div>
+        <div style="background:#f8fafc;border-radius:12px;padding:20px;margin-bottom:24px;">
+          <table style="width:100%;border-collapse:collapse;">
+            <tr>
+              <td style="padding:10px 0;color:#64748b;font-weight:600;width:140px;">Numero:</td>
+              <td style="padding:10px 0;color:#1e293b;font-weight:700;">+55 ${formattedPhone}</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 0;color:#64748b;font-weight:600;">Status:</td>
+              <td style="padding:10px 0;color:#22c55e;font-weight:700;">Conectado</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 0;color:#64748b;font-weight:600;">Conta:</td>
+              <td style="padding:10px 0;color:#1e293b;">${data.userName || data.userEmail}</td>
+            </tr>
+          </table>
+        </div>
+        <div style="background:#faf5ff;border-radius:12px;padding:16px 20px;margin-bottom:24px;">
+          <p style="color:#7c3aed;font-size:13px;font-weight:600;margin:0 0 8px 0;">O que voce pode fazer agora:</p>
+          <ul style="color:#475569;font-size:13px;margin:0;padding-left:18px;line-height:1.8;">
+            <li>Receber notificacoes quando QR Codes forem escaneados</li>
+            <li>Ser avisado sobre novos leads capturados</li>
+            <li>Acompanhar metas de escaneamento em tempo real</li>
+            <li>Criar templates de mensagens personalizadas</li>
+          </ul>
+        </div>
+        <div style="text-align:center;margin-bottom:24px;">
+          <a href="https://qrflow.com.br/dashboard/whatsapp" style="display:inline-block;background:linear-gradient(135deg,#25D366,#128C7E);color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:10px;font-weight:600;font-size:16px;">
+            Gerenciar WhatsApp
+          </a>
+        </div>
+        <div style="border-top:1px solid #e2e8f0;padding-top:16px;text-align:center;">
+          <p style="color:#94a3b8;font-size:11px;margin:0;">
+            Enviado em ${new Date().toLocaleString("pt-BR")} | qrflow.com.br
+          </p>
+        </div>
+      </div>
+    </div>
+  `
+
+  const info = await transporter.sendMail({
+    from: `"QR Flow" <${OWNER_EMAIL}>`,
+    to: data.userEmail,
+    subject: "[QR Flow] WhatsApp conectado com sucesso",
+    html: htmlContent,
+  })
+
+  console.log(`Email WhatsApp config enviado: ${info.messageId} - ${data.userEmail}`)
+  return true
+}
+
 export async function sendNotificationEmail(data: {
   formType: string
   formData: Record<string, any>
