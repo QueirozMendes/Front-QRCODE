@@ -53,7 +53,7 @@ export async function GET(
 
     const { data: qrcode, error } = await supabase
       .from("qrcodes")
-      .select("id, destination_url, campaign_id, user_id, organization_id, scan_count, name")
+      .select("id, destination_url, campaign_id, user_id, scan_count, name")
       .eq("short_code", shortCode)
       .single()
 
@@ -76,21 +76,16 @@ export async function GET(
     const utmContent = url.searchParams.get("utm_content")
     const utmTerm = url.searchParams.get("utm_term")
 
-    Promise.all([
+    const [scanResult, updateResult] = await Promise.all([
       supabase.from("scans").insert({
         qrcode_id: qrcode.id,
         campaign_id: qrcode.campaign_id || null,
         user_id: qrcode.user_id,
-        organization_id: qrcode.organization_id || null,
         ip_address: ip,
         user_agent: userAgent,
         device_type: deviceType,
         browser,
         os,
-        country: null,
-        city: null,
-        latitude: null,
-        longitude: null,
         referrer,
         utm_source: utmSource,
         utm_medium: utmMedium,
@@ -100,7 +95,9 @@ export async function GET(
         scanned_at: new Date().toISOString(),
       }),
       supabase.from("qrcodes").update({ scan_count: (qrcode.scan_count || 0) + 1 }).eq("id", qrcode.id),
-    ]).catch((err) => console.error("Scan tracking error:", err))
+    ])
+    if (scanResult.error) console.error("Scan insert error:", scanResult.error)
+    if (updateResult.error) console.error("Scan count update error:", updateResult.error)
 
     let destUrl = qrcode.destination_url
     if (!destUrl.startsWith("http://") && !destUrl.startsWith("https://")) {

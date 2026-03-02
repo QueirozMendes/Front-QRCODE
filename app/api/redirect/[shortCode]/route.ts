@@ -54,7 +54,7 @@ export async function GET(
 
     const { data: qrcode, error } = await supabase
       .from("qrcodes")
-      .select("id, destination_url, campaign_id, user_id, organization_id, scan_count")
+      .select("id, destination_url, campaign_id, user_id, scan_count")
       .eq("short_code", shortCode)
       .single()
 
@@ -85,31 +85,24 @@ export async function GET(
       utm_term: url.searchParams.get("utm_term"),
     }
 
-    await supabase
-      .from("scans")
-      .insert({
+    const [scanResult, updateResult] = await Promise.all([
+      supabase.from("scans").insert({
         qrcode_id: qrcode.id,
         campaign_id: qrcode.campaign_id || null,
         user_id: qrcode.user_id,
-        organization_id: qrcode.organization_id || null,
         ip_address: ip,
         user_agent: userAgent,
         device_type: deviceType,
         browser,
         os,
-        country: null,
-        city: null,
-        latitude: null,
-        longitude: null,
         referrer,
         ...utmParams,
         scanned_at: new Date().toISOString(),
-      })
-
-    await supabase
-      .from("qrcodes")
-      .update({ scan_count: (qrcode.scan_count || 0) + 1 })
-      .eq("id", qrcode.id)
+      }),
+      supabase.from("qrcodes").update({ scan_count: (qrcode.scan_count || 0) + 1 }).eq("id", qrcode.id),
+    ])
+    if (scanResult.error) console.error("Scan insert error:", scanResult.error)
+    if (updateResult.error) console.error("Scan count update error:", updateResult.error)
 
     const response = NextResponse.json({ destination_url: qrcode.destination_url })
     response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
