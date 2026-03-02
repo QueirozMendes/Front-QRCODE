@@ -1,8 +1,8 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useState, useEffect, Suspense } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -10,18 +10,21 @@ import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   QrCode, Mail, Lock, User, CheckCircle, AlertCircle,
-  Eye, EyeOff, Shield, Sparkles, BarChart3, Zap, ArrowRight
+  Eye, EyeOff, Shield, Sparkles, BarChart3, Zap, ArrowRight, Users, Ticket
 } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 
-export default function CadastroClientPage() {
+function CadastroForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { login } = useAuth()
+  const inviteFromUrl = searchParams.get("invite") || ""
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
     confirmPassword: "",
+    inviteCode: inviteFromUrl,
   })
   const [acceptTerms, setAcceptTerms] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -29,6 +32,38 @@ export default function CadastroClientPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [needsConfirmation, setNeedsConfirmation] = useState(false)
+  const [inviteInfo, setInviteInfo] = useState<{ email: string; role: string; owner_name: string } | null>(null)
+  const [inviteValidating, setInviteValidating] = useState(false)
+
+  useEffect(() => {
+    if (inviteFromUrl) {
+      validateInviteCode(inviteFromUrl)
+    }
+  }, [inviteFromUrl])
+
+  const validateInviteCode = async (code: string) => {
+    if (!code.trim()) {
+      setInviteInfo(null)
+      return
+    }
+    setInviteValidating(true)
+    try {
+      const res = await fetch(`/api/teams/accept?code=${code.trim()}`)
+      const data = await res.json()
+      if (data.valid) {
+        setInviteInfo(data.invite)
+        if (data.invite.email && !formData.email) {
+          setFormData(prev => ({ ...prev, email: data.invite.email }))
+        }
+      } else {
+        setInviteInfo(null)
+      }
+    } catch {
+      setInviteInfo(null)
+    } finally {
+      setInviteValidating(false)
+    }
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({
@@ -99,6 +134,29 @@ export default function CadastroClientPage() {
 
       const loginResult = await login(formData.email.trim().toLowerCase(), formData.password)
       if (loginResult.success) {
+        if (formData.inviteCode.trim()) {
+          try {
+            const { createBrowserClient } = await import("@/lib/supabase/client")
+            const supabase = createBrowserClient()
+            const { data: sessionData } = await supabase.auth.getSession()
+            const token = sessionData?.session?.access_token
+
+            await fetch("/api/teams/accept", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                ...(token ? { "Authorization": `Bearer ${token}` } : {}),
+              },
+              body: JSON.stringify({
+                invite_code: formData.inviteCode.trim(),
+                user_id: result.user?.id,
+                user_email: formData.email.trim().toLowerCase(),
+              }),
+            })
+          } catch (inviteErr) {
+            console.error("Invite accept error:", inviteErr)
+          }
+        }
         setTimeout(() => router.push("/dashboard"), 1500)
       } else {
         setTimeout(() => router.push("/login"), 2000)
@@ -264,11 +322,27 @@ export default function CadastroClientPage() {
           </div>
 
           <div className="mb-8">
-            <h1 className="text-2xl sm:text-3xl font-bold mb-2" style={{ color: "#0f172a" }}>Crie sua conta grátis</h1>
-            <p style={{ color: "#64748b" }}>Comece com 7 dias de acesso completo. Sem cartão de crédito.</p>
+            <h1 className="text-2xl sm:text-3xl font-bold mb-2" style={{ color: "#0f172a" }}>
+              {inviteInfo ? "Aceite o convite" : "Crie sua conta grátis"}
+            </h1>
+            <p style={{ color: "#64748b" }}>
+              {inviteInfo ? "Crie sua conta para entrar na equipe." : "Comece com 7 dias de acesso completo. Sem cartão de crédito."}
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
+            {inviteInfo && (
+              <div className="flex items-start gap-3 rounded-xl p-4" style={{ background: "#f0fdf4", border: "1px solid #bbf7d0" }}>
+                <Users className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: "#16a34a" }} />
+                <div>
+                  <p className="text-sm font-semibold" style={{ color: "#15803d" }}>Convite de equipe</p>
+                  <p className="text-xs mt-1" style={{ color: "#166534" }}>
+                    <strong>{inviteInfo.owner_name}</strong> convidou voce como <strong>{inviteInfo.role === "admin" ? "Administrador" : inviteInfo.role === "viewer" ? "Visualizador" : "Membro"}</strong>
+                  </p>
+                </div>
+              </div>
+            )}
+
             {error && (
               <div className="flex items-start gap-2.5 rounded-xl p-3.5" style={{ background: "#fef2f2", border: "1px solid #fecaca" }}>
                 <AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: "#ef4444" }} />
@@ -309,6 +383,40 @@ export default function CadastroClientPage() {
                   disabled={isLoading}
                   style={{ paddingLeft: "2.75rem", height: "3rem", borderRadius: "0.75rem", border: "1px solid #e2e8f0", background: "#fff", fontSize: "1rem" }}
                 />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="inviteCode" className="text-sm font-medium" style={{ color: "#334155" }}>
+                Codigo de convite <span className="font-normal" style={{ color: "#94a3b8" }}>(opcional)</span>
+              </Label>
+              <div className="relative">
+                <Ticket className="absolute left-3.5 top-1/2 -translate-y-1/2 h-[18px] w-[18px]" style={{ color: "#94a3b8" }} />
+                <Input
+                  id="inviteCode"
+                  name="inviteCode"
+                  type="text"
+                  placeholder="Ex: A1B2C3D4"
+                  value={formData.inviteCode}
+                  onChange={(e) => {
+                    const val = e.target.value.toUpperCase()
+                    setFormData(prev => ({ ...prev, inviteCode: val }))
+                    setError("")
+                    if (val.length >= 8) validateInviteCode(val)
+                    else setInviteInfo(null)
+                  }}
+                  disabled={isLoading}
+                  maxLength={8}
+                  style={{ paddingLeft: "2.75rem", height: "3rem", borderRadius: "0.75rem", border: inviteInfo ? "2px solid #22c55e" : "1px solid #e2e8f0", background: inviteInfo ? "#f0fdf4" : "#fff", fontSize: "1rem", letterSpacing: "2px", fontFamily: "monospace", textTransform: "uppercase" }}
+                />
+                {inviteValidating && (
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
+                    <div className="h-4 w-4 border-2 rounded-full animate-spin" style={{ borderColor: "#a78bfa", borderTopColor: "transparent" }} />
+                  </div>
+                )}
+                {inviteInfo && !inviteValidating && (
+                  <CheckCircle className="absolute right-3.5 top-1/2 -translate-y-1/2 h-5 w-5" style={{ color: "#22c55e" }} />
+                )}
               </div>
             </div>
 
@@ -422,5 +530,17 @@ export default function CadastroClientPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function CadastroClientPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "#f8fafc" }}>
+        <div className="h-8 w-8 border-2 rounded-full animate-spin" style={{ borderColor: "#a78bfa", borderTopColor: "transparent" }} />
+      </div>
+    }>
+      <CadastroForm />
+    </Suspense>
   )
 }

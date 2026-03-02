@@ -1,6 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { sendTeamInviteEmail } from "@/lib/gmail"
+import crypto from "crypto"
+
+function generateInviteCode(): string {
+  return crypto.randomBytes(5).toString("hex").toUpperCase().slice(0, 8)
+}
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -81,6 +86,7 @@ export async function POST(request: NextRequest) {
       can_manage_team: false,
     }
     const memberRole = role || "member"
+    const inviteCode = generateInviteCode()
 
     const { data: member, error } = await admin
       .from("team_members")
@@ -90,6 +96,7 @@ export async function POST(request: NextRequest) {
         role: memberRole,
         status: "pending",
         permissions: memberPermissions,
+        invite_code: inviteCode,
       })
       .select()
       .single()
@@ -109,6 +116,7 @@ export async function POST(request: NextRequest) {
         ownerEmail: ownerProfile?.email || user.email || "",
         role: memberRole,
         permissions: memberPermissions,
+        inviteCode,
       })
     } catch (emailError: any) {
       console.error("Erro ao enviar email de convite:", emailError.message)

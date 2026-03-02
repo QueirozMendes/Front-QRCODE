@@ -24,6 +24,7 @@ export async function sendTeamInviteEmail(data: {
   ownerEmail: string
   role: string
   permissions: Record<string, boolean>
+  inviteCode: string
 }) {
   const transporter = getTransporter()
 
@@ -46,6 +47,8 @@ export async function sendTeamInviteEmail(data: {
     .filter(([_, v]) => v)
     .map(([k]) => permissionLabels[k] || k)
     .join(", ")
+
+  const signupLink = `https://qrflow.com.br/cadastro?invite=${data.inviteCode}`
 
   const htmlContent = `
     <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
@@ -74,10 +77,16 @@ export async function sendTeamInviteEmail(data: {
             </tr>
           </table>
         </div>
+        <div style="background:#f0fdf4;border:2px dashed #22c55e;border-radius:12px;padding:20px;margin-bottom:24px;text-align:center;">
+          <p style="color:#15803d;font-size:13px;font-weight:600;margin:0 0 8px 0;text-transform:uppercase;letter-spacing:0.5px;">Seu codigo de convite</p>
+          <p style="color:#166534;font-size:28px;font-weight:800;margin:0;letter-spacing:4px;font-family:monospace;">${data.inviteCode}</p>
+          <p style="color:#6b7280;font-size:12px;margin:8px 0 0 0;">Use este codigo ao criar sua conta</p>
+        </div>
         <div style="text-align:center;margin-bottom:24px;">
-          <a href="https://qrflow.com.br/login" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:10px;font-weight:600;font-size:16px;">
-            Acessar QR Flow
+          <a href="${signupLink}" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:10px;font-weight:600;font-size:16px;">
+            Criar minha conta
           </a>
+          <p style="color:#94a3b8;font-size:12px;margin:10px 0 0 0;">O codigo sera preenchido automaticamente ao clicar no botao</p>
         </div>
         <p style="color:#94a3b8;font-size:13px;text-align:center;margin:0;">
           Se voce nao reconhece este convite, pode ignorar este email.
@@ -98,7 +107,7 @@ export async function sendTeamInviteEmail(data: {
     html: htmlContent,
   })
 
-  console.log(`Email de convite enviado: ${info.messageId} - ${data.inviteeEmail}`)
+  console.log(`Email de convite enviado: ${info.messageId} - ${data.inviteeEmail} - Codigo: ${data.inviteCode}`)
   return true
 }
 
