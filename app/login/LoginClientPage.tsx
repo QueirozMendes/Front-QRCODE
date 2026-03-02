@@ -1,23 +1,26 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useState, Suspense } from "react"
 import Navigation from "@/components/Navigation"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
-import { Mail, Lock, LogIn, AlertCircle, Eye, EyeOff, QrCode } from "lucide-react"
+import { Mail, Lock, LogIn, AlertCircle, Eye, EyeOff, QrCode, CheckCircle } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "@/contexts/AuthContext"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 
-export default function LoginClientPage() {
+function LoginForm() {
+  const searchParams = useSearchParams()
+  const verified = searchParams.get("verified") === "true"
+  const authError = searchParams.get("error")
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   })
   const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState("")
+  const [error, setError] = useState(authError === "verification_failed" ? "Erro ao verificar email. Tente novamente." : "")
   const [isLoading, setIsLoading] = useState(false)
   const { login } = useAuth()
   const router = useRouter()
@@ -93,7 +96,16 @@ export default function LoginClientPage() {
             {/* Login Form Card */}
             <Card className="p-6 sm:p-8 shadow-xl border border-slate-100 animate-fade-in-up animation-delay-400">
               <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Error Message */}
+                {verified && (
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start space-x-3">
+                    <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-semibold text-green-800">Email verificado com sucesso!</p>
+                      <p className="text-xs text-green-700 mt-1">Sua conta foi ativada. Faca login para acessar o painel.</p>
+                    </div>
+                  </div>
+                )}
+
                 {error && (
                   <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start space-x-3 animate-shake">
                     <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
@@ -306,10 +318,22 @@ export default function LoginClientPage() {
           </div>
 
           <div className="border-t border-slate-800 mt-8 sm:mt-12 pt-6 sm:pt-8 text-center text-sm text-slate-400">
-            <p>&copy; 2025 QR Flow. Todos os direitos reservados.</p>
+            <p>&copy; 2026 QR Flow. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>
     </div>
+  )
+}
+
+export default function LoginClientPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="h-8 w-8 border-2 rounded-full animate-spin" style={{ borderColor: "#a78bfa", borderTopColor: "transparent" }} />
+      </div>
+    }>
+      <LoginForm />
+    </Suspense>
   )
 }
