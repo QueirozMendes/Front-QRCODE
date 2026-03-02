@@ -40,7 +40,8 @@ QR Flow is built on **Next.js 14** using the App Router, with **TypeScript** for
 -   **Email Notifications**: Nodemailer (Gmail)
 
 ## Recent Changes
-- 2026-03-02: Fixed Supabase RLS on scans table - added INSERT/SELECT/UPDATE policies + NO FORCE RLS (scans now record properly)
+- 2026-03-02: Fixed Supabase RLS on all tables (team_members, folders, custom_domains, notifications, scans) - NO FORCE RLS + full CRUD policies
+- 2026-03-02: Fixed scan tracking - removed non-existent `organization_id` column from insert in /s, /r, /api/redirect routes
 - 2026-03-02: Aligned all public pages with system features - plan names (Start/Avançado/Master Hub), correct features, valid links
 - 2026-03-02: Fixed Footer.tsx broken links (/documentacao, /contato, /status, /cookies) replaced with valid pages
 - 2026-03-02: Updated copyright year to 2026 across all page footers
