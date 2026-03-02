@@ -568,7 +568,7 @@ export default function RecursosPageClient() {
             </div>
           </div>
           <div className="border-t border-slate-800 mt-12 pt-8 text-center text-slate-400">
-            <p>© 2025 QR Flow. Todos os direitos reservados.</p>
+            <p>© 2026 QR Flow. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>

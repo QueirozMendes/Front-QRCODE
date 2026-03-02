@@ -662,7 +662,7 @@ export default function SuporteClientPage() {
 
           <div className="border-t border-slate-800 pt-8">
             <div className="flex flex-col md:flex-row items-center justify-between">
-              <p className="text-slate-400 text-sm">© 2025 QR Flow. Todos os direitos reservados.</p>
+              <p className="text-slate-400 text-sm">© 2026 QR Flow. Todos os direitos reservados.</p>
               <div className="flex space-x-6 mt-4 md:mt-0">
                 <a href="/privacidade" className="text-slate-400 hover:text-white text-sm transition-colors">
                   Privacidade
@@ -670,8 +670,8 @@ export default function SuporteClientPage() {
                 <a href="/termos" className="text-slate-400 hover:text-white text-sm transition-colors">
                   Termos
                 </a>
-                <a href="/cookies" className="text-slate-400 hover:text-white text-sm transition-colors">
-                  Cookies
+                <a href="/suporte" className="text-slate-400 hover:text-white text-sm transition-colors">
+                  Suporte
                 </a>
               </div>
             </div>

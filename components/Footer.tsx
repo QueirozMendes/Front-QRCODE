@@ -92,18 +92,18 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/documentacao" className="text-slate-300 hover:text-white transition-colors">
-                  Documentação
+                <Link href="/precos" className="text-slate-300 hover:text-white transition-colors">
+                  Preços
                 </Link>
               </li>
               <li>
-                <Link href="/contato" className="text-slate-300 hover:text-white transition-colors">
-                  Contato
+                <Link href="/termos" className="text-slate-300 hover:text-white transition-colors">
+                  Termos de Uso
                 </Link>
               </li>
               <li>
-                <Link href="/status" className="text-slate-300 hover:text-white transition-colors">
-                  Status do Sistema
+                <Link href="/privacidade" className="text-slate-300 hover:text-white transition-colors">
+                  Privacidade
                 </Link>
               </li>
             </ul>
@@ -113,7 +113,7 @@ export default function Footer() {
         <div className="border-t border-slate-800 pt-8">
           <div className="flex flex-col md:flex-row items-center justify-between">
             {/* Updated copyright para QR Flow */}
-            <p className="text-slate-400 text-sm">© 2025 QR Flow. Todos os direitos reservados.</p>
+            <p className="text-slate-400 text-sm">© 2026 QR Flow. Todos os direitos reservados.</p>
             <div className="flex space-x-6 mt-4 md:mt-0">
               <Link href="/privacidade" className="text-slate-400 hover:text-white text-sm transition-colors">
                 Privacidade
@@ -121,8 +121,8 @@ export default function Footer() {
               <Link href="/termos" className="text-slate-400 hover:text-white text-sm transition-colors">
                 Termos
               </Link>
-              <Link href="/cookies" className="text-slate-400 hover:text-white text-sm transition-colors">
-                Cookies
+              <Link href="/suporte" className="text-slate-400 hover:text-white text-sm transition-colors">
+                Suporte
               </Link>
             </div>
           </div>

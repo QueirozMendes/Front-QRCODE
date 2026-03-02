@@ -40,6 +40,10 @@ QR Flow is built on **Next.js 14** using the App Router, with **TypeScript** for
 -   **Email Notifications**: Nodemailer (Gmail)
 
 ## Recent Changes
+- 2026-03-02: Fixed Supabase RLS on scans table - added INSERT/SELECT/UPDATE policies + NO FORCE RLS (scans now record properly)
+- 2026-03-02: Aligned all public pages with system features - plan names (Start/Avançado/Master Hub), correct features, valid links
+- 2026-03-02: Fixed Footer.tsx broken links (/documentacao, /contato, /status, /cookies) replaced with valid pages
+- 2026-03-02: Updated copyright year to 2026 across all page footers
 - 2026-02-27: Fixed campaign detail modal showing 0 scans - now fetches scans by both campaign_id AND qrcode_id with deduplication
 - 2026-02-27: Fixed scan tracking in redirect routes (/r and /s) from fire-and-forget to Promise.all
 - 2026-02-27: Added Gmail email notifications via Nodemailer for all form submissions (sender: "Contato QRFLOW - Site")

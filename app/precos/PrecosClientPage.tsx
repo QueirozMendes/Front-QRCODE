@@ -369,7 +369,7 @@ export default function PrecosClientPage() {
           </div>
 
           <div className="border-t border-slate-800 pt-8 text-center text-slate-400">
-            <p>&copy; 2025 QR Flow. Todos os direitos reservados.</p>
+            <p>&copy; 2026 QR Flow. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>
