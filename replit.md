@@ -43,7 +43,7 @@ QR Flow is built on **Next.js 14** using the App Router, with **TypeScript** for
 - 2026-03-02: Fixed Supabase email confirmation flow - created /auth/callback route, PT-BR email template, redirect to /login?verified=true on success
 - 2026-03-02: Added team invite code system - unique 8-char codes generated per invite, sent in email, validated on signup page (/cadastro?invite=CODE), auto-accepts invite after registration
 - 2026-03-02: Added team invite email system - sends styled HTML email to invited members via Gmail/Nodemailer with role, permissions, invite code, and CTA button
-- 2026-03-02: Fixed Supabase RLS on all tables (team_members, folders, custom_domains, notifications, scans) - NO FORCE RLS + full CRUD policies
+- 2026-03-02: Fixed Supabase RLS on all tables (team_members, folders, custom_domains, notifications, scans, whatsapp_config) - NO FORCE RLS + full CRUD policies
 - 2026-03-02: Fixed scan tracking - removed non-existent `organization_id` column from insert in /s, /r, /api/redirect routes
 - 2026-03-02: Aligned all public pages with system features - plan names (Start/Avançado/Master Hub), correct features, valid links
 - 2026-03-02: Fixed Footer.tsx broken links (/documentacao, /contato, /status, /cookies) replaced with valid pages
