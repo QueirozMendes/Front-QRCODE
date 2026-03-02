@@ -18,6 +18,90 @@ function getTransporter() {
   })
 }
 
+export async function sendTeamInviteEmail(data: {
+  inviteeEmail: string
+  ownerName: string
+  ownerEmail: string
+  role: string
+  permissions: Record<string, boolean>
+}) {
+  const transporter = getTransporter()
+
+  const roleLabels: Record<string, string> = {
+    admin: "Administrador",
+    member: "Membro",
+    viewer: "Visualizador",
+  }
+
+  const permissionLabels: Record<string, string> = {
+    can_create_qr: "Criar QR Codes",
+    can_edit_qr: "Editar QR Codes",
+    can_delete_qr: "Excluir QR Codes",
+    can_view_analytics: "Ver Analytics",
+    can_manage_leads: "Gerenciar Leads",
+    can_manage_team: "Gerenciar Equipe",
+  }
+
+  const activePermissions = Object.entries(data.permissions || {})
+    .filter(([_, v]) => v)
+    .map(([k]) => permissionLabels[k] || k)
+    .join(", ")
+
+  const htmlContent = `
+    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+      <div style="background:linear-gradient(135deg,#7c3aed,#a855f7,#c084fc);padding:32px 24px;text-align:center;">
+        <h1 style="color:#ffffff;margin:0 0 4px 0;font-size:24px;font-weight:700;">QR Flow</h1>
+        <p style="color:#e9d5ff;margin:0;font-size:14px;">Convite para equipe</p>
+      </div>
+      <div style="padding:28px 24px;">
+        <h2 style="color:#1e293b;font-size:20px;margin:0 0 16px 0;">Voce foi convidado!</h2>
+        <p style="color:#475569;font-size:15px;line-height:1.6;margin:0 0 20px 0;">
+          <strong>${data.ownerName || data.ownerEmail}</strong> convidou voce para fazer parte da equipe no <strong>QR Flow</strong>.
+        </p>
+        <div style="background:#faf5ff;border-radius:12px;padding:20px;margin-bottom:24px;">
+          <table style="width:100%;border-collapse:collapse;">
+            <tr>
+              <td style="padding:8px 0;color:#7c3aed;font-weight:600;width:120px;">Funcao:</td>
+              <td style="padding:8px 0;color:#334155;">${roleLabels[data.role] || data.role}</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 0;color:#7c3aed;font-weight:600;">Permissoes:</td>
+              <td style="padding:8px 0;color:#334155;">${activePermissions || "Basicas"}</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 0;color:#7c3aed;font-weight:600;">Convidado por:</td>
+              <td style="padding:8px 0;color:#334155;">${data.ownerEmail}</td>
+            </tr>
+          </table>
+        </div>
+        <div style="text-align:center;margin-bottom:24px;">
+          <a href="https://qrflow.com.br/login" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:10px;font-weight:600;font-size:16px;">
+            Acessar QR Flow
+          </a>
+        </div>
+        <p style="color:#94a3b8;font-size:13px;text-align:center;margin:0;">
+          Se voce nao reconhece este convite, pode ignorar este email.
+        </p>
+        <div style="border-top:1px solid #e2e8f0;padding-top:16px;margin-top:20px;text-align:center;">
+          <p style="color:#94a3b8;font-size:11px;margin:0;">
+            Enviado em ${new Date().toLocaleString("pt-BR")} | qrflow.com.br
+          </p>
+        </div>
+      </div>
+    </div>
+  `
+
+  const info = await transporter.sendMail({
+    from: `"QR Flow - Convite" <${OWNER_EMAIL}>`,
+    to: data.inviteeEmail,
+    subject: `[QR Flow] Voce foi convidado para a equipe de ${data.ownerName || data.ownerEmail}`,
+    html: htmlContent,
+  })
+
+  console.log(`Email de convite enviado: ${info.messageId} - ${data.inviteeEmail}`)
+  return true
+}
+
 export async function sendNotificationEmail(data: {
   formType: string
   formData: Record<string, any>

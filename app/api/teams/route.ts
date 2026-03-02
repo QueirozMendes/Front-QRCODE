@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { sendTeamInviteEmail } from "@/lib/gmail"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -71,26 +72,48 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Este email já foi convidado" }, { status: 409 })
     }
 
+    const memberPermissions = permissions || {
+      can_create_qr: true,
+      can_edit_qr: true,
+      can_delete_qr: false,
+      can_view_analytics: true,
+      can_manage_leads: true,
+      can_manage_team: false,
+    }
+    const memberRole = role || "member"
+
     const { data: member, error } = await admin
       .from("team_members")
       .insert({
         owner_id: user.id,
         email: email.trim().toLowerCase(),
-        role: role || "member",
+        role: memberRole,
         status: "pending",
-        permissions: permissions || {
-          can_create_qr: true,
-          can_edit_qr: true,
-          can_delete_qr: false,
-          can_view_analytics: true,
-          can_manage_leads: true,
-          can_manage_team: false,
-        },
+        permissions: memberPermissions,
       })
       .select()
       .single()
 
     if (error) throw error
+
+    try {
+      const { data: ownerProfile } = await admin
+        .from("profiles")
+        .select("full_name, email")
+        .eq("id", user.id)
+        .single()
+
+      await sendTeamInviteEmail({
+        inviteeEmail: email.trim().toLowerCase(),
+        ownerName: ownerProfile?.full_name || "",
+        ownerEmail: ownerProfile?.email || user.email || "",
+        role: memberRole,
+        permissions: memberPermissions,
+      })
+    } catch (emailError: any) {
+      console.error("Erro ao enviar email de convite:", emailError.message)
+    }
+
     return NextResponse.json({ member })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
