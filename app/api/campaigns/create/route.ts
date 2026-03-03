@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
       return Array.from(array, (b) => chars[b % chars.length]).join("")
     }
 
-    let finalShortCode = generateShortCode()
+    let finalShortCode = shortCode && /^[a-z0-9]{5,10}$/.test(shortCode) ? shortCode : generateShortCode()
 
     let codeUnique = false
     for (let attempts = 0; attempts < 10; attempts++) {
