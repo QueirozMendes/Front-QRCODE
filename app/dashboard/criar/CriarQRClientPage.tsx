@@ -131,7 +131,7 @@ export default function CriarQRClientPage() {
         code = Array.from(array, (b) => chars[b % chars.length]).join("")
         setShortUrl(code)
       }
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br"
       qrData = `${appUrl}/s/${code}`
     } else {
       qrData = currentType.encode(typeData)
@@ -168,7 +168,7 @@ export default function CriarQRClientPage() {
 
   const copyShortUrl = () => {
     if (shortUrl) {
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br"
       navigator.clipboard.writeText(`${appUrl}/s/${shortUrl}`)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
@@ -332,7 +332,7 @@ export default function CriarQRClientPage() {
 
                   {isDynamicType(selectedType) && shortUrl && (
                     <div className="flex items-center justify-between p-3 bg-purple-50 border border-purple-200 rounded-lg">
-                      <code className="text-sm text-purple-700">{(process.env.NEXT_PUBLIC_APP_URL || window.location.origin)}/s/{shortUrl}</code>
+                      <code className="text-sm text-purple-700">{(process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br")}/s/{shortUrl}</code>
                       <Button onClick={copyShortUrl} variant="ghost" size="sm" className="text-purple-600">
                         {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                       </Button>

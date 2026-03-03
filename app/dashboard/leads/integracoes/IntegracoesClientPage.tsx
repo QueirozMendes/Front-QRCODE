@@ -11,7 +11,7 @@ import {
 } from "lucide-react"
 import { swalToast } from "@/lib/swal"
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || (typeof window !== "undefined" ? window.location.origin : "https://qrflow.com.br")
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br"
 
 interface Integration {
   id: string

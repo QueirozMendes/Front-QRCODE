@@ -241,7 +241,7 @@ export default function LinksClientPage() {
                       <div className="flex items-center gap-2 text-sm text-purple-600 mb-2">
                         <span className="truncate">/s/{link.short_code}</span>
                         <button
-                          onClick={() => copyToClipboard(`${window.location.origin}/s/${link.short_code}`)}
+                          onClick={() => copyToClipboard(`${process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br"}/s/${link.short_code}`)}
                           className="hover:bg-purple-50 p-1 rounded"
                         >
                           <Copy className="h-3 w-3" />

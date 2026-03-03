@@ -183,7 +183,7 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
         checkPage(30)
         addText("QR Codes", 14, [30, 41, 59], { bold: true })
         y += 8
-        const appUrl = typeof window !== "undefined" ? window.location.origin : ""
+        const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br"
         data.qrcodes.forEach((qr: any) => {
           checkPage(25)
           doc.setFillColor(245, 243, 255)
@@ -300,7 +300,7 @@ export default function CampaignDetailModal({ campaignId, campaignName, accessTo
     }
   }
 
-  const getAppUrl = () => process.env.NEXT_PUBLIC_APP_URL || (typeof window !== "undefined" ? window.location.origin : "")
+  const getAppUrl = () => process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br"
 
   if (loading) {
     return (
@@ -775,7 +775,7 @@ function QrPreviewPopup({ shortCode, name, color, bgColor, onClose }: { shortCod
       const QRCodeStyling = (await import("qr-code-styling")).default
       if (!mounted || !canvasRef.current) return
 
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br"
       const redirectUrl = `${appUrl}/s/${shortCode}`
 
       qrInstance.current = new QRCodeStyling({
@@ -817,7 +817,7 @@ function QrPreviewPopup({ shortCode, name, color, bgColor, onClose }: { shortCod
         </div>
 
         <p className="text-xs text-center text-slate-500 mb-4">
-          {process.env.NEXT_PUBLIC_APP_URL || window.location.origin}/s/{shortCode}
+          {process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br"}/s/{shortCode}
         </p>
 
         <Button onClick={downloadPng} className="w-full bg-purple-600 hover:bg-purple-700">
