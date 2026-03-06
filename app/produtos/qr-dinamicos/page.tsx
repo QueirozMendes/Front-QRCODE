@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import NavigationOrange from "@/components/NavigationOrange"
+import Navigation from "@/components/Navigation"
 
 export const metadata: Metadata = {
   title: "QR Codes Dinâmicos - Editáveis e Rastreáveis | QR Flow",
@@ -116,7 +116,7 @@ const testimonials = [
 export default function QRDinamicosPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-yellow-50">
-      <NavigationOrange />
+      <Navigation />
 
       {/* Hero Section */}
       <section className="py-20">

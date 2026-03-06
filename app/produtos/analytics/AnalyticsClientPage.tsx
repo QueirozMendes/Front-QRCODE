@@ -18,7 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { useState, useEffect } from "react"
 import LoadingScreen from "@/components/LoadingScreen"
-import NavigationOrange from "@/components/NavigationOrange"
+import Navigation from "@/components/Navigation"
 
 const metrics = [
   {
@@ -131,7 +131,7 @@ export default function AnalyticsClientPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
-      <NavigationOrange />
+      <Navigation />
 
       {/* Hero Section */}
       <section className="py-20">
