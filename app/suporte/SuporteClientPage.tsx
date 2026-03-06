@@ -341,8 +341,9 @@ export default function SuporteClientPage() {
               <Button
                 variant="outline"
                 className="w-full border-blue-600 text-blue-600 hover:bg-blue-50 bg-transparent"
+                asChild
               >
-                Enviar Email
+                <a href="mailto:suporte@qrflow.com.br">Enviar Email</a>
               </Button>
             </div>
 

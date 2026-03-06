@@ -27,10 +27,10 @@ const resourceCategories = [
   {
     icon: Zap,
     title: "Geração de QR Codes",
-    description: "Crie QR Codes dinâmicos com 8 tipos diferentes e 20 templates de design profissional",
+    description: "Crie QR Codes dinâmicos com 8 tipos diferentes e 20 templates de design profissional em 8 categorias",
     href: "/recursos/geracao",
     color: "from-amber-500 to-yellow-500",
-    topics: ["8 tipos: URL, vCard, WiFi, WhatsApp, Email, SMS, Pix, Localização", "20 templates de design por segmento", "Organização por pastas", "Personalização com logo e gradientes"],
+    topics: ["8 tipos: URL, vCard, WiFi, WhatsApp, Email, SMS, Pix, Localização", "20 templates de design em 8 categorias", "Organização por pastas", "Personalização com logo e gradientes"],
   },
   {
     icon: BarChart3,
@@ -64,7 +64,7 @@ const guides = [
     description: "Conheça os 8 tipos de QR Codes disponíveis: URL, vCard, WiFi, WhatsApp, Email, SMS, Pix e Localização",
     duration: "10 min de leitura",
     level: "Iniciante",
-    topics: ["8 tipos de QR Code dinâmico", "Quando usar cada tipo", "Personalização com templates", "Organização por pastas"],
+    topics: ["8 tipos de QR Code dinâmico", "Quando usar cada tipo", "20 templates em 8 categorias", "Organização por pastas"],
     href: "/recursos/geracao",
   },
   {
@@ -181,8 +181,8 @@ const tools = [
     href: "/cadastro",
   },
   {
-    name: "20 Templates de Design",
-    description: "Templates profissionais organizados por segmento: restaurantes, imóveis, eventos e mais",
+    name: "28 Templates de Design",
+    description: "Templates profissionais em 8 categorias: corporativo, eventos, restaurantes, varejo, imobiliárias, saúde, educação e criativo",
     type: "Ferramenta Online",
     href: "/cadastro",
   },

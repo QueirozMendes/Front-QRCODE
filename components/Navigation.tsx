@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import {
   QrCode,
@@ -24,6 +24,7 @@ function Navigation() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const [isScrolled, setIsScrolled] = useState(false)
   const [isContactModalOpen, setIsContactModalOpen] = useState(false)
+  const dropdownTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   useEffect(() => {
     const handleScroll = () => {
@@ -34,13 +35,38 @@ function Navigation() {
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement
+      if (!target.closest("[data-dropdown]")) {
+        setOpenDropdown(null)
+      }
+    }
+    document.addEventListener("click", handleClickOutside)
+    return () => document.removeEventListener("click", handleClickOutside)
+  }, [])
+
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen)
-    setOpenDropdown(null) // Close any open dropdowns when toggling mobile menu
+    setOpenDropdown(null)
   }
 
   const toggleDropdown = (dropdown: string) => {
     setOpenDropdown(openDropdown === dropdown ? null : dropdown)
+  }
+
+  const handleDropdownEnter = (dropdown: string) => {
+    if (dropdownTimeoutRef.current) {
+      clearTimeout(dropdownTimeoutRef.current)
+      dropdownTimeoutRef.current = null
+    }
+    setOpenDropdown(dropdown)
+  }
+
+  const handleDropdownLeave = () => {
+    dropdownTimeoutRef.current = setTimeout(() => {
+      setOpenDropdown(null)
+    }, 150)
   }
 
   return (
@@ -52,15 +78,13 @@ function Navigation() {
       }`}
     >
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
-        {/* Logo */}
-        <div className="flex items-center space-x-3 animate-fade-in">
-          <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center animate-hover-lift">
+        <Link href="/" className="flex items-center space-x-3">
+          <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
             <QrCode className="h-6 w-6 text-white" />
           </div>
           <span className="text-xl font-bold text-slate-900">QR Flow</span>
-        </div>
+        </Link>
 
-        {/* Desktop Navigation Menu */}
         <nav className="hidden lg:flex items-center space-x-8">
           <Link
             href="/"
@@ -70,15 +94,24 @@ function Navigation() {
             <span>Home</span>
           </Link>
 
-          <div className="relative group">
-            <button className="flex items-center space-x-1 text-slate-700 hover:text-purple-600 transition-colors font-medium py-2">
+          <div
+            className="relative"
+            data-dropdown="produtos"
+            onMouseEnter={() => handleDropdownEnter("produtos")}
+            onMouseLeave={handleDropdownLeave}
+          >
+            <button
+              onClick={() => toggleDropdown("produtos")}
+              className="flex items-center space-x-1 text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"
+            >
               <span>Produtos</span>
-              <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180" />
+              <ChevronDown className={`h-4 w-4 transition-transform ${openDropdown === "produtos" ? "rotate-180" : ""}`} />
             </button>
-            <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-slate-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+            <div className={`absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-slate-200 transition-all duration-200 z-50 ${openDropdown === "produtos" ? "opacity-100 visible" : "opacity-0 invisible"}`}>
               <div className="p-2">
                 <Link
                   href="/produtos/qr-dinamicos"
+                  onClick={() => setOpenDropdown(null)}
                   className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
                 >
                   <QrCode className="h-5 w-5 text-purple-600" />
@@ -89,6 +122,7 @@ function Navigation() {
                 </Link>
                 <Link
                   href="/produtos/analytics"
+                  onClick={() => setOpenDropdown(null)}
                   className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
                 >
                   <BarChart3 className="h-5 w-5 text-purple-600" />
@@ -99,6 +133,7 @@ function Navigation() {
                 </Link>
                 <Link
                   href="/produtos/crm"
+                  onClick={() => setOpenDropdown(null)}
                   className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
                 >
                   <Users className="h-5 w-5 text-purple-600" />
@@ -109,6 +144,7 @@ function Navigation() {
                 </Link>
                 <Link
                   href="/produtos/personalizacao"
+                  onClick={() => setOpenDropdown(null)}
                   className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
                 >
                   <Palette className="h-5 w-5 text-purple-600" />
@@ -119,6 +155,7 @@ function Navigation() {
                 </Link>
                 <Link
                   href="/produtos"
+                  onClick={() => setOpenDropdown(null)}
                   className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors border-t border-slate-100 mt-2 pt-3"
                 >
                   <ArrowRight className="h-5 w-5 text-purple-600" />
@@ -131,15 +168,24 @@ function Navigation() {
             </div>
           </div>
 
-          <div className="relative group">
-            <button className="flex items-center space-x-1 text-slate-700 hover:text-purple-600 transition-colors font-medium py-2">
+          <div
+            className="relative"
+            data-dropdown="recursos"
+            onMouseEnter={() => handleDropdownEnter("recursos")}
+            onMouseLeave={handleDropdownLeave}
+          >
+            <button
+              onClick={() => toggleDropdown("recursos")}
+              className="flex items-center space-x-1 text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"
+            >
               <span>Recursos</span>
-              <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180" />
+              <ChevronDown className={`h-4 w-4 transition-transform ${openDropdown === "recursos" ? "rotate-180" : ""}`} />
             </button>
-            <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-slate-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+            <div className={`absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-slate-200 transition-all duration-200 z-50 ${openDropdown === "recursos" ? "opacity-100 visible" : "opacity-0 invisible"}`}>
               <div className="p-2">
                 <Link
                   href="/recursos/geracao"
+                  onClick={() => setOpenDropdown(null)}
                   className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
                 >
                   <Zap className="h-5 w-5 text-purple-600" />
@@ -150,6 +196,7 @@ function Navigation() {
                 </Link>
                 <Link
                   href="/recursos/rastreamento"
+                  onClick={() => setOpenDropdown(null)}
                   className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
                 >
                   <BarChart3 className="h-5 w-5 text-purple-600" />
@@ -160,6 +207,7 @@ function Navigation() {
                 </Link>
                 <Link
                   href="/recursos/campanhas"
+                  onClick={() => setOpenDropdown(null)}
                   className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
                 >
                   <Target className="h-5 w-5 text-purple-600" />
@@ -170,6 +218,7 @@ function Navigation() {
                 </Link>
                 <Link
                   href="/recursos/integracoes"
+                  onClick={() => setOpenDropdown(null)}
                   className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
                 >
                   <Code className="h-5 w-5 text-purple-600" />
@@ -180,6 +229,7 @@ function Navigation() {
                 </Link>
                 <Link
                   href="/recursos"
+                  onClick={() => setOpenDropdown(null)}
                   className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors border-t border-slate-100 mt-2 pt-3"
                 >
                   <ArrowRight className="h-5 w-5 text-purple-600" />
@@ -200,7 +250,6 @@ function Navigation() {
           </Link>
         </nav>
 
-        {/* Desktop Action Buttons */}
         <div className="hidden lg:flex items-center space-x-3">
           <Link
             href="/login"
@@ -248,7 +297,7 @@ function Navigation() {
             </Link>
 
             {/* Produtos Dropdown */}
-            <div>
+            <div data-dropdown="produtos">
               <button
                 onClick={() => toggleDropdown("produtos")}
                 className="flex items-center justify-between w-full text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"
@@ -309,7 +358,7 @@ function Navigation() {
             </div>
 
             {/* Recursos Dropdown */}
-            <div>
+            <div data-dropdown="recursos">
               <button
                 onClick={() => toggleDropdown("recursos")}
                 className="flex items-center justify-between w-full text-slate-700 hover:text-purple-600 transition-colors font-medium py-2"

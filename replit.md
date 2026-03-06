@@ -40,6 +40,9 @@ QR Flow is built on **Next.js 14** using the App Router, with **TypeScript** for
 -   **Email Notifications**: Nodemailer (Gmail)
 
 ## Recent Changes
+- 2026-03-06: Fixed Navigation component - dropdowns (Produtos/Recursos) now work on click AND hover (previously CSS-only hover); logo is a clickable Link to home; mobile dropdowns fixed with data-dropdown attributes
+- 2026-03-06: Aligned public pages (Preços, Suporte, Produtos, Recursos) with system features - consistent 20 templates/8 categories count, correct plan names, fixed email button markup on support page, added shared Footer to pricing page
+- 2026-03-06: Fixed QR code creation bug - API now uses client-provided short code instead of generating a new one, ensuring QR image matches database record
 - 2026-03-03: CRITICAL FIX - QR codes were encoding Replit dev URL (*.picard.replit.dev) instead of production domain (qrflow.com.br). Set NEXT_PUBLIC_APP_URL env var. Replaced all window.location.origin fallbacks with "https://qrflow.com.br". Fixed all 5 existing QR codes in database.
 - 2026-03-02: Fixed Supabase email confirmation flow - created /auth/callback route, PT-BR email template, redirect to /login?verified=true on success
 - 2026-03-02: Added team invite code system - unique 8-char codes generated per invite, sent in email, validated on signup page (/cadastro?invite=CODE), auto-accepts invite after registration

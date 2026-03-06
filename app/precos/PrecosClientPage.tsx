@@ -6,6 +6,7 @@ import { useState, useEffect } from "react"
 import { QrCode, Check, X, Star, Crown, Building } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Navigation from "@/components/Navigation"
+import Footer from "@/components/Footer"
 
 export default function PrecosClientPage() {
   const [isLoading, setIsLoading] = useState(true)
@@ -294,85 +295,7 @@ export default function PrecosClientPage() {
         </div>
       </section>
 
-      <footer className="bg-slate-900 text-white py-16 px-6">
-        <div className="container mx-auto">
-          <div className="grid md:grid-cols-4 gap-8 mb-8">
-            <div>
-              <div className="flex items-center space-x-3 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
-                  <QrCode className="h-6 w-6 text-white" />
-                </div>
-                <span className="text-xl font-bold">QR Flow</span>
-              </div>
-              <p className="text-slate-400 mb-4">
-                A plataforma mais completa para QR Codes dinâmicos e campanhas de marketing digital.
-              </p>
-            </div>
-
-            <div>
-              <h4 className="font-semibold mb-4">Produto</h4>
-              <ul className="space-y-2 text-slate-400">
-                <li>
-                  <Link href="/produtos" className="hover:text-white transition-colors">
-                    Produtos
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/precos" className="hover:text-white transition-colors">
-                    Preços
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/recursos" className="hover:text-white transition-colors">
-                    Recursos
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-semibold mb-4">Legal</h4>
-              <ul className="space-y-2 text-slate-400">
-                <li>
-                  <Link href="/termos" className="hover:text-white transition-colors">
-                    Termos de Uso
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/privacidade" className="hover:text-white transition-colors">
-                    Privacidade
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-semibold mb-4">Suporte</h4>
-              <ul className="space-y-2 text-slate-400">
-                <li>
-                  <Link href="/suporte" className="hover:text-white transition-colors">
-                    Central de Suporte
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/recursos" className="hover:text-white transition-colors">
-                    Recursos
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/produtos" className="hover:text-white transition-colors">
-                    Documentação
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="border-t border-slate-800 pt-8 text-center text-slate-400">
-            <p>&copy; 2026 QR Flow. Todos os direitos reservados.</p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }
