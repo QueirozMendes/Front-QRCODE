@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { createNotification } from "@/lib/notifications"
+import { backupRow } from "@/lib/replit-db"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -162,6 +163,11 @@ export async function POST(request: NextRequest) {
       type: "success",
       link: "/dashboard/campanhas",
     }).catch(() => {})
+
+    Promise.all([
+      backupRow("campaigns", campaign),
+      backupRow("qrcodes", qrcode),
+    ]).catch(err => console.error("[Backup] campaign/qrcode backup error:", err))
 
     return NextResponse.json({
       success: true,

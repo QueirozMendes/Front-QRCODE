@@ -27,7 +27,7 @@ QR Flow is built on **Next.js 14** using the App Router, with **TypeScript** for
 -   **Security**: `track-scan` and `capture-lead` APIs perform server-side ownership validation. Supabase service role key is strictly used on the server-side.
 -   **Data Storage**:
     -   **Supabase**: Primary database for all application data (user profiles, QR codes, campaigns, leads, etc.)
-    -   **Replit PostgreSQL**: A local backup/control database specifically for `contact_submissions`, `leads_backup`, and `trial_signups`. An admin API is provided for accessing these submissions.
+    -   **Replit PostgreSQL**: Full backup mirror of all 13 Supabase tables (profiles, campaigns, folders, qrcodes, links, scans, leads, team_members, notifications, whatsapp_config, custom_domains, automations, automation_logs) plus 3 local-only tables (contact_submissions, leads_backup, trial_signups). Data is synced in real-time via `backupRow()` calls in API routes, plus manual full sync via `/api/backup/sync` (admin only). Admin API at `/api/admin/submissions` for local data.
 
 ## External Dependencies
 -   **Backend & Auth**: Supabase
@@ -36,10 +36,11 @@ QR Flow is built on **Next.js 14** using the App Router, with **TypeScript** for
 -   **QR Code Library**: `qr-code-styling`
 -   **UI Components**: Radix UI, shadcn/ui
 -   **Styling**: Tailwind CSS 4, `tw-animate-css`
--   **Local Database (Backup/Control)**: Replit PostgreSQL
+-   **Local Database (Backup/Control)**: Replit PostgreSQL (full mirror of Supabase + local-only tables)
 -   **Email Notifications**: Nodemailer (Gmail)
 
 ## Recent Changes
+- 2026-03-24: Full database backup system - created 13 mirror tables in Replit PostgreSQL matching all Supabase tables. Added real-time backup via `backupRow()` in all write API routes (campaigns/create, capture-lead, auth/signup, folders, teams, automations, domains, whatsapp, profile, scans). Admin sync API at `/api/backup/sync` (POST for full sync, GET for stats). Initial sync completed: 5 profiles, 7 campaigns, 7 QR codes, 266 scans, etc.
 - 2026-03-06: Fixed Navigation component - dropdowns (Produtos/Recursos) now work on click AND hover (previously CSS-only hover); logo is a clickable Link to home; mobile dropdowns fixed with data-dropdown attributes
 - 2026-03-06: Aligned public pages (Preços, Suporte, Produtos, Recursos) with system features - consistent 20 templates/8 categories count, correct plan names, fixed email button markup on support page, added shared Footer to pricing page
 - 2026-03-06: Fixed QR code creation bug - API now uses client-provided short code instead of generating a new one, ensuring QR image matches database record

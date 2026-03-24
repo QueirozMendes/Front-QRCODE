@@ -100,3 +100,115 @@ export async function saveTrialSignup(data: {
   )
   return result.rows[0]
 }
+
+const BACKUP_TABLES = [
+  "profiles", "campaigns", "folders", "qrcodes", "links",
+  "scans", "leads", "team_members", "notifications",
+  "whatsapp_config", "custom_domains", "automations", "automation_logs"
+] as const
+
+export type BackupTableName = typeof BACKUP_TABLES[number]
+
+export async function syncTableFromSupabase(
+  tableName: BackupTableName,
+  rows: Record<string, any>[]
+): Promise<{ inserted: number; updated: number; errors: number }> {
+  if (rows.length === 0) return { inserted: 0, updated: 0, errors: 0 }
+
+  const db = getPool()
+  let inserted = 0
+  let updated = 0
+  let errors = 0
+
+  for (const row of rows) {
+    try {
+      const columns = Object.keys(row)
+      const values = Object.values(row).map(v =>
+        v !== null && typeof v === "object" ? JSON.stringify(v) : v
+      )
+      const placeholders = columns.map((_, i) => `$${i + 1}`).join(", ")
+      const updateSet = columns
+        .filter(c => c !== "id")
+        .map((c, i) => `${c} = EXCLUDED.${c}`)
+        .join(", ")
+
+      const query = `
+        INSERT INTO ${tableName} (${columns.join(", ")})
+        VALUES (${placeholders})
+        ON CONFLICT (id) DO UPDATE SET ${updateSet}
+      `
+
+      const result = await db.query(query, values)
+      if (result.rowCount && result.rowCount > 0) {
+        const wasInsert = result.command === "INSERT"
+        if (wasInsert) inserted++
+        else updated++
+      }
+    } catch (error: any) {
+      console.error(`[Backup] Error syncing row in ${tableName}:`, error.message)
+      errors++
+    }
+  }
+
+  return { inserted, updated, errors }
+}
+
+export async function backupRow(tableName: BackupTableName, row: Record<string, any>): Promise<boolean> {
+  try {
+    const db = getPool()
+    const columns = Object.keys(row)
+    const values = Object.values(row).map(v =>
+      v !== null && typeof v === "object" ? JSON.stringify(v) : v
+    )
+    const placeholders = columns.map((_, i) => `$${i + 1}`).join(", ")
+    const updateSet = columns
+      .filter(c => c !== "id")
+      .map(c => `${c} = EXCLUDED.${c}`)
+      .join(", ")
+
+    await db.query(
+      `INSERT INTO ${tableName} (${columns.join(", ")})
+       VALUES (${placeholders})
+       ON CONFLICT (id) DO UPDATE SET ${updateSet}`,
+      values
+    )
+    return true
+  } catch (error: any) {
+    console.error(`[Backup] Error backing up to ${tableName}:`, error.message)
+    return false
+  }
+}
+
+export async function deleteBackupRow(tableName: BackupTableName, id: string): Promise<boolean> {
+  try {
+    const db = getPool()
+    await db.query(`DELETE FROM ${tableName} WHERE id = $1`, [id])
+    return true
+  } catch (error: any) {
+    console.error(`[Backup] Error deleting from ${tableName}:`, error.message)
+    return false
+  }
+}
+
+export async function getBackupStats(): Promise<Record<string, number>> {
+  const db = getPool()
+  const stats: Record<string, number> = {}
+  for (const table of BACKUP_TABLES) {
+    try {
+      const result = await db.query(`SELECT COUNT(*) as count FROM ${table}`)
+      stats[table] = parseInt(result.rows[0].count)
+    } catch {
+      stats[table] = -1
+    }
+  }
+  const extras = ["contact_submissions", "leads_backup", "trial_signups"]
+  for (const table of extras) {
+    try {
+      const result = await db.query(`SELECT COUNT(*) as count FROM ${table}`)
+      stats[table] = parseInt(result.rows[0].count)
+    } catch {
+      stats[table] = -1
+    }
+  }
+  return stats
+}

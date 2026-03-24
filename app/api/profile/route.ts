@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { backupRow } from "@/lib/replit-db"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -193,6 +194,8 @@ export async function PUT(request: NextRequest) {
       console.error("Error saving profile:", error)
       return NextResponse.json({ error: "Erro ao atualizar perfil: " + error.message }, { status: 500 })
     }
+
+    if (data) backupRow("profiles", data).catch(() => {})
 
     return NextResponse.json({ success: true, profile: data })
   } catch (error: any) {

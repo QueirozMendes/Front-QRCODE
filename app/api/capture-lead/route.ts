@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { createNotification } from "@/lib/notifications"
+import { backupRow } from "@/lib/replit-db"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -78,6 +79,8 @@ export async function POST(request: NextRequest) {
       console.error("Error capturing lead:", leadError)
       return NextResponse.json({ error: "Failed to capture lead" }, { status: 500 })
     }
+
+    backupRow("leads", lead).catch(() => {})
 
     let campaignName = ""
     if (resolvedCampaignId) {

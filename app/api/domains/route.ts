@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { backupRow, deleteBackupRow } from "@/lib/replit-db"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -91,6 +92,8 @@ export async function POST(request: NextRequest) {
       throw error
     }
 
+    backupRow("custom_domains", domainRecord).catch(() => {})
+
     return NextResponse.json({ domain: domainRecord })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
@@ -109,6 +112,8 @@ export async function DELETE(request: NextRequest) {
     const admin = getSupabaseAdmin()
     const { error } = await admin.from("custom_domains").delete().eq("id", id).eq("user_id", user.id)
     if (error) throw error
+
+    deleteBackupRow("custom_domains", id).catch(() => {})
 
     return NextResponse.json({ success: true })
   } catch (error: any) {

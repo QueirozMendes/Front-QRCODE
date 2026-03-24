@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { backupRow } from "@/lib/replit-db"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -74,6 +75,8 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (updateError) throw updateError
+
+    backupRow("team_members", member).catch(() => {})
 
     return NextResponse.json({ success: true, member })
   } catch (error: any) {

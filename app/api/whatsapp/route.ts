@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { sendWhatsAppConfigEmail } from "@/lib/gmail"
+import { backupRow } from "@/lib/replit-db"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -124,6 +125,8 @@ export async function POST(request: NextRequest) {
         console.error("Erro ao enviar notificacao WhatsApp:", notifError.message)
       }
     }
+
+    backupRow("whatsapp_config", result).catch(() => {})
 
     return NextResponse.json({ config: result })
   } catch (error: any) {

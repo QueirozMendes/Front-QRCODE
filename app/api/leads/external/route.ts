@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { backupRow } from "@/lib/replit-db"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -89,6 +90,8 @@ export async function POST(request: NextRequest) {
       console.error("Error inserting external lead:", leadError)
       return NextResponse.json({ error: "Erro ao salvar o lead. Tente novamente." }, { status: 500 })
     }
+
+    backupRow("leads", lead).catch(() => {})
 
     await supabase
       .from("forms")

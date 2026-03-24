@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { backupRow } from "@/lib/replit-db"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -98,6 +99,10 @@ export async function GET(
     ])
     if (scanResult.error) console.error("Scan insert error:", scanResult.error)
     if (updateResult.error) console.error("Scan count update error:", updateResult.error)
+
+    if (scanResult.data) {
+      backupRow("scans", Array.isArray(scanResult.data) ? scanResult.data[0] : scanResult.data).catch(() => {})
+    }
 
     let destUrl = qrcode.destination_url
     if (!destUrl.startsWith("http://") && !destUrl.startsWith("https://")) {

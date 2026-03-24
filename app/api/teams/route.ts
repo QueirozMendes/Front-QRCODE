@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { sendTeamInviteEmail } from "@/lib/gmail"
 import crypto from "crypto"
+import { backupRow } from "@/lib/replit-db"
 
 function generateInviteCode(): string {
   return crypto.randomBytes(5).toString("hex").toUpperCase().slice(0, 8)
@@ -102,6 +103,8 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (error) throw error
+
+    backupRow("team_members", member).catch(() => {})
 
     try {
       const { data: ownerProfile } = await admin

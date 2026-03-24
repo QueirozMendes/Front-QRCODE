@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { backupRow } from "@/lib/replit-db"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -74,11 +75,13 @@ export async function POST(request: NextRequest) {
 
     const { data: verify } = await admin
       .from("qrcodes")
-      .select("id, destination_url")
+      .select("*")
       .eq("id", qrcodeId)
       .single()
 
     console.log("Verification - URL after update:", verify?.destination_url)
+
+    if (verify) backupRow("qrcodes", verify).catch(() => {})
 
     return NextResponse.json({ 
       success: true, 

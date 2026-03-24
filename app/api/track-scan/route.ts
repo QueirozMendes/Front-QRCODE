@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { createNotification } from "@/lib/notifications"
+import { backupRow } from "@/lib/replit-db"
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -153,6 +154,8 @@ export async function POST(request: NextRequest) {
       console.error("Error recording scan:", scanError)
       return NextResponse.json({ error: "Failed to record scan" }, { status: 500 })
     }
+
+    backupRow("scans", scan).catch(() => {})
 
     const newCount = (qrcode.scan_count || 0) + 1
     await supabase
