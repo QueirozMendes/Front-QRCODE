@@ -1,4 +1,4 @@
-modules = ["nodejs-20", "web", "postgresql-16", "python-3.11"]
+modules = ["nodejs-20", "web", "python-3.11", "postgresql-16"]
 [agent]
 expertMode = true
 integrations = ["sendgrid:1.0.0"]
@@ -11,6 +11,7 @@ channel = "stable-25_05"
 [userenv.shared]
 NEXT_PUBLIC_APP_URL = "https://qrflow.com.br"
 NEXT_PUBLIC_SUPPORT_EMAIL = "gabrielmqueiroz12@gmail.com"
+JWT_SECRET = "28e9d1fc87b52c2a0f3be94b0744e3cec3fd66f979f9313997d64507e973bef1a46f421a62de461997795aebb3b64de8b0ab893d949657bf166e05a0e530812d"
 
 [userenv.production]
 

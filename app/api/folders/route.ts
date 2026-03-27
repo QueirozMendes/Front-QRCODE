@@ -1,45 +1,19 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
-import { backupRow, deleteBackupRow } from "@/lib/replit-db"
-
-function getSupabaseAdmin() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !key) throw new Error("Supabase not configured")
-  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } })
-}
-
-async function getAuthUser(request: NextRequest) {
-  const authHeader = request.headers.get("Authorization")
-  if (!authHeader?.startsWith("Bearer ")) return null
-  const token = authHeader.split(" ")[1]
-  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-  })
-  const { data: { user } } = await supabase.auth.getUser()
-  return user
-}
+import { getPool, getAuthUser } from "@/lib/db"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
-    const admin = getSupabaseAdmin()
-    const { data: folders, error } = await admin
-      .from("folders")
-      .select("*, qrcodes:qrcodes(count)")
-      .eq("user_id", user.id)
-      .order("sort_order", { ascending: true })
-
-    if (error) throw error
-
-    const foldersWithCount = (folders || []).map((f: any) => ({
-      ...f,
-      qr_count: f.qrcodes?.[0]?.count || 0,
-    }))
-
-    return NextResponse.json({ folders: foldersWithCount })
+    const db = getPool()
+    const folders = await db.query(
+      `SELECT f.*, COUNT(q.id) as qr_count FROM folders f
+       LEFT JOIN qrcodes q ON q.folder_id = f.id
+       WHERE f.user_id = $1 GROUP BY f.id ORDER BY f.sort_order ASC, f.created_at ASC`,
+      [user.id]
+    )
+    return NextResponse.json({ folders: folders.rows })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
@@ -50,21 +24,15 @@ export async function POST(request: NextRequest) {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
-    const body = await request.json()
-    const { name, color, icon, description } = body
-
+    const { name, color, icon, description } = await request.json()
     if (!name?.trim()) return NextResponse.json({ error: "Nome é obrigatório" }, { status: 400 })
 
-    const admin = getSupabaseAdmin()
-    const { data: folder, error } = await admin
-      .from("folders")
-      .insert({ user_id: user.id, name: name.trim(), color: color || "#7c3aed", icon: icon || "folder", description })
-      .select()
-      .single()
-
-    if (error) throw error
-    backupRow("folders", folder).catch(() => {})
-    return NextResponse.json({ folder })
+    const db = getPool()
+    const result = await db.query(
+      "INSERT INTO folders (user_id, name, color, icon, description) VALUES ($1, $2, $3, $4, $5) RETURNING *",
+      [user.id, name.trim(), color || "#7c3aed", icon || "folder", description || null]
+    )
+    return NextResponse.json({ folder: result.rows[0] })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
@@ -75,23 +43,16 @@ export async function PUT(request: NextRequest) {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
-    const body = await request.json()
-    const { id, name, color, icon, description } = body
-
+    const { id, name, color, icon, description } = await request.json()
     if (!id) return NextResponse.json({ error: "ID é obrigatório" }, { status: 400 })
 
-    const admin = getSupabaseAdmin()
-    const { data: folder, error } = await admin
-      .from("folders")
-      .update({ name, color, icon, description, updated_at: new Date().toISOString() })
-      .eq("id", id)
-      .eq("user_id", user.id)
-      .select()
-      .single()
-
-    if (error) throw error
-    backupRow("folders", folder).catch(() => {})
-    return NextResponse.json({ folder })
+    const db = getPool()
+    const result = await db.query(
+      "UPDATE folders SET name = $1, color = $2, icon = $3, description = $4, updated_at = now() WHERE id = $5 AND user_id = $6 RETURNING *",
+      [name, color, icon, description, id, user.id]
+    )
+    if (!result.rows[0]) return NextResponse.json({ error: "Pasta não encontrada" }, { status: 404 })
+    return NextResponse.json({ folder: result.rows[0] })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
@@ -102,19 +63,12 @@ export async function DELETE(request: NextRequest) {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
-    const { searchParams } = new URL(request.url)
-    const id = searchParams.get("id")
+    const id = new URL(request.url).searchParams.get("id")
     if (!id) return NextResponse.json({ error: "ID é obrigatório" }, { status: 400 })
 
-    const admin = getSupabaseAdmin()
-
-    await admin.from("qrcodes").update({ folder_id: null }).eq("folder_id", id)
-
-    const { error } = await admin.from("folders").delete().eq("id", id).eq("user_id", user.id)
-    if (error) throw error
-
-    deleteBackupRow("folders", id).catch(() => {})
-
+    const db = getPool()
+    await db.query("UPDATE qrcodes SET folder_id = NULL WHERE folder_id = $1", [id])
+    await db.query("DELETE FROM folders WHERE id = $1 AND user_id = $2", [id, user.id])
     return NextResponse.json({ success: true })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })

@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Lock, CheckCircle, AlertCircle, QrCode, Eye, EyeOff } from "lucide-react"
 import Link from "next/link"
-import { createBrowserClient } from "@/lib/supabase/client"
 
 export default function RedefinirSenhaClientPage() {
   const [password, setPassword] = useState("")
@@ -15,15 +14,16 @@ export default function RedefinirSenhaClientPage() {
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [success, setSuccess] = useState(false)
+  const [resetToken, setResetToken] = useState<string | null>(null)
   const [isValidLink, setIsValidLink] = useState(true)
 
   useEffect(() => {
-    const hash = window.location.hash
-    if (!hash || !hash.includes("access_token")) {
-      const params = new URLSearchParams(window.location.search)
-      if (!params.get("code") && !hash) {
-        setIsValidLink(false)
-      }
+    const params = new URLSearchParams(window.location.search)
+    const token = params.get("token")
+    if (token) {
+      setResetToken(token)
+    } else {
+      setIsValidLink(false)
     }
   }, [])
 
@@ -41,22 +41,27 @@ export default function RedefinirSenhaClientPage() {
       return
     }
 
+    if (!resetToken) {
+      setError("Token de redefinição inválido")
+      return
+    }
+
     setIsLoading(true)
 
     try {
-      const supabase = createBrowserClient()
-      const { error } = await supabase.auth.updateUser({
-        password: password,
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: resetToken, password }),
       })
-
-      if (error) {
-        setError(error.message || "Erro ao redefinir senha")
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || "Erro ao redefinir senha")
         setIsLoading(false)
         return
       }
-
       setSuccess(true)
-    } catch (err) {
+    } catch {
       setError("Erro ao processar. Tente novamente.")
       setIsLoading(false)
     }
@@ -120,9 +125,7 @@ export default function RedefinirSenhaClientPage() {
               </div>
             </Link>
             <h1 className="text-3xl font-bold text-slate-900 mb-2">Nova senha</h1>
-            <p className="text-slate-600">
-              Crie uma nova senha para sua conta.
-            </p>
+            <p className="text-slate-600">Crie uma nova senha para sua conta.</p>
           </div>
 
           <Card className="p-6 sm:p-8 shadow-xl border border-slate-100">

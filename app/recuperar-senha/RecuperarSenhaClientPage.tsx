@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Mail, ArrowLeft, CheckCircle, AlertCircle, QrCode } from "lucide-react"
 import Link from "next/link"
-import { createBrowserClient } from "@/lib/supabase/client"
 
 export default function RecuperarSenhaClientPage() {
   const [email, setEmail] = useState("")
@@ -26,19 +25,19 @@ export default function RecuperarSenhaClientPage() {
     setIsLoading(true)
 
     try {
-      const supabase = createBrowserClient()
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/redefinir-senha`,
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
       })
-
-      if (error) {
-        setError(error.message || "Erro ao enviar email de recuperação")
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || "Erro ao enviar email de recuperação")
         setIsLoading(false)
         return
       }
-
       setSuccess(true)
-    } catch (err) {
+    } catch {
       setError("Erro ao processar solicitação. Tente novamente.")
       setIsLoading(false)
     }
@@ -53,11 +52,9 @@ export default function RecuperarSenhaClientPage() {
           </div>
           <h2 className="text-2xl font-bold text-slate-900 mb-3">Email enviado!</h2>
           <p className="text-slate-600 mb-6">
-            Se existe uma conta com o email <strong>{email}</strong>, você receberá um link para redefinir sua senha.
+            Se existe uma conta com o email <strong>{email}</strong>, você receberá um link para redefinir sua senha em instantes.
           </p>
-          <p className="text-sm text-slate-500 mb-6">
-            Verifique também sua pasta de spam.
-          </p>
+          <p className="text-sm text-slate-500 mb-6">Verifique também sua pasta de spam.</p>
           <Link href="/login">
             <Button className="w-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white">
               Voltar para o login

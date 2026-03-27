@@ -1,43 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
+import { getPool, getAuthUser } from "@/lib/db"
 import { createNotification } from "@/lib/notifications"
-import { backupRow } from "@/lib/replit-db"
-
-function getSupabaseAdmin() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !key) {
-    throw new Error("Supabase environment variables not configured")
-  }
-  console.log("[campaigns/create] Service role key length:", key.length, "starts with:", key.substring(0, 10))
-  return createClient(url, key, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  })
-}
 
 export async function POST(request: NextRequest) {
   try {
-    const authHeader = request.headers.get("Authorization")
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
-    }
-
-    const token = authHeader.split(" ")[1]
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-
-    const supabaseAuth = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: `Bearer ${token}` } },
-    })
-
-    const {
-      data: { user },
-      error: authError,
-    } = await supabaseAuth.auth.getUser()
-
-    if (authError || !user) {
-      return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
-    }
+    const user = await getAuthUser(request)
+    if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
     const body = await request.json()
     const { campaignName, url: destinationUrl, shortCode, qrColor, bgColor, dotStyle } = body
@@ -46,41 +14,30 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Nome da campanha e URL são obrigatórios" }, { status: 400 })
     }
 
-    const admin = getSupabaseAdmin()
+    const db = getPool()
 
-    const { data: profile } = await admin
-      .from("profiles")
-      .select("trial_qrcodes_created, trial_qrcodes_limit, subscription, trial_ends_at")
-      .eq("id", user.id)
-      .single()
+    const profileRes = await db.query(
+      "SELECT trial_qrcodes_created, trial_qrcodes_limit, subscription, trial_ends_at FROM profiles WHERE id = $1",
+      [user.id]
+    )
+    const profile = profileRes.rows[0]
 
     if (profile) {
       if (profile.subscription === "trial" && profile.trial_ends_at && new Date(profile.trial_ends_at) < new Date()) {
         return NextResponse.json({ error: "Seu período de teste expirou. Assine um plano para continuar." }, { status: 403 })
       }
-
       const created = profile.trial_qrcodes_created || 0
       const limit = profile.trial_qrcodes_limit || 5
-
       if (profile.subscription !== "master_hub" && profile.subscription !== "avancado" && created >= limit) {
         return NextResponse.json({ error: "Limite de QR Codes atingido. Faça upgrade do seu plano." }, { status: 403 })
       }
     }
 
-    const { data: campaign, error: campaignError } = await admin
-      .from("campaigns")
-      .insert({
-        user_id: user.id,
-        name: campaignName,
-        status: "active",
-      })
-      .select()
-      .single()
-
-    if (campaignError) {
-      console.error("Erro ao criar campanha:", campaignError)
-      return NextResponse.json({ error: `Erro ao criar campanha: ${campaignError.message}` }, { status: 500 })
-    }
+    const campaignRes = await db.query(
+      "INSERT INTO campaigns (user_id, name, status) VALUES ($1, $2, 'active') RETURNING *",
+      [user.id, campaignName]
+    )
+    const campaign = campaignRes.rows[0]
 
     const generateShortCode = () => {
       const chars = "abcdefghijklmnopqrstuvwxyz0123456789"
@@ -91,69 +48,32 @@ export async function POST(request: NextRequest) {
 
     let finalShortCode = shortCode && /^[a-z0-9]{5,10}$/.test(shortCode) ? shortCode : generateShortCode()
 
-    let codeUnique = false
-    for (let attempts = 0; attempts < 10; attempts++) {
-      const { data: existingCode } = await admin
-        .from("qrcodes")
-        .select("id")
-        .eq("short_code", finalShortCode)
-        .maybeSingle()
-      if (!existingCode) {
-        codeUnique = true
-        break
-      }
+    for (let i = 0; i < 10; i++) {
+      const existing = await db.query("SELECT id FROM qrcodes WHERE short_code = $1", [finalShortCode])
+      if (!existing.rows[0]) break
       finalShortCode = generateShortCode()
-    }
-    if (!codeUnique) {
-      return NextResponse.json({ error: "Não foi possível gerar um código único. Tente novamente." }, { status: 409 })
     }
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br"
     const redirectUrl = `${appUrl}/s/${finalShortCode}`
 
-    const { data: qrcode, error: qrcodeError } = await admin
-      .from("qrcodes")
-      .insert({
-        campaign_id: campaign.id,
-        user_id: user.id,
-        name: campaignName,
-        destination_url: destinationUrl,
-        short_code: finalShortCode,
-        qr_data: redirectUrl,
-        qr_color: qrColor || "#7c3aed",
-        qr_bg_color: bgColor || "#ffffff",
-        qr_style: dotStyle || "rounded",
-        is_dynamic: true,
-      })
-      .select()
-      .single()
+    const qrcodeRes = await db.query(
+      `INSERT INTO qrcodes (campaign_id, user_id, name, destination_url, short_code, qr_data, qr_color, qr_bg_color, qr_style, is_dynamic)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, true) RETURNING *`,
+      [campaign.id, user.id, campaignName, destinationUrl, finalShortCode, redirectUrl, qrColor || "#7c3aed", bgColor || "#ffffff", dotStyle || "rounded"]
+    )
+    const qrcode = qrcodeRes.rows[0]
 
-    if (qrcodeError) {
-      console.error("Erro ao criar QR Code:", qrcodeError)
-      return NextResponse.json({ error: `Erro ao criar QR Code: ${qrcodeError.message}` }, { status: 500 })
-    }
-
-    const { error: linkError } = await admin
-      .from("links")
-      .insert({
-        qrcode_id: qrcode.id,
-        user_id: user.id,
-        short_code: finalShortCode,
-        destination_url: destinationUrl,
-        title: campaignName,
-      })
-
-    if (linkError) {
-      console.error("Erro ao criar link (não bloqueante):", linkError)
-    }
+    await db.query(
+      "INSERT INTO links (qrcode_id, user_id, short_code, destination_url, title) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING",
+      [qrcode.id, user.id, finalShortCode, destinationUrl, campaignName]
+    ).catch(() => {})
 
     if (profile) {
-      await admin
-        .from("profiles")
-        .update({
-          trial_qrcodes_created: (profile.trial_qrcodes_created || 0) + 1,
-        })
-        .eq("id", user.id)
+      await db.query(
+        "UPDATE profiles SET trial_qrcodes_created = trial_qrcodes_created + 1 WHERE id = $1",
+        [user.id]
+      )
     }
 
     createNotification({
@@ -164,16 +84,7 @@ export async function POST(request: NextRequest) {
       link: "/dashboard/campanhas",
     }).catch(() => {})
 
-    Promise.all([
-      backupRow("campaigns", campaign),
-      backupRow("qrcodes", qrcode),
-    ]).catch(err => console.error("[Backup] campaign/qrcode backup error:", err))
-
-    return NextResponse.json({
-      success: true,
-      campaign,
-      qrcode,
-    })
+    return NextResponse.json({ success: true, campaign, qrcode })
   } catch (error: any) {
     console.error("Erro ao criar campanha:", error)
     return NextResponse.json({ error: error.message || "Erro interno do servidor" }, { status: 500 })

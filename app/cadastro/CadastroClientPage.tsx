@@ -136,10 +136,7 @@ function CadastroForm() {
       if (loginResult.success) {
         if (formData.inviteCode.trim()) {
           try {
-            const { createBrowserClient } = await import("@/lib/supabase/client")
-            const supabase = createBrowserClient()
-            const { data: sessionData } = await supabase.auth.getSession()
-            const token = sessionData?.session?.access_token
+            const token = typeof window !== "undefined" ? sessionStorage.getItem("qrflow_token") : null
 
             await fetch("/api/teams/accept", {
               method: "POST",

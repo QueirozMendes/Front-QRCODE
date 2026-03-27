@@ -1,39 +1,19 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
-
-function getSupabaseAdmin() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !key) throw new Error("Supabase not configured")
-  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } })
-}
+import { getPool, getAuthUser } from "@/lib/db"
 
 export async function POST(request: NextRequest) {
   try {
-    const authHeader = request.headers.get("Authorization")
-    if (!authHeader?.startsWith("Bearer ")) {
-      return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
-    }
-
-    const token = authHeader.split(" ")[1]
-    const supabaseAuth = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      { global: { headers: { Authorization: `Bearer ${token}` } } }
-    )
-    const { data: { user }, error: authError } = await supabaseAuth.auth.getUser()
-    if (authError || !user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
+    const user = await getAuthUser(request)
+    if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
     const { campaignId, newStatus } = await request.json()
     if (!campaignId || !newStatus) return NextResponse.json({ error: "Dados obrigatórios" }, { status: 400 })
 
-    const admin = getSupabaseAdmin()
+    const db = getPool()
+    const campaign = await db.query("SELECT id FROM campaigns WHERE id = $1 AND user_id = $2", [campaignId, user.id])
+    if (!campaign.rows[0]) return NextResponse.json({ error: "Campanha não encontrada" }, { status: 404 })
 
-    const { data: campaign } = await admin.from("campaigns").select("id").eq("id", campaignId).eq("user_id", user.id).single()
-    if (!campaign) return NextResponse.json({ error: "Campanha não encontrada" }, { status: 404 })
-
-    const { error } = await admin.from("campaigns").update({ status: newStatus, updated_at: new Date().toISOString() }).eq("id", campaignId)
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    await db.query("UPDATE campaigns SET status = $1, updated_at = now() WHERE id = $2", [newStatus, campaignId])
 
     return NextResponse.json({ success: true, status: newStatus })
   } catch (error: any) {

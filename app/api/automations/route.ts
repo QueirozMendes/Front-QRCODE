@@ -1,39 +1,23 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
-import { backupRow, deleteBackupRow } from "@/lib/replit-db"
-
-function getSupabaseAdmin() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !key) throw new Error("Supabase not configured")
-  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } })
-}
-
-async function getAuthUser(request: NextRequest) {
-  const authHeader = request.headers.get("Authorization")
-  if (!authHeader?.startsWith("Bearer ")) return null
-  const token = authHeader.split(" ")[1]
-  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-  })
-  const { data: { user } } = await supabase.auth.getUser()
-  return user
-}
+import { getPool, getAuthUser } from "@/lib/db"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
-    const admin = getSupabaseAdmin()
-    const { data: automations, error } = await admin
-      .from("automations")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-
-    if (error) throw error
-    return NextResponse.json({ automations: automations || [] })
+    const db = getPool()
+    const automations = await db.query(
+      "SELECT * FROM automations WHERE user_id = $1 ORDER BY created_at DESC",
+      [user.id]
+    )
+    const logs = await db.query(
+      `SELECT al.* FROM automation_logs al
+       INNER JOIN automations a ON al.automation_id = a.id
+       WHERE a.user_id = $1 ORDER BY al.executed_at DESC LIMIT 50`,
+      [user.id]
+    )
+    return NextResponse.json({ automations: automations.rows, logs: logs.rows })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
@@ -44,33 +28,16 @@ export async function POST(request: NextRequest) {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
-    const body = await request.json()
-    const { name, description, trigger_type, trigger_config, action_type, action_config, conditions } = body
+    const { name, trigger_type, trigger_config, action_type, action_config } = await request.json()
+    if (!name || !trigger_type || !action_type) return NextResponse.json({ error: "Dados obrigatórios" }, { status: 400 })
 
-    if (!name?.trim()) return NextResponse.json({ error: "Nome é obrigatório" }, { status: 400 })
-    if (!trigger_type) return NextResponse.json({ error: "Tipo de gatilho é obrigatório" }, { status: 400 })
-    if (!action_type) return NextResponse.json({ error: "Tipo de ação é obrigatório" }, { status: 400 })
-
-    const admin = getSupabaseAdmin()
-    const { data: automation, error } = await admin
-      .from("automations")
-      .insert({
-        user_id: user.id,
-        name: name.trim(),
-        description,
-        trigger_type,
-        trigger_config: trigger_config || {},
-        action_type,
-        action_config: action_config || {},
-        conditions: conditions || [],
-        status: "active",
-      })
-      .select()
-      .single()
-
-    if (error) throw error
-    backupRow("automations", automation).catch(() => {})
-    return NextResponse.json({ automation })
+    const db = getPool()
+    const result = await db.query(
+      `INSERT INTO automations (user_id, name, trigger_type, trigger_config, action_type, action_config, is_active)
+       VALUES ($1, $2, $3, $4, $5, $6, true) RETURNING *`,
+      [user.id, name, trigger_type, JSON.stringify(trigger_config || {}), action_type, JSON.stringify(action_config || {})]
+    )
+    return NextResponse.json({ automation: result.rows[0] })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
@@ -81,23 +48,19 @@ export async function PUT(request: NextRequest) {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
-    const body = await request.json()
-    const { id, ...updates } = body
+    const { id, name, trigger_type, trigger_config, action_type, action_config, is_active } = await request.json()
+    if (!id) return NextResponse.json({ error: "ID obrigatório" }, { status: 400 })
 
-    if (!id) return NextResponse.json({ error: "ID é obrigatório" }, { status: 400 })
-
-    const admin = getSupabaseAdmin()
-    const { data: automation, error } = await admin
-      .from("automations")
-      .update({ ...updates, updated_at: new Date().toISOString() })
-      .eq("id", id)
-      .eq("user_id", user.id)
-      .select()
-      .single()
-
-    if (error) throw error
-    backupRow("automations", automation).catch(() => {})
-    return NextResponse.json({ automation })
+    const db = getPool()
+    const result = await db.query(
+      `UPDATE automations SET name = COALESCE($1, name), trigger_type = COALESCE($2, trigger_type),
+       trigger_config = COALESCE($3, trigger_config), action_type = COALESCE($4, action_type),
+       action_config = COALESCE($5, action_config), is_active = COALESCE($6, is_active), updated_at = now()
+       WHERE id = $7 AND user_id = $8 RETURNING *`,
+      [name, trigger_type, trigger_config ? JSON.stringify(trigger_config) : null,
+       action_type, action_config ? JSON.stringify(action_config) : null, is_active, id, user.id]
+    )
+    return NextResponse.json({ automation: result.rows[0] })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
@@ -108,16 +71,12 @@ export async function DELETE(request: NextRequest) {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
-    const { searchParams } = new URL(request.url)
-    const id = searchParams.get("id")
-    if (!id) return NextResponse.json({ error: "ID é obrigatório" }, { status: 400 })
+    const id = new URL(request.url).searchParams.get("id")
+    if (!id) return NextResponse.json({ error: "ID obrigatório" }, { status: 400 })
 
-    const admin = getSupabaseAdmin()
-    const { error } = await admin.from("automations").delete().eq("id", id).eq("user_id", user.id)
-    if (error) throw error
-
-    deleteBackupRow("automations", id).catch(() => {})
-
+    const db = getPool()
+    await db.query("DELETE FROM automation_logs WHERE automation_id = $1", [id])
+    await db.query("DELETE FROM automations WHERE id = $1 AND user_id = $2", [id, user.id])
     return NextResponse.json({ success: true })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })

@@ -51,23 +51,26 @@ export default function CriarQRClientPage() {
 
   useEffect(() => {
     const checkLimits = async () => {
-      const supabase = createBrowserClient()
-      const { data: { user: authUser } } = await supabase.auth.getUser()
-      if (authUser) {
-        const { data: profile } = await supabase.from("profiles").select("trial_qrcodes_created, trial_qrcodes_limit, subscription, trial_ends_at").eq("id", authUser.id).single()
-        if (profile) {
-          const created = profile.trial_qrcodes_created || 0
-          const limit = profile.trial_qrcodes_limit || 5
-          setQrcodesCreated(created)
-          setQrcodeLimit(limit)
-          if (profile.subscription === "trial" && profile.trial_ends_at && new Date(profile.trial_ends_at) < new Date()) setTrialExpired(true)
-          if (profile.subscription !== "master_hub" && created >= limit) setLimitReached(true)
+      if (!accessToken) { setIsLoading(false); return }
+      try {
+        const res = await fetch("/api/profile", { headers: { Authorization: `Bearer ${accessToken}` } })
+        if (res.ok) {
+          const data = await res.json()
+          const profile = data.profile
+          if (profile) {
+            const created = profile.trial_qrcodes_created || 0
+            const limit = profile.trial_qrcodes_limit || 5
+            setQrcodesCreated(created)
+            setQrcodeLimit(limit)
+            if (profile.subscription === "trial" && profile.trial_ends_at && new Date(profile.trial_ends_at) < new Date()) setTrialExpired(true)
+            if (profile.subscription !== "master_hub" && profile.subscription !== "avancado" && created >= limit) setLimitReached(true)
+          }
         }
-      }
+      } catch {}
       setIsLoading(false)
     }
     checkLimits()
-  }, [])
+  }, [accessToken])
 
   useEffect(() => {
     if (typeof window !== "undefined" && !qrCode.current) {
@@ -198,12 +201,7 @@ export default function CriarQRClientPage() {
 
     setIsSaving(true)
     try {
-      let token = accessToken
-      if (!token) {
-        const supabase = createBrowserClient()
-        const { data: { session } } = await supabase.auth.getSession()
-        token = session?.access_token || null
-      }
+      const token = accessToken
       if (!token) { swalError("Sessão expirada", "Faça login novamente."); setIsSaving(false); return }
 
       const destinationUrl = isDynamicType(selectedType)

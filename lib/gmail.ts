@@ -18,6 +18,23 @@ function getTransporter() {
   })
 }
 
+export async function sendEmail(data: {
+  to: string
+  subject: string
+  html: string
+  text?: string
+}) {
+  const transporter = getTransporter()
+  const info = await transporter.sendMail({
+    from: `"QR Flow" <${OWNER_EMAIL}>`,
+    to: data.to,
+    subject: data.subject,
+    html: data.html,
+    text: data.text,
+  })
+  return info
+}
+
 export async function sendTeamInviteEmail(data: {
   inviteeEmail: string
   ownerName: string

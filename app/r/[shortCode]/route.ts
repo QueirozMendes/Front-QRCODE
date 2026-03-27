@@ -1,103 +1,64 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
+import { getPool } from "@/lib/db"
 
 export const dynamic = "force-dynamic"
-export const revalidate = 0
 
-function getSupabaseAdmin() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !key) throw new Error("Supabase not configured")
-  return createClient(url, key, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  })
+function detectDevice(ua: string): string {
+  if (/tablet|ipad|playbook|silk/i.test(ua)) return "tablet"
+  if (/mobile|iphone|android|blackberry|opera mini|windows phone/i.test(ua)) return "mobile"
+  return "desktop"
+}
+function detectBrowser(ua: string): string {
+  if (/edg\//i.test(ua)) return "Edge"
+  if (/chrome/i.test(ua) && !/chromium/i.test(ua)) return "Chrome"
+  if (/firefox/i.test(ua)) return "Firefox"
+  if (/safari/i.test(ua) && !/chrome/i.test(ua)) return "Safari"
+  return "Outro"
+}
+function detectOS(ua: string): string {
+  if (/windows nt/i.test(ua)) return "Windows"
+  if (/android/i.test(ua)) return "Android"
+  if (/iphone|ipad|ipod/i.test(ua)) return "iOS"
+  if (/mac os x/i.test(ua)) return "macOS"
+  if (/linux/i.test(ua)) return "Linux"
+  return "Outro"
 }
 
-function parseUserAgent(userAgent: string) {
-  const ua = userAgent.toLowerCase()
-
-  let deviceType = "desktop"
-  if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) {
-    deviceType = "tablet"
-  } else if (
-    /mobile|iphone|ipod|android|blackberry|opera mini|opera mobi|skyfire|maemo|windows phone|palm|iemobile|symbian|symbianos|fennec/i.test(ua)
-  ) {
-    deviceType = "mobile"
-  }
-
-  let browser = "Unknown"
-  if (ua.includes("firefox")) browser = "Firefox"
-  else if (ua.includes("edg")) browser = "Edge"
-  else if (ua.includes("chrome")) browser = "Chrome"
-  else if (ua.includes("safari")) browser = "Safari"
-  else if (ua.includes("opera") || ua.includes("opr")) browser = "Opera"
-
-  let os = "Unknown"
-  if (ua.includes("windows")) os = "Windows"
-  else if (ua.includes("android")) os = "Android"
-  else if (ua.includes("iphone") || ua.includes("ipad")) os = "iOS"
-  else if (ua.includes("mac")) os = "macOS"
-  else if (ua.includes("linux")) os = "Linux"
-
-  return { deviceType, browser, os }
-}
-
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { shortCode: string } }
-) {
-  const { shortCode } = params
+export async function GET(request: NextRequest, context: { params: Promise<{ shortCode: string }> }) {
+  const { shortCode } = await context.params
+  const { searchParams } = new URL(request.url)
 
   try {
-    const supabase = getSupabaseAdmin()
-
-    const { data: qrcode, error } = await supabase
-      .from("qrcodes")
-      .select("id, destination_url, campaign_id, user_id, scan_count")
-      .eq("short_code", shortCode)
-      .single()
-
-    if (error || !qrcode || !qrcode.destination_url) {
-      return new NextResponse(
-        `<!DOCTYPE html><html><head><meta charset="utf-8"><title>QR Code não encontrado</title></head><body style="display:flex;min-height:100vh;align-items:center;justify-content:center;font-family:system-ui,sans-serif;margin:0"><div style="text-align:center"><h1 style="font-size:1.5rem;font-weight:bold;color:#1e293b;margin-bottom:0.5rem">QR Code não encontrado</h1><p style="color:#64748b">Este link pode ter sido removido ou estar incorreto.</p></div></body></html>`,
-        { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } }
-      )
-    }
-
-    const userAgent = request.headers.get("user-agent") || ""
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0] || request.headers.get("x-real-ip") || "unknown"
-    const referrer = request.headers.get("referer") || null
-    const { deviceType, browser, os } = parseUserAgent(userAgent)
-
-    const [scanResult, updateResult] = await Promise.all([
-      supabase.from("scans").insert({
-        qrcode_id: qrcode.id,
-        campaign_id: qrcode.campaign_id || null,
-        user_id: qrcode.user_id,
-        ip_address: ip,
-        user_agent: userAgent,
-        device_type: deviceType,
-        browser,
-        os,
-        referrer,
-        scanned_at: new Date().toISOString(),
-      }),
-      supabase.from("qrcodes").update({ scan_count: (qrcode.scan_count || 0) + 1 }).eq("id", qrcode.id),
-    ])
-    if (scanResult.error) console.error("Scan insert error:", scanResult.error)
-    if (updateResult.error) console.error("Scan count update error:", updateResult.error)
-
-    let destUrl = qrcode.destination_url
-    if (!destUrl.startsWith("http://") && !destUrl.startsWith("https://")) {
-      destUrl = "https://" + destUrl
-    }
-
-    return NextResponse.redirect(destUrl, 302)
-  } catch (err: any) {
-    console.error("Scan redirect error:", err)
-    return new NextResponse(
-      `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Erro</title></head><body style="display:flex;min-height:100vh;align-items:center;justify-content:center;font-family:system-ui,sans-serif;margin:0"><div style="text-align:center"><h1 style="font-size:1.5rem;font-weight:bold;color:#1e293b;margin-bottom:0.5rem">Erro ao processar</h1><p style="color:#64748b">Tente escanear novamente.</p></div></body></html>`,
-      { status: 500, headers: { "Content-Type": "text/html; charset=utf-8" } }
+    const db = getPool()
+    const qr = await db.query(
+      "SELECT id, destination_url, campaign_id, user_id FROM qrcodes WHERE short_code = $1 LIMIT 1",
+      [shortCode]
     )
+
+    if (!qr.rows[0]?.destination_url) {
+      return new NextResponse("QR Code não encontrado", { status: 404 })
+    }
+
+    const qrcode = qr.rows[0]
+    const ua = request.headers.get("user-agent") || ""
+    const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim()
+    const referrer = request.headers.get("referer") || null
+
+    Promise.all([
+      db.query(
+        `INSERT INTO scans (qrcode_id, campaign_id, user_id, ip_address, user_agent, device_type, browser, os,
+         referrer, utm_source, utm_medium, utm_campaign)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+        [qrcode.id, qrcode.campaign_id, qrcode.user_id, ip, ua,
+         detectDevice(ua), detectBrowser(ua), detectOS(ua),
+         referrer, searchParams.get("utm_source"), searchParams.get("utm_medium"), searchParams.get("utm_campaign")]
+      ),
+      db.query("UPDATE qrcodes SET scan_count = scan_count + 1 WHERE id = $1", [qrcode.id]),
+    ]).catch(() => {})
+
+    return NextResponse.redirect(qrcode.destination_url, { status: 302 })
+  } catch (error) {
+    console.error("r redirect error:", error)
+    return new NextResponse("Erro interno", { status: 500 })
   }
 }
