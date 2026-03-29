@@ -440,13 +440,19 @@ function Navigation() {
 
           {/* Bottom CTAs */}
           <div
-            className="shrink-0 bg-white border-t border-slate-100 px-4 pt-3 space-y-2.5"
+            className="shrink-0 bg-white border-t border-slate-100 px-4 pt-3 space-y-2"
             style={{ paddingBottom: "max(16px, env(safe-area-inset-bottom))" }}
           >
-            <Link href="/login" onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-center w-full font-semibold text-[15px] text-slate-700 py-3.5 rounded-2xl border-2 border-slate-200 bg-white active:bg-slate-50 transition-colors">
-              Entrar na conta
-            </Link>
+            <div className="flex gap-2">
+              <Link href="/login" onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-center flex-1 font-semibold text-[15px] text-slate-700 py-3.5 rounded-2xl border-2 border-slate-200 bg-white active:bg-slate-50 transition-colors">
+                Login
+              </Link>
+              <Link href="/cadastro" onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-center flex-1 font-semibold text-[15px] text-purple-600 py-3.5 rounded-2xl border-2 border-purple-200 bg-purple-50 active:bg-purple-100 transition-colors">
+                Teste grátis
+              </Link>
+            </div>
             <button
               className="flex items-center justify-center gap-2 w-full font-semibold text-[15px] text-white py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-purple-700 shadow-md shadow-purple-200 active:opacity-90 transition-opacity"
               onClick={() => { setIsContactModalOpen(true); setIsMobileMenuOpen(false) }}
