@@ -28,6 +28,7 @@ import {
   Zap,
   MessageCircle,
   Globe,
+  Shield,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -69,6 +70,7 @@ export default function DashboardSidebar() {
     { icon: Globe, label: "Domínios", href: "/dashboard/dominios" },
     { icon: User, label: "Perfil", href: "/dashboard/perfil" },
     { icon: CreditCard, label: "Assinaturas", href: "/dashboard/assinaturas" },
+    { icon: Shield, label: "Painel CEO", href: "/dashboard/admin", masterOnly: true },
   ]
 
   const isAnalyticsSection = pathname.startsWith("/dashboard/analytics")
@@ -144,7 +146,7 @@ export default function DashboardSidebar() {
 
         {/* Navigation */}
         <nav className="p-4 space-y-1 mt-14 lg:mt-0 overflow-y-auto" style={{ maxHeight: "calc(100vh - 220px)" }}>
-          {menuItems.map((item: any) => {
+          {menuItems.filter((item: any) => !item.masterOnly || user?.role === "master").map((item: any) => {
             const Icon = item.icon
 
             if (item.subItems) {
@@ -198,21 +200,27 @@ export default function DashboardSidebar() {
             }
 
             const active = isActive(item.href)
+            const isMasterItem = item.masterOnly
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={`flex items-center justify-between px-4 py-3 rounded-lg transition-all ${
-                  active
-                    ? "bg-purple-50 text-purple-600 font-medium"
-                    : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                  isMasterItem
+                    ? active
+                      ? "bg-yellow-50 text-yellow-700 font-medium"
+                      : "text-yellow-700 hover:bg-yellow-50 border border-yellow-200 mt-2"
+                    : active
+                      ? "bg-purple-50 text-purple-600 font-medium"
+                      : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
                 <div className="flex items-center space-x-3">
-                  <Icon className="h-5 w-5" />
+                  <Icon className={`h-5 w-5 ${isMasterItem ? "text-yellow-600" : ""}`} />
                   <span>{item.label}</span>
                 </div>
+                {isMasterItem && !active && <Crown className="h-3.5 w-3.5 text-yellow-500" />}
                 {active && <ChevronRight className="h-4 w-4" />}
               </Link>
             )
