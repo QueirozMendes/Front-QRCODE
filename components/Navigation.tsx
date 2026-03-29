@@ -48,7 +48,7 @@ function Navigation() {
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement
-      if (!target.closest("[data-dropdown]")) {
+      if (!target.closest("[data-dropdown]") && !target.closest("[data-mobile-menu]")) {
         setOpenDropdown(null)
       }
     }
@@ -297,6 +297,7 @@ function Navigation() {
 
       {isMobileMenuOpen && (
         <div
+          data-mobile-menu
           className="fixed inset-0 z-[999] lg:hidden flex flex-col"
           style={{ height: "100dvh", background: "#fafafa" }}
         >
@@ -326,7 +327,7 @@ function Navigation() {
           {/* Scrollable content */}
           <div className="flex-1 overflow-y-auto">
             {/* Nav items */}
-            <div className="px-4 pt-4 pb-2 space-y-1">
+            <div className="px-4 pt-5 pb-3 space-y-2.5">
               <Link href="/" onClick={() => setIsMobileMenuOpen(false)}
                 className="flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-white border border-slate-100 shadow-sm active:bg-purple-50 transition-colors">
                 <div className="w-8 h-8 rounded-xl bg-purple-50 flex items-center justify-center shrink-0">
