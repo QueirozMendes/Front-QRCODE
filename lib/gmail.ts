@@ -265,3 +265,65 @@ export async function sendNotificationEmail(data: {
   console.log(`Email enviado: ${info.messageId} - ${data.formType} - ${contactName}`)
   return true
 }
+
+export async function sendQrBlockedEmail(data: {
+  to: string
+  userName: string
+  campaignName: string
+  trialEndedAt: string
+}) {
+  const transporter = getTransporter()
+  const html = `
+    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+      <div style="background:linear-gradient(135deg,#ef4444,#f97316);padding:32px 24px;text-align:center;">
+        <div style="width:64px;height:64px;background:rgba(255,255,255,0.2);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          <span style="font-size:32px;">⚠️</span>
+        </div>
+        <h1 style="color:#ffffff;margin:0 0 6px 0;font-size:22px;font-weight:700;">Seu QR Code foi bloqueado</h1>
+        <p style="color:#fed7aa;margin:0;font-size:14px;">QR Flow — Aviso importante</p>
+      </div>
+
+      <div style="padding:32px 28px;">
+        <p style="color:#1e293b;font-size:16px;margin:0 0 16px 0;">Olá, <strong>${data.userName}</strong>!</p>
+
+        <p style="color:#475569;font-size:15px;line-height:1.7;margin:0 0 20px 0;">
+          Seu período de teste gratuito <strong>encerrou em ${data.trialEndedAt}</strong>. Por isso, o QR code da campanha <strong>"${data.campaignName}"</strong> foi temporariamente bloqueado.
+        </p>
+
+        <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:18px;margin:0 0 24px 0;">
+          <p style="color:#991b1b;font-size:14px;font-weight:600;margin:0 0 8px 0;">O que está acontecendo?</p>
+          <ul style="color:#7f1d1d;font-size:14px;line-height:1.8;margin:0;padding-left:20px;">
+            <li>Quem tentar escanear seu QR code verá uma página de bloqueio</li>
+            <li>Seus dados, campanhas e histórico estão preservados</li>
+            <li>A reativação é imediata após o pagamento</li>
+          </ul>
+        </div>
+
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:18px;margin:0 0 28px 0;">
+          <p style="color:#166534;font-size:14px;font-weight:600;margin:0 0 8px 0;">✅ Como reativar agora</p>
+          <p style="color:#15803d;font-size:14px;line-height:1.7;margin:0;">Escolha um de nossos planos a partir de <strong>R$29/mês</strong> e seu QR code voltará a funcionar <strong>imediatamente</strong>.</p>
+        </div>
+
+        <div style="text-align:center;">
+          <a href="https://qrflow.com.br/precos" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#ffffff;font-size:16px;font-weight:700;padding:14px 36px;border-radius:12px;text-decoration:none;">
+            Ver Planos e Reativar →
+          </a>
+        </div>
+
+        <p style="color:#94a3b8;font-size:13px;text-align:center;margin:24px 0 0 0;">
+          Dúvidas? Responda este email ou acesse <a href="https://qrflow.com.br/suporte" style="color:#7c3aed;">qrflow.com.br/suporte</a>
+        </p>
+      </div>
+
+      <div style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:16px 28px;text-align:center;">
+        <p style="color:#94a3b8;font-size:12px;margin:0;">QR Flow · <a href="https://qrflow.com.br" style="color:#7c3aed;">qrflow.com.br</a></p>
+      </div>
+    </div>
+  `
+  await transporter.sendMail({
+    from: `"QR Flow" <${OWNER_EMAIL}>`,
+    to: data.to,
+    subject: "⚠️ Seu QR Code foi bloqueado — Regularize seu plano",
+    html,
+  })
+}
