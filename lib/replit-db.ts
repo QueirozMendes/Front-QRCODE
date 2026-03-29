@@ -101,6 +101,45 @@ export async function saveTrialSignup(data: {
   return result.rows[0]
 }
 
+export async function saveWebsiteLead(data: {
+  source: string
+  name?: string
+  email?: string
+  phone?: string
+  company?: string
+  message?: string
+  tags?: string[]
+}): Promise<{ id: string } | null> {
+  try {
+    const db = getPool()
+    const masterRes = await db.query(
+      "SELECT id FROM profiles WHERE role = 'master' ORDER BY created_at ASC LIMIT 1"
+    )
+    const masterId = masterRes.rows[0]?.id
+    if (!masterId) return null
+
+    const result = await db.query(
+      `INSERT INTO leads (user_id, name, email, phone, company, message, source, status, tags, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'novo', $8, now(), now())
+       RETURNING id`,
+      [
+        masterId,
+        data.name || null,
+        data.email || null,
+        data.phone || null,
+        data.company || null,
+        data.message || null,
+        data.source,
+        JSON.stringify(data.tags || [data.source]),
+      ]
+    )
+    return result.rows[0]
+  } catch (error: any) {
+    console.error("[saveWebsiteLead] Erro ao salvar lead:", error.message)
+    return null
+  }
+}
+
 const BACKUP_TABLES = [
   "profiles", "campaigns", "folders", "qrcodes", "links",
   "scans", "leads", "team_members", "notifications",

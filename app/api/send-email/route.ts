@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { saveContactSubmission } from "@/lib/replit-db"
+import { saveContactSubmission, saveWebsiteLead } from "@/lib/replit-db"
 import { sendNotificationEmail } from "@/lib/gmail"
 
 export async function POST(request: Request) {
@@ -34,6 +34,20 @@ export async function POST(request: Request) {
       })
     } catch (emailError) {
       console.error("Error sending email:", emailError)
+    }
+
+    try {
+      await saveWebsiteLead({
+        source: data.formType,
+        name: formData.name || formData.nome || undefined,
+        email: formData.email || undefined,
+        phone: formData.phone || formData.telefone || undefined,
+        company: formData.company || formData.empresa || undefined,
+        message: formData.message || formData.mensagem || formData.subject || formData.assunto || undefined,
+        tags: [data.formType, "website"],
+      })
+    } catch (leadError) {
+      console.error("Error saving lead:", leadError)
     }
 
     return NextResponse.json({

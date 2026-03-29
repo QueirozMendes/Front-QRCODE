@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool } from "@/lib/db"
 import { hashPassword, signJWT, COOKIE_NAME, COOKIE_OPTIONS } from "@/lib/auth-server"
-import { saveTrialSignup } from "@/lib/replit-db"
+import { saveTrialSignup, saveWebsiteLead } from "@/lib/replit-db"
 
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>()
 
@@ -89,6 +89,18 @@ export async function POST(request: NextRequest) {
         company: body.company || null,
         supabase_user_id: userId,
         status: "confirmed",
+      })
+    } catch {}
+
+    try {
+      await saveWebsiteLead({
+        source: "trial_signup",
+        name: trimmedName,
+        email: trimmedEmail,
+        phone: body.phone || undefined,
+        company: body.company || undefined,
+        message: `Novo cadastro trial — 7 dias de teste`,
+        tags: ["trial_signup", "website", "novo_usuario"],
       })
     } catch {}
 
