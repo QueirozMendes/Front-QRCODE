@@ -110,7 +110,8 @@ export default function DashboardSidebar() {
   return (
     <>
       {/* Mobile Header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200 px-4 flex items-center justify-between"
+        style={{ paddingTop: "calc(12px + env(safe-area-inset-top))", paddingBottom: "12px" }}>
         <div className="flex items-center space-x-3">
           <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
             <QrCode className="h-5 w-5 text-white" />

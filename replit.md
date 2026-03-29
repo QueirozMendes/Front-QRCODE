@@ -40,6 +40,7 @@ QR Flow is built on **Next.js 14** using the App Router, with **TypeScript** for
 -   **Email Notifications**: Nodemailer (Gmail)
 
 ## Recent Changes
+- 2026-03-29: iOS mobile menu fix - rebuilt Navigation mobile menu as full-screen drawer (fixed inset-0 z-[999] h-dvh) instead of top-16 positioned panel; scroll lock on body when menu opens; safe-area-inset-top on Navigation header and DashboardSidebar mobile header; dashboard layout uses calc(3.5rem + env(safe-area-inset-top)) for mobile pt to account for dynamic header height; viewport export with viewportFit: "cover" added to app/layout.tsx.
 - 2026-03-24: Full database backup system - created 13 mirror tables in Replit PostgreSQL matching all Supabase tables. Added real-time backup via `backupRow()` in all write API routes (campaigns/create, capture-lead, auth/signup, folders, teams, automations, domains, whatsapp, profile, scans). Admin sync API at `/api/backup/sync` (POST for full sync, GET for stats). Initial sync completed: 5 profiles, 7 campaigns, 7 QR codes, 266 scans, etc.
 - 2026-03-06: Fixed Navigation component - dropdowns (Produtos/Recursos) now work on click AND hover (previously CSS-only hover); logo is a clickable Link to home; mobile dropdowns fixed with data-dropdown attributes
 - 2026-03-06: Aligned public pages (Preços, Suporte, Produtos, Recursos) with system features - consistent 20 templates/8 categories count, correct plan names, fixed email button markup on support page, added shared Footer to pricing page

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import React, { type ReactNode } from "react"
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar"
 import ProtectedRoute from "@/components/dashboard/ProtectedRoute"
 
@@ -7,7 +7,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     <ProtectedRoute>
       <div className="min-h-screen bg-slate-50">
         <DashboardSidebar />
-        <main className="lg:ml-64 min-h-screen">
+        <main
+          className="lg:ml-64 min-h-screen lg:pt-0"
+          style={{ paddingTop: "calc(3.5rem + env(safe-area-inset-top))" } as React.CSSProperties}
+        >
           <div className="p-4 sm:p-6 lg:p-8">{children}</div>
         </main>
       </div>
