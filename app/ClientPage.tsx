@@ -74,6 +74,7 @@ export default function ClientPage() {
   })
   const [trialLoading, setTrialLoading] = useState(false)
   const [trialError, setTrialError] = useState("")
+  const [trialSuccess, setTrialSuccess] = useState(false)
 
   const handleTrialInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
@@ -124,19 +125,8 @@ export default function ClientPage() {
         throw new Error(signupData.error || "Erro ao criar conta")
       }
 
-      if (signupData.needsConfirmation) {
-        router.push(
-          `/login?success=true&message=${encodeURIComponent(
-            "Conta criada com sucesso! Verifique seu email para confirmar o cadastro.",
-          )}`,
-        )
-      } else {
-        router.push(
-          `/login?success=true&message=${encodeURIComponent(
-            "Conta criada com sucesso! Faça login para começar.",
-          )}`,
-        )
-      }
+      setTrialSuccess(true)
+      setTimeout(() => router.push("/dashboard"), 3000)
     } catch (error: any) {
       console.error("Erro ao criar conta trial:", error)
       if (error.message?.includes("already registered") || error.message?.includes("já cadastrado")) {
@@ -1244,69 +1234,82 @@ export default function ClientPage() {
               rastrear campanhas offline e aumentar vendas. Comece gratis agora!
             </p>
 
-            <form
-              onSubmit={handleStartTrial}
-              className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 max-w-2xl mx-auto animate-fade-in-up animation-delay-400"
-            >
-              {trialError && (
-                <div className="mb-4 p-3 bg-red-500/20 border border-red-400/50 rounded-lg text-white text-sm">
-                  {trialError}
+            {trialSuccess ? (
+              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-10 max-w-2xl mx-auto animate-fade-in-up animation-delay-400 flex flex-col items-center gap-4">
+                <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center">
+                  <CheckCircle className="h-10 w-10 text-white" />
                 </div>
-              )}
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                <input
-                  type="text"
-                  name="name"
-                  value={trialForm.name}
-                  onChange={handleTrialInputChange}
-                  placeholder="Seu nome completo"
-                  className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
-                  required
-                />
-                <input
-                  type="email"
-                  name="email"
-                  value={trialForm.email}
-                  onChange={handleTrialInputChange}
-                  placeholder="Seu melhor email"
-                  className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
-                  required
-                />
+                <h3 className="text-2xl font-bold text-white">Conta criada com sucesso!</h3>
+                <p className="text-purple-100 text-center">
+                  Sua conta foi criada. Em instantes você será redirecionado para o painel.
+                </p>
+                <div className="w-8 h-8 border-4 border-white/30 border-t-white rounded-full animate-spin" />
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                <input
-                  type="tel"
-                  name="phone"
-                  value={trialForm.phone}
-                  onChange={handleTrialInputChange}
-                  placeholder="WhatsApp"
-                  className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
-                  required
-                />
-                <input
-                  type="text"
-                  name="company"
-                  value={trialForm.company}
-                  onChange={handleTrialInputChange}
-                  placeholder="Nome da empresa"
-                  className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
-                  required
-                />
-              </div>
-              <Button
-                type="submit"
-                size="lg"
-                disabled={trialLoading}
-                className="w-full bg-white text-purple-600 hover:bg-purple-50 font-bold disabled:opacity-50"
+            ) : (
+              <form
+                onSubmit={handleStartTrial}
+                className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 max-w-2xl mx-auto animate-fade-in-up animation-delay-400"
               >
-                {trialLoading ? "Criando sua conta..." : "Começar meu teste grátis de 7 dias"}
-                {!trialLoading && <ArrowRight className="ml-2 h-5 w-5" />}
-              </Button>
-              <p className="text-sm text-purple-100 mt-4">
-                Sem cartão de crédito | Sem compromisso | Suporte 100% em português
-              </p>
-            </form>
+                {trialError && (
+                  <div className="mb-4 p-3 bg-red-500/20 border border-red-400/50 rounded-lg text-white text-sm">
+                    {trialError}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                  <input
+                    type="text"
+                    name="name"
+                    value={trialForm.name}
+                    onChange={handleTrialInputChange}
+                    placeholder="Seu nome completo"
+                    className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
+                    required
+                  />
+                  <input
+                    type="email"
+                    name="email"
+                    value={trialForm.email}
+                    onChange={handleTrialInputChange}
+                    placeholder="Seu melhor email"
+                    className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={trialForm.phone}
+                    onChange={handleTrialInputChange}
+                    placeholder="WhatsApp"
+                    className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
+                    required
+                  />
+                  <input
+                    type="text"
+                    name="company"
+                    value={trialForm.company}
+                    onChange={handleTrialInputChange}
+                    placeholder="Nome da empresa"
+                    className="px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
+                    required
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={trialLoading}
+                  className="w-full bg-white text-purple-600 hover:bg-purple-50 font-bold disabled:opacity-50"
+                >
+                  {trialLoading ? "Criando sua conta..." : "Começar meu teste grátis de 7 dias"}
+                  {!trialLoading && <ArrowRight className="ml-2 h-5 w-5" />}
+                </Button>
+                <p className="text-sm text-purple-100 mt-4">
+                  Sem cartão de crédito | Sem compromisso | Suporte 100% em português
+                </p>
+              </form>
+            )}
           </div>
         </div>
       </section>

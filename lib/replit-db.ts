@@ -118,6 +118,14 @@ export async function saveWebsiteLead(data: {
     const masterId = masterRes.rows[0]?.id
     if (!masterId) return null
 
+    if (data.email) {
+      const existing = await db.query(
+        `SELECT id FROM leads WHERE user_id = $1 AND email = $2 AND source = $3 AND created_at > now() - interval '10 minutes' LIMIT 1`,
+        [masterId, data.email, data.source]
+      )
+      if (existing.rows[0]) return existing.rows[0]
+    }
+
     const result = await db.query(
       `INSERT INTO leads (user_id, name, email, phone, company, message, source, status, tags, created_at, updated_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, 'novo', $8, now(), now())
