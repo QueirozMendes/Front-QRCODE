@@ -19,8 +19,9 @@ export async function GET(request: NextRequest) {
       db.query("SELECT COUNT(*) as count FROM leads WHERE user_id = $1", [user.id]),
     ])
 
+    const { password_hash, password_reset_token, password_reset_expires_at, ...safeProfile } = profile
     return NextResponse.json({
-      profile: { ...profile, password_hash: undefined },
+      profile: safeProfile,
       stats: {
         qrcodes: parseInt(qrRes.rows[0]?.count || "0"),
         scans: parseInt(scanRes.rows[0]?.total || "0"),
@@ -64,7 +65,8 @@ export async function PATCH(request: NextRequest) {
     }
 
     const updated = await db.query("SELECT * FROM profiles WHERE id = $1", [user.id])
-    return NextResponse.json({ success: true, profile: { ...updated.rows[0], password_hash: undefined } })
+    const { password_hash: ph, password_reset_token: prt, password_reset_expires_at: pre, ...safeUpdated } = updated.rows[0]
+    return NextResponse.json({ success: true, profile: safeUpdated })
   } catch (error: any) {
     return NextResponse.json({ error: "Erro interno" }, { status: 500 })
   }

@@ -56,7 +56,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ sho
       db.query("UPDATE qrcodes SET scan_count = scan_count + 1 WHERE id = $1", [qrcode.id]),
     ]).catch(() => {})
 
-    return NextResponse.redirect(qrcode.destination_url, { status: 302 })
+    let url = qrcode.destination_url
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url
+    return NextResponse.redirect(url, { status: 302 })
   } catch (error) {
     console.error("r redirect error:", error)
     return new NextResponse("Erro interno", { status: 500 })

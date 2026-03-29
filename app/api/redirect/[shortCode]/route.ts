@@ -12,7 +12,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ sho
       [shortCode]
     )
     if (!qr.rows[0]?.destination_url) return new NextResponse("Não encontrado", { status: 404 })
-    return NextResponse.redirect(qr.rows[0].destination_url, { status: 302 })
+    let url = qr.rows[0].destination_url
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url
+    return NextResponse.redirect(url, { status: 302 })
   } catch {
     return new NextResponse("Erro interno", { status: 500 })
   }
