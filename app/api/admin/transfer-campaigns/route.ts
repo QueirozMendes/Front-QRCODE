@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
     if (!userId) return NextResponse.json({ error: "userId obrigatório" }, { status: 400 })
 
     const campaigns = await db.query(
-      `SELECT c.id, c.name, c.is_active,
+      `SELECT c.id, c.name, c.status,
         (SELECT COUNT(*) FROM qrcodes WHERE campaign_id = c.id) AS qr_count,
         (SELECT COALESCE(SUM(scan_count),0) FROM qrcodes WHERE campaign_id = c.id) AS scan_count
        FROM campaigns c

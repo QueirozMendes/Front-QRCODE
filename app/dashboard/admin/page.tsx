@@ -453,7 +453,7 @@ export default function AdminPage() {
                           <div className="text-sm font-medium text-slate-800 truncate">{c.name}</div>
                           <div className="text-xs text-slate-400">{c.qr_count} QR code{c.qr_count !== 1 ? "s" : ""} · {parseInt(c.scan_count).toLocaleString("pt-BR")} scans</div>
                         </div>
-                        {!c.is_active && (
+                        {c.status && c.status !== "active" && (
                           <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full shrink-0">Inativa</span>
                         )}
                       </label>
