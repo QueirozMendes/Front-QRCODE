@@ -23,13 +23,16 @@ export async function POST(request: NextRequest) {
     if (!domain) return NextResponse.json({ error: "Domínio é obrigatório" }, { status: 400 })
 
     const db = getPool()
-    const txt = `qrflow-verify=${crypto.randomUUID().replace(/-/g, "")}`
-    const cname = "cname.qrflow.com.br"
+    const verificationToken = `qrflow-verify=${crypto.randomUUID().replace(/-/g, "")}`
+    const dnsRecords = {
+      cname: { type: "CNAME", name: domain.toLowerCase().trim(), value: "cname.qrflow.com.br" },
+      txt: { type: "TXT", name: `_qrflow.${domain.toLowerCase().trim()}`, value: verificationToken },
+    }
 
     const result = await db.query(
-      `INSERT INTO custom_domains (user_id, domain, status, verified, cname_record, txt_record)
-       VALUES ($1, $2, 'pending', false, $3, $4) RETURNING *`,
-      [user.id, domain.toLowerCase().trim(), cname, txt]
+      `INSERT INTO custom_domains (user_id, domain, status, verification_token, dns_records, created_at, updated_at)
+       VALUES ($1, $2, 'pending', $3, $4, now(), now()) RETURNING *`,
+      [user.id, domain.toLowerCase().trim(), verificationToken, JSON.stringify(dnsRecords)]
     )
     return NextResponse.json({ domain: result.rows[0] })
   } catch (error: any) {

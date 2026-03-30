@@ -33,8 +33,8 @@ export async function POST(request: NextRequest) {
 
     const db = getPool()
     const result = await db.query(
-      `INSERT INTO automations (user_id, name, trigger_type, trigger_config, action_type, action_config, is_active)
-       VALUES ($1, $2, $3, $4, $5, $6, true) RETURNING *`,
+      `INSERT INTO automations (user_id, name, trigger_type, trigger_config, action_type, action_config, status)
+       VALUES ($1, $2, $3, $4, $5, $6, 'active') RETURNING *`,
       [user.id, name, trigger_type, JSON.stringify(trigger_config || {}), action_type, JSON.stringify(action_config || {})]
     )
     return NextResponse.json({ automation: result.rows[0] })
@@ -48,17 +48,25 @@ export async function PUT(request: NextRequest) {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
-    const { id, name, trigger_type, trigger_config, action_type, action_config, is_active } = await request.json()
+    const { id, name, trigger_type, trigger_config, action_type, action_config, status } = await request.json()
     if (!id) return NextResponse.json({ error: "ID obrigatório" }, { status: 400 })
 
     const db = getPool()
     const result = await db.query(
-      `UPDATE automations SET name = COALESCE($1, name), trigger_type = COALESCE($2, trigger_type),
-       trigger_config = COALESCE($3, trigger_config), action_type = COALESCE($4, action_type),
-       action_config = COALESCE($5, action_config), is_active = COALESCE($6, is_active), updated_at = now()
+      `UPDATE automations SET
+         name = COALESCE($1, name),
+         trigger_type = COALESCE($2, trigger_type),
+         trigger_config = COALESCE($3, trigger_config),
+         action_type = COALESCE($4, action_type),
+         action_config = COALESCE($5, action_config),
+         status = COALESCE($6, status),
+         updated_at = now()
        WHERE id = $7 AND user_id = $8 RETURNING *`,
-      [name, trigger_type, trigger_config ? JSON.stringify(trigger_config) : null,
-       action_type, action_config ? JSON.stringify(action_config) : null, is_active, id, user.id]
+      [name, trigger_type,
+       trigger_config ? JSON.stringify(trigger_config) : null,
+       action_type,
+       action_config ? JSON.stringify(action_config) : null,
+       status, id, user.id]
     )
     return NextResponse.json({ automation: result.rows[0] })
   } catch (error: any) {

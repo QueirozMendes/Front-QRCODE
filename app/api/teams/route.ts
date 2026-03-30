@@ -2,11 +2,6 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
 import { sendTeamInviteEmail } from "@/lib/gmail"
 
-async function getAuthUserLocal(request: NextRequest) {
-  const { getAuthUser } = await import("@/lib/db")
-  return getAuthUser(request)
-}
-
 export async function GET(request: NextRequest) {
   try {
     const user = await getAuthUser(request)

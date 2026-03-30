@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
 
     const db = getPool()
     const formRes = await db.query(
-      "SELECT id, user_id, fields FROM forms WHERE fields->>'_meta'->>'api_key' = $1 LIMIT 1",
+      "SELECT id, user_id FROM forms WHERE fields->'_meta'->>'api_key' = $1 LIMIT 1",
       [api_key]
     ).catch(() => ({ rows: [] }))
 
@@ -26,7 +26,8 @@ export async function POST(request: NextRequest) {
     const leadRes = await db.query(
       `INSERT INTO leads (user_id, form_id, name, email, phone, company, message, custom_fields, source, status)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'external_api', 'new') RETURNING id`,
-      [userId, formId, name || null, email || null, phone || null, company || null, message || null, JSON.stringify(custom_fields || {})]
+      [userId, formId, name || null, email || null, phone || null, company || null, message || null,
+       custom_fields ? JSON.stringify(custom_fields) : null]
     )
 
     return NextResponse.json({ success: true, lead_id: leadRes.rows[0]?.id })
