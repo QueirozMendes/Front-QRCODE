@@ -6,29 +6,44 @@ async function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-async function sendViaInternal(phone: string, text: string): Promise<{ success: boolean; error?: string }> {
+async function sendViaInternal(phone: string, text: string, imageUrl?: string | null): Promise<{ success: boolean; error?: string }> {
   try {
     const { sendWAMessage, getWAState } = await import("@/lib/wa-engine")
     const state = getWAState()
     if (state !== "connected") {
       return { success: false, error: "WhatsApp interno não está conectado. Escaneie o QR Code primeiro." }
     }
-    return await sendWAMessage(phone, text)
+    return await sendWAMessage(phone, text, imageUrl)
   } catch (err: any) {
     return { success: false, error: err.message }
   }
 }
 
-async function sendViaEvolution(instance: any, phone: string, text: string): Promise<{ success: boolean; error?: string }> {
+async function sendViaEvolution(instance: any, phone: string, text: string, imageUrl?: string | null): Promise<{ success: boolean; error?: string }> {
   try {
+    if (imageUrl) {
+      // Envia imagem com legenda via Evolution API
+      const res = await fetch(
+        `${instance.api_url}/message/sendMedia/${instance.instance_name}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: instance.api_key },
+          body: JSON.stringify({ number: phone, mediatype: "image", media: imageUrl, caption: text }),
+          signal: AbortSignal.timeout(15000),
+        }
+      )
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData?.message || `HTTP ${res.status}`)
+      }
+      return { success: true }
+    }
+
     const res = await fetch(
       `${instance.api_url}/message/sendText/${instance.instance_name}`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: instance.api_key,
-        },
+        headers: { "Content-Type": "application/json", apikey: instance.api_key },
         body: JSON.stringify({ number: phone, text }),
         signal: AbortSignal.timeout(10000),
       }
@@ -108,9 +123,9 @@ async function sendBroadcastJob(broadcastId: string, userId: string) {
       let result: { success: boolean; error?: string }
 
       if (isInternal) {
-        result = await sendViaInternal(phone, text)
+        result = await sendViaInternal(phone, text, broadcast.image_url)
       } else {
-        result = await sendViaEvolution(instance, phone, text)
+        result = await sendViaEvolution(instance, phone, text, broadcast.image_url)
       }
 
       if (result.success) {

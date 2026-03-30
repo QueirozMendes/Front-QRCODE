@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
-    const { instance_id, list_id, template_message, delay_seconds } = await request.json()
+    const { instance_id, list_id, template_message, delay_seconds, image_url } = await request.json()
     if (!instance_id || !list_id || !template_message?.trim()) {
       return NextResponse.json({ error: "Instância, lista e mensagem são obrigatórios" }, { status: 400 })
     }
@@ -43,10 +43,10 @@ export async function POST(request: NextRequest) {
 
     const result = await db.query(
       `INSERT INTO whatsapp_broadcasts
-        (user_id, instance_id, list_id, list_name, instance_name, template_message, delay_seconds, total_contacts, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'ready') RETURNING *`,
+        (user_id, instance_id, list_id, list_name, instance_name, template_message, delay_seconds, total_contacts, status, image_url)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'ready', $9) RETURNING *`,
       [user.id, instance_id, list_id, listRes.rows[0].name, instRes.rows[0].name,
-       template_message.trim(), delay_seconds || 3, totalContacts]
+       template_message.trim(), delay_seconds || 3, totalContacts, image_url || null]
     )
     return NextResponse.json({ broadcast: result.rows[0] })
   } catch (error: any) {

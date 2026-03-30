@@ -11,7 +11,7 @@ import {
   Send, Plus, Settings, CheckCircle, XCircle, Clock, Loader2,
   MessageSquare, Users, Zap, ChevronRight, X, RefreshCw,
   AlertCircle, Play, Wifi, WifiOff, Trash2, Eye, QrCode,
-  SmartphoneNfc, LogOut, Pencil
+  SmartphoneNfc, LogOut, Pencil, ImagePlus, Image
 } from "lucide-react"
 
 interface WaInstance {
@@ -42,6 +42,7 @@ interface Broadcast {
   started_at: string | null
   finished_at: string | null
   created_at: string
+  image_url?: string | null
 }
 
 interface BroadcastLog {
@@ -81,8 +82,18 @@ export default function DisparosClientPage() {
   const [selectedListId, setSelectedListId] = useState("")
   const [message, setMessage] = useState("")
   const [delay, setDelay] = useState(10)
+  const [imageUrl, setImageUrl] = useState<string | null>(null)
   const [savingBroadcast, setSavingBroadcast] = useState(false)
   const [sending, setSending] = useState<string | null>(null)
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (file.size > 5 * 1024 * 1024) { swalError("Imagem muito grande", "O tamanho máximo é 5MB"); return }
+    const reader = new FileReader()
+    reader.onload = (ev) => setImageUrl(ev.target?.result as string)
+    reader.readAsDataURL(file)
+  }
 
   const [viewLogs, setViewLogs] = useState<Broadcast | null>(null)
   const [logs, setLogs] = useState<BroadcastLog[]>([])
@@ -261,12 +272,12 @@ export default function DisparosClientPage() {
     const res = await fetch("/api/broadcasts", {
       method: "POST",
       headers,
-      body: JSON.stringify({ instance_id: selectedInstanceId, list_id: selectedListId, template_message: message, delay_seconds: delay }),
+      body: JSON.stringify({ instance_id: selectedInstanceId, list_id: selectedListId, template_message: message, delay_seconds: delay, image_url: imageUrl }),
     })
     if (res.ok) {
       await swalSuccess("Disparo criado!", "Clique em Enviar para iniciar o disparo.")
       setShowNewBroadcast(false)
-      setSelectedInstanceId(""); setSelectedListId(""); setMessage(""); setDelay(3)
+      setSelectedInstanceId(""); setSelectedListId(""); setMessage(""); setDelay(3); setImageUrl(null)
       fetchAll()
     } else {
       const d = await res.json(); swalError("Erro", d.error)
@@ -576,6 +587,12 @@ export default function DisparosClientPage() {
                           )}
                         </div>
                       )}
+                      {bc.image_url && (
+                        <div className="mt-2 flex items-center gap-2">
+                          <img src={bc.image_url} alt="Imagem do disparo" className="h-14 w-20 object-cover rounded-lg border border-slate-200" />
+                          <span className="flex items-center gap-1 text-xs text-slate-400"><Image className="h-3 w-3" /> Imagem anexada</span>
+                        </div>
+                      )}
                       <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
                         <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {bc.total_contacts} contatos</span>
                         {bc.sent_count > 0 && <span className="text-green-600 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> {bc.sent_count} enviados</span>}
@@ -777,6 +794,31 @@ export default function DisparosClientPage() {
                 />
                 <p className="text-xs text-slate-400 mt-1">Clique nas variáveis acima para inserir na mensagem</p>
               </div>
+
+              {/* Imagem opcional */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Imagem <span className="text-slate-400 font-normal">(opcional)</span>
+                </label>
+                {imageUrl ? (
+                  <div className="relative rounded-xl overflow-hidden border border-slate-200">
+                    <img src={imageUrl} alt="Preview" className="w-full max-h-40 object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setImageUrl(null)}
+                      className="absolute top-2 right-2 w-7 h-7 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center transition-colors">
+                      <X className="h-3.5 w-3.5 text-white" />
+                    </button>
+                  </div>
+                ) : (
+                  <label className="flex flex-col items-center justify-center gap-2 w-full h-24 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer hover:border-green-400 hover:bg-green-50/40 transition-all">
+                    <ImagePlus className="h-6 w-6 text-slate-400" />
+                    <span className="text-xs text-slate-500">Clique para selecionar imagem (max 5MB)</span>
+                    <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+                  </label>
+                )}
+              </div>
+
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">
                   Intervalo entre mensagens: <strong className={delay < 8 ? "text-red-600" : delay < 15 ? "text-amber-600" : "text-green-600"}>{delay}s</strong>
@@ -792,7 +834,7 @@ export default function DisparosClientPage() {
                 </p>
               </div>
               <div className="flex gap-3 pt-2">
-                <Button variant="outline" onClick={() => setShowNewBroadcast(false)} className="flex-1">Cancelar</Button>
+                <Button variant="outline" onClick={() => { setShowNewBroadcast(false); setImageUrl(null) }} className="flex-1">Cancelar</Button>
                 <Button onClick={handleCreateBroadcast} disabled={savingBroadcast} className="flex-1 bg-green-600 hover:bg-green-700">
                   {savingBroadcast ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
                   Criar Disparo

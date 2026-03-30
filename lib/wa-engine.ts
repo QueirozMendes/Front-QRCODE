@@ -122,7 +122,7 @@ export async function initWAEngine() {
   }
 }
 
-export async function sendWAMessage(phone: string, text: string): Promise<{ success: boolean; error?: string }> {
+export async function sendWAMessage(phone: string, text: string, imageUrl?: string | null): Promise<{ success: boolean; error?: string }> {
   const sock = global.__waSocket
   if (!sock || global.__waState !== "connected") {
     return { success: false, error: "WhatsApp não conectado" }
@@ -130,7 +130,21 @@ export async function sendWAMessage(phone: string, text: string): Promise<{ succ
 
   try {
     const jid = phone.includes("@") ? phone : `${phone}@s.whatsapp.net`
-    await sock.sendMessage(jid, { text })
+
+    if (imageUrl) {
+      if (imageUrl.startsWith("data:")) {
+        // base64 data URL → Buffer
+        const base64Data = imageUrl.split(",")[1]
+        const buffer = Buffer.from(base64Data, "base64")
+        await sock.sendMessage(jid, { image: buffer, caption: text })
+      } else {
+        // URL externa
+        await sock.sendMessage(jid, { image: { url: imageUrl }, caption: text })
+      }
+    } else {
+      await sock.sendMessage(jid, { text })
+    }
+
     return { success: true }
   } catch (err: any) {
     return { success: false, error: err.message || "Erro ao enviar" }
