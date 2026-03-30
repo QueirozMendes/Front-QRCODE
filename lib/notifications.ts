@@ -1,6 +1,10 @@
 import { getPool } from "@/lib/db"
 
-export type NotificationType = "campaign_created" | "scan_milestone" | "new_lead" | "campaign_expiring" | "goal_reached" | "qr_created" | "url_updated" | "info" | "success"
+export type NotificationType =
+  | "campaign_created" | "scan_milestone" | "new_lead" | "campaign_expiring"
+  | "goal_reached" | "qr_created" | "url_updated" | "info" | "success"
+  | "error" | "warning" | "system" | "team" | "automation" | "broadcast"
+  | "folder" | "domain" | "whatsapp" | "lead" | "signup"
 
 interface CreateNotificationParams {
   userId: string
@@ -19,6 +23,38 @@ export async function createNotification({ userId, title, message, type = "info"
     )
   } catch (error) {
     console.error("Error creating notification:", error)
+  }
+}
+
+export async function ensureSystemNotifications(userId: string) {
+  try {
+    const db = getPool()
+    const systemNotifications = [
+      {
+        key: "system_v1_0",
+        title: "🚀 Bem-vindo ao QR Flow v1.0!",
+        message: "O sistema QR Flow está na versão 1.0. Você tem acesso a criação de QR Codes dinâmicos, campanhas, analytics, leads, disparos WhatsApp e muito mais. Explore todas as funcionalidades!",
+        type: "system",
+        link: "/dashboard",
+      },
+    ]
+    for (const notif of systemNotifications) {
+      const existing = await db.query(
+        "SELECT id FROM notifications WHERE user_id = $1 AND title = $2 LIMIT 1",
+        [userId, notif.title]
+      )
+      if (!existing.rows[0]) {
+        await createNotification({
+          userId,
+          title: notif.title,
+          message: notif.message,
+          type: notif.type,
+          link: notif.link,
+        })
+      }
+    }
+  } catch (err) {
+    console.error("ensureSystemNotifications error:", err)
   }
 }
 

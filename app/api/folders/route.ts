@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
+import { createNotification } from "@/lib/notifications"
 
 export async function GET(request: NextRequest) {
   try {
@@ -32,6 +33,13 @@ export async function POST(request: NextRequest) {
       "INSERT INTO folders (user_id, name, color, icon, description) VALUES ($1, $2, $3, $4, $5) RETURNING *",
       [user.id, name.trim(), color || "#7c3aed", icon || "folder", description || null]
     )
+    createNotification({
+      userId: user.id,
+      title: "Pasta criada",
+      message: `A pasta "${name.trim()}" foi criada com sucesso.`,
+      type: "folder",
+      link: "/dashboard/pastas",
+    }).catch(() => {})
     return NextResponse.json({ folder: result.rows[0] })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })

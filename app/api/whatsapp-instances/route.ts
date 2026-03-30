@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
+import { createNotification } from "@/lib/notifications"
 
 export async function GET(request: NextRequest) {
   try {
@@ -35,6 +36,13 @@ export async function POST(request: NextRequest) {
        VALUES ($1, $2, $3, $4, $5, 'disconnected') RETURNING id, name, instance_name, api_url, status, created_at`,
       [user.id, name, instance_name, cleanUrl, api_key]
     )
+    createNotification({
+      userId: user.id,
+      title: "Instância WhatsApp criada",
+      message: `A instância "${name}" foi configurada. Conecte seu WhatsApp para começar os disparos.`,
+      type: "whatsapp",
+      link: "/dashboard/disparos",
+    }).catch(() => {})
     return NextResponse.json({ instance: result.rows[0] })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })

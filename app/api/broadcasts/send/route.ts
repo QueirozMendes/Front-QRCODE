@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
+import { createNotification } from "@/lib/notifications"
 
 async function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -137,12 +138,26 @@ async function sendBroadcastJob(broadcastId: string, userId: string) {
       "UPDATE whatsapp_broadcasts SET status = 'finished', finished_at = now(), sent_count = $1, error_count = $2 WHERE id = $3",
       [sent, errors, broadcastId]
     )
+    createNotification({
+      userId,
+      title: "Disparo concluído ✅",
+      message: `Disparo finalizado: ${sent} mensagens enviadas, ${errors} erro${errors !== 1 ? "s" : ""}.`,
+      type: "broadcast",
+      link: "/dashboard/disparos",
+    }).catch(() => {})
   } catch (err: any) {
     console.error("[Broadcast] Erro:", err)
     await db.query(
       "UPDATE whatsapp_broadcasts SET status = 'error', finished_at = now() WHERE id = $1",
       [broadcastId]
     )
+    createNotification({
+      userId,
+      title: "Erro no disparo ❌",
+      message: `Ocorreu um erro durante o disparo. Verifique a conexão do WhatsApp.`,
+      type: "error",
+      link: "/dashboard/disparos",
+    }).catch(() => {})
   }
 }
 
@@ -165,6 +180,14 @@ export async function POST(request: NextRequest) {
     }
 
     sendBroadcastJob(broadcast_id, user.id)
+
+    createNotification({
+      userId: user.id,
+      title: "Disparo iniciado 🚀",
+      message: `O disparo foi iniciado e as mensagens estão sendo enviadas.`,
+      type: "broadcast",
+      link: "/dashboard/disparos",
+    }).catch(() => {})
 
     return NextResponse.json({ success: true, message: "Disparo iniciado" })
   } catch (error: any) {

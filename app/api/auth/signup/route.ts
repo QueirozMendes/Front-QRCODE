@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getPool } from "@/lib/db"
 import { hashPassword, signJWT, COOKIE_NAME, COOKIE_OPTIONS } from "@/lib/auth-server"
 import { saveTrialSignup, saveWebsiteLead } from "@/lib/replit-db"
+import { createNotification } from "@/lib/notifications"
 
 const ALLOWED_ORIGINS = [
   "https://qrflow.com.br",
@@ -116,6 +117,14 @@ export async function POST(request: NextRequest) {
         status: "confirmed",
       })
     } catch {}
+
+    createNotification({
+      userId,
+      title: "🎉 Bem-vindo ao QR Flow!",
+      message: `Olá, ${trimmedName}! Sua conta trial foi criada. Você tem 7 dias para explorar todos os recursos. Crie seu primeiro QR Code agora!`,
+      type: "signup",
+      link: "/dashboard/criar",
+    }).catch(() => {})
 
     try {
       await saveWebsiteLead({
