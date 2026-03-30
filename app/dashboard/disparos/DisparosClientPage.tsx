@@ -73,6 +73,7 @@ export default function DisparosClientPage() {
   const [qrCode, setQrCode] = useState<string | null>(null)
   const [qrLoading, setQrLoading] = useState(false)
   const [showQR, setShowQR] = useState(false)
+  const [settingUp, setSettingUp] = useState(false)
   const qrPollRef = useRef<NodeJS.Timeout | null>(null)
 
   const [showNewBroadcast, setShowNewBroadcast] = useState(false)
@@ -148,39 +149,38 @@ export default function DisparosClientPage() {
       fetch("/api/contacts/lists", { headers }),
       fetch("/api/broadcasts", { headers }),
     ])
-
-    const instData = instRes.ok ? (await instRes.json()).instances || [] : []
+    if (instRes.ok) setInstances((await instRes.json()).instances || [])
     if (listRes.ok) setLists((await listRes.json()).lists || [])
     if (bcRes.ok) setBroadcasts((await bcRes.json()).broadcasts || [])
-
-    // Auto-setup internal instance for CEO if missing
-    if (isCEO && instData.length === 0) {
-      const setupRes = await fetch("/api/setup-internal", { method: "POST", headers })
-      if (setupRes.ok) {
-        const [instRes2, listRes2, bcRes2] = await Promise.all([
-          fetch("/api/whatsapp-instances", { headers }),
-          fetch("/api/contacts/lists", { headers }),
-          fetch("/api/broadcasts", { headers }),
-        ])
-        if (instRes2.ok) setInstances((await instRes2.json()).instances || [])
-        if (listRes2.ok) setLists((await listRes2.json()).lists || [])
-        if (bcRes2.ok) setBroadcasts((await bcRes2.json()).broadcasts || [])
-        setLoading(false)
-        return
-      }
-    }
-
-    setInstances(instData)
     setLoading(false)
+  }, [accessToken])
+
+  const runCEOSetup = useCallback(async () => {
+    if (!accessToken) return
+    const res = await fetch("/api/setup-internal", { method: "POST", headers })
+    if (res.ok) {
+      await fetchAll()
+      if (isCEO) fetchInternalStatus()
+    }
   }, [accessToken, isCEO])
 
   useEffect(() => {
-    if (accessToken) {
-      fetchAll()
-      if (isCEO) fetchInternalStatus()
-    }
+    if (!accessToken) return
+    fetchAll()
     return () => { if (qrPollRef.current) clearInterval(qrPollRef.current) }
   }, [accessToken])
+
+  // CEO auto-setup: runs when user role becomes known
+  useEffect(() => {
+    if (!accessToken || !isCEO) return
+    fetchInternalStatus()
+    setSettingUp(true)
+    // Always run setup to ensure production DB has the entries
+    fetch("/api/setup-internal", { method: "POST", headers })
+      .then(() => fetchAll())
+      .catch(() => {})
+      .finally(() => setSettingUp(false))
+  }, [accessToken, isCEO])
 
   useEffect(() => {
     const hasSending = broadcasts.some(b => b.status === "sending")
@@ -365,7 +365,25 @@ export default function DisparosClientPage() {
           {instances.length === 0 ? (
             <Card className="p-6 border-dashed text-center">
               <WifiOff className="h-10 w-10 mx-auto text-slate-300 mb-2" />
-              <p className="text-sm text-slate-500 font-medium">Nenhum WhatsApp conectado</p>
+              <p className="text-sm text-slate-500 font-medium">
+                {settingUp ? "Configurando instância interna…" : "Nenhum WhatsApp conectado"}
+              </p>
+              {isCEO && !settingUp && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="mt-3 text-xs"
+                  onClick={() => {
+                    setSettingUp(true)
+                    fetch("/api/setup-internal", { method: "POST", headers })
+                      .then(() => fetchAll())
+                      .catch(() => {})
+                      .finally(() => setSettingUp(false))
+                  }}
+                >
+                  Configurar instância interna
+                </Button>
+              )}
             </Card>
           ) : (
             <div className="grid sm:grid-cols-2 gap-3">
