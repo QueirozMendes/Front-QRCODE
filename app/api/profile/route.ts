@@ -34,6 +34,41 @@ export async function GET(request: NextRequest) {
   }
 }
 
+async function updateProfile(request: NextRequest) {
+  try {
+    const user = await getAuthUser(request)
+    if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
+
+    const body = await request.json()
+    const { full_name, avatar_url, notification_preferences } = body
+
+    const db = getPool()
+    const updates: string[] = []
+    const values: any[] = []
+    let idx = 1
+
+    if (full_name !== undefined) { updates.push(`full_name = $${idx++}`); values.push(full_name) }
+    if (avatar_url !== undefined) { updates.push(`avatar_url = $${idx++}`); values.push(avatar_url) }
+    if (notification_preferences !== undefined) { updates.push(`notification_preferences = $${idx++}`); values.push(JSON.stringify(notification_preferences)) }
+
+    if (updates.length > 0) {
+      updates.push(`updated_at = now()`)
+      values.push(user.id)
+      await db.query(`UPDATE profiles SET ${updates.join(", ")} WHERE id = $${idx}`, values)
+    }
+
+    const updated = await db.query("SELECT * FROM profiles WHERE id = $1", [user.id])
+    const { password_hash: ph, password_reset_token: prt, password_reset_expires_at: pre, ...safeUpdated } = updated.rows[0]
+    return NextResponse.json({ success: true, profile: safeUpdated })
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || "Erro interno" }, { status: 500 })
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  return updateProfile(request)
+}
+
 export async function PATCH(request: NextRequest) {
   try {
     const user = await getAuthUser(request)
@@ -48,6 +83,10 @@ export async function PATCH(request: NextRequest) {
       if (password.length < 6) return NextResponse.json({ error: "A senha deve ter pelo menos 6 caracteres" }, { status: 400 })
       const hash = await hashPassword(password)
       await db.query("UPDATE profiles SET password_hash = $1, updated_at = now() WHERE id = $2", [hash, user.id])
+
+      if (!full_name && !avatar_url && !notification_preferences) {
+        return NextResponse.json({ success: true })
+      }
     }
 
     const updates: string[] = []
@@ -68,6 +107,6 @@ export async function PATCH(request: NextRequest) {
     const { password_hash: ph, password_reset_token: prt, password_reset_expires_at: pre, ...safeUpdated } = updated.rows[0]
     return NextResponse.json({ success: true, profile: safeUpdated })
   } catch (error: any) {
-    return NextResponse.json({ error: "Erro interno" }, { status: 500 })
+    return NextResponse.json({ error: error.message || "Erro interno" }, { status: 500 })
   }
 }
