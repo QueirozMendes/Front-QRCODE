@@ -721,10 +721,41 @@ export default function DisparosClientPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Lista de Contatos *</label>
-                <select value={selectedListId} onChange={e => setSelectedListId(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent">
-                  <option value="">Selecione uma lista...</option>
-                  {lists.map(l => <option key={l.id} value={l.id}>{l.name} ({l.contact_count} contatos)</option>)}
-                </select>
+                {lists.length === 0 ? (
+                  <div className="border border-dashed border-slate-300 rounded-xl p-4 text-center">
+                    <Users className="h-6 w-6 text-slate-300 mx-auto mb-1.5" />
+                    <p className="text-sm text-slate-400">Nenhuma lista criada ainda</p>
+                    <a href="/dashboard/contatos" className="text-xs text-green-600 hover:underline mt-0.5 inline-block">Criar lista em Contatos →</a>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-0.5">
+                    {lists.map(l => {
+                      const isSelected = selectedListId === l.id
+                      return (
+                        <button
+                          key={l.id}
+                          type="button"
+                          onClick={() => setSelectedListId(isSelected ? "" : l.id)}
+                          className={`flex items-center gap-2.5 p-3 rounded-xl border-2 text-left transition-all ${
+                            isSelected
+                              ? "border-green-500 bg-green-50"
+                              : "border-slate-200 bg-white hover:border-green-300 hover:bg-green-50/40"
+                          }`}
+                        >
+                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isSelected ? "bg-green-500" : "bg-slate-100"}`}>
+                            {isSelected
+                              ? <CheckCircle className="h-4 w-4 text-white" />
+                              : <Users className="h-4 w-4 text-slate-400" />}
+                          </div>
+                          <div className="min-w-0">
+                            <p className={`text-xs font-semibold truncate ${isSelected ? "text-green-800" : "text-slate-700"}`}>{l.name}</p>
+                            <p className={`text-xs ${isSelected ? "text-green-600" : "text-slate-400"}`}>{l.contact_count} contatos</p>
+                          </div>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
               <div>
                 <div className="flex items-center justify-between mb-1.5">
