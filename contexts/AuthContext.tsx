@@ -70,6 +70,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     loadSession()
   }, [])
 
+  // Desconecta WhatsApp e encerra sessão ao fechar a aba/navegador (master only)
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    const handleUnload = () => {
+      if (user?.role === "master") {
+        navigator.sendBeacon("/api/auth/logout", new Blob([], { type: "application/json" }))
+      }
+    }
+    window.addEventListener("beforeunload", handleUnload)
+    return () => window.removeEventListener("beforeunload", handleUnload)
+  }, [user?.role])
+
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
     try {
       const response = await fetch("/api/auth/login", {
@@ -98,6 +110,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     try {
+      // Se for master, desconecta o WhatsApp interno antes de sair
+      if (user?.role === "master") {
+        const headers: HeadersInit = {}
+        if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`
+        await fetch("/api/wa-status", { method: "DELETE", credentials: "include", headers }).catch(() => {})
+      }
       await fetch("/api/auth/logout", { method: "POST", credentials: "include" })
     } catch {}
     setUser(null)
