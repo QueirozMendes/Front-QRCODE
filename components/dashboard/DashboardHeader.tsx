@@ -200,9 +200,9 @@ export default function DashboardHeader() {
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowDropdown(false)} />
                   <div
-                    className="absolute right-0 mt-3 w-[400px] bg-white rounded-2xl z-50 overflow-hidden flex flex-col"
+                    className="absolute right-0 mt-3 w-[460px] bg-white rounded-2xl z-50 overflow-hidden flex flex-col"
                     style={{
-                      maxHeight: "min(560px, calc(100vh - 90px))",
+                      maxHeight: "min(580px, calc(100vh - 90px))",
                       boxShadow: "0 8px 40px rgba(0,0,0,0.14), 0 2px 10px rgba(0,0,0,0.08)",
                     }}
                   >
@@ -269,9 +269,9 @@ export default function DashboardHeader() {
                     </div>
 
                     {/* List */}
-                    <div className="overflow-y-auto flex-1 px-2 pb-2">
+                    <div className="overflow-y-auto flex-1 px-3 pb-3">
                       {displayedInDropdown.length === 0 ? (
-                        <div className="py-12 text-center">
+                        <div className="py-14 text-center">
                           <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-3">
                             <Bell className="h-6 w-6 text-slate-400" />
                           </div>
@@ -284,7 +284,7 @@ export default function DashboardHeader() {
                         <>
                           {/* Section label */}
                           {tab === "all" && unread > 0 && (
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wide px-3 pt-2 pb-1">
+                            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest px-3 pt-3 pb-2">
                               Novas
                             </p>
                           )}
@@ -298,13 +298,13 @@ export default function DashboardHeader() {
                               return (
                                 <div key={n.id}>
                                   {showOlderLabel && (
-                                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wide px-3 pt-3 pb-1">
+                                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest px-3 pt-4 pb-2">
                                       Anteriores
                                     </p>
                                   )}
                                   <div
                                     onClick={() => { if (!n.read) markRead(n.id); setShowDropdown(false) }}
-                                    className={`group flex items-start gap-3 px-3 py-3 rounded-xl cursor-pointer transition-colors ${
+                                    className={`group flex items-start gap-4 px-3 py-4 rounded-xl cursor-pointer transition-colors ${
                                       !n.read ? "hover:bg-purple-50" : "hover:bg-slate-50"
                                     }`}
                                   >
@@ -315,16 +315,16 @@ export default function DashboardHeader() {
                                         {n.title}
                                       </p>
                                       {n.message && (
-                                        <p className="text-[13px] text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">
+                                        <p className="text-[13px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
                                           {n.message}
                                         </p>
                                       )}
-                                      <p className={`text-xs font-semibold mt-1 ${!n.read ? "text-purple-600" : "text-slate-400"}`}>
+                                      <p className={`text-xs font-semibold mt-1.5 ${!n.read ? "text-purple-600" : "text-slate-400"}`}>
                                         {formatTimeAgo(n.created_at)}
                                       </p>
                                     </div>
 
-                                    <div className="flex items-center gap-2 mt-2 shrink-0">
+                                    <div className="flex items-center mt-1 shrink-0">
                                       {!n.read && (
                                         <div className="w-3 h-3 rounded-full bg-purple-500 shadow-sm" />
                                       )}
