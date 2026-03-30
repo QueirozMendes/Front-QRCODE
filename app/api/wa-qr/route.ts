@@ -9,13 +9,27 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Acesso restrito ao CEO" }, { status: 403 })
     }
 
+    const reset = request.nextUrl.searchParams.get("reset") === "true"
     const state = getWAState()
 
-    if (state === "disconnected") {
-      initWAEngine()
+    // Force reset stuck initializing state
+    if (reset || state === "disconnected") {
+      if (reset) {
+        // Reset global state to allow re-initialization
+        ;(global as any).__waInitializing = false
+        ;(global as any).__waState = "disconnected"
+        ;(global as any).__waQR = undefined
+        console.log("[wa-qr] Force reset requested")
+      }
+      initWAEngine().catch(e => console.error("[wa-qr] initWAEngine error:", e))
     }
 
-    await new Promise(resolve => setTimeout(resolve, 1500))
+    // Wait up to 4s for QR to appear
+    const start = Date.now()
+    while (Date.now() - start < 4000) {
+      await new Promise(r => setTimeout(r, 500))
+      if (getWAQR() || getWAState() === "connected") break
+    }
 
     const qr = getWAQR()
     const currentState = getWAState()

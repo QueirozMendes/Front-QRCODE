@@ -102,10 +102,11 @@ export default function DisparosClientPage() {
     }
   }, [accessToken])
 
-  const fetchQR = useCallback(async () => {
+  const fetchQR = useCallback(async (reset = false) => {
     if (!accessToken) return
     setQrLoading(true)
-    const res = await fetch("/api/wa-qr", { headers })
+    const url = reset ? "/api/wa-qr?reset=true" : "/api/wa-qr"
+    const res = await fetch(url, { headers })
     if (res.ok) {
       const d = await res.json()
       if (d.connected) {
@@ -761,7 +762,8 @@ export default function DisparosClientPage() {
                 <div className="py-8">
                   <AlertCircle className="h-10 w-10 text-slate-300 mx-auto mb-3" />
                   <p className="text-sm text-slate-500">Aguardando QR Code...</p>
-                  <Button onClick={fetchQR} size="sm" variant="outline" className="mt-3">
+                  <p className="text-xs text-slate-400 mt-1">Clique em "Tentar novamente" para reiniciar</p>
+                  <Button onClick={() => fetchQR(true)} size="sm" variant="outline" className="mt-3">
                     <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Tentar novamente
                   </Button>
                 </div>

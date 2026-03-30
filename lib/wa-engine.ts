@@ -1,4 +1,5 @@
 import path from "path"
+import fs from "fs"
 
 declare global {
   var __waSocket: any | undefined
@@ -24,55 +25,80 @@ export function getWASocket() {
   return global.__waSocket || null
 }
 
+// Minimal pino-compatible silent logger that satisfies Baileys
+function makeSilentLogger(): any {
+  const noop = () => {}
+  const base: any = { level: "silent", trace: noop, debug: noop, info: noop, warn: noop, error: noop, fatal: noop }
+  base.child = () => ({ ...base, child: base.child })
+  return base
+}
+
 export async function initWAEngine() {
-  if (global.__waInitializing || global.__waState === "connected") return
+  if (global.__waInitializing || global.__waState === "connected") {
+    console.log("[WA] initWAEngine skipped — state:", global.__waState, "initializing:", global.__waInitializing)
+    return
+  }
   global.__waInitializing = true
   global.__waState = "connecting"
+  global.__waQR = undefined
+  console.log("[WA] Starting Baileys engine...")
 
   try {
-    const {
-      default: makeWASocket,
-      useMultiFileAuthState,
-      DisconnectReason,
-      fetchLatestBaileysVersion,
-      makeCacheableSignalKeyStore,
-    } = await import("@whiskeysockets/baileys" as any)
-
-    const { Boom } = await import("@hapi/boom")
+    console.log("[WA] Importing Baileys...")
+    const baileys = await import("@whiskeysockets/baileys" as any)
+    const makeWASocket = baileys.default
+    const { useMultiFileAuthState, DisconnectReason, makeCacheableSignalKeyStore } = baileys
+    console.log("[WA] Baileys imported OK")
 
     const sessionDir = path.join(process.cwd(), "wa-sessions", "internal")
+    if (!fs.existsSync(sessionDir)) {
+      fs.mkdirSync(sessionDir, { recursive: true })
+      console.log("[WA] Created session dir:", sessionDir)
+    }
+
     const { state, saveCreds } = await useMultiFileAuthState(sessionDir)
-    const { version } = await fetchLatestBaileysVersion()
+    console.log("[WA] Auth state loaded, creds registered:", !!state.creds.registered)
+
+    // Fixed version — avoids network call to WA servers for version check
+    const version: [number, number, number] = [2, 3000, 1035194821]
 
     const sock = makeWASocket({
       version,
       auth: {
         creds: state.creds,
-        keys: makeCacheableSignalKeyStore(state.keys, undefined),
+        keys: makeCacheableSignalKeyStore(state.keys, console),
       },
       printQRInTerminal: false,
-      logger: { level: "silent", trace: () => {}, debug: () => {}, info: () => {}, warn: () => {}, error: () => {}, fatal: () => {}, child: () => ({ level: "silent", trace: () => {}, debug: () => {}, info: () => {}, warn: () => {}, error: () => {}, fatal: () => {}, child: () => ({}) as any }) },
+      logger: makeSilentLogger(),
       browser: ["QR Flow", "Chrome", "3.0.0"],
+      connectTimeoutMs: 20000,
+      defaultQueryTimeoutMs: 20000,
+      keepAliveIntervalMs: 10000,
     })
 
     global.__waSocket = sock
+    console.log("[WA] Socket created, waiting for QR/connection...")
 
     sock.ev.on("connection.update", async (update: any) => {
       const { connection, lastDisconnect, qr } = update
+      console.log("[WA] connection.update:", { connection, hasQR: !!qr, lastDisconnect: lastDisconnect?.error?.message })
 
       if (qr) {
         global.__waQR = qr
         global.__waState = "connecting"
+        console.log("[WA] QR code received!")
         global.__waQRListeners.forEach(fn => fn(qr))
       }
 
       if (connection === "close") {
+        const statusCode = (lastDisconnect?.error as any)?.output?.statusCode
+        console.log("[WA] Connection closed, statusCode:", statusCode)
         global.__waState = "disconnected"
         global.__waSocket = null
         global.__waInitializing = false
-        const shouldReconnect =
-          (lastDisconnect?.error as any)?.output?.statusCode !== DisconnectReason.loggedOut
+        const shouldReconnect = statusCode !== DisconnectReason.loggedOut
         if (shouldReconnect) {
+          console.log("[WA] Will reconnect in 3s...")
           setTimeout(() => initWAEngine(), 3000)
         }
       }
@@ -81,13 +107,13 @@ export async function initWAEngine() {
         global.__waState = "connected"
         global.__waQR = undefined
         global.__waInitializing = false
-        console.log("[WA Engine] WhatsApp conectado com sucesso!")
+        console.log("[WA] WhatsApp conectado com sucesso!")
       }
     })
 
     sock.ev.on("creds.update", saveCreds)
-  } catch (err) {
-    console.error("[WA Engine] Erro ao inicializar:", err)
+  } catch (err: any) {
+    console.error("[WA] Erro ao inicializar:", err?.message || err)
     global.__waState = "disconnected"
     global.__waInitializing = false
   }
@@ -111,9 +137,10 @@ export async function sendWAMessage(phone: string, text: string): Promise<{ succ
 export async function disconnectWA() {
   const sock = global.__waSocket
   if (sock) {
-    await sock.logout()
+    try { await sock.logout() } catch {}
     global.__waSocket = null
     global.__waState = "disconnected"
     global.__waQR = undefined
+    global.__waInitializing = false
   }
 }
