@@ -26,20 +26,46 @@ export async function POST(request: NextRequest) {
 
     if (existing.rows[0]) {
       const result = await db.query(
-        `UPDATE whatsapp_config SET provider = $1, api_token = $2, phone_number = $3,
-         webhook_url = $4, templates = $5, notification_preferences = $6, updated_at = now()
-         WHERE user_id = $7 RETURNING *`,
-        [body.provider, body.api_token, body.phone_number, body.webhook_url,
-         JSON.stringify(body.templates || {}), JSON.stringify(body.notification_preferences || {}), user.id]
+        `UPDATE whatsapp_config SET
+          phone_number = $1,
+          api_provider = $2,
+          notifications_enabled = $3,
+          notify_on_scan = $4,
+          notify_on_lead = $5,
+          notify_on_milestone = $6,
+          message_templates = $7,
+          updated_at = now()
+         WHERE user_id = $8 RETURNING *`,
+        [
+          body.phone_number || null,
+          body.api_provider || "manual",
+          body.notifications_enabled ?? true,
+          body.notify_on_scan ?? false,
+          body.notify_on_lead ?? true,
+          body.notify_on_milestone ?? true,
+          JSON.stringify(body.message_templates || []),
+          user.id,
+        ]
       )
       return NextResponse.json({ config: result.rows[0] })
     }
 
     const result = await db.query(
-      `INSERT INTO whatsapp_config (user_id, provider, api_token, phone_number, webhook_url, templates, notification_preferences)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
-      [user.id, body.provider, body.api_token, body.phone_number, body.webhook_url,
-       JSON.stringify(body.templates || {}), JSON.stringify(body.notification_preferences || {})]
+      `INSERT INTO whatsapp_config
+        (user_id, phone_number, api_provider, notifications_enabled,
+         notify_on_scan, notify_on_lead, notify_on_milestone, message_templates,
+         is_connected, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, false, now(), now()) RETURNING *`,
+      [
+        user.id,
+        body.phone_number || null,
+        body.api_provider || "manual",
+        body.notifications_enabled ?? true,
+        body.notify_on_scan ?? false,
+        body.notify_on_lead ?? true,
+        body.notify_on_milestone ?? true,
+        JSON.stringify(body.message_templates || []),
+      ]
     )
     return NextResponse.json({ config: result.rows[0] })
   } catch (error: any) {
