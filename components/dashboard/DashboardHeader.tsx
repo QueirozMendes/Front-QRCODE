@@ -200,15 +200,15 @@ export default function DashboardHeader() {
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowDropdown(false)} />
                   <div
-                    className="absolute right-0 mt-3 w-[460px] bg-white rounded-2xl z-50 overflow-hidden flex flex-col"
+                    className="fixed right-4 top-20 w-[440px] bg-white rounded-2xl z-50 overflow-hidden flex flex-col"
                     style={{
-                      maxHeight: "min(580px, calc(100vh - 90px))",
-                      boxShadow: "0 8px 40px rgba(0,0,0,0.14), 0 2px 10px rgba(0,0,0,0.08)",
+                      maxHeight: "min(580px, calc(100vh - 80px))",
+                      boxShadow: "0 8px 40px rgba(0,0,0,0.16), 0 2px 12px rgba(0,0,0,0.08)",
                     }}
                   >
                     {/* Header */}
-                    <div className="px-5 pt-5 pb-3 shrink-0">
-                      <div className="flex items-center justify-between mb-4">
+                    <div className="px-6 pt-6 pb-4 shrink-0">
+                      <div className="flex items-center justify-between mb-5">
                         <h3 className="text-xl font-bold text-slate-900">Notificações</h3>
                         <div className="flex items-center gap-1">
                           {unread > 0 && (
@@ -237,10 +237,10 @@ export default function DashboardHeader() {
                       </div>
 
                       {/* Tabs */}
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-2">
                         <button
                           onClick={() => setTab("all")}
-                          className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
+                          className={`px-5 py-2 rounded-full text-sm font-semibold transition-colors ${
                             tab === "all"
                               ? "bg-purple-100 text-purple-700"
                               : "text-slate-600 hover:bg-slate-100"
@@ -269,7 +269,7 @@ export default function DashboardHeader() {
                     </div>
 
                     {/* List */}
-                    <div className="overflow-y-auto flex-1 px-3 pb-3">
+                    <div className="overflow-y-auto flex-1 px-4 pb-4">
                       {displayedInDropdown.length === 0 ? (
                         <div className="py-14 text-center">
                           <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-3">
