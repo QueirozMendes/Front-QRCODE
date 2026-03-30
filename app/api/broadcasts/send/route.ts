@@ -5,6 +5,43 @@ async function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+async function sendViaInternal(phone: string, text: string): Promise<{ success: boolean; error?: string }> {
+  try {
+    const { sendWAMessage, getWAState } = await import("@/lib/wa-engine")
+    const state = getWAState()
+    if (state !== "connected") {
+      return { success: false, error: "WhatsApp interno não está conectado. Escaneie o QR Code primeiro." }
+    }
+    return await sendWAMessage(phone, text)
+  } catch (err: any) {
+    return { success: false, error: err.message }
+  }
+}
+
+async function sendViaEvolution(instance: any, phone: string, text: string): Promise<{ success: boolean; error?: string }> {
+  try {
+    const res = await fetch(
+      `${instance.api_url}/message/sendText/${instance.instance_name}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: instance.api_key,
+        },
+        body: JSON.stringify({ number: phone, text }),
+        signal: AbortSignal.timeout(10000),
+      }
+    )
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}))
+      throw new Error(errData?.message || `HTTP ${res.status}`)
+    }
+    return { success: true }
+  } catch (err: any) {
+    return { success: false, error: err.message || "Erro ao enviar" }
+  }
+}
+
 async function sendBroadcastJob(broadcastId: string, userId: string) {
   const db = getPool()
 
@@ -29,6 +66,19 @@ async function sendBroadcastJob(broadcastId: string, userId: string) {
       return
     }
 
+    const isInternal = instance.api_url === "__internal__"
+
+    if (isInternal) {
+      const { getWAState } = await import("@/lib/wa-engine")
+      if (getWAState() !== "connected") {
+        await db.query(
+          "UPDATE whatsapp_broadcasts SET status = 'error', finished_at = now() WHERE id = $1",
+          [broadcastId]
+        )
+        return
+      }
+    }
+
     const contactsRes = await db.query(
       "SELECT * FROM contacts WHERE list_id = $1 AND user_id = $2 ORDER BY created_at ASC",
       [broadcast.list_id, userId]
@@ -44,38 +94,25 @@ async function sendBroadcastJob(broadcastId: string, userId: string) {
     let errors = 0
     const delayMs = (broadcast.delay_seconds || 3) * 1000
 
-    for (const contact of contacts) {
+    for (let i = 0; i < contacts.length; i++) {
+      const contact = contacts[i]
       const phone = contact.phone.startsWith("55") ? contact.phone : `55${contact.phone}`
-      const message = broadcast.template_message
+      const text = broadcast.template_message
         .replace(/\{nome\}/g, contact.name || "")
         .replace(/\{telefone\}/g, contact.phone || "")
         .replace(/\{email\}/g, contact.email || "")
 
-      let status = "sent"
-      let errorMsg: string | null = null
+      let result: { success: boolean; error?: string }
 
-      try {
-        const res = await fetch(
-          `${instance.api_url}/message/sendText/${instance.instance_name}`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: instance.api_key,
-            },
-            body: JSON.stringify({ number: phone, text: message }),
-            signal: AbortSignal.timeout(10000),
-          }
-        )
+      if (isInternal) {
+        result = await sendViaInternal(phone, text)
+      } else {
+        result = await sendViaEvolution(instance, phone, text)
+      }
 
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}))
-          throw new Error(errData?.message || `HTTP ${res.status}`)
-        }
+      if (result.success) {
         sent++
-      } catch (err: any) {
-        status = "error"
-        errorMsg = err.message || "Erro ao enviar"
+      } else {
         errors++
       }
 
@@ -83,7 +120,7 @@ async function sendBroadcastJob(broadcastId: string, userId: string) {
         `INSERT INTO whatsapp_broadcast_logs
           (broadcast_id, contact_id, phone, name, status, error_message, sent_at)
          VALUES ($1, $2, $3, $4, $5, $6, now())`,
-        [broadcastId, contact.id, contact.phone, contact.name, status, errorMsg]
+        [broadcastId, contact.id, contact.phone, contact.name, result.success ? "sent" : "error", result.error || null]
       )
 
       await db.query(
@@ -91,7 +128,7 @@ async function sendBroadcastJob(broadcastId: string, userId: string) {
         [sent, errors, broadcastId]
       )
 
-      if (contacts.indexOf(contact) < contacts.length - 1) {
+      if (i < contacts.length - 1) {
         await sleep(delayMs)
       }
     }
@@ -101,6 +138,7 @@ async function sendBroadcastJob(broadcastId: string, userId: string) {
       [sent, errors, broadcastId]
     )
   } catch (err: any) {
+    console.error("[Broadcast] Erro:", err)
     await db.query(
       "UPDATE whatsapp_broadcasts SET status = 'error', finished_at = now() WHERE id = $1",
       [broadcastId]
