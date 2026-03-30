@@ -148,11 +148,31 @@ export default function DisparosClientPage() {
       fetch("/api/contacts/lists", { headers }),
       fetch("/api/broadcasts", { headers }),
     ])
-    if (instRes.ok) setInstances((await instRes.json()).instances || [])
+
+    const instData = instRes.ok ? (await instRes.json()).instances || [] : []
     if (listRes.ok) setLists((await listRes.json()).lists || [])
     if (bcRes.ok) setBroadcasts((await bcRes.json()).broadcasts || [])
+
+    // Auto-setup internal instance for CEO if missing
+    if (isCEO && instData.length === 0) {
+      const setupRes = await fetch("/api/setup-internal", { method: "POST", headers })
+      if (setupRes.ok) {
+        const [instRes2, listRes2, bcRes2] = await Promise.all([
+          fetch("/api/whatsapp-instances", { headers }),
+          fetch("/api/contacts/lists", { headers }),
+          fetch("/api/broadcasts", { headers }),
+        ])
+        if (instRes2.ok) setInstances((await instRes2.json()).instances || [])
+        if (listRes2.ok) setLists((await listRes2.json()).lists || [])
+        if (bcRes2.ok) setBroadcasts((await bcRes2.json()).broadcasts || [])
+        setLoading(false)
+        return
+      }
+    }
+
+    setInstances(instData)
     setLoading(false)
-  }, [accessToken])
+  }, [accessToken, isCEO])
 
   useEffect(() => {
     if (accessToken) {
