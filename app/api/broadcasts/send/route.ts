@@ -93,7 +93,9 @@ async function sendBroadcastJob(broadcastId: string, userId: string) {
 
     let sent = 0
     let errors = 0
-    const delayMs = (broadcast.delay_seconds || 3) * 1000
+    const baseDelayMs = (broadcast.delay_seconds || 10) * 1000
+    // Random jitter ±3s to avoid pattern detection by WhatsApp
+    const jitter = () => Math.floor(Math.random() * 6000) - 3000
 
     for (let i = 0; i < contacts.length; i++) {
       const contact = contacts[i]
@@ -130,7 +132,9 @@ async function sendBroadcastJob(broadcastId: string, userId: string) {
       )
 
       if (i < contacts.length - 1) {
-        await sleep(delayMs)
+        // Add random jitter to avoid fixed-pattern detection (min 5s always)
+        const actualDelay = Math.max(5000, baseDelayMs + jitter())
+        await sleep(actualDelay)
       }
     }
 

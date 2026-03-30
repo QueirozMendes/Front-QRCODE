@@ -80,7 +80,7 @@ export default function DisparosClientPage() {
   const [selectedInstanceId, setSelectedInstanceId] = useState("")
   const [selectedListId, setSelectedListId] = useState("")
   const [message, setMessage] = useState("")
-  const [delay, setDelay] = useState(3)
+  const [delay, setDelay] = useState(10)
   const [savingBroadcast, setSavingBroadcast] = useState(false)
   const [sending, setSending] = useState<string | null>(null)
 
@@ -683,12 +683,18 @@ export default function DisparosClientPage() {
                 <p className="text-xs text-slate-400 mt-1">Clique nas variáveis acima para inserir na mensagem</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Intervalo entre mensagens: <strong>{delay}s</strong></label>
-                <input type="range" min={1} max={15} value={delay} onChange={e => setDelay(Number(e.target.value))} className="w-full" />
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Intervalo entre mensagens: <strong className={delay < 8 ? "text-red-600" : delay < 15 ? "text-amber-600" : "text-green-600"}>{delay}s</strong>
+                  <span className="ml-2 text-xs font-normal text-slate-400">{delay < 8 ? "⚠️ risco de bloqueio" : delay < 15 ? "razoável" : "✅ seguro"}</span>
+                </label>
+                <input type="range" min={5} max={60} step={1} value={delay} onChange={e => setDelay(Number(e.target.value))} className="w-full accent-green-600" />
                 <div className="flex justify-between text-xs text-slate-400 mt-0.5">
-                  <span>1s (mais rápido, risco de bloqueio)</span>
-                  <span>15s (mais seguro)</span>
+                  <span>5s</span>
+                  <span>60s</span>
                 </div>
+                <p className="text-xs text-slate-500 mt-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                  💡 <strong>Dica anti-bloqueio:</strong> O sistema adiciona ±3s aleatórios em cada envio. Recomendado mínimo <strong>10s</strong>. Para grandes volumes (+200 contatos) use <strong>20s+</strong>.
+                </p>
               </div>
               <div className="flex gap-3 pt-2">
                 <Button variant="outline" onClick={() => setShowNewBroadcast(false)} className="flex-1">Cancelar</Button>
