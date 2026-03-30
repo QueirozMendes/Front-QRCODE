@@ -19,6 +19,9 @@ import {
   UserPlus,
   X,
   ChevronDown,
+  ArrowRight,
+  MoveRight,
+  CheckSquare,
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -77,6 +80,15 @@ export default function AdminPage() {
   const [addError, setAddError] = useState("")
   const [addSuccess, setAddSuccess] = useState(false)
 
+  const [transferFrom, setTransferFrom] = useState("")
+  const [transferTo, setTransferTo] = useState("")
+  const [transferCampaigns, setTransferCampaigns] = useState<any[]>([])
+  const [selectedCampaigns, setSelectedCampaigns] = useState<string[]>([])
+  const [transferLoading, setTransferLoading] = useState(false)
+  const [transferCampaignsLoading, setTransferCampaignsLoading] = useState(false)
+  const [transferSuccess, setTransferSuccess] = useState("")
+  const [transferError, setTransferError] = useState("")
+
   useEffect(() => {
     if (user && user.role !== "master") router.replace("/dashboard")
   }, [user, router])
@@ -132,6 +144,50 @@ export default function AdminPage() {
       setAddError("Erro de conexão")
     }
     setAddLoading(false)
+  }
+
+  const fetchTransferCampaigns = async (userId: string) => {
+    if (!userId) { setTransferCampaigns([]); setSelectedCampaigns([]); return }
+    setTransferCampaignsLoading(true)
+    try {
+      const res = await fetch(`/api/admin/transfer-campaigns?userId=${userId}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      const data = await res.json()
+      setTransferCampaigns(data.campaigns || [])
+      setSelectedCampaigns([])
+    } catch {}
+    setTransferCampaignsLoading(false)
+  }
+
+  const handleTransfer = async () => {
+    setTransferError("")
+    setTransferSuccess("")
+    if (!transferFrom || !transferTo || selectedCampaigns.length === 0) {
+      setTransferError("Selecione o usuário de origem, destino e ao menos uma campanha.")
+      return
+    }
+    if (transferFrom === transferTo) {
+      setTransferError("Usuário de origem e destino não podem ser o mesmo.")
+      return
+    }
+    setTransferLoading(true)
+    try {
+      const res = await fetch("/api/admin/transfer-campaigns", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ fromUserId: transferFrom, toUserId: transferTo, campaignIds: selectedCampaigns }),
+      })
+      const data = await res.json()
+      if (!res.ok) { setTransferError(data.error || "Erro ao transferir"); }
+      else {
+        setTransferSuccess(`${data.transferred} campanha(s) transferida(s) com sucesso!`)
+        setSelectedCampaigns([])
+        await fetchTransferCampaigns(transferFrom)
+        await fetchData()
+      }
+    } catch { setTransferError("Erro de conexão") }
+    setTransferLoading(false)
   }
 
   const getStatus = (u: UserRow) => {
@@ -310,6 +366,121 @@ export default function AdminPage() {
             {filtered.length} de {users.length} usuário{users.length !== 1 ? "s" : ""}
           </div>
         )}
+      </div>
+
+      {/* Transfer Campaigns Section */}
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
+            <MoveRight className="h-4 w-4 text-indigo-600" />
+          </div>
+          <div>
+            <h2 className="font-bold text-slate-800 text-sm">Transferir campanhas entre usuários</h2>
+            <p className="text-xs text-slate-500">Mova campanhas e QR codes de uma conta para outra</p>
+          </div>
+        </div>
+
+        <div className="p-5 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1.5">DE (origem)</label>
+              <div className="relative">
+                <select value={transferFrom}
+                  onChange={(e) => { setTransferFrom(e.target.value); fetchTransferCampaigns(e.target.value); setTransferSuccess(""); setTransferError("") }}
+                  className="w-full h-10 px-3 pr-8 rounded-lg border border-slate-200 bg-white text-sm text-slate-800 appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="">Selecionar usuário...</option>
+                  {users.map(u => (
+                    <option key={u.id} value={u.id}>{u.full_name || u.email} ({u.email})</option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1.5">PARA (destino)</label>
+              <div className="relative">
+                <select value={transferTo}
+                  onChange={(e) => { setTransferTo(e.target.value); setTransferSuccess(""); setTransferError("") }}
+                  className="w-full h-10 px-3 pr-8 rounded-lg border border-slate-200 bg-white text-sm text-slate-800 appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="">Selecionar usuário...</option>
+                  {users.filter(u => u.id !== transferFrom).map(u => (
+                    <option key={u.id} value={u.id}>{u.full_name || u.email} ({u.email})</option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+              </div>
+            </div>
+          </div>
+
+          {transferFrom && (
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-xs font-semibold text-slate-600">
+                  Campanhas do usuário selecionado
+                </label>
+                {transferCampaigns.length > 0 && (
+                  <button onClick={() => setSelectedCampaigns(
+                    selectedCampaigns.length === transferCampaigns.length ? [] : transferCampaigns.map(c => c.id)
+                  )} className="text-xs text-indigo-600 hover:underline">
+                    {selectedCampaigns.length === transferCampaigns.length ? "Desmarcar todos" : "Selecionar todos"}
+                  </button>
+                )}
+              </div>
+
+              {transferCampaignsLoading ? (
+                <div className="flex items-center justify-center py-6 bg-slate-50 rounded-xl">
+                  <RefreshCw className="h-4 w-4 animate-spin text-indigo-400" />
+                </div>
+              ) : transferCampaigns.length === 0 ? (
+                <div className="text-center py-6 bg-slate-50 rounded-xl text-slate-400 text-sm">
+                  Este usuário não tem campanhas
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                  {transferCampaigns.map(c => {
+                    const checked = selectedCampaigns.includes(c.id)
+                    return (
+                      <label key={c.id} className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+                        checked ? "border-indigo-300 bg-indigo-50" : "border-slate-100 bg-slate-50 hover:border-slate-200"
+                      }`}>
+                        <input type="checkbox" checked={checked}
+                          onChange={() => setSelectedCampaigns(prev =>
+                            checked ? prev.filter(id => id !== c.id) : [...prev, c.id]
+                          )}
+                          className="w-4 h-4 accent-indigo-600 shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-medium text-slate-800 truncate">{c.name}</div>
+                          <div className="text-xs text-slate-400">{c.qr_count} QR code{c.qr_count !== 1 ? "s" : ""} · {parseInt(c.scan_count).toLocaleString("pt-BR")} scans</div>
+                        </div>
+                        {!c.is_active && (
+                          <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full shrink-0">Inativa</span>
+                        )}
+                      </label>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {transferError && (
+            <div className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{transferError}</div>
+          )}
+          {transferSuccess && (
+            <div className="text-sm text-green-700 bg-green-50 border border-green-100 rounded-lg px-3 py-2 flex items-center gap-2">
+              <UserCheck className="h-4 w-4 shrink-0" /> {transferSuccess}
+            </div>
+          )}
+
+          <Button onClick={handleTransfer} disabled={transferLoading || selectedCampaigns.length === 0 || !transferTo}
+            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white gap-2">
+            {transferLoading
+              ? <><RefreshCw className="h-4 w-4 animate-spin" /> Transferindo...</>
+              : <><ArrowRight className="h-4 w-4" /> Transferir {selectedCampaigns.length > 0 ? `${selectedCampaigns.length} campanha(s)` : "campanhas"}</>
+            }
+          </Button>
+        </div>
       </div>
 
       {/* Add User Modal */}
