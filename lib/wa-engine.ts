@@ -1,3 +1,6 @@
+// Force ws to skip native bufferutil (not available in this environment)
+process.env.WS_NO_BUFFER_UTIL = "1"
+
 import path from "path"
 import fs from "fs"
 

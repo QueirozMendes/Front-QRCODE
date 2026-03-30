@@ -16,6 +16,23 @@ const nextConfig = {
   },
   allowedDevOrigins: devOrigins,
   swcMinify: true,
+  experimental: {
+    serverComponentsExternalPackages: [
+      '@whiskeysockets/baileys',
+      'ws',
+      'bufferutil',
+      'utf-8-validate',
+      'noise-handshake',
+      'libsignal',
+    ],
+  },
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      config.resolve.alias['bufferutil'] = false
+      config.resolve.alias['utf-8-validate'] = false
+    }
+    return config
+  },
 }
 
 export default nextConfig
