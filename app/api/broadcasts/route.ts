@@ -54,6 +54,30 @@ export async function POST(request: NextRequest) {
   }
 }
 
+export async function PATCH(request: NextRequest) {
+  try {
+    const user = await getAuthUser(request)
+    if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
+
+    const { id, template_message } = await request.json()
+    if (!id || !template_message?.trim()) {
+      return NextResponse.json({ error: "ID e mensagem são obrigatórios" }, { status: 400 })
+    }
+
+    const db = getPool()
+    const result = await db.query(
+      "UPDATE whatsapp_broadcasts SET template_message = $1 WHERE id = $2 AND user_id = $3 AND status IN ('ready','draft') RETURNING *",
+      [template_message.trim(), id, user.id]
+    )
+    if (!result.rows[0]) {
+      return NextResponse.json({ error: "Disparo não encontrado ou já enviado" }, { status: 404 })
+    }
+    return NextResponse.json({ broadcast: result.rows[0] })
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 })
+  }
+}
+
 export async function DELETE(request: NextRequest) {
   try {
     const user = await getAuthUser(request)

@@ -69,7 +69,7 @@ export async function initWAEngine() {
       version,
       auth: {
         creds: state.creds,
-        keys: makeCacheableSignalKeyStore(state.keys, console),
+        keys: makeCacheableSignalKeyStore(state.keys, undefined),
       },
       printQRInTerminal: false,
       logger: makeSilentLogger(),

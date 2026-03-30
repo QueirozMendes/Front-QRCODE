@@ -11,7 +11,7 @@ import {
   Send, Plus, Settings, CheckCircle, XCircle, Clock, Loader2,
   MessageSquare, Users, Zap, ChevronRight, X, RefreshCw,
   AlertCircle, Play, Wifi, WifiOff, Trash2, Eye, QrCode,
-  SmartphoneNfc, LogOut
+  SmartphoneNfc, LogOut, Pencil
 } from "lucide-react"
 
 interface WaInstance {
@@ -88,6 +88,9 @@ export default function DisparosClientPage() {
   const [logs, setLogs] = useState<BroadcastLog[]>([])
   const [logsLoading, setLogsLoading] = useState(false)
   const [showQrModal, setShowQrModal] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editingText, setEditingText] = useState("")
+  const [savingEdit, setSavingEdit] = useState(false)
 
   const headers = { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" }
   const isCEO = user?.role === "master"
@@ -297,6 +300,21 @@ export default function DisparosClientPage() {
     fetchAll()
   }
 
+  const handleSaveEdit = async (id: string) => {
+    if (!editingText.trim()) return
+    setSavingEdit(true)
+    const res = await fetch("/api/broadcasts", {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify({ id, template_message: editingText }),
+    })
+    if (res.ok) {
+      setBroadcasts(prev => prev.map(b => b.id === id ? { ...b, template_message: editingText } : b))
+      setEditingId(null)
+    }
+    setSavingEdit(false)
+  }
+
   const statusBadge = (status: string, sent: number, total: number) => {
     switch (status) {
       case "ready": return <Badge className="bg-blue-100 text-blue-700 border-blue-200">Pronto</Badge>
@@ -323,7 +341,7 @@ export default function DisparosClientPage() {
               <Button
                 onClick={() => { setShowQrModal(true); startQRScan() }}
                 variant="outline"
-                className="border-green-300 text-green-700 hover:bg-green-50 gap-2"
+                className="border-green-400 text-green-700 bg-white hover:bg-green-600 hover:text-white hover:border-green-600 gap-2"
               >
                 <QrCode className="h-4 w-4" /> Conectar WhatsApp
               </Button>
@@ -509,9 +527,50 @@ export default function DisparosClientPage() {
                         <span className="text-xs text-slate-500">Lista: <strong>{bc.list_name}</strong></span>
                         <span className="text-xs text-slate-400">via {bc.instance_name}</span>
                       </div>
-                      <p className="text-sm text-slate-700 mt-2 line-clamp-2 bg-slate-50 rounded-lg px-3 py-2 font-mono text-xs">
-                        {bc.template_message}
-                      </p>
+                      {editingId === bc.id ? (
+                        <div className="mt-2">
+                          <textarea
+                            value={editingText}
+                            onChange={e => setEditingText(e.target.value)}
+                            rows={4}
+                            className="w-full px-3 py-2 border border-green-400 rounded-lg text-xs font-mono focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none bg-white"
+                            autoFocus
+                          />
+                          <div className="flex gap-2 mt-1.5">
+                            <button
+                              onClick={() => handleSaveEdit(bc.id)}
+                              disabled={savingEdit}
+                              className="flex items-center gap-1 px-3 py-1 bg-green-600 text-white rounded-md text-xs hover:bg-green-700 disabled:opacity-50"
+                            >
+                              {savingEdit ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle className="h-3 w-3" />} Salvar
+                            </button>
+                            <button
+                              onClick={() => setEditingId(null)}
+                              className="px-3 py-1 bg-slate-100 text-slate-600 rounded-md text-xs hover:bg-slate-200"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div
+                          className={`group relative mt-2 bg-slate-50 rounded-lg px-3 py-2 ${(bc.status === "ready" || bc.status === "draft") ? "cursor-pointer hover:bg-slate-100" : ""}`}
+                          onClick={() => {
+                            if (bc.status === "ready" || bc.status === "draft") {
+                              setEditingId(bc.id)
+                              setEditingText(bc.template_message)
+                            }
+                          }}
+                          title={(bc.status === "ready" || bc.status === "draft") ? "Clique para editar a mensagem" : ""}
+                        >
+                          <p className="text-xs text-slate-700 font-mono whitespace-pre-wrap">{bc.template_message}</p>
+                          {(bc.status === "ready" || bc.status === "draft") && (
+                            <span className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <Pencil className="h-3 w-3 text-slate-400" />
+                            </span>
+                          )}
+                        </div>
+                      )}
                       <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
                         <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {bc.total_contacts} contatos</span>
                         {bc.sent_count > 0 && <span className="text-green-600 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> {bc.sent_count} enviados</span>}
