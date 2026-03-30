@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/contexts/AuthContext"
 import {
@@ -88,6 +88,7 @@ export default function AdminPage() {
   const [transferCampaignsLoading, setTransferCampaignsLoading] = useState(false)
   const [transferSuccess, setTransferSuccess] = useState("")
   const [transferError, setTransferError] = useState("")
+  const transferSectionRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (user && user.role !== "master") router.replace("/dashboard")
@@ -144,6 +145,17 @@ export default function AdminPage() {
       setAddError("Erro de conexão")
     }
     setAddLoading(false)
+  }
+
+  const handleQuickTransfer = async (targetUserId: string) => {
+    const ceoUser = users.find(u => u.role === "master")
+    if (!ceoUser) return
+    setTransferFrom(ceoUser.id)
+    setTransferTo(targetUserId)
+    setTransferSuccess("")
+    setTransferError("")
+    await fetchTransferCampaigns(ceoUser.id)
+    setTimeout(() => transferSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100)
   }
 
   const fetchTransferCampaigns = async (userId: string) => {
@@ -318,6 +330,7 @@ export default function AdminPage() {
                   <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide text-center">Scans</th>
                   <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide text-center">Leads</th>
                   <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Cadastro</th>
+                  <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
@@ -353,6 +366,15 @@ export default function AdminPage() {
                       <td className="px-4 py-3.5 text-xs text-slate-500 whitespace-nowrap">
                         {new Date(u.created_at).toLocaleDateString("pt-BR")}
                       </td>
+                      <td className="px-4 py-3.5">
+                        {u.role !== "master" && (
+                          <button onClick={() => handleQuickTransfer(u.id)}
+                            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-medium hover:bg-indigo-100 transition-colors whitespace-nowrap">
+                            <MoveRight className="h-3.5 w-3.5" />
+                            Importar
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   )
                 })}
@@ -369,7 +391,7 @@ export default function AdminPage() {
       </div>
 
       {/* Transfer Campaigns Section */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <div ref={transferSectionRef} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
             <MoveRight className="h-4 w-4 text-indigo-600" />
