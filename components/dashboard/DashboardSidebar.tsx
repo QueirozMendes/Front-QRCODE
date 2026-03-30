@@ -72,6 +72,7 @@ export default function DashboardSidebar() {
       icon: MessageCircle,
       label: "WhatsApp",
       href: "/dashboard/whatsapp",
+      badge: "beta",
       subItems: [
         { icon: Settings, label: "Configurações", href: "/dashboard/whatsapp" },
         { icon: BookUser, label: "Contatos", href: "/dashboard/contatos" },
@@ -189,6 +190,11 @@ export default function DashboardSidebar() {
                     <div className="flex items-center space-x-3">
                       <Icon className="h-5 w-5" />
                       <span>{item.label}</span>
+                      {item.badge && (
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wide bg-purple-600 text-white leading-none">
+                          {item.badge}
+                        </span>
+                      )}
                     </div>
                     {open ? (
                       <ChevronDown className="h-4 w-4" />

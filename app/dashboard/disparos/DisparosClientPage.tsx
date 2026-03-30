@@ -170,17 +170,18 @@ export default function DisparosClientPage() {
     return () => { if (qrPollRef.current) clearInterval(qrPollRef.current) }
   }, [accessToken])
 
-  // CEO auto-setup: runs when user role becomes known
+  // Ensure tables exist + CEO auto-setup when user role is known
   useEffect(() => {
-    if (!accessToken || !isCEO) return
-    fetchInternalStatus()
-    setSettingUp(true)
-    // Always run setup to ensure production DB has the entries
+    if (!accessToken || !user) return
+    if (isCEO) {
+      fetchInternalStatus()
+      setSettingUp(true)
+    }
     fetch("/api/setup-internal", { method: "POST", headers })
       .then(() => fetchAll())
       .catch(() => {})
-      .finally(() => setSettingUp(false))
-  }, [accessToken, isCEO])
+      .finally(() => { if (isCEO) setSettingUp(false) })
+  }, [accessToken, user?.id])
 
   useEffect(() => {
     const hasSending = broadcasts.some(b => b.status === "sending")
