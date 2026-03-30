@@ -6,7 +6,9 @@ import { useAuth } from "@/contexts/AuthContext"
 import {
   Users, TrendingUp, QrCode, BarChart3, UserCheck, UserX,
   Search, RefreshCw, Crown, Activity, Target, UserPlus,
-  X, ChevronDown, ArrowRight, MoveRight, Zap,
+  X, ChevronDown, ArrowRight, MoveRight, Zap, Settings,
+  KeyRound, Shield, Trash2, CalendarDays, BadgeCheck, User2,
+  Check, AlertTriangle, Eye, EyeOff,
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -51,6 +53,19 @@ export default function AdminPage() {
   const [transferSuccess, setTransferSuccess] = useState("")
   const [transferError, setTransferError] = useState("")
   const transferSectionRef = useRef<HTMLDivElement>(null)
+
+  // Settings modal state
+  const [settingsUser, setSettingsUser] = useState<UserRow | null>(null)
+  const [settingsTab, setSettingsTab] = useState<"geral" | "plano" | "acesso" | "perigo">("geral")
+  const [settingsLoading, setSettingsLoading] = useState(false)
+  const [settingsMsg, setSettingsMsg] = useState<{ type: "success" | "error"; text: string } | null>(null)
+  const [settingsPlan, setSettingsPlan] = useState("")
+  const [settingsTrialDays, setSettingsTrialDays] = useState("7")
+  const [settingsRole, setSettingsRole] = useState("")
+  const [settingsName, setSettingsName] = useState("")
+  const [resetResult, setResetResult] = useState<string | null>(null)
+  const [showResetPass, setShowResetPass] = useState(false)
+  const [deleteConfirm, setDeleteConfirm] = useState("")
 
   useEffect(() => {
     if (user && user.role !== "master") router.replace("/dashboard")
@@ -139,6 +154,54 @@ export default function AdminPage() {
       }
     } catch { setTransferError("Erro de conexão") }
     setTransferLoading(false)
+  }
+
+  const openSettings = (u: UserRow) => {
+    setSettingsUser(u)
+    setSettingsTab("geral")
+    setSettingsMsg(null)
+    setSettingsPlan(u.subscription)
+    setSettingsTrialDays("7")
+    setSettingsRole(u.role === "admin" ? "admin" : "user")
+    setSettingsName(u.full_name || "")
+    setResetResult(null)
+    setShowResetPass(false)
+    setDeleteConfirm("")
+  }
+
+  const callSettingsApi = async (action: string, data?: Record<string, any>) => {
+    if (!settingsUser) return
+    setSettingsLoading(true)
+    setSettingsMsg(null)
+    try {
+      const res = await fetch("/api/admin/update-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ userId: settingsUser.id, action, data }),
+      })
+      const json = await res.json()
+      if (!res.ok) {
+        setSettingsMsg({ type: "error", text: json.error || "Erro ao executar ação" })
+      } else {
+        setSettingsMsg({ type: "success", text: json.message || "Ação concluída com sucesso" })
+        if (action === "force_reset_password" && json.tempPassword) setResetResult(json.tempPassword)
+        // Update local row
+        setSettingsUser(prev => prev ? { ...prev,
+          subscription: action === "change_subscription" ? data?.subscription : prev.subscription,
+          role: action === "change_role" ? data?.role : prev.role,
+          full_name: action === "change_name" ? data?.full_name : prev.full_name,
+        } : null)
+        if (action === "delete_user") {
+          setSettingsUser(null)
+          await fetchData()
+        } else {
+          await fetchData()
+        }
+      }
+    } catch {
+      setSettingsMsg({ type: "error", text: "Erro de conexão. Tente novamente." })
+    }
+    setSettingsLoading(false)
   }
 
   const getStatus = (u: UserRow) => {
@@ -346,13 +409,22 @@ export default function AdminPage() {
                       {/* Ação */}
                       <td className="px-5 py-4">
                         {!isCEO && (
-                          <button onClick={() => handleQuickTransfer(u.id)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap"
-                            style={{ background: "#ede9fe", color: "#5b21b6" }}
-                            onMouseEnter={e => (e.currentTarget.style.background = "#ddd6fe")}
-                            onMouseLeave={e => (e.currentTarget.style.background = "#ede9fe")}>
-                            <MoveRight className="h-3.5 w-3.5" /> Importar
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <button onClick={() => handleQuickTransfer(u.id)}
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap"
+                              style={{ background: "#ede9fe", color: "#5b21b6" }}
+                              onMouseEnter={e => (e.currentTarget.style.background = "#ddd6fe")}
+                              onMouseLeave={e => (e.currentTarget.style.background = "#ede9fe")}>
+                              <MoveRight className="h-3.5 w-3.5" /> Importar
+                            </button>
+                            <button
+                              onClick={() => openSettings(u)}
+                              title="Configurações da conta"
+                              className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-300 text-slate-500 hover:text-slate-700 transition-all"
+                            >
+                              <Settings className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         )}
                       </td>
                     </tr>
@@ -480,6 +552,226 @@ export default function AdminPage() {
           </Button>
         </div>
       </div>
+
+      {/* ── Settings Modal ── */}
+      {settingsUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: "rgba(0,0,0,0.55)" }}
+          onClick={(e) => { if (e.target === e.currentTarget) setSettingsUser(null) }}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col"
+            style={{ maxHeight: "90vh" }}>
+
+            {/* Header */}
+            <div className="px-6 py-5 border-b border-slate-100 flex items-center gap-4 shrink-0">
+              <div className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-sm font-bold text-white"
+                style={{ background: "linear-gradient(135deg,#7c3aed,#6d28d9)" }}>
+                {(settingsUser.full_name?.[0] || settingsUser.email[0]).toUpperCase()}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="font-bold text-slate-800 truncate">{settingsUser.full_name || "—"}</div>
+                <div className="text-xs text-slate-400 truncate">{settingsUser.email}</div>
+              </div>
+              <button onClick={() => setSettingsUser(null)}
+                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors shrink-0">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Tabs */}
+            <div className="flex border-b border-slate-100 shrink-0 px-2">
+              {([
+                { id: "geral", label: "Geral", icon: User2 },
+                { id: "plano", label: "Plano", icon: BadgeCheck },
+                { id: "acesso", label: "Acesso", icon: Shield },
+                { id: "perigo", label: "Perigo", icon: Trash2 },
+              ] as const).map(({ id, label, icon: Icon }) => (
+                <button key={id} onClick={() => { setSettingsTab(id); setSettingsMsg(null) }}
+                  className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold border-b-2 transition-all ${
+                    settingsTab === id
+                      ? id === "perigo" ? "border-red-500 text-red-600" : "border-purple-600 text-purple-700"
+                      : "border-transparent text-slate-400 hover:text-slate-600"
+                  }`}>
+                  <Icon className="h-3.5 w-3.5" />
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/* Body */}
+            <div className="overflow-y-auto flex-1 px-6 py-5 space-y-4">
+              {/* Feedback */}
+              {settingsMsg && (
+                <div className={`flex items-start gap-3 px-4 py-3 rounded-xl text-sm border ${
+                  settingsMsg.type === "success"
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                    : "bg-red-50 border-red-200 text-red-700"
+                }`}>
+                  {settingsMsg.type === "success" ? <Check className="h-4 w-4 shrink-0 mt-0.5" /> : <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />}
+                  <span>{settingsMsg.text}</span>
+                </div>
+              )}
+
+              {/* ─ Aba Geral ─ */}
+              {settingsTab === "geral" && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Nome completo</label>
+                    <input value={settingsName} onChange={(e) => setSettingsName(e.target.value)}
+                      className="w-full h-11 px-4 rounded-xl border border-slate-200 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      placeholder="Nome completo" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">E-mail (somente leitura)</label>
+                    <input value={settingsUser.email} readOnly
+                      className="w-full h-11 px-4 rounded-xl border border-slate-100 text-sm text-slate-400 bg-slate-50 outline-none cursor-not-allowed" />
+                  </div>
+                  <button
+                    disabled={settingsLoading || !settingsName.trim()}
+                    onClick={() => callSettingsApi("change_name", { full_name: settingsName })}
+                    className="w-full h-11 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    style={{ background: "linear-gradient(135deg,#7c3aed,#6d28d9)" }}>
+                    {settingsLoading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                    Salvar nome
+                  </button>
+                </div>
+              )}
+
+              {/* ─ Aba Plano ─ */}
+              {settingsTab === "plano" && (
+                <div className="space-y-5">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Alterar plano</label>
+                    <div className="relative">
+                      <select value={settingsPlan} onChange={(e) => setSettingsPlan(e.target.value)}
+                        className="w-full h-11 px-4 pr-10 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <option value="trial">Trial</option>
+                        <option value="start">Start — R$29/mês</option>
+                        <option value="avancado">Avançado — R$79/mês</option>
+                        <option value="master_hub">Master Hub — R$199/mês</option>
+                      </select>
+                      <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                    </div>
+                    <button
+                      disabled={settingsLoading || settingsPlan === settingsUser.subscription}
+                      onClick={() => callSettingsApi("change_subscription", { subscription: settingsPlan })}
+                      className="w-full h-11 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 mt-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                      style={{ background: "linear-gradient(135deg,#2563eb,#1d4ed8)" }}>
+                      {settingsLoading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <BadgeCheck className="h-4 w-4" />}
+                      Alterar plano
+                    </button>
+                  </div>
+
+                  <div className="border-t border-slate-100 pt-4">
+                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Estender trial</label>
+                    <div className="relative">
+                      <select value={settingsTrialDays} onChange={(e) => setSettingsTrialDays(e.target.value)}
+                        className="w-full h-11 px-4 pr-10 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        {[7, 14, 30, 60, 90].map(d => (
+                          <option key={d} value={d}>{d} dias adicionais</option>
+                        ))}
+                      </select>
+                      <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                    </div>
+                    <button
+                      disabled={settingsLoading}
+                      onClick={() => callSettingsApi("extend_trial", { days: parseInt(settingsTrialDays) })}
+                      className="w-full h-11 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 mt-3 disabled:opacity-50"
+                      style={{ background: "linear-gradient(135deg,#059669,#047857)" }}>
+                      {settingsLoading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <CalendarDays className="h-4 w-4" />}
+                      Estender trial
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* ─ Aba Acesso ─ */}
+              {settingsTab === "acesso" && (
+                <div className="space-y-5">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Cargo / Permissão</label>
+                    <div className="relative">
+                      <select value={settingsRole} onChange={(e) => setSettingsRole(e.target.value)}
+                        className="w-full h-11 px-4 pr-10 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <option value="user">Usuário padrão</option>
+                        <option value="admin">Administrador</option>
+                      </select>
+                      <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                    </div>
+                    <button
+                      disabled={settingsLoading || settingsRole === settingsUser.role}
+                      onClick={() => callSettingsApi("change_role", { role: settingsRole })}
+                      className="w-full h-11 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 mt-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                      style={{ background: "linear-gradient(135deg,#4f46e5,#4338ca)" }}>
+                      {settingsLoading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Shield className="h-4 w-4" />}
+                      Alterar cargo
+                    </button>
+                  </div>
+
+                  <div className="border-t border-slate-100 pt-4">
+                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Redefinir senha</label>
+                    <p className="text-xs text-slate-400 mb-3 leading-relaxed">Gera uma nova senha temporária e obriga o usuário a criar uma senha pessoal no próximo login.</p>
+                    <button
+                      disabled={settingsLoading}
+                      onClick={() => callSettingsApi("force_reset_password")}
+                      className="w-full h-11 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+                      style={{ background: "linear-gradient(135deg,#d97706,#b45309)" }}>
+                      {settingsLoading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+                      Forçar redefinição de senha
+                    </button>
+                    {resetResult && (
+                      <div className="mt-3 bg-amber-50 border border-amber-200 rounded-xl p-4">
+                        <p className="text-xs font-bold text-amber-700 mb-1.5">Nova senha temporária gerada:</p>
+                        <div className="flex items-center gap-2">
+                          <code className="flex-1 font-mono text-base font-bold text-amber-800 tracking-widest select-all"
+                            style={{ filter: showResetPass ? "none" : "blur(5px)", transition: "filter 0.2s" }}>
+                            {resetResult}
+                          </code>
+                          <button onClick={() => setShowResetPass(v => !v)}
+                            className="p-1.5 rounded-lg hover:bg-amber-100 text-amber-600 transition-colors">
+                            {showResetPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </button>
+                        </div>
+                        <p className="text-[11px] text-amber-600 mt-2">Anote essa senha e envie ao usuário. Ele deverá criar uma nova ao fazer login.</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* ─ Aba Perigo ─ */}
+              {settingsTab === "perigo" && (
+                <div className="space-y-4">
+                  <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+                    <div className="flex items-start gap-3 mb-4">
+                      <AlertTriangle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
+                      <div>
+                        <p className="text-sm font-bold text-red-700">Excluir conta permanentemente</p>
+                        <p className="text-xs text-red-600 mt-1 leading-relaxed">
+                          Esta ação é irreversível. Todos os dados do usuário, campanhas, QR codes e scans serão excluídos.
+                        </p>
+                      </div>
+                    </div>
+                    <label className="block text-xs font-bold text-red-600 mb-2">
+                      Digite <span className="font-mono bg-red-100 px-1.5 py-0.5 rounded">EXCLUIR</span> para confirmar
+                    </label>
+                    <input value={deleteConfirm} onChange={(e) => setDeleteConfirm(e.target.value)}
+                      placeholder="EXCLUIR"
+                      className="w-full h-11 px-4 rounded-xl border border-red-300 text-sm text-red-800 bg-white outline-none focus:ring-2 focus:ring-red-400 focus:border-transparent mb-3" />
+                    <button
+                      disabled={settingsLoading || deleteConfirm !== "EXCLUIR"}
+                      onClick={() => callSettingsApi("delete_user")}
+                      className="w-full h-11 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                      style={{ background: "linear-gradient(135deg,#dc2626,#b91c1c)" }}>
+                      {settingsLoading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                      Excluir conta permanentemente
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Modal Adicionar Usuário ── */}
       {showAddModal && (
