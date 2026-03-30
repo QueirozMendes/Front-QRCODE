@@ -87,6 +87,7 @@ export default function DisparosClientPage() {
   const [viewLogs, setViewLogs] = useState<Broadcast | null>(null)
   const [logs, setLogs] = useState<BroadcastLog[]>([])
   const [logsLoading, setLogsLoading] = useState(false)
+  const [showQrModal, setShowQrModal] = useState(false)
 
   const headers = { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" }
   const isCEO = user?.role === "master"
@@ -316,42 +317,41 @@ export default function DisparosClientPage() {
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Disparos WhatsApp</h1>
             <p className="text-slate-600 mt-1">Envie mensagens em massa para suas listas de contatos</p>
           </div>
-          <Button onClick={() => setShowNewBroadcast(true)} className="bg-green-600 hover:bg-green-700" disabled={instances.length === 0 || lists.length === 0}>
-            <Send className="h-4 w-4 mr-2" /> Novo Disparo
-          </Button>
+          <div className="flex items-center gap-2">
+            {isCEO && !internalConnected && (
+              <Button
+                onClick={() => { setShowQrModal(true); startQRScan() }}
+                variant="outline"
+                className="border-green-300 text-green-700 hover:bg-green-50 gap-2"
+              >
+                <QrCode className="h-4 w-4" /> Conectar WhatsApp
+              </Button>
+            )}
+            {isCEO && internalConnected && (
+              <div className="flex items-center gap-1.5 px-3 py-2 bg-green-100 rounded-lg text-xs text-green-800 font-semibold">
+                <CheckCircle className="h-3.5 w-3.5 text-green-600" /> WhatsApp conectado
+              </div>
+            )}
+            <Button onClick={() => setShowNewBroadcast(true)} className="bg-green-600 hover:bg-green-700" disabled={instances.length === 0 || lists.length === 0}>
+              <Send className="h-4 w-4 mr-2" /> Novo Disparo
+            </Button>
+          </div>
         </div>
 
-        {isCEO ? (
-          <Card className="p-4 bg-gradient-to-r from-purple-50 to-green-50 border-purple-200">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center shrink-0 mt-0.5">
-                <SmartphoneNfc className="h-4 w-4 text-purple-600" />
-              </div>
-              <div className="text-xs text-slate-800 space-y-1.5">
-                <p className="font-semibold text-slate-900 text-sm">✅ Tudo pré-configurado para você — siga os 3 passos:</p>
-                <p><span className="font-bold text-purple-700">Passo 1:</span> No card <strong>"QR Flow WhatsApp (Interno)"</strong> abaixo, clique em <strong>Escanear QR Code</strong> e aponte seu celular</p>
-                <p><span className="font-bold text-purple-700">Passo 2:</span> Vá em <strong>Contatos</strong> no menu lateral → clique na lista <strong>"Voluntarios Marcha para Jesus"</strong> → importe ou adicione os números</p>
-                <p><span className="font-bold text-purple-700">Passo 3:</span> Volte aqui, role para baixo e clique em <Play className="h-3 w-3 inline" /> no disparo <strong>"Voluntarios Marcha para Jesus"</strong></p>
-                <p className="text-slate-500">Variáveis disponíveis: <span className="font-mono bg-slate-100 px-1 rounded">{"{nome}"}</span> <span className="font-mono bg-slate-100 px-1 rounded">{"{telefone}"}</span> <span className="font-mono bg-slate-100 px-1 rounded">{"{email}"}</span></p>
-              </div>
+        <Card className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center shrink-0 mt-0.5">
+              <Zap className="h-4 w-4 text-green-600" />
             </div>
-          </Card>
-        ) : (
-          <Card className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center shrink-0 mt-0.5">
-                <Zap className="h-4 w-4 text-green-600" />
-              </div>
-              <div className="text-xs text-green-800 space-y-1">
-                <p className="font-semibold text-green-900 text-sm">Como usar</p>
-                <p>1. Conecte uma instância da <strong>Evolution API</strong> abaixo</p>
-                <p>2. Crie os contatos em <strong>Contatos</strong> no menu lateral</p>
-                <p>3. Crie um disparo, escreva a mensagem e clique em Enviar</p>
-                <p className="text-green-700">Use variáveis na mensagem: <span className="font-mono">{"{nome}"}</span>, <span className="font-mono">{"{telefone}"}</span>, <span className="font-mono">{"{email}"}</span></p>
-              </div>
+            <div className="text-xs text-green-800 space-y-1">
+              <p className="font-semibold text-green-900 text-sm">Como usar os Disparos</p>
+              <p><span className="font-bold text-green-700">Passo 1:</span> Conecte um WhatsApp clicando em <strong>"Conectar WhatsApp"</strong> e escaneie o QR Code com seu celular</p>
+              <p><span className="font-bold text-green-700">Passo 2:</span> Adicione seus contatos em <strong>Contatos</strong> no menu lateral — importe via CSV ou cadastre manualmente</p>
+              <p><span className="font-bold text-green-700">Passo 3:</span> Clique em <strong>"Novo Disparo"</strong>, escolha a lista, escreva a mensagem e clique em <Play className="h-3 w-3 inline" /> para enviar</p>
+              <p className="text-green-700 pt-0.5">Variáveis disponíveis: <span className="font-mono bg-green-100 px-1 rounded">{"{nome}"}</span> <span className="font-mono bg-green-100 px-1 rounded">{"{telefone}"}</span> <span className="font-mono bg-green-100 px-1 rounded">{"{email}"}</span></p>
             </div>
-          </Card>
-        )}
+          </div>
+        </Card>
 
         <div>
           <div className="flex items-center justify-between mb-3">
@@ -696,6 +696,76 @@ export default function DisparosClientPage() {
                   Criar Disparo
                 </Button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── QR Code Modal ── */}
+      {showQrModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: "rgba(0,0,0,0.7)" }}
+          onClick={(e) => { if (e.target === e.currentTarget) { stopQRScan(); setShowQrModal(false) } }}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+            <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
+                  <QrCode className="h-5 w-5 text-green-600" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900">Conectar WhatsApp</h3>
+                  <p className="text-xs text-slate-400">Escaneie com seu celular</p>
+                </div>
+              </div>
+              <button
+                onClick={() => { stopQRScan(); setShowQrModal(false) }}
+                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 transition-colors">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="px-6 py-6 text-center">
+              {internalConnected ? (
+                <div className="py-6">
+                  <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle className="h-8 w-8 text-green-600" />
+                  </div>
+                  <p className="font-bold text-green-700 text-lg mb-1">WhatsApp Conectado!</p>
+                  {internalPhone && <p className="text-sm text-green-600 font-semibold">{internalPhone}</p>}
+                  <p className="text-sm text-slate-500 mt-2">Seu WhatsApp está pronto para enviar mensagens.</p>
+                  <Button
+                    onClick={() => { stopQRScan(); setShowQrModal(false) }}
+                    className="mt-5 bg-green-600 hover:bg-green-700 w-full">
+                    <CheckCircle className="h-4 w-4 mr-2" /> Fechar
+                  </Button>
+                </div>
+              ) : qrLoading && !qrCode ? (
+                <div className="py-8">
+                  <Loader2 className="h-12 w-12 animate-spin text-green-500 mx-auto mb-3" />
+                  <p className="text-sm text-slate-500 font-medium">Gerando QR Code...</p>
+                  <p className="text-xs text-slate-400 mt-1">Aguarde um momento</p>
+                </div>
+              ) : qrCode ? (
+                <div>
+                  <div className="bg-slate-50 rounded-2xl p-4 inline-block mb-3 border-2 border-green-200">
+                    <img src={qrCode} alt="QR Code WhatsApp" className="w-56 h-56 rounded-xl" />
+                  </div>
+                  <p className="text-xs font-semibold text-slate-600 mb-0.5">
+                    Abra o WhatsApp no celular → Aparelhos Conectados → Conectar aparelho
+                  </p>
+                  <p className="text-xs text-amber-600 font-medium flex items-center justify-center gap-1">
+                    <Clock className="h-3 w-3" /> QR Code atualiza automaticamente a cada 60s
+                  </p>
+                </div>
+              ) : (
+                <div className="py-8">
+                  <AlertCircle className="h-10 w-10 text-slate-300 mx-auto mb-3" />
+                  <p className="text-sm text-slate-500">Aguardando QR Code...</p>
+                  <Button onClick={fetchQR} size="sm" variant="outline" className="mt-3">
+                    <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Tentar novamente
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         </div>
