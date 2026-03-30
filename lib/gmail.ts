@@ -266,6 +266,72 @@ export async function sendNotificationEmail(data: {
   return true
 }
 
+export async function sendTrialExtensionEmail(data: {
+  to: string
+  userName: string
+  trialDays: number
+  trialEndsAt: string
+}) {
+  const transporter = getTransporter()
+  const html = `
+    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+      <div style="background:linear-gradient(135deg,#7c3aed,#a855f7,#c084fc);padding:32px 24px;text-align:center;">
+        <div style="width:64px;height:64px;background:rgba(255,255,255,0.2);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          <span style="font-size:32px;">🎁</span>
+        </div>
+        <h1 style="color:#ffffff;margin:0 0 6px 0;font-size:22px;font-weight:700;">Boas notícias, ${data.userName.split(" ")[0]}!</h1>
+        <p style="color:#e9d5ff;margin:0;font-size:14px;">QR Flow — Período de teste estendido</p>
+      </div>
+
+      <div style="padding:32px 28px;">
+        <p style="color:#1e293b;font-size:16px;margin:0 0 16px 0;">Olá, <strong>${data.userName}</strong>!</p>
+
+        <p style="color:#475569;font-size:15px;line-height:1.7;margin:0 0 24px 0;">
+          Temos uma boa notícia para você! Seu período de teste na plataforma <strong>QR Flow</strong> foi estendido por mais <strong>${data.trialDays} dias</strong> para que você possa continuar explorando todos os recursos.
+        </p>
+
+        <div style="background:#faf5ff;border:2px solid #c084fc;border-radius:12px;padding:20px;margin:0 0 24px 0;text-align:center;">
+          <p style="color:#7c3aed;font-size:13px;font-weight:700;margin:0 0 6px 0;text-transform:uppercase;letter-spacing:0.5px;">Seu acesso agora vai até</p>
+          <p style="color:#4c1d95;font-size:26px;font-weight:800;margin:0;">${data.trialEndsAt}</p>
+        </div>
+
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:18px;margin:0 0 28px 0;">
+          <p style="color:#166534;font-size:14px;font-weight:600;margin:0 0 10px 0;">✅ O que você pode fazer nesse período:</p>
+          <ul style="color:#15803d;font-size:14px;line-height:1.9;margin:0;padding-left:20px;">
+            <li>Criar QR Codes dinâmicos personalizados</li>
+            <li>Acompanhar scans e análises em tempo real</li>
+            <li>Capturar leads com formulários integrados</li>
+            <li>Testar todas as 20 templates de design</li>
+          </ul>
+        </div>
+
+        <div style="text-align:center;margin-bottom:24px;">
+          <a href="https://qrflow.com.br/login" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#ffffff;font-size:16px;font-weight:700;padding:14px 36px;border-radius:12px;text-decoration:none;">
+            Acessar minha conta →
+          </a>
+        </div>
+
+        <div style="background:#f8fafc;border-radius:12px;padding:16px 20px;text-align:center;">
+          <p style="color:#64748b;font-size:13px;margin:0 0 8px 0;">Tem alguma dúvida? Fale diretamente comigo:</p>
+          <a href="https://wa.me/5511960926422" style="display:inline-block;background:#25D366;color:#ffffff;font-size:14px;font-weight:600;padding:10px 24px;border-radius:8px;text-decoration:none;">
+            💬 WhatsApp: (11) 96092-6422
+          </a>
+        </div>
+      </div>
+
+      <div style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:16px 28px;text-align:center;">
+        <p style="color:#94a3b8;font-size:12px;margin:0;">QR Flow · <a href="https://qrflow.com.br" style="color:#7c3aed;">qrflow.com.br</a></p>
+      </div>
+    </div>
+  `
+  await transporter.sendMail({
+    from: `"QR Flow" <${OWNER_EMAIL}>`,
+    to: data.to,
+    subject: `🎁 Seu teste no QR Flow foi estendido por mais ${data.trialDays} dias!`,
+    html,
+  })
+}
+
 export async function sendQrBlockedEmail(data: {
   to: string
   userName: string

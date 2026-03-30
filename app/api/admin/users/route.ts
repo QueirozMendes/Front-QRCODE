@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
+import { sendTrialExtensionEmail } from "@/lib/gmail"
 
 export async function GET(request: NextRequest) {
   try {
@@ -36,6 +37,12 @@ export async function GET(request: NextRequest) {
              VALUES (gen_random_uuid(), $1, $2, 'user', $3, 0, 5, 0, 5, $4, now(), now())`,
             [seedUser.email, seedUser.full_name, seedUser.subscription, trialEndsAt]
           )
+          sendTrialExtensionEmail({
+            to: seedUser.email,
+            userName: seedUser.full_name,
+            trialDays: seedUser.trial_days,
+            trialEndsAt: trialEndsAt.toLocaleDateString("pt-BR"),
+          }).catch(() => {})
         }
       } catch {}
     }
