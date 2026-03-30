@@ -141,9 +141,17 @@ export async function disconnectWA() {
   const sock = global.__waSocket
   if (sock) {
     try { await sock.logout() } catch {}
-    global.__waSocket = null
-    global.__waState = "disconnected"
-    global.__waQR = undefined
-    global.__waInitializing = false
   }
+  global.__waSocket = null
+  global.__waState = "disconnected"
+  global.__waQR = undefined
+  global.__waInitializing = false
+
+  // Limpa os arquivos de sessão — necessário para gerar novo QR na próxima conexão
+  const sessionDir = path.join(process.cwd(), "wa-sessions", "internal")
+  try {
+    if (fs.existsSync(sessionDir)) {
+      fs.readdirSync(sessionDir).forEach(f => fs.rmSync(path.join(sessionDir, f), { force: true }))
+    }
+  } catch {}
 }
