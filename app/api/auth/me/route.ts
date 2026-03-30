@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
 
     const db = getPool()
     const result = await db.query(
-      "SELECT id, email, full_name, role, subscription, trial_ends_at, trial_qrcodes_created, trial_qrcodes_limit, trial_campaigns_created, trial_campaigns_limit FROM profiles WHERE id = $1 LIMIT 1",
+      "SELECT id, email, full_name, role, subscription, trial_ends_at, trial_qrcodes_created, trial_qrcodes_limit, trial_campaigns_created, trial_campaigns_limit, must_change_password FROM profiles WHERE id = $1 LIMIT 1",
       [payload.userId]
     )
 
@@ -61,6 +61,7 @@ export async function GET(request: NextRequest) {
       permissions: getPermissions(profile.role || "user"),
       trial_ends_at: profile.trial_ends_at || null,
       is_active: isActive,
+      must_change_password: profile.must_change_password === true,
     }
 
     const response = NextResponse.json({ success: true, user, token: freshToken })

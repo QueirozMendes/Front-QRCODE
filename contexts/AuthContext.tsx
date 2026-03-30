@@ -13,6 +13,7 @@ interface User {
   permissions: string[]
   trial_ends_at: string | null
   is_active: boolean
+  must_change_password?: boolean
 }
 
 interface AuthContextType {

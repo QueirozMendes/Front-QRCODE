@@ -1,5 +1,17 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
+import { hashPassword } from "@/lib/auth-server"
+import { sendWelcomeEmail } from "@/lib/gmail"
+
+function generateTempPassword(): string {
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"
+  let pass = ""
+  for (let i = 0; i < 12; i++) {
+    pass += chars[Math.floor(Math.random() * chars.length)]
+  }
+  return pass
+}
+
 export async function POST(request: NextRequest) {
   try {
     const user = await getAuthUser(request)
@@ -10,6 +22,11 @@ export async function POST(request: NextRequest) {
     if (!profileRes.rows[0] || profileRes.rows[0].role !== "master") {
       return NextResponse.json({ error: "Acesso negado" }, { status: 403 })
     }
+
+    // Ensure must_change_password column exists
+    await db.query(
+      "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN DEFAULT FALSE"
+    )
 
     const body = await request.json()
     const { full_name, email, subscription, role, trial_days } = body
@@ -30,17 +47,39 @@ export async function POST(request: NextRequest) {
     const days = parseInt(trial_days) || 7
     const trialEndsAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000)
 
+    // Generate temporary password
+    const tempPassword = generateTempPassword()
+    const passwordHash = await hashPassword(tempPassword)
+
     await db.query(
       `INSERT INTO profiles (
         id, email, full_name, role, subscription,
         trial_qrcodes_created, trial_qrcodes_limit,
         trial_campaigns_created, trial_campaigns_limit,
-        trial_ends_at, created_at, updated_at
-      ) VALUES ($1, $2, $3, $4, $5, 0, 5, 0, 5, $6, now(), now())`,
-      [userId, email.toLowerCase().trim(), full_name, userRole, sub, trialEndsAt]
+        trial_ends_at, password_hash, must_change_password,
+        created_at, updated_at
+      ) VALUES ($1, $2, $3, $4, $5, 0, 5, 0, 5, $6, $7, TRUE, now(), now())`,
+      [userId, email.toLowerCase().trim(), full_name, userRole, sub, trialEndsAt, passwordHash]
     )
 
-    return NextResponse.json({ success: true, userId, message: "Usuário criado com sucesso" })
+    // Send welcome email (don't block if it fails)
+    try {
+      await sendWelcomeEmail({
+        to: email.trim(),
+        userName: full_name,
+        tempPassword,
+        subscription: sub,
+        trialDays: days,
+      })
+    } catch (emailErr) {
+      console.error("Welcome email error:", emailErr)
+    }
+
+    return NextResponse.json({
+      success: true,
+      userId,
+      message: "Usuário criado e e-mail de boas-vindas enviado",
+    })
   } catch (error: any) {
     console.error("Admin create-user error:", error)
     return NextResponse.json({ error: error.message || "Erro interno" }, { status: 500 })

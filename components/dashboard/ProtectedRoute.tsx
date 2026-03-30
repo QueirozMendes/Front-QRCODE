@@ -2,7 +2,7 @@
 
 import type React from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { useRouter } from "next/navigation"
+import { useRouter, usePathname } from "next/navigation"
 import { useEffect } from "react"
 import { QrCode, Phone, MessageCircle, Clock, ArrowRight } from "lucide-react"
 
@@ -13,11 +13,21 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
   const { isAuthenticated, isLoading, user, logout } = useAuth()
   const router = useRouter()
 
+  const pathname = usePathname()
+
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       router.push("/login")
     }
   }, [isAuthenticated, isLoading, router])
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated && user?.must_change_password) {
+      if (pathname !== "/dashboard/change-password") {
+        router.replace("/dashboard/change-password")
+      }
+    }
+  }, [isLoading, isAuthenticated, user?.must_change_password, pathname, router])
 
   if (isLoading) {
     return (
