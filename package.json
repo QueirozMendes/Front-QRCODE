@@ -55,7 +55,7 @@
     "embla-carousel-react": "8.5.1",
     "geist": "latest",
     "input-otp": "1.4.1",
-    "jimp": "^0.16.13",
+    "jimp": "^1.6.0",
     "jsonwebtoken": "^9.0.3",
     "jspdf": "^4.2.0",
     "lucide-react": "^0.454.0",
