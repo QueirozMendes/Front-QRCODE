@@ -2,24 +2,27 @@ import type { Metadata } from "next"
 import ProdutosClientPage from "./ProdutosClientPage"
 
 export const metadata: Metadata = {
-  title: "Produtos QR Flow - QR Codes Dinâmicos, Analytics e CRM Integrado",
+  title: "Produtos QR Flow — QR Codes Dinâmicos, Analytics, CRM e Disparos WhatsApp",
   description:
-    "Descubra todos os produtos do QR Flow: QR Codes dinâmicos personalizáveis, analytics avançados, CRM integrado e ferramentas de personalização para suas campanhas de marketing.",
+    "Conheça todos os produtos do QR Flow: QR Codes dinâmicos editáveis, analytics avançados em tempo real, CRM com captura automática de leads, personalização white-label e disparos de mensagens em massa pelo WhatsApp. Plataforma completa para marketing digital no Brasil.",
   keywords: [
-    "QR codes dinâmicos",
-    "analytics marketing",
-    "CRM integrado",
-    "personalização QR codes",
-    "rastreamento campanhas",
-    "gerador QR code",
-    "dashboard QR code",
-    "leads automáticos",
-    "conversão marketing",
+    "QR code dinâmico",
+    "gerador de QR code",
+    "disparo WhatsApp em massa",
+    "mensagens em massa WhatsApp",
+    "CRM captura de leads",
+    "analytics QR code",
+    "rastreamento de campanha",
+    "QR code personalizável",
+    "plataforma QR code Brasil",
+    "automação de marketing",
+    "lead scoring",
+    "relatório QR code",
   ],
   openGraph: {
-    title: "Produtos QR Flow - Soluções Completas para Marketing Digital",
+    title: "Produtos QR Flow — QR Codes Dinâmicos, Analytics, CRM e Disparos WhatsApp",
     description:
-      "QR Codes dinâmicos, analytics avançados e CRM integrado para impulsionar suas campanhas de marketing.",
+      "Plataforma completa: crie QR Codes dinâmicos, rastreie scans com analytics avançados, capture leads via CRM e envie mensagens em massa pelo WhatsApp.",
     type: "website",
     url: "https://qrflow.com.br/produtos",
     images: [
@@ -27,14 +30,15 @@ export const metadata: Metadata = {
         url: "/og-produtos.jpg",
         width: 1200,
         height: 630,
-        alt: "QR Flow - Produtos para Marketing Digital",
+        alt: "QR Flow — Produtos para Marketing Digital",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Produtos QR Flow - Soluções Completas para Marketing Digital",
-    description: "QR Codes dinâmicos, analytics avançados e CRM integrado para suas campanhas.",
+    title: "Produtos QR Flow — QR Codes Dinâmicos, Analytics, CRM e Disparos WhatsApp",
+    description:
+      "Crie QR Codes dinâmicos, analise scans em tempo real, capture leads e faça disparos de WhatsApp em massa. Tudo em uma plataforma.",
     images: ["/twitter-produtos.jpg"],
   },
   alternates: {

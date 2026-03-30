@@ -15,6 +15,7 @@ import {
   Lightbulb,
   BarChart3,
   Settings,
+  MessageSquare,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -56,6 +57,14 @@ const resourceCategories = [
     color: "from-purple-500 to-pink-500",
     topics: ["CRM integrado com captura de leads", "11 integrações com plataformas externas", "API de acesso e webhooks", "Exportação CSV e formulários personalizados"],
   },
+  {
+    icon: MessageSquare,
+    title: "Disparos WhatsApp",
+    description: "Envie mensagens personalizadas em massa pelo WhatsApp com imagens e variáveis por contato",
+    href: "/recursos/whatsapp",
+    color: "from-emerald-500 to-green-500",
+    topics: ["Listas de contatos e importação via CSV", "Mensagens com {nome}, {telefone} e {email}", "Envio de imagens junto com a mensagem", "Controle de intervalo anti-bloqueio"],
+  },
 ]
 
 const guides = [
@@ -90,6 +99,14 @@ const guides = [
     level: "Intermediário",
     topics: ["CRM integrado e captura de leads", "Formulários personalizados", "API e webhooks", "Exportação CSV"],
     href: "/recursos/integracoes",
+  },
+  {
+    title: "Disparos WhatsApp: Mensagens em Massa com Personalização",
+    description: "Crie listas de contatos, importe via CSV e dispare mensagens com imagens e variáveis personalizadas",
+    duration: "10 min de leitura",
+    level: "Intermediário",
+    topics: ["Criar listas e importar contatos via CSV", "Usar {nome} e outras variáveis", "Enviar imagens com legenda", "Controlar intervalo anti-bloqueio"],
+    href: "/recursos/whatsapp",
   },
 ]
 
@@ -165,6 +182,14 @@ const useCaseStudies = [
     results: ["89% taxa de participação", "156% mais networking", "95% satisfação geral"],
     icon: "🎪",
   },
+  {
+    title: "Rede de franquias alcança 2.000 clientes via WhatsApp",
+    industry: "Franquias",
+    challenge: "Comunicar promoções para toda a base de clientes rapidamente",
+    solution: "Disparos WhatsApp com mensagens personalizadas e imagem da promoção",
+    results: ["2.000 mensagens em 35 min", "38% de taxa de resposta", "Custo zero por mensagem"],
+    icon: "📲",
+  },
 ]
 
 const tools = [
@@ -219,12 +244,12 @@ export default function RecursosPageClient() {
               Domine o Marketing com
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-yellow-500">
                 {" "}
-                QR Codes
+                QR Codes e WhatsApp
               </span>
             </h1>
             <p className="text-xl text-slate-600 mb-8 leading-relaxed">
-              Guias completos, tutoriais práticos, casos de uso reais e melhores práticas para transformar QR Codes em
-              resultados concretos para seu negócio.
+              Guias completos, tutoriais práticos, casos de uso reais e melhores práticas para transformar QR Codes
+              dinâmicos e disparos de WhatsApp em massa em resultados concretos para seu negócio.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
@@ -257,7 +282,7 @@ export default function RecursosPageClient() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {resourceCategories.map((category, index) => (
               <Card key={index} className="group hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
                 <CardHeader className="pb-4">
@@ -306,7 +331,7 @@ export default function RecursosPageClient() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {guides.map((guide, index) => (
               <Card key={index} className="border-0 shadow-lg hover:shadow-xl transition-all duration-300">
                 <CardContent className="p-6">

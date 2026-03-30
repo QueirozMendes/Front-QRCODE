@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight, QrCode, BarChart3, Users, Palette, CheckCircle, Star } from "lucide-react"
+import { ArrowRight, QrCode, BarChart3, Users, Palette, CheckCircle, Star, MessageSquare } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -94,6 +94,30 @@ const products = [
     href: "/cadastro",
     color: "from-purple-500 to-pink-500",
   },
+  {
+    id: "whatsapp",
+    title: "Disparos WhatsApp",
+    description: "Envie mensagens em massa pelo WhatsApp com imagens e personalização por contato",
+    longDescription:
+      "Crie listas de contatos, importe via CSV e dispare mensagens personalizadas em massa pelo WhatsApp — com imagens, variáveis por contato (nome, telefone, e-mail) e controle inteligente de intervalo para evitar bloqueios. Suporte a WhatsApp interno (QR Code) e Evolution API.",
+    icon: MessageSquare,
+    features: [
+      "Listas de contatos com importação via CSV",
+      "Mensagens com variáveis: {nome}, {telefone}, {email}",
+      "Envio de imagens junto com a mensagem",
+      "Controle de intervalo com jitter anti-bloqueio",
+      "Suporte a WhatsApp interno (QR Code) e Evolution API",
+      "Logs detalhados de envio por contato",
+    ],
+    benefits: [
+      "Alcance massivo sem custo por mensagem",
+      "Personalização individual em escala",
+      "Proteção contra bloqueios do WhatsApp",
+      "Relatório completo de entrega",
+    ],
+    href: "/cadastro",
+    color: "from-emerald-500 to-green-500",
+  },
 ]
 
 const testimonials = [
@@ -111,6 +135,13 @@ const testimonials = [
       "O CRM integrado nos ajudou a capturar 300% mais leads em nossos eventos. A qualificação automática é fantástica.",
     rating: 5,
   },
+  {
+    name: "Rodrigo Mendes",
+    company: "Rede de Franquias",
+    content:
+      "Com os disparos de WhatsApp do QR Flow, alcançamos nossa base de 2.000 contatos em minutos. A personalização por nome faz toda a diferença na taxa de resposta.",
+    rating: 5,
+  },
 ]
 
 export default function ProdutosClientPage() {
@@ -124,15 +155,15 @@ export default function ProdutosClientPage() {
           <div className="text-center max-w-4xl mx-auto">
             <Badge className="mb-6 bg-amber-100 text-amber-800 border-amber-200">Produtos QR Flow</Badge>
             <h1 className="text-4xl md:text-6xl font-bold text-slate-900 mb-6">
-              Soluções Completas para
+              QR Codes, Analytics, CRM e
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-yellow-500">
                 {" "}
-                Marketing Digital
+                Disparos WhatsApp
               </span>
             </h1>
             <p className="text-xl text-slate-600 mb-8 leading-relaxed">
-              Descubra como nossos produtos podem transformar suas campanhas de marketing com QR Codes dinâmicos,
-              analytics avançados e integração completa com seu CRM.
+              Descubra todos os produtos do QR Flow: crie QR Codes dinâmicos editáveis, rastreie cada scan com analytics
+              avançados, capture leads automaticamente e envie mensagens em massa pelo WhatsApp com personalização por contato.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/cadastro">
@@ -168,7 +199,7 @@ export default function ProdutosClientPage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {products.map((product, index) => (
               <Card key={product.id} className="group hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
                 <CardHeader className="pb-4">
@@ -226,7 +257,7 @@ export default function ProdutosClientPage() {
             <p className="text-xl text-slate-600">Resultados reais de empresas que transformaram seu marketing</p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {testimonials.map((testimonial, index) => (
               <Card key={index} className="border-0 shadow-lg">
                 <CardContent className="p-6">

@@ -18,6 +18,7 @@ import {
   X,
   CreditCard,
   MessageCircle as MessageCircleIcon,
+  MessageSquare,
 } from "lucide-react"
 import ContactSpecialistModal from "@/components/ContactSpecialistModal"
 
@@ -162,6 +163,17 @@ function Navigation() {
                   <div>
                     <div className="font-medium text-slate-900">Personalização Total</div>
                     <div className="text-sm text-slate-600">Cores e logos infinitos</div>
+                  </div>
+                </Link>
+                <Link
+                  href="/produtos/whatsapp"
+                  onClick={() => setOpenDropdown(null)}
+                  className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
+                >
+                  <MessageSquare className="h-5 w-5 text-green-600" />
+                  <div>
+                    <div className="font-medium text-slate-900">Disparos WhatsApp</div>
+                    <div className="text-sm text-slate-600">Mensagens em massa</div>
                   </div>
                 </Link>
                 <Link
@@ -354,6 +366,7 @@ function Navigation() {
                       { href: "/produtos/analytics", icon: BarChart3, label: "Analytics Avançados", desc: "Métricas em tempo real", color: "text-blue-600 bg-blue-50" },
                       { href: "/produtos/crm", icon: Users, label: "CRM Integrado", desc: "Capture leads automaticamente", color: "text-green-600 bg-green-50" },
                       { href: "/produtos/personalizacao", icon: Palette, label: "Personalização Total", desc: "Cores e logos infinitos", color: "text-orange-600 bg-orange-50" },
+                      { href: "/produtos/whatsapp", icon: MessageSquare, label: "Disparos WhatsApp", desc: "Mensagens em massa", color: "text-emerald-600 bg-emerald-50" },
                     ].map(({ href, icon: Icon, label, desc, color }) => (
                       <Link key={href} href={href} onClick={() => setIsMobileMenuOpen(false)}
                         className="flex items-center gap-3 px-2.5 py-2.5 rounded-xl active:bg-white transition-colors">
