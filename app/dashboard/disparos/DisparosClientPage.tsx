@@ -365,38 +365,89 @@ export default function DisparosClientPage() {
       </div>
 
       {showNewInstance && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl">
-            <div className="flex items-center justify-between mb-5">
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl w-full max-w-xl shadow-xl my-auto">
+            <div className="flex items-center justify-between p-6 pb-0">
               <h3 className="text-lg font-semibold text-slate-900">Conectar Evolution API</h3>
               <button onClick={() => setShowNewInstance(false)} className="p-1.5 hover:bg-slate-100 rounded-lg"><X className="h-5 w-5" /></button>
             </div>
-            <div className="space-y-4">
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
-                <p className="font-semibold mb-1">Onde encontrar esses dados?</p>
-                <p>No painel da sua Evolution API. A URL base é o endereço do seu servidor, e a API Key está nas configurações de autenticação.</p>
+
+            <div className="p-6 space-y-5">
+              <div className="rounded-xl border border-blue-200 bg-blue-50 overflow-hidden">
+                <div className="px-4 py-2.5 bg-blue-100 border-b border-blue-200">
+                  <p className="text-xs font-bold text-blue-900 uppercase tracking-wide flex items-center gap-1.5">
+                    <AlertCircle className="h-3.5 w-3.5" /> O que é a Evolution API e onde pegar?
+                  </p>
+                </div>
+                <div className="p-4 space-y-4 text-xs text-blue-900">
+                  <div className="flex gap-3">
+                    <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">1</div>
+                    <div>
+                      <p className="font-semibold">O que é a Evolution API?</p>
+                      <p className="text-blue-800 mt-0.5 leading-relaxed">É um serviço de terceiros (open source) que você instala no seu próprio servidor para conectar um número de WhatsApp e enviar mensagens via API. Não é um produto do QR Flow — você precisa ter ou contratar esse serviço separado.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">2</div>
+                    <div>
+                      <p className="font-semibold">Como obter a Evolution API?</p>
+                      <div className="text-blue-800 mt-0.5 space-y-1 leading-relaxed">
+                        <p><strong>Opção A — Hospedar você mesmo:</strong> Acesse o GitHub da Evolution API e instale no seu VPS. Link: <span className="font-mono bg-blue-100 px-1 rounded">github.com/EvolutionAPI/evolution-api</span></p>
+                        <p><strong>Opção B — Contratar hospedado:</strong> Existem provedores que já hospedam a Evolution API por você (ex: DigitalZap, GrooveAPI, Baileys Host, entre outros). Basta criar uma conta e eles te fornecem os dados de conexão.</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">3</div>
+                    <div>
+                      <p className="font-semibold">Onde achar cada dado abaixo?</p>
+                      <div className="mt-1.5 space-y-2">
+                        <div className="bg-white rounded-lg p-2.5 border border-blue-200 space-y-1.5">
+                          <p><strong className="text-blue-900">URL da API:</strong> É o endereço do servidor onde a Evolution API está instalada. Ex: <span className="font-mono bg-slate-100 text-slate-700 px-1 rounded">https://api.seudominio.com</span> ou o endereço fornecido pelo provedor. Normalmente fica nas configurações do seu painel ou no e-mail de boas-vindas do provedor.</p>
+                          <p><strong className="text-blue-900">Nome da instância:</strong> No painel da Evolution API, vá em <strong>Instâncias</strong> e copie o nome exato da instância que tem o número de WhatsApp conectado. Ex: <span className="font-mono bg-slate-100 text-slate-700 px-1 rounded">minha-instancia</span></p>
+                          <p><strong className="text-blue-900">API Key:</strong> No painel da Evolution API, vá em <strong>Configurações → Autenticação</strong> e copie a chave global (Global API Key). Se o provedor hospeda para você, eles fornecem essa chave no painel deles.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <div className="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">!</div>
+                    <div>
+                      <p className="font-semibold text-amber-800">Importante: o número já precisa estar conectado</p>
+                      <p className="text-amber-700 mt-0.5 leading-relaxed">Antes de cadastrar aqui, o número de WhatsApp já deve estar conectado e ativo na instância da Evolution API (escaneado o QR Code no painel deles). Use o botão <strong>Verificar</strong> após salvar para confirmar a conexão.</p>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Nome (para identificar) *</label>
-                <input type="text" value={instanceName} onChange={e => setInstanceName(e.target.value)} placeholder="Ex: WhatsApp Vendas" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent" />
+
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Nome para identificar *</label>
+                  <input type="text" value={instanceName} onChange={e => setInstanceName(e.target.value)} placeholder="Ex: WhatsApp Vendas, Suporte, Marketing..." className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent" />
+                  <p className="text-xs text-slate-400 mt-1">Apelido interno para você identificar qual número é este.</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Nome da instância *</label>
+                  <input type="text" value={instanceSlug} onChange={e => setInstanceSlug(e.target.value)} placeholder="Ex: minha-instancia (exatamente como aparece na Evolution API)" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-green-500 focus:border-transparent" />
+                  <p className="text-xs text-slate-400 mt-1">Copie o nome exato da instância do painel da Evolution API. Sensível a maiúsculas/minúsculas.</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">URL da API *</label>
+                  <input type="url" value={apiUrl} onChange={e => setApiUrl(e.target.value)} placeholder="https://api.seudominio.com" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-green-500 focus:border-transparent" />
+                  <p className="text-xs text-slate-400 mt-1">Endereço base do servidor. Sem barra no final. Ex: <span className="font-mono">https://api.seudominio.com</span></p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">API Key (chave de autenticação) *</label>
+                  <input type="text" value={apiKey} onChange={e => setApiKey(e.target.value)} placeholder="Cole a Global API Key aqui" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-green-500 focus:border-transparent" />
+                  <p className="text-xs text-slate-400 mt-1">Encontrada em Configurações → Autenticação na Evolution API, ou fornecida pelo seu provedor.</p>
+                </div>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Nome da instância * <span className="text-slate-400 font-normal">(como está na Evolution API)</span></label>
-                <input type="text" value={instanceSlug} onChange={e => setInstanceSlug(e.target.value)} placeholder="Ex: minha-instancia" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-green-500 focus:border-transparent" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">URL da API *</label>
-                <input type="url" value={apiUrl} onChange={e => setApiUrl(e.target.value)} placeholder="https://api.seuservidor.com" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-green-500 focus:border-transparent" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">API Key *</label>
-                <input type="password" value={apiKey} onChange={e => setApiKey(e.target.value)} placeholder="Sua chave de API" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-green-500 focus:border-transparent" />
-              </div>
-              <div className="flex gap-3 pt-2">
+
+              <div className="flex gap-3">
                 <Button variant="outline" onClick={() => setShowNewInstance(false)} className="flex-1">Cancelar</Button>
                 <Button onClick={handleSaveInstance} disabled={savingInstance} className="flex-1 bg-green-600 hover:bg-green-700">
-                  {savingInstance ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                  Salvar
+                  {savingInstance ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Wifi className="h-4 w-4 mr-2" />}
+                  Salvar e conectar
                 </Button>
               </div>
             </div>
