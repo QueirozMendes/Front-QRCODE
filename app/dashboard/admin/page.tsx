@@ -338,7 +338,7 @@ export default function AdminPage() {
               <div className="space-y-4">
                 <div>
                   <label className="text-sm font-medium text-slate-700 block mb-1.5">Nome completo *</label>
-                  <Input placeholder="Ex: Felipe Demas Mari"
+                  <Input placeholder="Nome completo do usuário"
                     value={addForm.full_name}
                     onChange={(e) => setAddForm(f => ({ ...f, full_name: e.target.value }))}
                     className="h-10" />
@@ -346,7 +346,7 @@ export default function AdminPage() {
 
                 <div>
                   <label className="text-sm font-medium text-slate-700 block mb-1.5">E-mail *</label>
-                  <Input type="email" placeholder="Ex: felipe@empresa.com.br"
+                  <Input type="email" placeholder="email@exemplo.com.br"
                     value={addForm.email}
                     onChange={(e) => setAddForm(f => ({ ...f, email: e.target.value }))}
                     className="h-10" />

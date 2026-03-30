@@ -45,6 +45,13 @@ export async function GET(request: NextRequest) {
 
     const freshToken = signJWT({ userId: profile.id, email: profile.email })
 
+    const PAID_PLANS = ["start", "avancado", "master_hub"]
+    const isMaster = profile.role === "master"
+    const isPaid = PAID_PLANS.includes(profile.subscription)
+    const trialEndsAt = profile.trial_ends_at ? new Date(profile.trial_ends_at) : null
+    const trialActive = trialEndsAt ? trialEndsAt > new Date() : false
+    const isActive = isMaster || isPaid || trialActive
+
     const user = {
       id: profile.id,
       email: profile.email,
@@ -52,6 +59,8 @@ export async function GET(request: NextRequest) {
       role: profile.role || "user",
       subscription: profile.subscription || "trial",
       permissions: getPermissions(profile.role || "user"),
+      trial_ends_at: profile.trial_ends_at || null,
+      is_active: isActive,
     }
 
     const response = NextResponse.json({ success: true, user, token: freshToken })
