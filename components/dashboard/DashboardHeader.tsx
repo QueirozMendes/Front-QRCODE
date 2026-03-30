@@ -58,7 +58,7 @@ function NotifIcon({ type }: { type: string }) {
   const Icon = cfg.icon
   return (
     <div
-      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+      className="w-11 h-11 rounded-full flex items-center justify-center shrink-0"
       style={{ background: cfg.bg }}
     >
       <Icon className="h-5 w-5" style={{ color: cfg.color }} strokeWidth={2} />
@@ -70,6 +70,7 @@ export default function DashboardHeader() {
   const { accessToken, isLoading: authLoading } = useAuth()
   const [showDropdown, setShowDropdown] = useState(false)
   const [showAllModal, setShowAllModal] = useState(false)
+  const [tab, setTab] = useState<"all" | "unread">("all")
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [allNotifications, setAllNotifications] = useState<Notification[]>([])
   const [unread, setUnread] = useState(0)
@@ -158,10 +159,9 @@ export default function DashboardHeader() {
     patch({ action: "clear_read" })
   }
 
-  const handleNotifClick = (notif: Notification) => {
-    if (!notif.read) markRead(notif.id)
-    setShowDropdown(false)
-  }
+  const displayedInDropdown = tab === "unread"
+    ? notifications.filter(n => !n.read)
+    : notifications
 
   return (
     <>
@@ -181,114 +181,168 @@ export default function DashboardHeader() {
               </Button>
             </Link>
 
-            {/* Bell */}
+            {/* ── Bell button ── */}
             <div className="relative">
               <button
                 onClick={() => setShowDropdown(v => !v)}
                 className="relative flex items-center justify-center w-10 h-10 rounded-full hover:bg-slate-100 transition-colors"
               >
-                <Bell className="h-5 w-5 text-slate-600" />
+                <Bell className="h-6 w-6 text-slate-700" strokeWidth={2} />
                 {unread > 0 && (
-                  <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white" />
+                  <span className="absolute -top-1 -right-1 min-w-[20px] h-5 flex items-center justify-center rounded-full bg-red-500 text-white text-[11px] font-bold px-1.5 leading-none ring-2 ring-white shadow-sm">
+                    {unread > 99 ? "99+" : unread}
+                  </span>
                 )}
               </button>
 
-              {/* ── Dropdown ── */}
+              {/* ── Dropdown (Facebook-style) ── */}
               {showDropdown && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowDropdown(false)} />
                   <div
-                    className="absolute right-0 mt-2 w-[420px] bg-white rounded-2xl border border-slate-200 z-50 overflow-hidden flex flex-col"
+                    className="absolute right-0 mt-3 w-[400px] bg-white rounded-2xl z-50 overflow-hidden flex flex-col"
                     style={{
-                      maxHeight: "min(540px, calc(100vh - 90px))",
-                      boxShadow: "0 8px 30px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06)",
+                      maxHeight: "min(560px, calc(100vh - 90px))",
+                      boxShadow: "0 8px 40px rgba(0,0,0,0.14), 0 2px 10px rgba(0,0,0,0.08)",
                     }}
                   >
                     {/* Header */}
-                    <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-                      <div>
-                        <h3 className="font-bold text-slate-900 text-base leading-none">Notificações</h3>
-                        <p className="text-xs text-slate-400 mt-1.5">
-                          {unread > 0
-                            ? <><span className="text-purple-600 font-semibold">{unread} não lida{unread !== 1 ? "s" : ""}</span> · {total} total</>
-                            : <span className="text-slate-400">{total} notificaç{total !== 1 ? "ões" : "ão"}</span>
-                          }
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        {unread > 0 && (
+                    <div className="px-5 pt-5 pb-3 shrink-0">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="text-xl font-bold text-slate-900">Notificações</h3>
+                        <div className="flex items-center gap-1">
+                          {unread > 0 && (
+                            <button
+                              onClick={markAllRead}
+                              title="Marcar todas como lidas"
+                              className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 hover:text-purple-600 transition-colors"
+                            >
+                              <CheckCheck className="h-4 w-4" />
+                            </button>
+                          )}
                           <button
-                            onClick={markAllRead}
-                            title="Marcar todas como lidas"
-                            className="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-400 hover:text-purple-600 transition-colors"
+                            onClick={fetchDropdown}
+                            title="Atualizar"
+                            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
                           >
-                            <CheckCheck className="h-4 w-4" />
+                            <RefreshCw className="h-3.5 w-3.5" />
                           </button>
-                        )}
+                          <button
+                            onClick={() => setShowDropdown(false)}
+                            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Tabs */}
+                      <div className="flex items-center gap-1">
                         <button
-                          onClick={fetchDropdown}
-                          title="Atualizar"
-                          className="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+                          onClick={() => setTab("all")}
+                          className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
+                            tab === "all"
+                              ? "bg-purple-100 text-purple-700"
+                              : "text-slate-600 hover:bg-slate-100"
+                          }`}
                         >
-                          <RefreshCw className="h-3.5 w-3.5" />
+                          Tudo
                         </button>
                         <button
-                          onClick={() => setShowDropdown(false)}
-                          className="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+                          onClick={() => setTab("unread")}
+                          className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors flex items-center gap-2 ${
+                            tab === "unread"
+                              ? "bg-purple-100 text-purple-700"
+                              : "text-slate-600 hover:bg-slate-100"
+                          }`}
                         >
-                          <X className="h-4 w-4" />
+                          Não lidas
+                          {unread > 0 && (
+                            <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${
+                              tab === "unread" ? "bg-purple-200 text-purple-700" : "bg-slate-200 text-slate-600"
+                            }`}>
+                              {unread}
+                            </span>
+                          )}
                         </button>
                       </div>
                     </div>
 
                     {/* List */}
-                    <div className="overflow-y-auto flex-1">
-                      {notifications.length === 0 ? (
-                        <div className="py-14 text-center">
-                          <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-3">
-                            <Bell className="h-5 w-5 text-slate-400" />
+                    <div className="overflow-y-auto flex-1 px-2 pb-2">
+                      {displayedInDropdown.length === 0 ? (
+                        <div className="py-12 text-center">
+                          <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-3">
+                            <Bell className="h-6 w-6 text-slate-400" />
                           </div>
-                          <p className="text-sm text-slate-500 font-medium">Nenhuma notificação</p>
+                          <p className="text-sm font-semibold text-slate-500">
+                            {tab === "unread" ? "Nenhuma notificação não lida" : "Nenhuma notificação"}
+                          </p>
                           <p className="text-xs text-slate-400 mt-1">Suas atividades aparecem aqui</p>
                         </div>
                       ) : (
-                        <div className="py-1">
-                          {notifications.map(n => (
-                            <div
-                              key={n.id}
-                              onClick={() => handleNotifClick(n)}
-                              className={`flex items-start gap-3 px-5 py-3.5 cursor-pointer transition-colors group ${
-                                !n.read ? "bg-purple-50/50 hover:bg-purple-50" : "hover:bg-slate-50"
-                              }`}
-                            >
-                              <NotifIcon type={n.type} />
+                        <>
+                          {/* Section label */}
+                          {tab === "all" && unread > 0 && (
+                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wide px-3 pt-2 pb-1">
+                              Novas
+                            </p>
+                          )}
+                          <div>
+                            {displayedInDropdown.map((n, idx) => {
+                              const showOlderLabel =
+                                tab === "all" &&
+                                unread > 0 &&
+                                idx === unread &&
+                                idx < displayedInDropdown.length
+                              return (
+                                <div key={n.id}>
+                                  {showOlderLabel && (
+                                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wide px-3 pt-3 pb-1">
+                                      Anteriores
+                                    </p>
+                                  )}
+                                  <div
+                                    onClick={() => { if (!n.read) markRead(n.id); setShowDropdown(false) }}
+                                    className={`group flex items-start gap-3 px-3 py-3 rounded-xl cursor-pointer transition-colors ${
+                                      !n.read ? "hover:bg-purple-50" : "hover:bg-slate-50"
+                                    }`}
+                                  >
+                                    <NotifIcon type={n.type} />
 
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between gap-3 mb-0.5">
-                                  <p className={`text-sm truncate leading-snug ${!n.read ? "font-semibold text-slate-900" : "font-medium text-slate-700"}`}>
-                                    {n.title}
-                                  </p>
-                                  <span className="text-[11px] text-slate-400 shrink-0">{formatTimeAgo(n.created_at)}</span>
+                                    <div className="flex-1 min-w-0">
+                                      <p className={`text-sm leading-snug ${!n.read ? "font-bold text-slate-900" : "font-medium text-slate-700"}`}>
+                                        {n.title}
+                                      </p>
+                                      {n.message && (
+                                        <p className="text-[13px] text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">
+                                          {n.message}
+                                        </p>
+                                      )}
+                                      <p className={`text-xs font-semibold mt-1 ${!n.read ? "text-purple-600" : "text-slate-400"}`}>
+                                        {formatTimeAgo(n.created_at)}
+                                      </p>
+                                    </div>
+
+                                    <div className="flex items-center gap-2 mt-2 shrink-0">
+                                      {!n.read && (
+                                        <div className="w-3 h-3 rounded-full bg-purple-500 shadow-sm" />
+                                      )}
+                                    </div>
+                                  </div>
                                 </div>
-                                {n.message && (
-                                  <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">{n.message}</p>
-                                )}
-                              </div>
-
-                              {!n.read && (
-                                <div className="w-2 h-2 rounded-full bg-purple-500 shrink-0 mt-2" />
-                              )}
-                            </div>
-                          ))}
-                        </div>
+                              )
+                            })}
+                          </div>
+                        </>
                       )}
                     </div>
 
                     {/* Footer */}
-                    <div className="shrink-0 border-t border-slate-100">
+                    <div className="shrink-0 border-t border-slate-100 px-2 py-2">
                       <button
                         onClick={openAllModal}
-                        className="w-full py-3.5 text-sm font-semibold text-purple-600 hover:text-purple-700 hover:bg-purple-50/60 transition-colors"
+                        className="w-full py-3 text-sm font-bold text-purple-600 hover:bg-purple-50 rounded-xl transition-colors"
                       >
                         Ver todas as notificações ({total})
                       </button>
@@ -305,114 +359,118 @@ export default function DashboardHeader() {
       {showAllModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: "rgba(0,0,0,0.5)", backdropFilter: "blur(3px)" }}
+          style={{ background: "rgba(0,0,0,0.50)", backdropFilter: "blur(3px)" }}
           onClick={e => { if (e.target === e.currentTarget) setShowAllModal(false) }}
         >
           <div
             className="bg-white rounded-2xl w-full max-w-[500px] flex flex-col overflow-hidden"
             style={{
-              maxHeight: "min(680px, 88vh)",
+              maxHeight: "min(700px, 90vh)",
               boxShadow: "0 24px 60px rgba(0,0,0,0.20)",
             }}
           >
-            {/* Top accent */}
-            <div className="h-1 shrink-0 bg-gradient-to-r from-purple-500 to-violet-600" />
-
             {/* Modal header */}
-            <div className="px-6 py-5 border-b border-slate-100 shrink-0">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-bold text-slate-900">Todas as Notificações</h2>
-                  <p className="text-xs text-slate-400 mt-1">
-                    {total} notificaç{total !== 1 ? "ões" : "ão"}
-                    {unread > 0 && <> · <span className="text-purple-600 font-semibold">{unread} não lida{unread !== 1 ? "s" : ""}</span></>}
-                  </p>
-                </div>
+            <div className="px-6 pt-6 pb-4 border-b border-slate-100 shrink-0">
+              <div className="flex items-center justify-between mb-1">
+                <h2 className="text-xl font-bold text-slate-900">Notificações</h2>
                 <button
                   onClick={() => setShowAllModal(false)}
-                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 transition-colors shrink-0"
+                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 transition-colors"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
-
+              <p className="text-sm text-slate-400">
+                {total} notificaç{total !== 1 ? "ões" : "ão"}
+                {unread > 0 && <> · <span className="text-purple-600 font-semibold">{unread} não lida{unread !== 1 ? "s" : ""}</span></>}
+              </p>
               <div className="flex items-center gap-2 mt-4">
                 {unread > 0 && (
                   <button
                     onClick={markAllRead}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 text-xs font-semibold hover:bg-purple-100 transition-colors"
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-purple-50 text-purple-700 text-sm font-semibold hover:bg-purple-100 transition-colors"
                   >
-                    <CheckCheck className="h-3.5 w-3.5" /> Marcar todas como lidas
+                    <CheckCheck className="h-4 w-4" /> Marcar todas como lidas
                   </button>
                 )}
                 <button
                   onClick={clearRead}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200 transition-colors"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 text-slate-600 text-sm font-semibold hover:bg-slate-200 transition-colors"
                 >
-                  <Trash2 className="h-3.5 w-3.5" /> Limpar lidas
+                  <Trash2 className="h-4 w-4" /> Limpar lidas
                 </button>
               </div>
             </div>
 
             {/* List */}
-            <div className="overflow-y-auto flex-1">
+            <div className="overflow-y-auto flex-1 px-3 py-3">
               {allLoading ? (
                 <div className="py-16 flex flex-col items-center gap-3">
                   <RefreshCw className="h-6 w-6 text-slate-300 animate-spin" />
                   <p className="text-sm text-slate-400">Carregando...</p>
                 </div>
               ) : allNotifications.length === 0 ? (
-                <div className="py-16 text-center px-6">
-                  <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-4">
-                    <Bell className="h-6 w-6 text-slate-400" />
+                <div className="py-16 text-center">
+                  <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
+                    <Bell className="h-7 w-7 text-slate-400" />
                   </div>
                   <p className="text-sm font-semibold text-slate-500">Nenhuma notificação ainda</p>
                   <p className="text-xs text-slate-400 mt-1">Suas atividades no sistema aparecem aqui</p>
                 </div>
               ) : (
-                <div className="py-1">
-                  {allNotifications.map(n => (
-                    <div
-                      key={n.id}
-                      className={`group flex items-start gap-4 px-6 py-4 transition-colors border-b border-slate-50 last:border-0 ${
-                        !n.read ? "bg-purple-50/40 hover:bg-purple-50/70" : "hover:bg-slate-50"
-                      }`}
-                    >
-                      <NotifIcon type={n.type} />
+                <>
+                  {unread > 0 && (
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wide px-3 pb-1 pt-1">Novas</p>
+                  )}
+                  {allNotifications.map((n, idx) => {
+                    const showOlderLabel = unread > 0 && idx === unread
+                    return (
+                      <div key={n.id}>
+                        {showOlderLabel && (
+                          <p className="text-xs font-bold text-slate-500 uppercase tracking-wide px-3 pt-4 pb-1">Anteriores</p>
+                        )}
+                        <div
+                          className={`group flex items-start gap-4 px-3 py-3.5 rounded-xl transition-colors ${
+                            !n.read ? "hover:bg-purple-50" : "hover:bg-slate-50"
+                          }`}
+                        >
+                          <NotifIcon type={n.type} />
 
-                      <div
-                        className="flex-1 min-w-0 cursor-pointer"
-                        onClick={() => { if (!n.read) markRead(n.id) }}
-                      >
-                        <div className="flex items-center justify-between gap-3 mb-1">
-                          <p className={`text-sm truncate ${!n.read ? "font-semibold text-slate-900" : "font-medium text-slate-600"}`}>
-                            {n.title}
-                          </p>
-                          <div className="flex items-center gap-2 shrink-0">
-                            {!n.read && <div className="w-2 h-2 rounded-full bg-purple-500" />}
-                            <span className="text-[11px] text-slate-400">{formatTimeAgo(n.created_at)}</span>
+                          <div
+                            className="flex-1 min-w-0 cursor-pointer"
+                            onClick={() => { if (!n.read) markRead(n.id) }}
+                          >
+                            <p className={`text-sm leading-snug ${!n.read ? "font-bold text-slate-900" : "font-medium text-slate-700"}`}>
+                              {n.title}
+                            </p>
+                            {n.message && (
+                              <p className="text-[13px] text-slate-500 mt-0.5 leading-relaxed">{n.message}</p>
+                            )}
+                            <p className={`text-xs font-semibold mt-1.5 ${!n.read ? "text-purple-600" : "text-slate-400"}`}>
+                              {formatTimeAgo(n.created_at)}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-2 mt-2 shrink-0">
+                            {!n.read && <div className="w-3 h-3 rounded-full bg-purple-500" />}
+                            <button
+                              onClick={() => deleteNotif(n.id, !n.read)}
+                              className="opacity-0 group-hover:opacity-100 w-7 h-7 flex items-center justify-center rounded-full hover:bg-red-50 text-slate-300 hover:text-red-400 transition-all"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
                           </div>
                         </div>
-                        {n.message && (
-                          <p className="text-xs text-slate-500 leading-relaxed">{n.message}</p>
-                        )}
                       </div>
-
-                      <button
-                        onClick={() => deleteNotif(n.id, !n.read)}
-                        className="opacity-0 group-hover:opacity-100 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-red-50 text-slate-300 hover:text-red-400 transition-all shrink-0 mt-0.5"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                    )
+                  })}
+                </>
               )}
             </div>
 
             {/* Footer */}
             <div className="shrink-0 border-t border-slate-100 bg-slate-50/60 px-6 py-3 flex items-center justify-between">
-              <p className="text-xs text-slate-400">QR Flow · Central de Notificações</p>
+              <p className="text-xs text-slate-400 font-medium">QR Flow · Central de Notificações</p>
               <button
                 onClick={() => setShowAllModal(false)}
                 className="text-xs text-slate-500 hover:text-slate-800 font-semibold transition-colors"
