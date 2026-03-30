@@ -92,6 +92,11 @@ export default function DisparosClientPage() {
   const [editingText, setEditingText] = useState("")
   const [savingEdit, setSavingEdit] = useState(false)
 
+  const [confirmState, setConfirmState] = useState<{ open: boolean; message: string; resolve: ((v: boolean) => void) | null }>({ open: false, message: "", resolve: null })
+  const showConfirm = (message: string): Promise<boolean> => new Promise(resolve => setConfirmState({ open: true, message, resolve }))
+  const handleConfirmOk = () => { confirmState.resolve?.(true); setConfirmState({ open: false, message: "", resolve: null }) }
+  const handleConfirmCancel = () => { confirmState.resolve?.(false); setConfirmState({ open: false, message: "", resolve: null }) }
+
   const headers = { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" }
   const isCEO = user?.role === "master"
 
@@ -141,7 +146,7 @@ export default function DisparosClientPage() {
   }
 
   const handleDisconnectInternal = async () => {
-    if (!confirm("Desconectar o WhatsApp interno?")) return
+    if (!await showConfirm("Desconectar o WhatsApp interno?")) return
     await fetch("/api/wa-status", { method: "DELETE", headers })
     setInternalConnected(false)
     setInternalPhone(null)
@@ -220,7 +225,7 @@ export default function DisparosClientPage() {
   }
 
   const handleDeleteInstance = async (id: string) => {
-    if (!confirm("Remover esta instância?")) return
+    if (!await showConfirm("Remover esta instância?")) return
     await fetch(`/api/whatsapp-instances?id=${id}`, { method: "DELETE", headers })
     fetchAll()
   }
@@ -270,7 +275,7 @@ export default function DisparosClientPage() {
   }
 
   const handleSend = async (broadcastId: string) => {
-    if (!confirm("Iniciar o disparo agora? As mensagens serão enviadas para todos os contatos da lista.")) return
+    if (!await showConfirm("Iniciar o disparo agora? As mensagens serão enviadas para todos os contatos da lista.")) return
     setSending(broadcastId)
     const res = await fetch("/api/broadcasts/send", {
       method: "POST",
@@ -295,7 +300,7 @@ export default function DisparosClientPage() {
   }
 
   const handleDeleteBroadcast = async (id: string) => {
-    if (!confirm("Excluir este disparo e seu histórico?")) return
+    if (!await showConfirm("Excluir este disparo e seu histórico?")) return
     await fetch(`/api/broadcasts?id=${id}`, { method: "DELETE", headers })
     fetchAll()
   }
@@ -888,6 +893,31 @@ export default function DisparosClientPage() {
                   ))}
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+      {/* ── Confirm Modal ── */}
+      {confirmState.open && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+          style={{ background: "rgba(0,0,0,0.6)" }}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+            <div className="px-6 py-5 border-b border-slate-100 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
+                <AlertCircle className="h-5 w-5 text-amber-600" />
+              </div>
+              <h3 className="font-bold text-slate-900">Confirmação</h3>
+            </div>
+            <div className="px-6 py-5">
+              <p className="text-sm text-slate-600 leading-relaxed">{confirmState.message}</p>
+            </div>
+            <div className="px-6 pb-5 flex gap-3">
+              <Button variant="outline" className="flex-1" onClick={handleConfirmCancel}>
+                Cancelar
+              </Button>
+              <Button className="flex-1 bg-violet-600 hover:bg-violet-700" onClick={handleConfirmOk}>
+                Confirmar
+              </Button>
             </div>
           </div>
         </div>
