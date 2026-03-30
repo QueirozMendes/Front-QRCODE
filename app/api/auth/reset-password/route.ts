@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
 
     const db = getPool()
     const result = await db.query(
-      "SELECT id, email FROM profiles WHERE password_reset_token = $1 AND password_reset_expires_at > now() LIMIT 1",
+      "SELECT id, email, role FROM profiles WHERE password_reset_token = $1 AND password_reset_expires_at > now() LIMIT 1",
       [token]
     )
 
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
       [passwordHash, profile.id]
     )
 
-    const jwtToken = signJWT({ userId: profile.id, email: profile.email })
+    const jwtToken = signJWT({ userId: profile.id, email: profile.email, role: profile.role || "user" })
     const response = NextResponse.json({ success: true, token: jwtToken })
     response.cookies.set(COOKIE_NAME, jwtToken, COOKIE_OPTIONS)
     return response

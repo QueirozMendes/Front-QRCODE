@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Usuário não encontrado" }, { status: 404 })
     }
 
-    const freshToken = signJWT({ userId: profile.id, email: profile.email })
+    const freshToken = signJWT({ userId: profile.id, email: profile.email, role: profile.role || "user" })
 
     const PAID_PLANS = ["start", "avancado", "master_hub"]
     const isMaster = profile.role === "master"

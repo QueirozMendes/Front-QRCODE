@@ -7,11 +7,12 @@ const JWT_EXPIRY = "30d"
 export interface JWTPayload {
   userId: string
   email: string
+  role?: string
   iat?: number
   exp?: number
 }
 
-export function signJWT(payload: { userId: string; email: string }): string {
+export function signJWT(payload: { userId: string; email: string; role?: string }): string {
   return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRY })
 }
 

@@ -14,18 +14,18 @@ export function getPool(): Pool {
   return pool
 }
 
-export async function getAuthUser(request: NextRequest): Promise<{ id: string; email: string } | null> {
+export async function getAuthUser(request: NextRequest): Promise<{ id: string; email: string; role: string; subscription?: string } | null> {
   const authHeader = request.headers.get("Authorization") || request.headers.get("authorization")
   if (authHeader?.startsWith("Bearer ")) {
     const token = authHeader.slice(7)
     const payload = verifyJWT(token)
-    if (payload) return { id: payload.userId, email: payload.email }
+    if (payload) return { id: payload.userId, email: payload.email, role: payload.role || "user" }
   }
 
   const cookieToken = request.cookies.get("qrflow_token")?.value
   if (cookieToken) {
     const payload = verifyJWT(cookieToken)
-    if (payload) return { id: payload.userId, email: payload.email }
+    if (payload) return { id: payload.userId, email: payload.email, role: payload.role || "user" }
   }
 
   return null

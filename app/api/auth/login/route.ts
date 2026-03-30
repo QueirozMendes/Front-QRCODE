@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Email ou senha incorretos" }, { status: 401 })
     }
 
-    const token = signJWT({ userId: profile.id, email: profile.email })
+    const token = signJWT({ userId: profile.id, email: profile.email, role: profile.role || "user" })
 
     const user = {
       id: profile.id,

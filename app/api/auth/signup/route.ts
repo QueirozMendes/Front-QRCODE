@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
       })
     } catch {}
 
-    const token = signJWT({ userId, email: trimmedEmail })
+    const token = signJWT({ userId, email: trimmedEmail, role: "user" })
 
     const user = {
       id: userId,
