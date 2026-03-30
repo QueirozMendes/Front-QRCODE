@@ -41,6 +41,9 @@ import {
   Stethoscope,
   GraduationCap,
   Megaphone,
+  MessageSquare,
+  Sparkles,
+  Send,
 } from "lucide-react"
 import { useState, useEffect } from "react"
 import Navigation from "@/components/Navigation"
@@ -543,6 +546,289 @@ export default function ClientPage() {
                 <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Exemplos em cURL, JS, Python, PHP</li>
               </ul>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== PREVIEW DE CADA SERVIÇO ===== */}
+      <section className="py-12 sm:py-20 bg-white animate-on-scroll">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="text-center mb-10 sm:mb-16">
+            <Badge variant="secondary" className="bg-purple-100 text-purple-800 border-purple-200 mb-4">
+              Nossa Plataforma Completa
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4">
+              Todos os nossos serviços, em um só lugar
+            </h2>
+            <p className="text-lg text-slate-600 max-w-3xl mx-auto">
+              Cada serviço foi criado para um objetivo específico — juntos, formam o ecossistema mais completo
+              de QR Codes e automação de marketing do Brasil.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+
+            {/* 1. QR Codes Dinâmicos */}
+            <div className="group rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border border-amber-100 flex flex-col">
+              <div className="bg-gradient-to-br from-amber-400 to-yellow-500 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-11 h-11 bg-white/25 rounded-xl flex items-center justify-center">
+                    <QrCode className="h-6 w-6 text-white" />
+                  </div>
+                  <Badge className="bg-white/25 text-white border-0 text-xs font-medium">8 tipos</Badge>
+                </div>
+                <div className="space-y-2">
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Scans hoje</span>
+                    <span className="text-white font-bold text-sm">1.247</span>
+                  </div>
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Destino atual</span>
+                    <span className="text-white font-bold text-sm">Black Friday</span>
+                  </div>
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Status</span>
+                    <span className="text-green-300 font-bold text-sm">● Ativo</span>
+                  </div>
+                </div>
+              </div>
+              <div className="p-6 bg-white flex flex-col flex-1">
+                <h3 className="text-lg font-bold text-slate-900 mb-2">QR Codes Dinâmicos</h3>
+                <p className="text-slate-600 text-sm mb-4 flex-1">
+                  Crie, edite e rastreie QR Codes sem precisar reimprimir. URL, vCard, WiFi, WhatsApp, Pix e muito mais.
+                </p>
+                <ul className="space-y-1.5 mb-5 text-sm text-slate-600">
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />Mude o destino sem reimprimir</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />20+ templates profissionais</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />Exportação PNG, SVG e PDF</li>
+                </ul>
+                <Link href="/produtos/qr-dinamicos">
+                  <Button size="sm" variant="outline" className="w-full border-amber-300 text-amber-700 hover:bg-amber-500 hover:text-white hover:border-amber-500 transition-all">
+                    Conhecer <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* 2. Analytics */}
+            <div className="group rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border border-blue-100 flex flex-col">
+              <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-11 h-11 bg-white/25 rounded-xl flex items-center justify-center">
+                    <BarChart3 className="h-6 w-6 text-white" />
+                  </div>
+                  <Badge className="bg-white/25 text-white border-0 text-xs font-medium">Tempo real</Badge>
+                </div>
+                <div className="space-y-2">
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Scans este mês</span>
+                    <span className="text-white font-bold text-sm">38.492</span>
+                  </div>
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Taxa de conversão</span>
+                    <span className="text-white font-bold text-sm">23,4%</span>
+                  </div>
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Top cidade</span>
+                    <span className="text-white font-bold text-sm">São Paulo</span>
+                  </div>
+                </div>
+              </div>
+              <div className="p-6 bg-white flex flex-col flex-1">
+                <h3 className="text-lg font-bold text-slate-900 mb-2">Analytics Avançados</h3>
+                <p className="text-slate-600 text-sm mb-4 flex-1">
+                  Dashboards interativos com geolocalização, dispositivos, horários de pico e funil de conversão.
+                </p>
+                <ul className="space-y-1.5 mb-5 text-sm text-slate-600">
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-blue-500 flex-shrink-0" />Dados atualizados ao vivo</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-blue-500 flex-shrink-0" />Mapa de geolocalização</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-blue-500 flex-shrink-0" />Relatórios PDF automáticos</li>
+                </ul>
+                <Link href="/produtos/analytics">
+                  <Button size="sm" variant="outline" className="w-full border-blue-300 text-blue-700 hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all">
+                    Conhecer <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* 3. CRM Integrado */}
+            <div className="group rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border border-green-100 flex flex-col">
+              <div className="bg-gradient-to-br from-green-500 to-emerald-500 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-11 h-11 bg-white/25 rounded-xl flex items-center justify-center">
+                    <Users className="h-6 w-6 text-white" />
+                  </div>
+                  <Badge className="bg-white/25 text-white border-0 text-xs font-medium">Automático</Badge>
+                </div>
+                <div className="space-y-2">
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Leads este mês</span>
+                    <span className="text-white font-bold text-sm">1.847</span>
+                  </div>
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Qualificados</span>
+                    <span className="text-white font-bold text-sm">342 (18%)</span>
+                  </div>
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Convertidos</span>
+                    <span className="text-green-200 font-bold text-sm">89 fechamentos</span>
+                  </div>
+                </div>
+              </div>
+              <div className="p-6 bg-white flex flex-col flex-1">
+                <h3 className="text-lg font-bold text-slate-900 mb-2">CRM Integrado</h3>
+                <p className="text-slate-600 text-sm mb-4 flex-1">
+                  Capture leads automaticamente a cada scan. Integre com HubSpot, Salesforce, Pipedrive e RD Station.
+                </p>
+                <ul className="space-y-1.5 mb-5 text-sm text-slate-600">
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />Lead scoring inteligente</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />Formulários personalizáveis</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />Exportação CSV e API</li>
+                </ul>
+                <Link href="/produtos/crm">
+                  <Button size="sm" variant="outline" className="w-full border-green-300 text-green-700 hover:bg-green-500 hover:text-white hover:border-green-500 transition-all">
+                    Conhecer <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* 4. Personalização */}
+            <div className="group rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border border-purple-100 flex flex-col">
+              <div className="bg-gradient-to-br from-purple-500 to-pink-500 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-11 h-11 bg-white/25 rounded-xl flex items-center justify-center">
+                    <Palette className="h-6 w-6 text-white" />
+                  </div>
+                  <Badge className="bg-white/25 text-white border-0 text-xs font-medium">∞ cores</Badge>
+                </div>
+                <div className="flex items-center justify-center gap-3 py-2">
+                  {[
+                    "from-purple-500 to-pink-500",
+                    "from-blue-500 to-cyan-500",
+                    "from-amber-400 to-yellow-500",
+                    "from-green-500 to-emerald-500",
+                    "from-red-500 to-orange-500",
+                  ].map((gradient, i) => (
+                    <div key={i} className={`w-10 h-10 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center shadow-md`}>
+                      <QrCode className="h-5 w-5 text-white" />
+                    </div>
+                  ))}
+                </div>
+                <p className="text-center text-white/80 text-xs mt-3">Sua marca em cada QR Code</p>
+              </div>
+              <div className="p-6 bg-white flex flex-col flex-1">
+                <h3 className="text-lg font-bold text-slate-900 mb-2">Personalização Total</h3>
+                <p className="text-slate-600 text-sm mb-4 flex-1">
+                  Cores ilimitadas, upload de logo, frames e call-to-actions. Sua identidade visual em cada detalhe.
+                </p>
+                <ul className="space-y-1.5 mb-5 text-sm text-slate-600">
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-purple-500 flex-shrink-0" />50+ templates prontos</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-purple-500 flex-shrink-0" />Logo centralizado no QR</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-purple-500 flex-shrink-0" />Gradientes e efeitos visuais</li>
+                </ul>
+                <Link href="/produtos/personalizacao">
+                  <Button size="sm" variant="outline" className="w-full border-purple-300 text-purple-700 hover:bg-purple-500 hover:text-white hover:border-purple-500 transition-all">
+                    Conhecer <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* 5. Disparos WhatsApp */}
+            <div className="group rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border border-emerald-100 flex flex-col">
+              <div className="bg-gradient-to-br from-[#25D366] to-[#128C7E] p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-11 h-11 bg-white/25 rounded-xl flex items-center justify-center">
+                    <MessageSquare className="h-6 w-6 text-white" />
+                  </div>
+                  <Badge className="bg-white/25 text-white border-0 text-xs font-medium">Em massa</Badge>
+                </div>
+                <div className="space-y-2">
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Disparados hoje</span>
+                    <span className="text-white font-bold text-sm">4.832</span>
+                  </div>
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Taxa de abertura</span>
+                    <span className="text-white font-bold text-sm">94%</span>
+                  </div>
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Responderam</span>
+                    <span className="text-green-200 font-bold text-sm">67% dos contatos</span>
+                  </div>
+                </div>
+              </div>
+              <div className="p-6 bg-white flex flex-col flex-1">
+                <h3 className="text-lg font-bold text-slate-900 mb-2">Disparos WhatsApp</h3>
+                <p className="text-slate-600 text-sm mb-4 flex-1">
+                  Envie mensagens em massa personalizadas via WhatsApp. Importe listas, agende disparos e acompanhe resultados.
+                </p>
+                <ul className="space-y-1.5 mb-5 text-sm text-slate-600">
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />Importação de listas CSV</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />Suporte a imagens e mídia</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />Progresso em tempo real</li>
+                </ul>
+                <Link href="/produtos/whatsapp">
+                  <Button size="sm" variant="outline" className="w-full border-emerald-300 text-emerald-700 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 transition-all">
+                    Conhecer <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* 6. Automações de Marketing */}
+            <div className="group rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border border-violet-100 flex flex-col">
+              <div className="bg-gradient-to-br from-violet-500 to-indigo-600 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-11 h-11 bg-white/25 rounded-xl flex items-center justify-center">
+                    <Zap className="h-6 w-6 text-white" />
+                  </div>
+                  <Badge className="bg-white/25 text-white border-0 text-xs font-medium">5.000+ apps</Badge>
+                </div>
+                <div className="space-y-2">
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Automações ativas</span>
+                    <span className="text-white font-bold text-sm">12 rodando</span>
+                  </div>
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Leads nutridos</span>
+                    <span className="text-white font-bold text-sm">934 este mês</span>
+                  </div>
+                  <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span className="text-white/90 text-xs">Integrações</span>
+                    <span className="text-violet-200 font-bold text-sm">Zapier • Make • API</span>
+                  </div>
+                </div>
+              </div>
+              <div className="p-6 bg-white flex flex-col flex-1">
+                <h3 className="text-lg font-bold text-slate-900 mb-2">Automações e Integrações</h3>
+                <p className="text-slate-600 text-sm mb-4 flex-1">
+                  Conecte com Salesforce, HubSpot, Zapier, Make e +5.000 ferramentas. Automatize todo o fluxo de leads.
+                </p>
+                <ul className="space-y-1.5 mb-5 text-sm text-slate-600">
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-violet-500 flex-shrink-0" />Webhooks em tempo real</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-violet-500 flex-shrink-0" />API REST documentada</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-violet-500 flex-shrink-0" />11 integrações nativas</li>
+                </ul>
+                <Link href="/recursos/integracoes">
+                  <Button size="sm" variant="outline" className="w-full border-violet-300 text-violet-700 hover:bg-violet-500 hover:text-white hover:border-violet-500 transition-all">
+                    Conhecer <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+          </div>
+
+          <div className="text-center mt-10">
+            <Link href="/produtos">
+              <Button variant="outline" className="border-purple-200 text-purple-700 hover:bg-purple-50 bg-transparent px-8">
+                Ver todos os produtos
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
