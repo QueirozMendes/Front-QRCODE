@@ -3,6 +3,21 @@ import { getPool } from "@/lib/db"
 import { hashPassword, signJWT, COOKIE_NAME, COOKIE_OPTIONS } from "@/lib/auth-server"
 import { saveTrialSignup, saveWebsiteLead } from "@/lib/replit-db"
 
+const ALLOWED_ORIGINS = [
+  "https://qrflow.com.br",
+  "https://www.qrflow.com.br",
+]
+
+function isAllowedOrigin(request: NextRequest): boolean {
+  const origin = request.headers.get("origin") || ""
+  const referer = request.headers.get("referer") || ""
+  const isDev = process.env.NODE_ENV === "development"
+  if (isDev) return true
+  if (ALLOWED_ORIGINS.some((o) => origin.startsWith(o))) return true
+  if (ALLOWED_ORIGINS.some((o) => referer.startsWith(o))) return true
+  return false
+}
+
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>()
 
 function checkRateLimit(ip: string): boolean {
@@ -21,6 +36,16 @@ function checkRateLimit(ip: string): boolean {
 
 export async function POST(request: NextRequest) {
   try {
+    if (!isAllowedOrigin(request)) {
+      return NextResponse.json(
+        {
+          error:
+            "Os cadastros são realizados exclusivamente pelo site oficial qrflow.com.br. Acesse https://qrflow.com.br/cadastro para criar sua conta.",
+        },
+        { status: 403 }
+      )
+    }
+
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown"
     if (!checkRateLimit(ip)) {
       return NextResponse.json({ error: "Muitas tentativas. Aguarde 15 minutos e tente novamente." }, { status: 429 })
