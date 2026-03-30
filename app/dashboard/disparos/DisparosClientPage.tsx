@@ -1,0 +1,525 @@
+"use client"
+
+import { useState, useEffect, useCallback } from "react"
+import { useAuth } from "@/contexts/AuthContext"
+import DashboardHeader from "@/components/dashboard/DashboardHeader"
+import { Card } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { swalSuccess, swalError } from "@/lib/swal"
+import {
+  Send, Plus, Settings, CheckCircle, XCircle, Clock, Loader2,
+  MessageSquare, Users, Zap, ChevronRight, X, RefreshCw,
+  AlertCircle, Play, Wifi, WifiOff, Trash2, Eye
+} from "lucide-react"
+
+interface WaInstance {
+  id: string
+  name: string
+  instance_name: string
+  api_url: string
+  status: string
+  connected_phone: string | null
+}
+
+interface ContactList {
+  id: string
+  name: string
+  contact_count: string
+}
+
+interface Broadcast {
+  id: string
+  list_name: string
+  instance_name: string
+  template_message: string
+  status: string
+  total_contacts: number
+  sent_count: number
+  error_count: number
+  delay_seconds: number
+  started_at: string | null
+  finished_at: string | null
+  created_at: string
+}
+
+interface BroadcastLog {
+  id: string
+  phone: string
+  name: string | null
+  status: string
+  error_message: string | null
+  sent_at: string | null
+}
+
+export default function DisparosClientPage() {
+  const { accessToken } = useAuth()
+  const [instances, setInstances] = useState<WaInstance[]>([])
+  const [lists, setLists] = useState<ContactList[]>([])
+  const [broadcasts, setBroadcasts] = useState<Broadcast[]>([])
+  const [loading, setLoading] = useState(true)
+
+  const [showNewInstance, setShowNewInstance] = useState(false)
+  const [instanceName, setInstanceName] = useState("")
+  const [instanceSlug, setInstanceSlug] = useState("")
+  const [apiUrl, setApiUrl] = useState("")
+  const [apiKey, setApiKey] = useState("")
+  const [savingInstance, setSavingInstance] = useState(false)
+  const [checkingStatus, setCheckingStatus] = useState<string | null>(null)
+
+  const [showNewBroadcast, setShowNewBroadcast] = useState(false)
+  const [selectedInstanceId, setSelectedInstanceId] = useState("")
+  const [selectedListId, setSelectedListId] = useState("")
+  const [message, setMessage] = useState("")
+  const [delay, setDelay] = useState(3)
+  const [savingBroadcast, setSavingBroadcast] = useState(false)
+  const [sending, setSending] = useState<string | null>(null)
+
+  const [viewLogs, setViewLogs] = useState<Broadcast | null>(null)
+  const [logs, setLogs] = useState<BroadcastLog[]>([])
+  const [logsLoading, setLogsLoading] = useState(false)
+
+  const headers = { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" }
+
+  const fetchAll = useCallback(async () => {
+    const [instRes, listRes, bcRes] = await Promise.all([
+      fetch("/api/whatsapp-instances", { headers }),
+      fetch("/api/contacts/lists", { headers }),
+      fetch("/api/broadcasts", { headers }),
+    ])
+    if (instRes.ok) setInstances((await instRes.json()).instances || [])
+    if (listRes.ok) setLists((await listRes.json()).lists || [])
+    if (bcRes.ok) setBroadcasts((await bcRes.json()).broadcasts || [])
+    setLoading(false)
+  }, [accessToken])
+
+  useEffect(() => { if (accessToken) fetchAll() }, [accessToken])
+
+  useEffect(() => {
+    const hasSending = broadcasts.some(b => b.status === "sending")
+    if (!hasSending) return
+    const interval = setInterval(() => {
+      fetch("/api/broadcasts", { headers }).then(r => r.json()).then(d => setBroadcasts(d.broadcasts || []))
+    }, 3000)
+    return () => clearInterval(interval)
+  }, [broadcasts])
+
+  const handleCheckStatus = async (id: string) => {
+    setCheckingStatus(id)
+    const res = await fetch(`/api/whatsapp-instances/status?id=${id}`, { headers })
+    const data = await res.json()
+    if (data.connected) {
+      await swalSuccess("Conectado!", `Número: ${data.phone || "desconhecido"}`)
+    } else {
+      swalError("Desconectado", "A instância não está conectada ao WhatsApp. Verifique a Evolution API.")
+    }
+    fetchAll()
+    setCheckingStatus(null)
+  }
+
+  const handleDeleteInstance = async (id: string) => {
+    if (!confirm("Remover esta instância?")) return
+    await fetch(`/api/whatsapp-instances?id=${id}`, { method: "DELETE", headers })
+    fetchAll()
+  }
+
+  const handleSaveInstance = async () => {
+    if (!instanceName || !instanceSlug || !apiUrl || !apiKey) {
+      swalError("Erro", "Preencha todos os campos")
+      return
+    }
+    setSavingInstance(true)
+    const res = await fetch("/api/whatsapp-instances", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ name: instanceName, instance_name: instanceSlug, api_url: apiUrl, api_key: apiKey }),
+    })
+    if (res.ok) {
+      await swalSuccess("Instância salva!", "Clique em verificar para testar a conexão.")
+      setShowNewInstance(false)
+      setInstanceName(""); setInstanceSlug(""); setApiUrl(""); setApiKey("")
+      fetchAll()
+    } else {
+      const d = await res.json(); swalError("Erro", d.error)
+    }
+    setSavingInstance(false)
+  }
+
+  const handleCreateBroadcast = async () => {
+    if (!selectedInstanceId || !selectedListId || !message.trim()) {
+      swalError("Erro", "Selecione instância, lista e escreva a mensagem")
+      return
+    }
+    setSavingBroadcast(true)
+    const res = await fetch("/api/broadcasts", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ instance_id: selectedInstanceId, list_id: selectedListId, template_message: message, delay_seconds: delay }),
+    })
+    if (res.ok) {
+      await swalSuccess("Disparo criado!", "Clique em Enviar para iniciar o disparo.")
+      setShowNewBroadcast(false)
+      setSelectedInstanceId(""); setSelectedListId(""); setMessage(""); setDelay(3)
+      fetchAll()
+    } else {
+      const d = await res.json(); swalError("Erro", d.error)
+    }
+    setSavingBroadcast(false)
+  }
+
+  const handleSend = async (broadcastId: string) => {
+    if (!confirm("Iniciar o disparo agora? As mensagens serão enviadas para todos os contatos da lista.")) return
+    setSending(broadcastId)
+    const res = await fetch("/api/broadcasts/send", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ broadcast_id: broadcastId }),
+    })
+    if (res.ok) {
+      await swalSuccess("Disparo iniciado!", "As mensagens estão sendo enviadas. Acompanhe o progresso abaixo.")
+      fetchAll()
+    } else {
+      const d = await res.json(); swalError("Erro", d.error)
+    }
+    setSending(null)
+  }
+
+  const handleViewLogs = async (broadcast: Broadcast) => {
+    setViewLogs(broadcast)
+    setLogsLoading(true)
+    const res = await fetch(`/api/broadcasts/logs?broadcast_id=${broadcast.id}`, { headers })
+    if (res.ok) { const d = await res.json(); setLogs(d.logs || []) }
+    setLogsLoading(false)
+  }
+
+  const handleDeleteBroadcast = async (id: string) => {
+    if (!confirm("Excluir este disparo e seu histórico?")) return
+    await fetch(`/api/broadcasts?id=${id}`, { method: "DELETE", headers })
+    fetchAll()
+  }
+
+  const statusBadge = (status: string, sent: number, total: number) => {
+    switch (status) {
+      case "ready": return <Badge className="bg-blue-100 text-blue-700 border-blue-200">Pronto</Badge>
+      case "sending": return <Badge className="bg-amber-100 text-amber-700 border-amber-200 flex items-center gap-1"><Loader2 className="h-3 w-3 animate-spin" /> Enviando {sent}/{total}</Badge>
+      case "finished": return <Badge className="bg-green-100 text-green-700 border-green-200"><CheckCircle className="h-3 w-3 mr-1" /> Concluído</Badge>
+      case "error": return <Badge className="bg-red-100 text-red-700 border-red-200"><XCircle className="h-3 w-3 mr-1" /> Erro</Badge>
+      default: return <Badge className="bg-slate-100 text-slate-600">Rascunho</Badge>
+    }
+  }
+
+  const variables = ["{nome}", "{telefone}", "{email}"]
+
+  return (
+    <div>
+      <DashboardHeader />
+      <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-5xl mx-auto">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Disparos WhatsApp</h1>
+            <p className="text-slate-600 mt-1">Envie mensagens em massa para suas listas de contatos</p>
+          </div>
+          <Button onClick={() => setShowNewBroadcast(true)} className="bg-green-600 hover:bg-green-700" disabled={instances.length === 0 || lists.length === 0}>
+            <Send className="h-4 w-4 mr-2" /> Novo Disparo
+          </Button>
+        </div>
+
+        <Card className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center shrink-0 mt-0.5">
+              <Zap className="h-4 w-4 text-green-600" />
+            </div>
+            <div className="text-xs text-green-800 space-y-1">
+              <p className="font-semibold text-green-900 text-sm">Como usar</p>
+              <p>1. Conecte uma instância da <strong>Evolution API</strong> abaixo</p>
+              <p>2. Crie os contatos em <strong>Contatos</strong> no menu lateral</p>
+              <p>3. Crie um disparo, escreva a mensagem e clique em Enviar</p>
+              <p className="text-green-700">Use variáveis na mensagem: <span className="font-mono">{"{nome}"}</span>, <span className="font-mono">{"{telefone}"}</span>, <span className="font-mono">{"{email}"}</span></p>
+            </div>
+          </div>
+        </Card>
+
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-semibold text-slate-900 flex items-center gap-2">
+              <Settings className="h-4 w-4 text-slate-600" /> Instâncias Evolution API ({instances.length})
+            </h2>
+            <Button onClick={() => setShowNewInstance(true)} size="sm" variant="outline">
+              <Plus className="h-4 w-4 mr-1.5" /> Conectar instância
+            </Button>
+          </div>
+
+          {instances.length === 0 ? (
+            <Card className="p-6 border-dashed text-center">
+              <WifiOff className="h-10 w-10 mx-auto text-slate-300 mb-2" />
+              <p className="text-sm text-slate-500 font-medium">Nenhuma instância conectada</p>
+              <p className="text-xs text-slate-400 mt-1 mb-3">Configure sua Evolution API para começar a enviar mensagens</p>
+              <Button onClick={() => setShowNewInstance(true)} size="sm" className="bg-green-600 hover:bg-green-700">
+                <Plus className="h-4 w-4 mr-1.5" /> Conectar Evolution API
+              </Button>
+            </Card>
+          ) : (
+            <div className="grid sm:grid-cols-2 gap-3">
+              {instances.map(inst => (
+                <Card key={inst.id} className="p-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${inst.status === "connected" ? "bg-green-100" : "bg-slate-100"}`}>
+                        {inst.status === "connected"
+                          ? <Wifi className="h-4 w-4 text-green-600" />
+                          : <WifiOff className="h-4 w-4 text-slate-400" />}
+                      </div>
+                      <div>
+                        <p className="font-semibold text-slate-900 text-sm">{inst.name}</p>
+                        <p className="text-xs text-slate-500 font-mono">{inst.instance_name}</p>
+                        {inst.connected_phone && <p className="text-xs text-green-600 mt-0.5">{inst.connected_phone}</p>}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Badge className={inst.status === "connected" ? "bg-green-100 text-green-700 border-green-200" : "bg-slate-100 text-slate-500 border-slate-200"}>
+                        {inst.status === "connected" ? "Online" : "Offline"}
+                      </Badge>
+                    </div>
+                  </div>
+                  <div className="flex gap-2 mt-3">
+                    <Button
+                      onClick={() => handleCheckStatus(inst.id)}
+                      variant="outline" size="sm"
+                      disabled={checkingStatus === inst.id}
+                      className="flex-1 text-xs"
+                    >
+                      {checkingStatus === inst.id ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <RefreshCw className="h-3 w-3 mr-1" />}
+                      Verificar
+                    </Button>
+                    <Button onClick={() => handleDeleteInstance(inst.id)} variant="outline" size="sm" className="text-red-500 hover:text-red-600 hover:bg-red-50 border-red-200">
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div>
+          <h2 className="font-semibold text-slate-900 flex items-center gap-2 mb-3">
+            <MessageSquare className="h-4 w-4 text-slate-600" /> Histórico de Disparos ({broadcasts.length})
+          </h2>
+
+          {loading ? (
+            <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>
+          ) : broadcasts.length === 0 ? (
+            <Card className="p-8 text-center border-dashed">
+              <Send className="h-10 w-10 mx-auto text-slate-300 mb-2" />
+              <p className="text-sm text-slate-500">Nenhum disparo ainda</p>
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {broadcasts.map(bc => (
+                <Card key={bc.id} className="p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {statusBadge(bc.status, bc.sent_count, bc.total_contacts)}
+                        <span className="text-xs text-slate-500">Lista: <strong>{bc.list_name}</strong></span>
+                        <span className="text-xs text-slate-400">via {bc.instance_name}</span>
+                      </div>
+                      <p className="text-sm text-slate-700 mt-2 line-clamp-2 bg-slate-50 rounded-lg px-3 py-2 font-mono text-xs">
+                        {bc.template_message}
+                      </p>
+                      <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
+                        <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {bc.total_contacts} contatos</span>
+                        {bc.sent_count > 0 && <span className="text-green-600 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> {bc.sent_count} enviados</span>}
+                        {bc.error_count > 0 && <span className="text-red-500 flex items-center gap-1"><XCircle className="h-3 w-3" /> {bc.error_count} erros</span>}
+                        {bc.finished_at && <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {new Date(bc.finished_at).toLocaleDateString("pt-BR")}</span>}
+                      </div>
+                      {bc.status === "sending" && (
+                        <div className="mt-2">
+                          <div className="w-full bg-slate-200 rounded-full h-1.5">
+                            <div className="bg-green-500 h-1.5 rounded-full transition-all" style={{ width: `${bc.total_contacts > 0 ? (bc.sent_count / bc.total_contacts) * 100 : 0}%` }} />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-col gap-2 shrink-0">
+                      {(bc.status === "ready" || bc.status === "draft") && (
+                        <Button onClick={() => handleSend(bc.id)} size="sm" className="bg-green-600 hover:bg-green-700" disabled={sending === bc.id}>
+                          {sending === bc.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
+                        </Button>
+                      )}
+                      <Button onClick={() => handleViewLogs(bc)} variant="outline" size="sm">
+                        <Eye className="h-3.5 w-3.5" />
+                      </Button>
+                      {bc.status !== "sending" && (
+                        <Button onClick={() => handleDeleteBroadcast(bc.id)} variant="outline" size="sm" className="text-red-500 hover:text-red-600 hover:bg-red-50 border-red-200">
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {showNewInstance && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-lg font-semibold text-slate-900">Conectar Evolution API</h3>
+              <button onClick={() => setShowNewInstance(false)} className="p-1.5 hover:bg-slate-100 rounded-lg"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="space-y-4">
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
+                <p className="font-semibold mb-1">Onde encontrar esses dados?</p>
+                <p>No painel da sua Evolution API. A URL base é o endereço do seu servidor, e a API Key está nas configurações de autenticação.</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Nome (para identificar) *</label>
+                <input type="text" value={instanceName} onChange={e => setInstanceName(e.target.value)} placeholder="Ex: WhatsApp Vendas" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Nome da instância * <span className="text-slate-400 font-normal">(como está na Evolution API)</span></label>
+                <input type="text" value={instanceSlug} onChange={e => setInstanceSlug(e.target.value)} placeholder="Ex: minha-instancia" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-green-500 focus:border-transparent" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">URL da API *</label>
+                <input type="url" value={apiUrl} onChange={e => setApiUrl(e.target.value)} placeholder="https://api.seuservidor.com" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-green-500 focus:border-transparent" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">API Key *</label>
+                <input type="password" value={apiKey} onChange={e => setApiKey(e.target.value)} placeholder="Sua chave de API" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-green-500 focus:border-transparent" />
+              </div>
+              <div className="flex gap-3 pt-2">
+                <Button variant="outline" onClick={() => setShowNewInstance(false)} className="flex-1">Cancelar</Button>
+                <Button onClick={handleSaveInstance} disabled={savingInstance} className="flex-1 bg-green-600 hover:bg-green-700">
+                  {savingInstance ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                  Salvar
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showNewBroadcast && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-lg shadow-xl">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-lg font-semibold text-slate-900">Novo Disparo</h3>
+              <button onClick={() => setShowNewBroadcast(false)} className="p-1.5 hover:bg-slate-100 rounded-lg"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Instância WhatsApp *</label>
+                <select value={selectedInstanceId} onChange={e => setSelectedInstanceId(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                  <option value="">Selecione uma instância...</option>
+                  {instances.map(i => <option key={i.id} value={i.id}>{i.name} ({i.status === "connected" ? "🟢 Online" : "🔴 Offline"})</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Lista de Contatos *</label>
+                <select value={selectedListId} onChange={e => setSelectedListId(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                  <option value="">Selecione uma lista...</option>
+                  {lists.map(l => <option key={l.id} value={l.id}>{l.name} ({l.contact_count} contatos)</option>)}
+                </select>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-sm font-medium text-slate-700">Mensagem *</label>
+                  <div className="flex gap-1">
+                    {variables.map(v => (
+                      <button key={v} onClick={() => setMessage(prev => prev + v)} className="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-md hover:bg-green-200 font-mono transition-colors">
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <textarea
+                  value={message}
+                  onChange={e => setMessage(e.target.value)}
+                  rows={5}
+                  placeholder={"Olá {nome}! Temos novidades exclusivas para você.\n\nAcesse agora mesmo!"}
+                  className="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+                />
+                <p className="text-xs text-slate-400 mt-1">Clique nas variáveis acima para inserir na mensagem</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Intervalo entre mensagens: <strong>{delay}s</strong></label>
+                <input type="range" min={1} max={15} value={delay} onChange={e => setDelay(Number(e.target.value))} className="w-full" />
+                <div className="flex justify-between text-xs text-slate-400 mt-0.5">
+                  <span>1s (mais rápido, risco de bloqueio)</span>
+                  <span>15s (mais seguro)</span>
+                </div>
+              </div>
+              <div className="flex gap-3 pt-2">
+                <Button variant="outline" onClick={() => setShowNewBroadcast(false)} className="flex-1">Cancelar</Button>
+                <Button onClick={handleCreateBroadcast} disabled={savingBroadcast} className="flex-1 bg-green-600 hover:bg-green-700">
+                  {savingBroadcast ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
+                  Criar Disparo
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {viewLogs && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-2xl shadow-xl max-h-[80vh] flex flex-col">
+            <div className="flex items-center justify-between mb-4 shrink-0">
+              <div>
+                <h3 className="text-lg font-semibold text-slate-900">Logs do Disparo</h3>
+                <p className="text-sm text-slate-500">Lista: {viewLogs.list_name} • {viewLogs.total_contacts} contatos</p>
+              </div>
+              <button onClick={() => setViewLogs(null)} className="p-1.5 hover:bg-slate-100 rounded-lg"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="grid grid-cols-3 gap-3 shrink-0 mb-4">
+              <div className="p-3 bg-slate-50 rounded-xl text-center">
+                <p className="text-2xl font-bold text-slate-900">{viewLogs.total_contacts}</p>
+                <p className="text-xs text-slate-500">Total</p>
+              </div>
+              <div className="p-3 bg-green-50 rounded-xl text-center">
+                <p className="text-2xl font-bold text-green-600">{viewLogs.sent_count}</p>
+                <p className="text-xs text-green-600">Enviados</p>
+              </div>
+              <div className="p-3 bg-red-50 rounded-xl text-center">
+                <p className="text-2xl font-bold text-red-500">{viewLogs.error_count}</p>
+                <p className="text-xs text-red-500">Erros</p>
+              </div>
+            </div>
+            <div className="overflow-y-auto flex-1">
+              {logsLoading ? (
+                <div className="flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>
+              ) : logs.length === 0 ? (
+                <p className="text-center text-sm text-slate-400 py-6">Nenhum log ainda</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {logs.map(log => (
+                    <div key={log.id} className={`flex items-center justify-between p-2.5 rounded-lg text-sm ${log.status === "sent" ? "bg-green-50" : "bg-red-50"}`}>
+                      <div className="flex items-center gap-2.5">
+                        {log.status === "sent"
+                          ? <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
+                          : <XCircle className="h-4 w-4 text-red-500 shrink-0" />}
+                        <div>
+                          <p className="font-medium text-slate-800 text-xs">{log.name || "Sem nome"}</p>
+                          <p className="text-slate-500 text-xs font-mono">{log.phone}</p>
+                          {log.error_message && <p className="text-red-600 text-xs">{log.error_message}</p>}
+                        </div>
+                      </div>
+                      <span className="text-xs text-slate-400 shrink-0">
+                        {log.sent_at ? new Date(log.sent_at).toLocaleTimeString("pt-BR") : "—"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

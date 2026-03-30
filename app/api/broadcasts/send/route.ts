@@ -1,0 +1,135 @@
+import { type NextRequest, NextResponse } from "next/server"
+import { getPool, getAuthUser } from "@/lib/db"
+
+async function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+async function sendBroadcastJob(broadcastId: string, userId: string) {
+  const db = getPool()
+
+  try {
+    const broadcastRes = await db.query(
+      "SELECT * FROM whatsapp_broadcasts WHERE id = $1 AND user_id = $2",
+      [broadcastId, userId]
+    )
+    const broadcast = broadcastRes.rows[0]
+    if (!broadcast) return
+
+    const instanceRes = await db.query(
+      "SELECT * FROM whatsapp_instances WHERE id = $1 AND user_id = $2",
+      [broadcast.instance_id, userId]
+    )
+    const instance = instanceRes.rows[0]
+    if (!instance) {
+      await db.query(
+        "UPDATE whatsapp_broadcasts SET status = 'error', finished_at = now() WHERE id = $1",
+        [broadcastId]
+      )
+      return
+    }
+
+    const contactsRes = await db.query(
+      "SELECT * FROM contacts WHERE list_id = $1 AND user_id = $2 ORDER BY created_at ASC",
+      [broadcast.list_id, userId]
+    )
+    const contacts = contactsRes.rows
+
+    await db.query(
+      "UPDATE whatsapp_broadcasts SET status = 'sending', started_at = now(), total_contacts = $1 WHERE id = $2",
+      [contacts.length, broadcastId]
+    )
+
+    let sent = 0
+    let errors = 0
+    const delayMs = (broadcast.delay_seconds || 3) * 1000
+
+    for (const contact of contacts) {
+      const phone = contact.phone.startsWith("55") ? contact.phone : `55${contact.phone}`
+      const message = broadcast.template_message
+        .replace(/\{nome\}/g, contact.name || "")
+        .replace(/\{telefone\}/g, contact.phone || "")
+        .replace(/\{email\}/g, contact.email || "")
+
+      let status = "sent"
+      let errorMsg: string | null = null
+
+      try {
+        const res = await fetch(
+          `${instance.api_url}/message/sendText/${instance.instance_name}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: instance.api_key,
+            },
+            body: JSON.stringify({ number: phone, text: message }),
+            signal: AbortSignal.timeout(10000),
+          }
+        )
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}))
+          throw new Error(errData?.message || `HTTP ${res.status}`)
+        }
+        sent++
+      } catch (err: any) {
+        status = "error"
+        errorMsg = err.message || "Erro ao enviar"
+        errors++
+      }
+
+      await db.query(
+        `INSERT INTO whatsapp_broadcast_logs
+          (broadcast_id, contact_id, phone, name, status, error_message, sent_at)
+         VALUES ($1, $2, $3, $4, $5, $6, now())`,
+        [broadcastId, contact.id, contact.phone, contact.name, status, errorMsg]
+      )
+
+      await db.query(
+        "UPDATE whatsapp_broadcasts SET sent_count = $1, error_count = $2 WHERE id = $3",
+        [sent, errors, broadcastId]
+      )
+
+      if (contacts.indexOf(contact) < contacts.length - 1) {
+        await sleep(delayMs)
+      }
+    }
+
+    await db.query(
+      "UPDATE whatsapp_broadcasts SET status = 'finished', finished_at = now(), sent_count = $1, error_count = $2 WHERE id = $3",
+      [sent, errors, broadcastId]
+    )
+  } catch (err: any) {
+    await db.query(
+      "UPDATE whatsapp_broadcasts SET status = 'error', finished_at = now() WHERE id = $1",
+      [broadcastId]
+    )
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const user = await getAuthUser(request)
+    if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
+
+    const { broadcast_id } = await request.json()
+    if (!broadcast_id) return NextResponse.json({ error: "broadcast_id obrigatório" }, { status: 400 })
+
+    const db = getPool()
+    const bc = await db.query(
+      "SELECT * FROM whatsapp_broadcasts WHERE id = $1 AND user_id = $2",
+      [broadcast_id, user.id]
+    )
+    if (!bc.rows[0]) return NextResponse.json({ error: "Disparo não encontrado" }, { status: 404 })
+    if (bc.rows[0].status === "sending") {
+      return NextResponse.json({ error: "Disparo já está em andamento" }, { status: 400 })
+    }
+
+    sendBroadcastJob(broadcast_id, user.id)
+
+    return NextResponse.json({ success: true, message: "Disparo iniciado" })
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 })
+  }
+}

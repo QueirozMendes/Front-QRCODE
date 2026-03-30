@@ -29,6 +29,8 @@ import {
   MessageCircle,
   Globe,
   Shield,
+  Send,
+  BookUser,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -66,7 +68,16 @@ export default function DashboardSidebar() {
     },
     { icon: UserPlus, label: "Equipe", href: "/dashboard/equipe" },
     { icon: Zap, label: "Automações", href: "/dashboard/automacoes" },
-    { icon: MessageCircle, label: "WhatsApp", href: "/dashboard/whatsapp" },
+    {
+      icon: MessageCircle,
+      label: "WhatsApp",
+      href: "/dashboard/whatsapp",
+      subItems: [
+        { icon: Settings, label: "Configurações", href: "/dashboard/whatsapp" },
+        { icon: BookUser, label: "Contatos", href: "/dashboard/contatos" },
+        { icon: Send, label: "Disparos", href: "/dashboard/disparos" },
+      ],
+    },
     { icon: Globe, label: "Domínios", href: "/dashboard/dominios" },
     { icon: User, label: "Perfil", href: "/dashboard/perfil" },
     { icon: CreditCard, label: "Assinaturas", href: "/dashboard/assinaturas" },
@@ -75,8 +86,14 @@ export default function DashboardSidebar() {
 
   const isAnalyticsSection = pathname.startsWith("/dashboard/analytics")
   const isLeadsSection = pathname.startsWith("/dashboard/leads")
+  const isWhatsAppSection =
+    pathname.startsWith("/dashboard/whatsapp") ||
+    pathname.startsWith("/dashboard/contatos") ||
+    pathname.startsWith("/dashboard/disparos")
+
   const [analyticsOpen, setAnalyticsOpen] = useState(isAnalyticsSection)
   const [leadsOpen, setLeadsOpen] = useState(isLeadsSection)
+  const [whatsappOpen, setWhatsappOpen] = useState(isWhatsAppSection)
 
   useEffect(() => {
     if (isAnalyticsSection) setAnalyticsOpen(true)
@@ -86,9 +103,14 @@ export default function DashboardSidebar() {
     if (isLeadsSection) setLeadsOpen(true)
   }, [isLeadsSection])
 
+  useEffect(() => {
+    if (isWhatsAppSection) setWhatsappOpen(true)
+  }, [isWhatsAppSection])
+
   const getSubMenuState = (href: string) => {
     if (href === "/dashboard/analytics") return { open: analyticsOpen, toggle: () => setAnalyticsOpen(!analyticsOpen) }
     if (href === "/dashboard/leads") return { open: leadsOpen, toggle: () => setLeadsOpen(!leadsOpen) }
+    if (href === "/dashboard/whatsapp") return { open: whatsappOpen, toggle: () => setWhatsappOpen(!whatsappOpen) }
     return { open: false, toggle: () => {} }
   }
 
@@ -150,7 +172,9 @@ export default function DashboardSidebar() {
             const Icon = item.icon
 
             if (item.subItems) {
-              const sectionActive = pathname.startsWith(item.href)
+              const sectionActive =
+                pathname.startsWith(item.href) ||
+                item.subItems.some((sub: any) => pathname === sub.href || pathname.startsWith(sub.href + "/"))
               const { open, toggle } = getSubMenuState(item.href)
               return (
                 <div key={item.href}>
