@@ -8,7 +8,16 @@ export async function GET(request: NextRequest) {
 
     const db = getPool()
     const result = await db.query(
-      "SELECT * FROM whatsapp_broadcasts WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50",
+      `SELECT b.*,
+        CASE
+          WHEN b.status IN ('ready', 'draft')
+            THEN (SELECT COUNT(*) FROM contacts c WHERE c.list_id = b.list_id AND c.user_id = b.user_id)
+          ELSE b.total_contacts
+        END AS total_contacts
+       FROM whatsapp_broadcasts b
+       WHERE b.user_id = $1
+       ORDER BY b.created_at DESC
+       LIMIT 50`,
       [user.id]
     )
     return NextResponse.json({ broadcasts: result.rows })
