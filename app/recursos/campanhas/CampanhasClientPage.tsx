@@ -1,12 +1,13 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Link from "next/link"
 import { Navigation } from "@/components/Navigation"
 import { LoadingScreen } from "@/components/LoadingScreen"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ArrowRight, Target, TrendingUp, Users, Calendar, Share2, CheckCircle } from "lucide-react"
+import { ArrowRight, Target, TrendingUp, Users, Calendar, Share2, CheckCircle, QrCode } from "lucide-react"
 
 export default function CampanhasClientPage() {
   const [isLoading, setIsLoading] = useState(true)
@@ -43,12 +44,14 @@ export default function CampanhasClientPage() {
               planejamento até a otimização, tudo que você precisa saber.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button className="bg-violet-500 hover:bg-violet-600 text-white">
-                Começar Campanha Grátis
-                <ArrowRight className="ml-2 h-4 w-4" />
+              <Button asChild className="bg-violet-500 hover:bg-violet-600 text-white">
+                <Link href="/cadastro">
+                  Começar Campanha Grátis
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
               </Button>
-              <Button variant="outline" className="border-violet-300 text-violet-700 hover:bg-violet-50 bg-transparent">
-                Ver Cases de Sucesso
+              <Button asChild variant="outline" className="border-violet-300 text-violet-700 hover:bg-violet-50 bg-transparent">
+                <Link href="/cadastro">Ver Cases de Sucesso</Link>
               </Button>
             </div>
           </div>
@@ -377,17 +380,117 @@ export default function CampanhasClientPage() {
               trazer para seu negócio.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button className="bg-white text-violet-600 hover:bg-slate-50">
-                Começar Teste Grátis
-                <ArrowRight className="ml-2 h-4 w-4" />
+              <Button asChild className="bg-white text-violet-600 hover:bg-slate-50">
+                <Link href="/cadastro">
+                  Começar Teste Grátis
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
               </Button>
-              <Button variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
-                Falar com Especialista
+              <Button asChild variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
+                <Link href="/suporte">Falar com Especialista</Link>
               </Button>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="bg-slate-900 text-white py-16">
+        <div className="container mx-auto px-4">
+          <div className="grid md:grid-cols-4 gap-8">
+            <div>
+              <div className="flex items-center space-x-2 mb-4">
+                <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-lg flex items-center justify-center">
+                  <QrCode className="w-5 h-5 text-white" />
+                </div>
+                <span className="text-xl font-bold">QR Flow</span>
+              </div>
+              <p className="text-slate-400">
+                A plataforma completa para criar, personalizar e rastrear QR Codes dinâmicos que impulsionam seus
+                resultados.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-4">Produto</h3>
+              <ul className="space-y-2 text-slate-400">
+                <li>
+                  <Link href="/produtos/qr-dinamicos" className="hover:text-white transition-colors">
+                    QR Codes Dinâmicos
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/produtos/analytics" className="hover:text-white transition-colors">
+                    Analytics
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/produtos/crm" className="hover:text-white transition-colors">
+                    CRM Integrado
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/produtos/personalizacao" className="hover:text-white transition-colors">
+                    Personalização
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-4">Recursos</h3>
+              <ul className="space-y-2 text-slate-400">
+                <li>
+                  <Link href="/recursos" className="hover:text-white transition-colors">
+                    Todos os Recursos
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/recursos/geracao" className="hover:text-white transition-colors">
+                    Geração
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/recursos/rastreamento" className="hover:text-white transition-colors">
+                    Rastreamento
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/recursos/campanhas" className="hover:text-white transition-colors">
+                    Campanhas
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/recursos/integracoes" className="hover:text-white transition-colors">
+                    Integrações
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-4">Suporte</h3>
+              <ul className="space-y-2 text-slate-400">
+                <li>
+                  <Link href="/suporte" className="hover:text-white transition-colors">
+                    Central de Ajuda
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/suporte" className="hover:text-white transition-colors">
+                    Documentação
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/suporte" className="hover:text-white transition-colors">
+                    Contato
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-slate-800 mt-12 pt-8 text-center text-slate-400">
+            <p>© 2026 QR Flow. Todos os direitos reservados.</p>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

@@ -6,7 +6,7 @@ import { QrCode, Zap, CheckCircle, Download, Smartphone, Globe, FileText, Mail }
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Navigation } from "@/components/Navigation"
+import Navigation from "@/components/Navigation"
 import { LoadingScreen } from "@/components/LoadingScreen"
 
 const qrTypes = [
@@ -167,7 +167,6 @@ export default function GeracaoClientPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-yellow-50">
-      {/* Navigation */}
       <Navigation />
 
       {/* Breadcrumb */}
@@ -203,19 +202,25 @@ export default function GeracaoClientPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
+                asChild
                 size="lg"
                 className="bg-gradient-to-r from-purple-500 to-violet-500 hover:from-purple-600 hover:to-violet-600"
               >
-                <Zap className="mr-2 w-5 h-5" />
-                Começar Agora
+                <Link href="/cadastro">
+                  <Zap className="mr-2 w-5 h-5" />
+                  Começar Agora
+                </Link>
               </Button>
               <Button
+                asChild
                 size="lg"
                 variant="outline"
                 className="border-purple-200 text-purple-600 hover:bg-purple-50 bg-transparent"
               >
-                <Download className="mr-2 w-5 h-5" />
-                Baixar Guia PDF
+                <Link href="/suporte">
+                  <Download className="mr-2 w-5 h-5" />
+                  Baixar Guia PDF
+                </Link>
               </Button>
             </div>
           </div>
@@ -382,12 +387,14 @@ export default function GeracaoClientPage() {
             Coloque em prática tudo que aprendeu. Comece a criar QR Codes otimizados para suas campanhas agora mesmo.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-white text-purple-600 hover:bg-gray-50">
-              <Zap className="mr-2 w-5 h-5" />
-              Começar Geração
+            <Button asChild size="lg" className="bg-white text-purple-600 hover:bg-gray-50">
+              <Link href="/cadastro">
+                <Zap className="mr-2 w-5 h-5" />
+                Começar Geração
+              </Link>
             </Button>
-            <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
-              Ver Exemplos
+            <Button asChild size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
+              <Link href="/cadastro">Ver Exemplos</Link>
             </Button>
           </div>
         </div>
@@ -463,17 +470,17 @@ export default function GeracaoClientPage() {
               <h3 className="font-semibold mb-4">Suporte</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/ajuda" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Central de Ajuda
                   </Link>
                 </li>
                 <li>
-                  <Link href="/documentacao" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Documentação
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contato" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Contato
                   </Link>
                 </li>
@@ -481,7 +488,7 @@ export default function GeracaoClientPage() {
             </div>
           </div>
           <div className="border-t border-slate-800 mt-12 pt-8 text-center text-slate-400">
-            <p>© 2025 QR Flow. Todos os direitos reservados.</p>
+            <p>© 2026 QR Flow. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { useState, useEffect } from "react"
-import { Navigation } from "@/components/Navigation"
+import Navigation from "@/components/Navigation"
 import { LoadingScreen } from "@/components/LoadingScreen"
 
 const keyMetrics = [
@@ -174,7 +174,6 @@ export default function RastreamentoClientPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-50">
-      {/* Navigation */}
       <Navigation />
 
       {/* Breadcrumb */}
@@ -210,19 +209,25 @@ export default function RastreamentoClientPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
+                asChild
                 size="lg"
                 className="bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600"
               >
-                <BarChart3 className="mr-2 w-5 h-5" />
-                Ver Dashboard Demo
+                <Link href="/cadastro">
+                  <BarChart3 className="mr-2 w-5 h-5" />
+                  Ver Dashboard Demo
+                </Link>
               </Button>
               <Button
+                asChild
                 size="lg"
                 variant="outline"
                 className="border-violet-200 text-violet-600 hover:bg-violet-50 bg-transparent"
               >
-                <Target className="mr-2 w-5 h-5" />
-                Calcular ROI
+                <Link href="/cadastro">
+                  <Target className="mr-2 w-5 h-5" />
+                  Calcular ROI
+                </Link>
               </Button>
             </div>
           </div>
@@ -387,12 +392,14 @@ export default function RastreamentoClientPage() {
             inteligentes e relatórios automáticos.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-white text-violet-600 hover:bg-gray-50">
-              <BarChart3 className="mr-2 w-5 h-5" />
-              Ver Dashboard Demo
+            <Button asChild size="lg" className="bg-white text-violet-600 hover:bg-gray-50">
+              <Link href="/cadastro">
+                <BarChart3 className="mr-2 w-5 h-5" />
+                Ver Dashboard Demo
+              </Link>
             </Button>
-            <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
-              Começar Rastreamento
+            <Button asChild size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
+              <Link href="/cadastro">Começar Rastreamento</Link>
             </Button>
           </div>
         </div>
@@ -468,17 +475,17 @@ export default function RastreamentoClientPage() {
               <h3 className="font-semibold mb-4">Suporte</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/ajuda" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Central de Ajuda
                   </Link>
                 </li>
                 <li>
-                  <Link href="/documentacao" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Documentação
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contato" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Contato
                   </Link>
                 </li>
@@ -486,7 +493,7 @@ export default function RastreamentoClientPage() {
             </div>
           </div>
           <div className="border-t border-slate-800 mt-12 pt-8 text-center text-slate-400">
-            <p>© 2025 QR Flow. Todos os direitos reservados.</p>
+            <p>© 2026 QR Flow. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>

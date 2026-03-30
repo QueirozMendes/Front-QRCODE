@@ -140,18 +140,22 @@ export default function QRDinamicosPage() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 mb-8">
                   <Button
+                    asChild
                     size="lg"
                     className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600"
                   >
-                    Criar Meu Primeiro QR Code
-                    <ArrowRight className="ml-2 w-5 h-5" />
+                    <Link href="/cadastro">
+                      Criar Meu Primeiro QR Code
+                      <ArrowRight className="ml-2 w-5 h-5" />
+                    </Link>
                   </Button>
                   <Button
+                    asChild
                     size="lg"
                     variant="outline"
                     className="border-amber-200 text-amber-600 hover:bg-amber-50 bg-transparent"
                   >
-                    Ver Demonstração
+                    <Link href="/suporte">Ver Demonstração</Link>
                   </Button>
                 </div>
                 <div className="flex items-center space-x-6 text-sm text-slate-600">
@@ -178,7 +182,7 @@ export default function QRDinamicosPage() {
                           {[...Array(64)].map((_, i) => (
                             <div
                               key={i}
-                              className={`w-2 h-2 ${Math.random() > 0.5 ? "bg-white" : "bg-slate-900"} rounded-sm`}
+                              className={`w-2 h-2 ${i % 3 === 0 ? "bg-white" : "bg-slate-900"} rounded-sm`}
                             />
                           ))}
                         </div>
@@ -311,9 +315,9 @@ export default function QRDinamicosPage() {
             <Card className="border-2 border-amber-300 shadow-xl">
               <CardHeader className="text-center pb-4">
                 <Badge className="mb-4 bg-amber-500 text-white">Mais Popular</Badge>
-                <CardTitle className="text-2xl text-slate-900">Profissional</CardTitle>
+                <CardTitle className="text-2xl text-slate-900">Avançado</CardTitle>
                 <div className="text-4xl font-bold text-slate-900 mb-2">
-                  R$ 119<span className="text-lg font-normal text-slate-600">,99/mês</span>
+                  R$ 79<span className="text-lg font-normal text-slate-600">,00/mês</span>
                 </div>
                 <CardDescription>Para empresas em crescimento</CardDescription>
               </CardHeader>
@@ -321,11 +325,7 @@ export default function QRDinamicosPage() {
                 <ul className="space-y-3">
                   <li className="flex items-center">
                     <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
-                    <span className="text-slate-700">100 QR Codes dinâmicos</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
-                    <span className="text-slate-700">50.000 scans/mês</span>
+                    <span className="text-slate-700">QR Codes dinâmicos ilimitados</span>
                   </li>
                   <li className="flex items-center">
                     <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
@@ -344,8 +344,8 @@ export default function QRDinamicosPage() {
                     <span className="text-slate-700">Suporte prioritário</span>
                   </li>
                 </ul>
-                <Button className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600">
-                  Começar Teste Grátis
+                <Button asChild className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600">
+                  <Link href="/cadastro">Começar Teste Grátis</Link>
                 </Button>
                 <p className="text-center text-sm text-slate-500">7 dias grátis • Cancele quando quiser</p>
               </CardContent>
@@ -365,12 +365,14 @@ export default function QRDinamicosPage() {
             agora mesmo.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-white text-amber-600 hover:bg-gray-50">
-              <Clock className="mr-2 w-5 h-5" />
-              Teste grátis por 7 dias
+            <Button asChild size="lg" className="bg-white text-amber-600 hover:bg-gray-50">
+              <Link href="/cadastro">
+                <Clock className="mr-2 w-5 h-5" />
+                Teste grátis por 7 dias
+              </Link>
             </Button>
-            <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
-              Falar com especialista
+            <Button asChild size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
+              <Link href="/suporte">Falar com especialista</Link>
             </Button>
           </div>
         </div>
@@ -446,17 +448,17 @@ export default function QRDinamicosPage() {
               <h3 className="font-semibold mb-4">Suporte</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/ajuda" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Central de Ajuda
                   </Link>
                 </li>
                 <li>
-                  <Link href="/documentacao" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Documentação
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contato" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Contato
                   </Link>
                 </li>
@@ -464,7 +466,7 @@ export default function QRDinamicosPage() {
             </div>
           </div>
           <div className="border-t border-slate-800 mt-12 pt-8 text-center text-slate-400">
-            <p>© 2025 QR Flow. Todos os direitos reservados.</p>
+            <p>© 2026 QR Flow. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>

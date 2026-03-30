@@ -40,12 +40,14 @@ export default function IntegracoesClientPage() {
               real e conectores nativos.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button className="bg-blue-500 hover:bg-blue-600 text-white">
-                Ver Documentação da API
-                <ArrowRight className="ml-2 h-4 w-4" />
+              <Button asChild className="bg-blue-500 hover:bg-blue-600 text-white">
+                <Link href="/suporte">
+                  Ver Documentação da API
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
               </Button>
-              <Button variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50 bg-transparent">
-                Explorar Integrações
+              <Button asChild variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50 bg-transparent">
+                <Link href="/cadastro">Explorar Integrações</Link>
               </Button>
             </div>
           </div>
@@ -402,12 +404,14 @@ fetch('https://api.qrflow.com.br/v1/qrcodes', {
               Comece hoje mesmo com nossa API gratuita e conecte QR Codes dinâmicos a todas suas ferramentas favoritas.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button className="bg-white text-blue-600 hover:bg-slate-50">
-                Acessar Documentação
-                <ArrowRight className="ml-2 h-4 w-4" />
+              <Button asChild className="bg-white text-blue-600 hover:bg-slate-50">
+                <Link href="/suporte">
+                  Acessar Documentação
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
               </Button>
-              <Button variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
-                Falar com Desenvolvedor
+              <Button asChild variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
+                <Link href="/suporte">Falar com Desenvolvedor</Link>
               </Button>
             </div>
           </div>
@@ -483,17 +487,17 @@ fetch('https://api.qrflow.com.br/v1/qrcodes', {
               <h3 className="font-semibold mb-4">Suporte</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/ajuda" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Central de Ajuda
                   </Link>
                 </li>
                 <li>
-                  <Link href="/documentacao" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Documentação
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contato" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Contato
                   </Link>
                 </li>
@@ -501,7 +505,7 @@ fetch('https://api.qrflow.com.br/v1/qrcodes', {
             </div>
           </div>
           <div className="border-t border-slate-800 mt-12 pt-8 text-center text-slate-400">
-            <p>© 2025 QR Flow. Todos os direitos reservados.</p>
+            <p>© 2026 QR Flow. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>

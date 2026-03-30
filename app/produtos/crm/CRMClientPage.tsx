@@ -5,8 +5,9 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Navigation } from "@/components/Navigation"
+import Navigation from "@/components/Navigation"
 import { LoadingScreen } from "@/components/LoadingScreen"
+import { QrCode } from "lucide-react"
 
 const features = [
   {
@@ -143,31 +144,35 @@ export default function CRMClientPage() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 mb-8">
                   <Button
+                    asChild
                     size="lg"
                     className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
                   >
-                    Ver CRM em Ação
-                    <span className="ml-2 w-5 h-5">➡️</span>
+                    <Link href="/cadastro">
+                      Ver CRM em Ação
+                      <span className="ml-2">➡️</span>
+                    </Link>
                   </Button>
                   <Button
+                    asChild
                     size="lg"
                     variant="outline"
                     className="border-green-200 text-green-600 hover:bg-green-50 bg-transparent"
                   >
-                    Agendar Demo
+                    <Link href="/suporte">Agendar Demo</Link>
                   </Button>
                 </div>
                 <div className="flex items-center space-x-6 text-sm text-slate-600">
                   <div className="flex items-center">
-                    <span className="w-4 h-4 bg-green-500 rounded-full mr-2">✅</span>
+                    <span className="text-green-500 mr-2">✅</span>
                     Captura automática
                   </div>
                   <div className="flex items-center">
-                    <span className="w-4 h-4 bg-green-500 rounded-full mr-2">✅</span>
+                    <span className="text-green-500 mr-2">✅</span>
                     Scoring inteligente
                   </div>
                   <div className="flex items-center">
-                    <span className="w-4 h-4 bg-green-500 rounded-full mr-2">✅</span>
+                    <span className="text-green-500 mr-2">✅</span>
                     Integração nativa
                   </div>
                 </div>
@@ -209,7 +214,7 @@ export default function CRMClientPage() {
                         <p className="text-sm text-slate-600">Taxa de Conversão</p>
                         <p className="text-2xl font-bold text-green-600">26.0%</p>
                       </div>
-                      <span className="w-8 h-8 text-green-500">📈</span>
+                      <span className="text-2xl">📈</span>
                     </div>
                   </div>
                 </div>
@@ -234,7 +239,7 @@ export default function CRMClientPage() {
               <Card key={index} className="group hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
                 <CardHeader className="pb-4">
                   <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-green-500 to-emerald-500 flex items-center justify-center mb-4">
-                    <span className="w-6 h-6 text-white">{feature.icon}</span>
+                    <span className="text-xl">{feature.icon}</span>
                   </div>
                   <CardTitle className="text-xl text-slate-900 group-hover:text-green-600 transition-colors">
                     {feature.title}
@@ -298,7 +303,7 @@ export default function CRMClientPage() {
                   <div className="space-y-2">
                     {useCase.results.map((result, idx) => (
                       <div key={idx} className="flex items-center p-2 bg-green-50 rounded-lg">
-                        <span className="w-4 h-4 text-green-500 mr-2">✅</span>
+                        <span className="text-green-500 mr-2">✅</span>
                         <span className="text-sm font-medium text-green-800">{result}</span>
                       </div>
                     ))}
@@ -324,9 +329,7 @@ export default function CRMClientPage() {
                 <CardContent className="p-6">
                   <div className="flex mb-4">
                     {[...Array(testimonial.rating)].map((_, i) => (
-                      <span key={i} className="w-5 h-5 text-yellow-400 fill-current">
-                        ⭐
-                      </span>
+                      <span key={i} className="text-yellow-400">⭐</span>
                     ))}
                   </div>
                   <p className="text-slate-600 mb-4 italic">"{testimonial.content}"</p>
@@ -352,12 +355,14 @@ export default function CRMClientPage() {
             Transforme cada scan em uma oportunidade de negócio. Capture, qualifique e converta leads automaticamente.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-white text-green-600 hover:bg-gray-50">
-              <span className="mr-2 w-5 h-5">👥</span>
-              Começar Captura de Leads
+            <Button asChild size="lg" className="bg-white text-green-600 hover:bg-gray-50">
+              <Link href="/cadastro">
+                <span className="mr-2">👥</span>
+                Começar Captura de Leads
+              </Link>
             </Button>
-            <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
-              Ver Demonstração
+            <Button asChild size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-transparent">
+              <Link href="/suporte">Ver Demonstração</Link>
             </Button>
           </div>
         </div>
@@ -369,8 +374,8 @@ export default function CRMClientPage() {
           <div className="grid md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center space-x-2 mb-4">
-                <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-violet-500 rounded-lg flex items-center justify-center">
-                  <span className="w-5 h-5 text-white">🔗</span>
+                <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-lg flex items-center justify-center">
+                  <QrCode className="w-5 h-5 text-white" />
                 </div>
                 <span className="text-xl font-bold">QR Flow</span>
               </div>
@@ -438,17 +443,17 @@ export default function CRMClientPage() {
               <h3 className="font-semibold mb-4">Suporte</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/ajuda" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Central de Ajuda
                   </Link>
                 </li>
                 <li>
-                  <Link href="/documentacao" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Documentação
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contato" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-white transition-colors">
                     Contato
                   </Link>
                 </li>
@@ -456,7 +461,7 @@ export default function CRMClientPage() {
             </div>
           </div>
           <div className="border-t border-slate-800 mt-12 pt-8 text-center text-slate-400">
-            <p>© 2025 QR Flow. Todos os direitos reservados.</p>
+            <p>© 2026 QR Flow. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>
