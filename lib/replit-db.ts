@@ -101,6 +101,22 @@ export async function saveTrialSignup(data: {
   return result.rows[0]
 }
 
+async function getMasterCapturesCampaignId(masterId: string): Promise<string | null> {
+  try {
+    const db = getPool()
+    const res = await db.query(
+      `SELECT id FROM campaigns WHERE user_id = $1 AND (
+        name ILIKE '%captaç%' OR name ILIKE '%captac%' OR name ILIKE '%captura%' OR
+        name ILIKE '%qrflow%captaç%' OR name ILIKE '%captaç%qrflow%'
+      ) ORDER BY created_at ASC LIMIT 1`,
+      [masterId]
+    )
+    return res.rows[0]?.id || null
+  } catch {
+    return null
+  }
+}
+
 export async function saveWebsiteLead(data: {
   source: string
   name?: string
@@ -126,12 +142,15 @@ export async function saveWebsiteLead(data: {
       if (existing.rows[0]) return existing.rows[0]
     }
 
+    const campaignId = await getMasterCapturesCampaignId(masterId)
+
     const result = await db.query(
-      `INSERT INTO leads (user_id, name, email, phone, company, message, source, status, tags, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'novo', $8, now(), now())
+      `INSERT INTO leads (user_id, campaign_id, name, email, phone, company, message, source, status, tags, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'novo', $9, now(), now())
        RETURNING id`,
       [
         masterId,
+        campaignId,
         data.name || null,
         data.email || null,
         data.phone || null,
@@ -141,6 +160,11 @@ export async function saveWebsiteLead(data: {
         JSON.stringify(data.tags || [data.source]),
       ]
     )
+
+    if (campaignId) {
+      console.log(`[saveWebsiteLead] Lead vinculado à campanha de captação: ${campaignId}`)
+    }
+
     return result.rows[0]
   } catch (error: any) {
     console.error("[saveWebsiteLead] Erro ao salvar lead:", error.message)

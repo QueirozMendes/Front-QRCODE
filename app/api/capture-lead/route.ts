@@ -18,18 +18,22 @@ export async function POST(request: NextRequest) {
 
     if (apiKey && !resolvedFormId) {
       const formRes = await db.query(
-        "SELECT id, user_id FROM forms WHERE fields->'_meta'->>'api_key' = $1 LIMIT 1",
+        "SELECT id, user_id, campaign_id FROM forms WHERE fields->'_meta'->>'api_key' = $1 LIMIT 1",
         [apiKey]
       ).catch(() => ({ rows: [] }))
       if (formRes.rows[0]) {
         resolvedFormId = formRes.rows[0].id
         userId = formRes.rows[0].user_id
+        resolvedCampaignId = resolvedCampaignId || formRes.rows[0].campaign_id
       }
     }
 
     if (resolvedFormId && !userId) {
-      const formRes = await db.query("SELECT user_id FROM forms WHERE id = $1", [resolvedFormId])
-      if (formRes.rows[0]) userId = formRes.rows[0].user_id
+      const formRes = await db.query("SELECT user_id, campaign_id FROM forms WHERE id = $1", [resolvedFormId])
+      if (formRes.rows[0]) {
+        userId = formRes.rows[0].user_id
+        resolvedCampaignId = resolvedCampaignId || formRes.rows[0].campaign_id
+      }
     }
 
     if (resolvedQrcodeId && !userId) {

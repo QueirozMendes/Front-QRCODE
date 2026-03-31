@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import {
   Plus, Copy, Trash2, FileText, Code, Check, X, HelpCircle,
   Globe, Key, ArrowRight, CheckCircle, ExternalLink, RefreshCw,
-  Zap, BookOpen, Terminal, AlertTriangle, Palette
+  Zap, BookOpen, Terminal, AlertTriangle, Palette, Link2, Unlink, Users
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
@@ -40,10 +40,15 @@ export default function FormulariosClientPage() {
   const [campaignName, setCampaignName] = useState("")
   const [activeApiTab, setActiveApiTab] = useState<"html" | "curl" | "javascript" | "php" | "editor">("html")
   const [copiedField, setCopiedField] = useState("")
-  const { accessToken, isLoading: authLoading } = useAuth()
+  const { accessToken, isLoading: authLoading, user } = useAuth()
   const [dataLoaded, setDataLoaded] = useState(false)
   const [formStyle, setFormStyle] = useState<FormStyle>(defaultStyle)
   const [savingStyle, setSavingStyle] = useState(false)
+  const [campaigns, setCampaigns] = useState<any[]>([])
+  const [showLinkCampaignModal, setShowLinkCampaignModal] = useState(false)
+  const [linkingForm, setLinkingForm] = useState<any>(null)
+  const [selectedCampaignId, setSelectedCampaignId] = useState("")
+  const [isMigrating, setIsMigrating] = useState(false)
 
   const getToken = async () => {
     if (accessToken) return accessToken
@@ -60,26 +65,89 @@ export default function FormulariosClientPage() {
     }
 
     try {
-      const [formsResponse, qrResponse] = await Promise.all([
-        fetch("/api/forms/list", {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
-        fetch("/api/qrcodes/list", {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
+      const [formsResponse, qrResponse, campaignsResponse] = await Promise.all([
+        fetch("/api/forms/list", { headers: { Authorization: `Bearer ${token}` } }),
+        fetch("/api/qrcodes/list", { headers: { Authorization: `Bearer ${token}` } }),
+        fetch("/api/campaigns/list", { headers: { Authorization: `Bearer ${token}` } }),
       ])
 
       const formsRes = await formsResponse.json()
       const qrRes = await qrResponse.json()
+      const campaignsRes = await campaignsResponse.json()
 
       if (formsRes.forms) setForms(formsRes.forms)
       if (qrRes.qrcodes) setQrcodes(qrRes.qrcodes)
+      if (campaignsRes.campaigns) setCampaigns(campaignsRes.campaigns)
       setDataLoaded(true)
     } catch (err) {
       console.error("Error loading forms data:", err)
     }
 
     setIsLoading(false)
+  }
+
+  const handleLinkFormToCampaign = async () => {
+    if (!linkingForm) return
+    const token = await getToken()
+    if (!token) return
+
+    try {
+      const res = await fetch("/api/forms/update-campaign", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ form_id: linkingForm.id, campaign_id: selectedCampaignId || null }),
+      })
+
+      if (res.ok) {
+        const campaign = campaigns.find((c) => c.id === selectedCampaignId)
+        setForms(forms.map((f) =>
+          f.id === linkingForm.id
+            ? { ...f, campaign_id: selectedCampaignId || null, campaign_name: campaign?.name || null }
+            : f
+        ))
+        setShowLinkCampaignModal(false)
+        setLinkingForm(null)
+        swalSuccess("Formulário vinculado!", selectedCampaignId ? `Todos os novos leads deste formulário irão para a campanha "${campaign?.name}".` : "Vínculo removido com sucesso.")
+      } else {
+        const data = await res.json()
+        swalError("Erro", data.error)
+      }
+    } catch {
+      swalError("Erro", "Não foi possível vincular o formulário.")
+    }
+  }
+
+  const handleBulkLinkLeads = async () => {
+    const result = await swalConfirm(
+      "Vincular leads existentes?",
+      "Todos os leads sem campanha associada serão vinculados automaticamente à sua campanha de captação. Esta ação não pode ser desfeita."
+    )
+    if (!result.isConfirmed) return
+
+    const token = await getToken()
+    if (!token) return
+
+    setIsMigrating(true)
+    try {
+      const res = await fetch("/api/admin/link-leads", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const data = await res.json()
+
+      if (res.ok) {
+        swalSuccess(
+          "Leads vinculados!",
+          `${data.leads_updated} lead(s) foram vinculados à campanha "${data.campaign?.name}".`
+        )
+      } else {
+        swalError("Erro", data.error)
+      }
+    } catch {
+      swalError("Erro", "Não foi possível vincular os leads.")
+    } finally {
+      setIsMigrating(false)
+    }
   }
 
   useEffect(() => {
@@ -438,11 +506,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <h1 className="text-2xl font-bold text-slate-900">Formulários de Captura</h1>
             <p className="text-slate-600 mt-1">Capture leads dos seus QR Codes ou integre com seu site existente</p>
           </div>
-          <Button onClick={() => setShowCreateModal(true)} className="bg-purple-600 hover:bg-purple-700">
-            <Plus className="h-4 w-4 mr-2" />
-            Criar Formulário
-          </Button>
+          <div className="flex gap-2 flex-wrap">
+            {user?.role === "master" && (
+              <Button
+                variant="outline"
+                onClick={handleBulkLinkLeads}
+                disabled={isMigrating}
+                className="border-amber-300 text-amber-700 hover:bg-amber-50 bg-amber-50"
+              >
+                <Link2 className="h-4 w-4 mr-2" />
+                {isMigrating ? "Vinculando..." : "Vincular Leads à Campanha"}
+              </Button>
+            )}
+            <Button onClick={() => setShowCreateModal(true)} className="bg-purple-600 hover:bg-purple-700">
+              <Plus className="h-4 w-4 mr-2" />
+              Criar Formulário
+            </Button>
+          </div>
         </div>
+
+        {user?.role === "master" && (
+          <Card className="p-4 bg-gradient-to-r from-amber-50 to-orange-50 border-amber-200">
+            <div className="flex items-start gap-3">
+              <Users className="h-5 w-5 text-amber-600 mt-0.5 flex-shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-amber-900">Centralização de Leads</p>
+                <p className="text-xs text-amber-700 mt-0.5">
+                  Todos os novos leads de formulários do site são automaticamente vinculados à sua campanha de captação (com "captação" no nome).
+                  Use o botão <strong>"Vincular Leads à Campanha"</strong> para reprocessar leads existentes sem campanha.
+                  Você também pode vincular cada formulário manualmente a uma campanha específica.
+                </p>
+              </div>
+            </div>
+          </Card>
+        )}
 
         <Card className="p-5 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
           <div className="flex items-start gap-3">
@@ -510,12 +607,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                       )}
                     </span>
                   </div>
-                  {form.campaign_name && (
-                    <div className="flex justify-between items-center">
-                      <span>Campanha:</span>
-                      <span className="font-medium text-slate-900 text-xs bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full truncate max-w-[140px]">{form.campaign_name}</span>
-                    </div>
-                  )}
+                  <div className="flex justify-between items-center">
+                    <span>Campanha:</span>
+                    {form.campaign_name ? (
+                      <button
+                        onClick={() => {
+                          setLinkingForm(form)
+                          setSelectedCampaignId(form.campaign_id || "")
+                          setShowLinkCampaignModal(true)
+                        }}
+                        className="font-medium text-slate-900 text-xs bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full truncate max-w-[130px] hover:bg-amber-100 transition-colors flex items-center gap-1"
+                        title="Clique para alterar"
+                      >
+                        <Link2 className="h-3 w-3 text-amber-600 flex-shrink-0" />
+                        {form.campaign_name}
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          setLinkingForm(form)
+                          setSelectedCampaignId("")
+                          setShowLinkCampaignModal(true)
+                        }}
+                        className="text-xs text-purple-600 hover:text-purple-800 flex items-center gap-1 underline underline-offset-2"
+                      >
+                        <Link2 className="h-3 w-3" />
+                        Vincular campanha
+                      </button>
+                    )}
+                  </div>
                   <div className="flex justify-between">
                     <span>Leads recebidos:</span>
                     <span className="font-medium text-slate-900">{form.submissions_count || 0}</span>
@@ -1027,6 +1147,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ))}
                   </div>
                 </Card>
+              </div>
+            </div>
+          </>
+        )}
+        {showLinkCampaignModal && linkingForm && (
+          <>
+            <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowLinkCampaignModal(false)} />
+            <div className="fixed inset-auto left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white rounded-xl shadow-xl z-50 p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-bold text-slate-900">Vincular Formulário à Campanha</h2>
+                <button onClick={() => setShowLinkCampaignModal(false)} className="text-slate-400 hover:text-slate-600">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <p className="text-sm text-slate-600 mb-4">
+                Formulário: <strong>{linkingForm.name}</strong>
+                <br />
+                Todos os novos leads deste formulário serão associados à campanha selecionada.
+              </p>
+
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-slate-700 mb-2">Campanha</label>
+                <select
+                  value={selectedCampaignId}
+                  onChange={(e) => setSelectedCampaignId(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+                >
+                  <option value="">— Sem campanha —</option>
+                  {campaigns.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+                {campaigns.length === 0 && (
+                  <p className="text-xs text-amber-600 mt-1">Você ainda não tem campanhas criadas.</p>
+                )}
+              </div>
+
+              <div className="flex gap-3">
+                {linkingForm.campaign_id && (
+                  <Button
+                    variant="outline"
+                    className="flex-1 text-red-600 border-red-200 hover:bg-red-50"
+                    onClick={() => {
+                      setSelectedCampaignId("")
+                      handleLinkFormToCampaign()
+                    }}
+                  >
+                    <Unlink className="h-4 w-4 mr-2" />
+                    Desvincular
+                  </Button>
+                )}
+                <Button
+                  className="flex-1 bg-purple-600 hover:bg-purple-700"
+                  onClick={handleLinkFormToCampaign}
+                >
+                  <Link2 className="h-4 w-4 mr-2" />
+                  {selectedCampaignId ? "Vincular" : "Confirmar"}
+                </Button>
               </div>
             </div>
           </>

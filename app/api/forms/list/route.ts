@@ -8,11 +8,13 @@ export async function GET(request: NextRequest) {
 
     const db = getPool()
     const result = await db.query(
-      `SELECT f.*, COUNT(l.id)::int AS submissions_count
+      `SELECT f.*, COUNT(l.id)::int AS submissions_count,
+              c.name AS linked_campaign_name
        FROM forms f
        LEFT JOIN leads l ON l.form_id = f.id
+       LEFT JOIN campaigns c ON c.id = f.campaign_id
        WHERE f.user_id = $1
-       GROUP BY f.id
+       GROUP BY f.id, c.name
        ORDER BY f.created_at DESC`,
       [user.id]
     )
@@ -27,7 +29,8 @@ export async function GET(request: NextRequest) {
         active: meta.active !== false,
         style: form.style || {},
         submissions_count: form.submissions_count || 0,
-        campaign_name: meta.campaign_name || null,
+        campaign_id: form.campaign_id || null,
+        campaign_name: form.linked_campaign_name || meta.campaign_name || null,
       }
     })
 
