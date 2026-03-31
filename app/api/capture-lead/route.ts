@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool } from "@/lib/db"
+import { createNotification } from "@/lib/notifications"
 
 export async function POST(request: NextRequest) {
   try {
@@ -46,6 +47,18 @@ export async function POST(request: NextRequest) {
        name || null, email || null, phone || null, company || null, message || null,
        custom_fields ? JSON.stringify(custom_fields) : null]
     )
+
+    if (userId) {
+      const leadIdentifier = name || email || phone || "Contato"
+      const details = [email, phone, company].filter(Boolean).join(" · ")
+      createNotification({
+        userId,
+        title: "🎯 Novo Lead Capturado!",
+        message: `${leadIdentifier} acabou de preencher um formulário.${details ? ` (${details})` : ""} Acesse Leads para ver os detalhes.`,
+        type: "new_lead",
+        link: "/dashboard/leads",
+      }).catch(() => {})
+    }
 
     return NextResponse.json({ success: true, lead_id: leadRes.rows[0]?.id })
   } catch (error: any) {
