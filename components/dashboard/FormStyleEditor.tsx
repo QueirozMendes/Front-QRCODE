@@ -134,7 +134,20 @@ export function generateStyledHtmlCode(form: any, style: FormStyle, appUrl: stri
 
   let fieldsHtml = ""
   for (const f of fields) {
-    if (f.startsWith("custom:")) {
+    if (f.startsWith("select:")) {
+      const parts = f.split(":")
+      const label = parts[1] || ""
+      const opts = (parts[2] || "").split("|").filter(Boolean)
+      const key = label.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "")
+      const optLines = opts.map((o) => `          <option value="${o}">${o}</option>`).join("\n")
+      fieldsHtml += `      <div class="${formId}-field">
+        <label class="${formId}-label">${label}</label>
+        <select name="custom_${key}" class="${formId}-input">
+          <option value="">Selecione ${label}</option>
+${optLines}
+        </select>
+      </div>\n`
+    } else if (f.startsWith("custom:")) {
       const label = f.replace("custom:", "")
       const key = label.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "")
       fieldsHtml += `      <div class="${formId}-field">
@@ -541,9 +554,28 @@ export default function FormStyleEditor({ form, style, onStyleChange, onSave, on
             )}
 
             {fields.map((f: string, idx: number) => {
+              const isSelectCustom = f.startsWith("select:")
               const isCustom = f.startsWith("custom:")
-              const label = isCustom ? f.replace("custom:", "") : (fieldLabels[f] || f)
+              let label = isCustom ? f.replace("custom:", "") : (fieldLabels[f] || f)
+              let selectOpts: string[] = []
+              if (isSelectCustom) {
+                const parts = f.split(":")
+                label = parts[1] || ""
+                selectOpts = (parts[2] || "").split("|").filter(Boolean)
+              }
               const isTextarea = f === "message"
+              const inputStyle = {
+                width: "100%",
+                padding: "0.625rem 0.875rem",
+                border: `1px solid ${style.inputBorderColor}`,
+                borderRadius: `${Math.max(style.borderRadius - 2, 4)}px`,
+                backgroundColor: style.inputBgColor,
+                color: style.inputTextColor,
+                fontFamily: style.fontFamily,
+                fontSize: "0.9rem",
+                boxSizing: "border-box" as const,
+                outline: "none",
+              }
 
               return (
                 <div key={idx} style={{ marginBottom: "1rem" }}>
@@ -557,42 +589,23 @@ export default function FormStyleEditor({ form, style, onStyleChange, onSave, on
                   }}>
                     {label}
                   </label>
-                  {isTextarea ? (
+                  {isSelectCustom ? (
+                    <select disabled style={inputStyle}>
+                      <option>Selecione {label}</option>
+                      {selectOpts.map((o, i) => <option key={i}>{o}</option>)}
+                    </select>
+                  ) : isTextarea ? (
                     <textarea
                       readOnly
                       placeholder={label}
-                      style={{
-                        width: "100%",
-                        padding: "0.625rem 0.875rem",
-                        border: `1px solid ${style.inputBorderColor}`,
-                        borderRadius: `${Math.max(style.borderRadius - 2, 4)}px`,
-                        backgroundColor: style.inputBgColor,
-                        color: style.inputTextColor,
-                        fontFamily: style.fontFamily,
-                        fontSize: "0.9rem",
-                        minHeight: "80px",
-                        resize: "vertical",
-                        boxSizing: "border-box",
-                        outline: "none",
-                      }}
+                      style={{ ...inputStyle, minHeight: "80px", resize: "vertical" }}
                     />
                   ) : (
                     <input
                       readOnly
                       type="text"
                       placeholder={label}
-                      style={{
-                        width: "100%",
-                        padding: "0.625rem 0.875rem",
-                        border: `1px solid ${style.inputBorderColor}`,
-                        borderRadius: `${Math.max(style.borderRadius - 2, 4)}px`,
-                        backgroundColor: style.inputBgColor,
-                        color: style.inputTextColor,
-                        fontFamily: style.fontFamily,
-                        fontSize: "0.9rem",
-                        boxSizing: "border-box",
-                        outline: "none",
-                      }}
+                      style={inputStyle}
                     />
                   )}
                 </div>

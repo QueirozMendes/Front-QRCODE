@@ -31,7 +31,7 @@ export default function FormulariosClientPage() {
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [formName, setFormName] = useState("")
   const [selectedFields, setSelectedFields] = useState<string[]>(["name", "email"])
-  const [customFields, setCustomFields] = useState<{ id: string; label: string }[]>([])
+  const [customFields, setCustomFields] = useState<{ id: string; label: string; type: "text" | "select"; options: string[] }[]>([])
   const [showApiModal, setShowApiModal] = useState(false)
   const [selectedForm, setSelectedForm] = useState<any>(null)
   const [forms, setForms] = useState<any[]>([])
@@ -96,7 +96,14 @@ export default function FormulariosClientPage() {
 
     const allFields = [
       ...selectedFields,
-      ...customFields.filter((cf) => cf.label.trim()).map((cf) => `custom:${cf.label.trim()}`),
+      ...customFields
+        .filter((cf) => cf.label.trim())
+        .map((cf) => {
+          if (cf.type === "select" && cf.options.filter((o) => o.trim()).length > 0) {
+            return `select:${cf.label.trim()}:${cf.options.filter((o) => o.trim()).join("|")}`
+          }
+          return `custom:${cf.label.trim()}`
+        }),
     ]
 
     try {
@@ -128,7 +135,7 @@ export default function FormulariosClientPage() {
 
     setShowCreateModal(false)
     setFormName("")
-    setSelectedFields(["name", "email"])
+    setSelectedFields(["name"])
     setCustomFields([])
     setSelectedQrcode("")
   }
@@ -230,22 +237,21 @@ export default function FormulariosClientPage() {
   }
 
   const availableFields = [
-    { id: "name", label: "Nome Completo", type: "text", required: true },
-    { id: "email", label: "E-mail", type: "email", required: true },
-    { id: "phone", label: "Telefone", type: "tel", required: false },
-    { id: "company", label: "Empresa", type: "text", required: false },
-    { id: "position", label: "Cargo", type: "text", required: false },
-    { id: "city", label: "Cidade", type: "text", required: false },
-    { id: "state", label: "Estado", type: "text", required: false },
-    { id: "interest", label: "Interesse", type: "select", required: false },
-    { id: "budget", label: "Orçamento", type: "select", required: false },
-    { id: "message", label: "Mensagem", type: "textarea", required: false },
+    { id: "name", label: "Nome Completo", type: "text" },
+    { id: "email", label: "E-mail", type: "email" },
+    { id: "phone", label: "Telefone / WhatsApp", type: "tel" },
+    { id: "company", label: "Empresa", type: "text" },
+    { id: "position", label: "Cargo", type: "text" },
+    { id: "city", label: "Cidade", type: "text" },
+    { id: "state", label: "Estado", type: "text" },
+    { id: "interest", label: "Interesse", type: "select" },
+    { id: "budget", label: "Orçamento", type: "select" },
+    { id: "message", label: "Mensagem", type: "textarea" },
   ]
 
   const toggleField = (fieldId: string) => {
     if (selectedFields.includes(fieldId)) {
-      const field = availableFields.find((f) => f.id === fieldId)
-      if (field?.required) return
+      if (selectedFields.length <= 1) return
       setSelectedFields(selectedFields.filter((id) => id !== fieldId))
     } else {
       setSelectedFields([...selectedFields, fieldId])
@@ -270,7 +276,14 @@ export default function FormulariosClientPage() {
       message: '  <textarea name="message" placeholder="Mensagem"></textarea>',
     }
     for (const f of fields) {
-      if (f.startsWith("custom:")) {
+      if (f.startsWith("select:")) {
+        const parts = f.split(":")
+        const label = parts[1] || ""
+        const opts = (parts[2] || "").split("|").filter(Boolean)
+        const key = label.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "")
+        const optLines = opts.map((o) => `    <option value="${o}">${o}</option>`).join("\n")
+        lines.push(`  <select name="custom_${key}">\n    <option value="">Selecione ${label}</option>\n${optLines}\n  </select>`)
+      } else if (f.startsWith("custom:")) {
         const label = f.replace("custom:", "")
         const key = label.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "")
         lines.push(`  <input type="text" name="custom_${key}" placeholder="${label}" />`)
@@ -483,9 +496,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <span>Campos:</span>
                     <span className="font-medium text-slate-900">
                       {form.fields?.length || 0}
-                      {form.fields?.some((f: string) => f.startsWith("custom:")) && (
+                      {form.fields?.some((f: string) => f.startsWith("custom:") || f.startsWith("select:")) && (
                         <span className="text-purple-500 ml-1">
-                          ({form.fields.filter((f: string) => f.startsWith("custom:")).length} personalizado{form.fields.filter((f: string) => f.startsWith("custom:")).length > 1 ? "s" : ""})
+                          ({form.fields.filter((f: string) => f.startsWith("custom:") || f.startsWith("select:")).length} personalizado{form.fields.filter((f: string) => f.startsWith("custom:") || f.startsWith("select:")).length > 1 ? "s" : ""})
                         </span>
                       )}
                     </span>
@@ -582,68 +595,128 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Selecione os Campos</label>
-                    <p className="text-xs text-slate-500 mb-3">Escolha quais informações você quer capturar dos seus leads. Nome e email são obrigatórios.</p>
+                    <p className="text-xs text-slate-500 mb-3">Escolha quais informações você quer capturar dos seus leads. Pelo menos um campo deve ser selecionado.</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {availableFields.map((field) => (
-                        <div
-                          key={field.id}
-                          onClick={() => toggleField(field.id)}
-                          className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${
-                            selectedFields.includes(field.id)
-                              ? "border-purple-600 bg-purple-50"
-                              : "border-slate-200 hover:border-slate-300"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2">
-                                <span className="font-medium text-sm text-slate-900">{field.label}</span>
-                                {field.required && (
-                                  <Badge className="bg-red-100 text-red-700 border-0 text-xs">Obrigatório</Badge>
-                                )}
+                      {availableFields.map((field) => {
+                        const isSelected = selectedFields.includes(field.id)
+                        const isLast = isSelected && selectedFields.length === 1
+                        return (
+                          <div
+                            key={field.id}
+                            onClick={() => toggleField(field.id)}
+                            title={isLast ? "Selecione pelo menos um campo" : ""}
+                            className={`p-3 border-2 rounded-lg transition-all ${
+                              isLast ? "cursor-not-allowed opacity-70" : "cursor-pointer"
+                            } ${
+                              isSelected
+                                ? "border-purple-600 bg-purple-50"
+                                : "border-slate-200 hover:border-slate-300"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-medium text-sm text-slate-900">{field.label}</span>
+                              <div
+                                className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 ${
+                                  isSelected
+                                    ? "bg-purple-600 border-purple-600"
+                                    : "border-slate-300"
+                                }`}
+                              >
+                                {isSelected && <Check className="h-3 w-3 text-white" />}
                               </div>
                             </div>
-                            <div
-                              className={`w-5 h-5 rounded border-2 flex items-center justify-center ${
-                                selectedFields.includes(field.id)
-                                  ? "bg-purple-600 border-purple-600"
-                                  : "border-slate-300"
-                              }`}
-                            >
-                              {selectedFields.includes(field.id) && <Check className="h-3 w-3 text-white" />}
-                            </div>
                           </div>
-                        </div>
-                      ))}
+                        )
+                      })}
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Campos Personalizados</label>
-                    <p className="text-xs text-slate-500 mb-3">Adicione campos extras com o nome que você quiser para capturar informações específicas.</p>
+                    <p className="text-xs text-slate-500 mb-3">Adicione campos extras para capturar informações específicas. Use <strong>Texto</strong> para campos livres ou <strong>Múltipla Escolha</strong> para dropdowns (ex: Estimativa de Pessoas).</p>
 
                     {customFields.length > 0 && (
-                      <div className="space-y-2 mb-3">
+                      <div className="space-y-3 mb-3">
                         {customFields.map((cf, idx) => (
-                          <div key={cf.id} className="flex items-center gap-2">
-                            <input
-                              type="text"
-                              value={cf.label}
-                              onChange={(e) => {
-                                const updated = [...customFields]
-                                updated[idx] = { ...cf, label: e.target.value }
-                                setCustomFields(updated)
-                              }}
-                              placeholder="Ex: CPF, Data de Nascimento, Segmento..."
-                              className="flex-1 px-3 py-2 border border-purple-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm bg-purple-50"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setCustomFields(customFields.filter((_, i) => i !== idx))}
-                              className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                            >
-                              <X className="h-4 w-4" />
-                            </button>
+                          <div key={cf.id} className="border border-purple-200 rounded-lg p-3 bg-purple-50 space-y-2">
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="text"
+                                value={cf.label}
+                                onChange={(e) => {
+                                  const updated = [...customFields]
+                                  updated[idx] = { ...cf, label: e.target.value }
+                                  setCustomFields(updated)
+                                }}
+                                placeholder="Ex: Nome da Igreja, Estimativa de Pessoas..."
+                                className="flex-1 px-3 py-2 border border-purple-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm bg-white"
+                              />
+                              <select
+                                value={cf.type}
+                                onChange={(e) => {
+                                  const updated = [...customFields]
+                                  updated[idx] = { ...cf, type: e.target.value as "text" | "select", options: e.target.value === "select" && cf.options.length === 0 ? [""] : cf.options }
+                                  setCustomFields(updated)
+                                }}
+                                className="px-2 py-2 border border-purple-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                              >
+                                <option value="text">Texto</option>
+                                <option value="select">Múltipla Escolha</option>
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => setCustomFields(customFields.filter((_, i) => i !== idx))}
+                                className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </div>
+                            {cf.type === "select" && (
+                              <div className="space-y-1 pl-1">
+                                <p className="text-xs text-purple-700 font-medium">Opções do dropdown:</p>
+                                {cf.options.map((opt, oi) => (
+                                  <div key={oi} className="flex items-center gap-2">
+                                    <input
+                                      type="text"
+                                      value={opt}
+                                      onChange={(e) => {
+                                        const updated = [...customFields]
+                                        const newOpts = [...cf.options]
+                                        newOpts[oi] = e.target.value
+                                        updated[idx] = { ...cf, options: newOpts }
+                                        setCustomFields(updated)
+                                      }}
+                                      placeholder={`Opção ${oi + 1}`}
+                                      className="flex-1 px-3 py-1.5 border border-purple-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm bg-white"
+                                    />
+                                    {cf.options.length > 1 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const updated = [...customFields]
+                                          updated[idx] = { ...cf, options: cf.options.filter((_, i) => i !== oi) }
+                                          setCustomFields(updated)
+                                        }}
+                                        className="p-1 text-red-400 hover:text-red-600"
+                                      >
+                                        <X className="h-3 w-3" />
+                                      </button>
+                                    )}
+                                  </div>
+                                ))}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const updated = [...customFields]
+                                    updated[idx] = { ...cf, options: [...cf.options, ""] }
+                                    setCustomFields(updated)
+                                  }}
+                                  className="text-xs text-purple-600 hover:text-purple-800 font-medium flex items-center gap-1 mt-1"
+                                >
+                                  <Plus className="h-3 w-3" /> Adicionar opção
+                                </button>
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -652,7 +725,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <button
                       type="button"
                       onClick={() =>
-                        setCustomFields([...customFields, { id: `custom_${Date.now()}`, label: "" }])
+                        setCustomFields([...customFields, { id: `custom_${Date.now()}`, label: "", type: "text", options: [] }])
                       }
                       className="flex items-center gap-2 px-4 py-2 border-2 border-dashed border-purple-300 rounded-lg text-purple-600 hover:bg-purple-50 hover:border-purple-400 transition-all text-sm font-medium w-full justify-center"
                     >
@@ -862,28 +935,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </Card>
 
                 <Card className="p-4 bg-slate-50 border-slate-200">
-                  <h4 className="font-semibold text-slate-900 text-sm mb-2">Campos aceitos pela API</h4>
+                  <h4 className="font-semibold text-slate-900 text-sm mb-1">Campos aceitos pela API</h4>
+                  <p className="text-xs text-slate-500 mb-2">Pelo menos um dos campos de identificação (name, email ou phone) é obrigatório. Campos extras vão em <span className="font-mono">custom_fields</span>.</p>
                   <div className="grid grid-cols-2 gap-1 text-xs">
-                    <div className="flex justify-between p-2 bg-white rounded">
-                      <span className="font-mono text-purple-700">email</span>
-                      <Badge className="bg-red-100 text-red-700 border-0 text-xs">obrigatório</Badge>
-                    </div>
-                    <div className="flex justify-between p-2 bg-white rounded">
-                      <span className="font-mono text-purple-700">name</span>
-                      <Badge className="bg-slate-100 text-slate-600 border-0 text-xs">opcional</Badge>
-                    </div>
-                    <div className="flex justify-between p-2 bg-white rounded">
-                      <span className="font-mono text-purple-700">phone</span>
-                      <Badge className="bg-slate-100 text-slate-600 border-0 text-xs">opcional</Badge>
-                    </div>
-                    <div className="flex justify-between p-2 bg-white rounded">
-                      <span className="font-mono text-purple-700">company</span>
-                      <Badge className="bg-slate-100 text-slate-600 border-0 text-xs">opcional</Badge>
-                    </div>
-                    <div className="flex justify-between p-2 bg-white rounded">
-                      <span className="font-mono text-purple-700">message</span>
-                      <Badge className="bg-slate-100 text-slate-600 border-0 text-xs">opcional</Badge>
-                    </div>
+                    {[
+                      { key: "name", note: "identificação" },
+                      { key: "email", note: "identificação" },
+                      { key: "phone", note: "identificação" },
+                      { key: "company", note: "opcional" },
+                      { key: "message", note: "opcional" },
+                      { key: "custom_fields", note: "objeto JSON" },
+                    ].map(({ key, note }) => (
+                      <div key={key} className="flex justify-between p-2 bg-white rounded">
+                        <span className="font-mono text-purple-700">{key}</span>
+                        <Badge className={`border-0 text-xs ${note === "identificação" ? "bg-blue-100 text-blue-700" : note === "objeto JSON" ? "bg-purple-100 text-purple-700" : "bg-slate-100 text-slate-600"}`}>{note}</Badge>
+                      </div>
+                    ))}
                   </div>
                 </Card>
               </div>

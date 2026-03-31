@@ -7,7 +7,15 @@ export async function GET(request: NextRequest) {
     if (!user) return NextResponse.json({ error: "Não autorizado" }, { status: 401 })
 
     const db = getPool()
-    const result = await db.query("SELECT * FROM forms WHERE user_id = $1 ORDER BY created_at DESC", [user.id])
+    const result = await db.query(
+      `SELECT f.*, COUNT(l.id)::int AS submissions_count
+       FROM forms f
+       LEFT JOIN leads l ON l.form_id = f.id
+       WHERE f.user_id = $1
+       GROUP BY f.id
+       ORDER BY f.created_at DESC`,
+      [user.id]
+    )
 
     const mappedForms = result.rows.map((form: any) => {
       const meta = form.fields?._meta || {}
@@ -18,6 +26,7 @@ export async function GET(request: NextRequest) {
         qrcode_id: meta.qrcode_id || null,
         active: meta.active !== false,
         style: form.style || {},
+        submissions_count: form.submissions_count || 0,
       }
     })
 

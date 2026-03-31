@@ -5,10 +5,12 @@ import { createNotification } from "@/lib/notifications"
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { api_key, name, email, phone, company, message, custom_fields } = body
+    const { name, email, phone, company, message, custom_fields } = body
+
+    const api_key = body.api_key || request.headers.get("x-api-key")
 
     if (!api_key) return NextResponse.json({ error: "api_key obrigatório" }, { status: 400 })
-    if (!email && !phone) return NextResponse.json({ error: "Email ou telefone obrigatório" }, { status: 400 })
+    if (!name && !email && !phone) return NextResponse.json({ error: "Pelo menos um campo de identificação é obrigatório (name, email ou phone)" }, { status: 400 })
 
     const db = getPool()
     const formRes = await db.query(
