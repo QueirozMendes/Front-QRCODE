@@ -21,6 +21,14 @@ import {
   X,
   MessageSquare,
   Globe,
+  User,
+  Clock,
+  Zap,
+  Tag,
+  MapPin,
+  Copy,
+  CheckCircle,
+  ExternalLink,
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
@@ -39,8 +47,15 @@ export default function LeadsClientPage() {
   const [stats, setStats] = useState({ total: 0, withEmail: 0, withPhone: 0, withCompany: 0 })
   const [pagination, setPagination] = useState({ page: 1, limit: 50, totalPages: 1 })
   const [selectedLead, setSelectedLead] = useState<any>(null)
+  const [copiedField, setCopiedField] = useState("")
   const { accessToken, isLoading: authLoading } = useAuth()
   const { toast } = useToast()
+
+  const copyToClipboard = (text: string, field: string) => {
+    navigator.clipboard.writeText(text)
+    setCopiedField(field)
+    setTimeout(() => setCopiedField(""), 2000)
+  }
 
   const fetchLeads = useCallback(async (page = 1) => {
     setIsLoading(true)
@@ -287,61 +302,221 @@ export default function LeadsClientPage() {
         </Card>
 
         {selectedLead && (
-          <Card className="p-6 border-purple-200 bg-purple-50/30">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-slate-900">Detalhes do Lead</h3>
-              <Button variant="ghost" size="sm" onClick={() => setSelectedLead(null)}>
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div>
-                <label className="text-xs font-medium text-slate-500 uppercase">Nome</label>
-                <p className="text-sm text-slate-900 mt-1">{selectedLead.name || "-"}</p>
-              </div>
-              <div>
-                <label className="text-xs font-medium text-slate-500 uppercase">Email</label>
-                <p className="text-sm text-slate-900 mt-1">{selectedLead.email || "-"}</p>
-              </div>
-              <div>
-                <label className="text-xs font-medium text-slate-500 uppercase">Telefone</label>
-                <p className="text-sm text-slate-900 mt-1">{selectedLead.phone || "-"}</p>
-              </div>
-              <div>
-                <label className="text-xs font-medium text-slate-500 uppercase">Empresa</label>
-                <p className="text-sm text-slate-900 mt-1">{selectedLead.company || "-"}</p>
-              </div>
-              <div>
-                <label className="text-xs font-medium text-slate-500 uppercase">Campanha</label>
-                <p className="text-sm text-slate-900 mt-1">{selectedLead.campaigns?.name || "-"}</p>
-              </div>
-              <div>
-                <label className="text-xs font-medium text-slate-500 uppercase">Fonte</label>
-                <div className="flex items-center gap-1 mt-1">
-                  <Globe className="h-3 w-3 text-slate-400" />
-                  <p className="text-sm text-slate-900">{selectedLead.source === "api_external" ? "API Externa" : "QR Code"}</p>
+          <>
+            <div
+              className="fixed inset-0 bg-black/50 z-50 backdrop-blur-sm"
+              onClick={() => setSelectedLead(null)}
+            />
+            <div className="fixed inset-4 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-lg bg-white rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden max-h-[90vh]">
+
+              {/* Header com gradiente */}
+              <div className="bg-gradient-to-br from-purple-600 to-violet-700 p-6 relative">
+                <button
+                  onClick={() => setSelectedLead(null)}
+                  className="absolute top-4 right-4 p-1.5 rounded-full bg-white/20 hover:bg-white/30 transition-colors text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
+                    {selectedLead.name
+                      ? selectedLead.name.split(" ").map((n: string) => n[0]).slice(0, 2).join("").toUpperCase()
+                      : selectedLead.phone
+                      ? <Phone className="h-6 w-6" />
+                      : <User className="h-6 w-6" />}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-white font-bold text-lg leading-tight truncate">
+                      {selectedLead.name || selectedLead.email || selectedLead.phone || "Lead sem identificação"}
+                    </h3>
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
+                      <Badge className={`text-xs border-0 ${
+                        selectedLead.source === "external_api" || selectedLead.source === "api_external"
+                          ? "bg-blue-400/30 text-blue-100"
+                          : "bg-white/20 text-white"
+                      }`}>
+                        {selectedLead.source === "external_api" || selectedLead.source === "api_external"
+                          ? "🔗 API Externa"
+                          : "📱 QR Code"}
+                      </Badge>
+                      {selectedLead.status && (
+                        <Badge className="text-xs border-0 bg-green-400/30 text-green-100">
+                          {selectedLead.status === "new" ? "Novo" : selectedLead.status === "contacted" ? "Contatado" : selectedLead.status}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div>
-                <label className="text-xs font-medium text-slate-500 uppercase">Data de Captura</label>
-                <p className="text-sm text-slate-900 mt-1">
-                  {new Date(selectedLead.created_at).toLocaleDateString("pt-BR", {
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </p>
-              </div>
-              {selectedLead.message && (
-                <div className="md:col-span-2">
-                  <label className="text-xs font-medium text-slate-500 uppercase">Mensagem</label>
-                  <p className="text-sm text-slate-900 mt-1 bg-white p-3 rounded-lg border border-slate-200">{selectedLead.message}</p>
+
+              {/* Corpo */}
+              <div className="overflow-y-auto flex-1 p-6 space-y-5">
+
+                {/* Contato */}
+                <div>
+                  <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Informações de Contato</h4>
+                  <div className="space-y-2">
+                    {selectedLead.email && (
+                      <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 group">
+                        <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
+                          <Mail className="h-4 w-4 text-blue-600" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs text-slate-500">E-mail</p>
+                          <p className="text-sm font-medium text-slate-900 truncate">{selectedLead.email}</p>
+                        </div>
+                        <button
+                          onClick={() => copyToClipboard(selectedLead.email, "email")}
+                          className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-slate-200"
+                        >
+                          {copiedField === "email" ? <CheckCircle className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4 text-slate-400" />}
+                        </button>
+                      </div>
+                    )}
+                    {selectedLead.phone && (
+                      <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 group">
+                        <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0">
+                          <Phone className="h-4 w-4 text-green-600" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs text-slate-500">Telefone / WhatsApp</p>
+                          <p className="text-sm font-medium text-slate-900">{selectedLead.phone}</p>
+                        </div>
+                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <a
+                            href={`https://wa.me/${selectedLead.phone.replace(/\D/g, "")}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-1.5 rounded-lg hover:bg-green-100 text-green-600"
+                            title="Abrir no WhatsApp"
+                          >
+                            <ExternalLink className="h-4 w-4" />
+                          </a>
+                          <button
+                            onClick={() => copyToClipboard(selectedLead.phone, "phone")}
+                            className="p-1.5 rounded-lg hover:bg-slate-200"
+                          >
+                            {copiedField === "phone" ? <CheckCircle className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4 text-slate-400" />}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {!selectedLead.email && !selectedLead.phone && (
+                      <p className="text-sm text-slate-400 italic px-1">Nenhuma informação de contato</p>
+                    )}
+                  </div>
                 </div>
-              )}
+
+                {/* Empresa / Campanha */}
+                {(selectedLead.company || selectedLead.campaigns?.name) && (
+                  <div>
+                    <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Dados Comerciais</h4>
+                    <div className="space-y-2">
+                      {selectedLead.company && (
+                        <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
+                          <div className="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
+                            <Building2 className="h-4 w-4 text-orange-600" />
+                          </div>
+                          <div>
+                            <p className="text-xs text-slate-500">Empresa</p>
+                            <p className="text-sm font-medium text-slate-900">{selectedLead.company}</p>
+                          </div>
+                        </div>
+                      )}
+                      {selectedLead.campaigns?.name && (
+                        <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
+                          <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+                            <Tag className="h-4 w-4 text-purple-600" />
+                          </div>
+                          <div>
+                            <p className="text-xs text-slate-500">Campanha</p>
+                            <p className="text-sm font-medium text-slate-900">{selectedLead.campaigns.name}</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Mensagem / campos extras */}
+                {selectedLead.message && (
+                  <div>
+                    <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Mensagem</h4>
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                      <p className="text-sm text-slate-700 leading-relaxed">{selectedLead.message}</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Custom fields */}
+                {selectedLead.custom_fields && Object.keys(selectedLead.custom_fields).length > 0 && (
+                  <div>
+                    <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Campos Adicionais</h4>
+                    <div className="space-y-2">
+                      {Object.entries(selectedLead.custom_fields).map(([key, val]) => (
+                        <div key={key} className="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
+                          <div className="w-8 h-8 rounded-lg bg-violet-100 flex items-center justify-center flex-shrink-0">
+                            <Zap className="h-4 w-4 text-violet-600" />
+                          </div>
+                          <div>
+                            <p className="text-xs text-slate-500 capitalize">{key.replace(/_/g, " ")}</p>
+                            <p className="text-sm font-medium text-slate-900">{String(val)}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Rodapé com data */}
+                <div className="flex items-center gap-2 pt-1 border-t border-slate-100">
+                  <Clock className="h-3.5 w-3.5 text-slate-400" />
+                  <p className="text-xs text-slate-400">
+                    Capturado em{" "}
+                    {new Date(selectedLead.created_at).toLocaleDateString("pt-BR", {
+                      day: "2-digit",
+                      month: "long",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </p>
+                </div>
+              </div>
+
+              {/* Footer com ações */}
+              <div className="p-4 border-t border-slate-100 flex gap-2">
+                {selectedLead.phone && (
+                  <a
+                    href={`https://wa.me/${selectedLead.phone.replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-xl text-sm font-medium transition-colors"
+                  >
+                    <MessageSquare className="h-4 w-4" />
+                    WhatsApp
+                  </a>
+                )}
+                {selectedLead.email && (
+                  <a
+                    href={`mailto:${selectedLead.email}`}
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm font-medium transition-colors"
+                  >
+                    <Mail className="h-4 w-4" />
+                    Enviar E-mail
+                  </a>
+                )}
+                <button
+                  onClick={() => { handleDelete(selectedLead.id); setSelectedLead(null) }}
+                  className="p-2.5 rounded-xl border border-red-200 text-red-500 hover:bg-red-50 transition-colors"
+                  title="Excluir lead"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
             </div>
-          </Card>
+          </>
         )}
 
         {leads.length > 0 ? (
