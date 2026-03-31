@@ -1,6 +1,7 @@
 import React, { type ReactNode } from "react"
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar"
 import ProtectedRoute from "@/components/dashboard/ProtectedRoute"
+import ChatWidget from "@/components/dashboard/ChatWidget"
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
@@ -13,6 +14,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         >
           <div className="p-4 sm:p-6 lg:p-8">{children}</div>
         </main>
+        <ChatWidget />
       </div>
     </ProtectedRoute>
   )

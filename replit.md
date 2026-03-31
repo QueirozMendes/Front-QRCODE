@@ -35,3 +35,8 @@ QR Flow is built on **Next.js 14** with the App Router and **TypeScript**. Styli
 -   **Styling**: Tailwind CSS 4, `tw-animate-css`
 -   **Database**: Replit PostgreSQL
 -   **Email Notifications**: Nodemailer (Gmail)
+
+## Recent Changes
+- 2026-03-31: Live support chat system — `support_tickets` and `support_messages` tables. API routes at `/api/support/ticket`, `/api/support/messages`, `/api/support/tickets` (master), `/api/support/unread`. `ChatWidget.tsx` floating chat bubble (bottom-right, non-master only) with 3s polling, Web Audio notification, unread badge. `AdminSupportPanel.tsx` in CEO admin page with ticket list, 4s polling, ping sound, reply + resolve actions.
+- 2026-03-31: Campaign linkage system — `forms.campaign_id` FK added. `saveWebsiteLead()` auto-links to master's capture campaign. `capture-lead` API reads campaign_id from form. `/api/forms/update-campaign` PATCH. `/api/admin/link-leads` POST (master bulk migration). `FormulariosClientPage` updated with campaign link UI.
+- 2026-03-31: Dashboard overhauled — Ações Rápidas, Scans dos Últimos 7 Dias chart, Top QR Codes, Leads Recentes, Status da Conta. V1.0 badge in navigation. Home "Nossos Serviços" section added.

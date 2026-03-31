@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import AdminSupportPanel from "@/components/dashboard/AdminSupportPanel"
 
 interface UserRow {
   id: string; email: string; full_name: string; role: string
@@ -860,6 +861,8 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+      <AdminSupportPanel />
+
     </div>
   )
 }
