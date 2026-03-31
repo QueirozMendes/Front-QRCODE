@@ -10,8 +10,8 @@ export async function GET(req: NextRequest) {
     const all = req.nextUrl.searchParams.get("all") === "true"
     const db = getPool()
 
-    // Ensure v1.0 system notification exists for this user
-    ensureSystemNotifications(user.id).catch(() => {})
+    // Ensure system notifications exist before returning data
+    await ensureSystemNotifications(user.id).catch(() => {})
 
     const countRes = await db.query(
       "SELECT COUNT(*) as total, COUNT(*) FILTER (WHERE read = false) as unread FROM notifications WHERE user_id = $1",
