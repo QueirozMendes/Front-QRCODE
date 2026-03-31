@@ -15,10 +15,10 @@ export async function GET(request: NextRequest) {
         db.query("SELECT * FROM campaigns WHERE user_id = $1 ORDER BY created_at DESC LIMIT 5", [user.id]),
         db.query("SELECT COUNT(*) as count FROM campaigns WHERE user_id = $1", [user.id]),
         db.query(
-          `SELECT DATE(scanned_at) as day, COUNT(*) as count
+          `SELECT DATE(scanned_at AT TIME ZONE 'America/Sao_Paulo') as day, COUNT(*) as count
            FROM scans
            WHERE user_id = $1 AND scanned_at >= NOW() - INTERVAL '7 days'
-           GROUP BY DATE(scanned_at)
+           GROUP BY DATE(scanned_at AT TIME ZONE 'America/Sao_Paulo')
            ORDER BY day ASC`,
           [user.id]
         ),

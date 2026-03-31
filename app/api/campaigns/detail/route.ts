@@ -70,9 +70,13 @@ export async function GET(request: NextRequest) {
     const hourBreakdown: Record<number, number> = {}
 
     scans.forEach((scan: any) => {
-      const date = scan.scanned_at ? new Date(scan.scanned_at).toISOString().split("T")[0] : null
+      const date = scan.scanned_at
+        ? new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date(scan.scanned_at))
+        : null
       if (date) scansByDate[date] = (scansByDate[date] || 0) + 1
-      const hour = scan.scanned_at ? new Date(scan.scanned_at).getHours() : null
+      const hour = scan.scanned_at
+        ? parseInt(new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", hour12: false }).format(new Date(scan.scanned_at)))
+        : null
       if (hour !== null) hourBreakdown[hour] = (hourBreakdown[hour] || 0) + 1
       if (scan.device_type) deviceBreakdown[scan.device_type] = (deviceBreakdown[scan.device_type] || 0) + 1
       if (scan.browser) browserBreakdown[scan.browser] = (browserBreakdown[scan.browser] || 0) + 1

@@ -43,9 +43,10 @@ export async function GET(request: NextRequest) {
       if (scan.country) locationStats[scan.country] = (locationStats[scan.country] || 0) + 1
       if (scan.browser) browserStats[scan.browser] = (browserStats[scan.browser] || 0) + 1
       if (scan.os) osStats[scan.os] = (osStats[scan.os] || 0) + 1
-      const date = new Date(scan.scanned_at).toISOString().split("T")[0]
+      const scanDate = new Date(scan.scanned_at)
+      const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(scanDate)
       scansPerDay[date] = (scansPerDay[date] || 0) + 1
-      const hour = new Date(scan.scanned_at).getHours()
+      const hour = parseInt(new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", hour12: false }).format(scanDate))
       const hourKey = `${hour.toString().padStart(2, "0")}:00`
       hourStats[hourKey] = (hourStats[hourKey] || 0) + 1
     })
