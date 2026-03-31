@@ -82,8 +82,14 @@ export async function PATCH(request: NextRequest) {
     if (password) {
       if (password.length < 6) return NextResponse.json({ error: "A senha deve ter pelo menos 6 caracteres" }, { status: 400 })
       const hash = await hashPassword(password)
-      await db.query("UPDATE profiles SET password_hash = $1, updated_at = now() WHERE id = $2", [hash, user.id])
-
+      const pwResult = await db.query(
+        "UPDATE profiles SET password_hash = $1, must_change_password = FALSE, updated_at = now() WHERE id = $2",
+        [hash, user.id]
+      )
+      console.log(`[PATCH /api/profile] password update for ${user.id}: rowCount=${pwResult.rowCount}`)
+      if (!pwResult.rowCount || pwResult.rowCount === 0) {
+        return NextResponse.json({ error: "Usuário não encontrado. Faça login novamente." }, { status: 404 })
+      }
       if (!full_name && !avatar_url && !notification_preferences) {
         return NextResponse.json({ success: true })
       }

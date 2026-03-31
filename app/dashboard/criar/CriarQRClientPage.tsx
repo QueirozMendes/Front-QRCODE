@@ -140,29 +140,37 @@ export default function CriarQRClientPage() {
       qrData = currentType.encode(typeData)
     }
 
-    if (qrCode.current) {
-      const updateOptions: any = {
-        data: qrData,
-        dotsOptions: { type: dotStyle, color: qrColor },
-        backgroundOptions: { color: bgColor },
-        cornersSquareOptions: { type: cornerStyle, color: qrColor },
-        cornersDotOptions: { type: "dot", color: qrColor },
-        image: logoPreview || undefined,
-      }
+    const template = QR_TEMPLATES.find((t) => t.id === selectedTemplate)
 
-      const template = QR_TEMPLATES.find((t) => t.id === selectedTemplate)
-      if (template) {
-        if (template.gradient) {
-          updateOptions.dotsOptions.gradient = template.gradient
-        }
-        if (template.cornerDotStyle) {
-          updateOptions.cornersDotOptions = { type: template.cornerDotStyle as any, color: template.dotColor }
-        }
-      }
-
-      qrCode.current.update(updateOptions)
-      setQrGenerated(true)
+    const dotsOptions: any = { type: dotStyle, color: qrColor }
+    if (template?.gradient) {
+      dotsOptions.gradient = template.gradient
     }
+
+    let cornersDotOptions: any = { type: "dot", color: qrColor }
+    if (template?.cornerDotStyle) {
+      cornersDotOptions = { type: template.cornerDotStyle as any, color: template.dotColor }
+    }
+
+    const freshQR = new QRCodeStyling({
+      width: 300, height: 300, data: qrData, margin: 10,
+      qrOptions: { typeNumber: 0, mode: "Byte", errorCorrectionLevel: "Q" },
+      imageOptions: { hideBackgroundDots: true, imageSize: 0.4, margin: 0 },
+      dotsOptions,
+      backgroundOptions: { color: bgColor },
+      cornersSquareOptions: { type: cornerStyle, color: qrColor },
+      cornersDotOptions,
+      image: logoPreview || undefined,
+    })
+
+    qrCode.current = freshQR
+
+    if (qrCodeRef.current) {
+      qrCodeRef.current.innerHTML = ""
+      freshQR.append(qrCodeRef.current)
+    }
+
+    setQrGenerated(true)
   }
 
   const downloadQRCode = (format: "png" | "svg") => {
