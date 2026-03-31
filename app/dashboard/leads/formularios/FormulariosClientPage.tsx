@@ -37,6 +37,7 @@ export default function FormulariosClientPage() {
   const [forms, setForms] = useState<any[]>([])
   const [qrcodes, setQrcodes] = useState<any[]>([])
   const [selectedQrcode, setSelectedQrcode] = useState("")
+  const [campaignName, setCampaignName] = useState("")
   const [activeApiTab, setActiveApiTab] = useState<"html" | "curl" | "javascript" | "php" | "editor">("html")
   const [copiedField, setCopiedField] = useState("")
   const { accessToken, isLoading: authLoading } = useAuth()
@@ -88,6 +89,10 @@ export default function FormulariosClientPage() {
 
   const handleCreateForm = async () => {
     if (!formName.trim()) return
+    if (!selectedQrcode && !campaignName.trim()) {
+      swalError("Campanha obrigatória", "Formulários independentes precisam de um nome de campanha para identificar a origem dos leads.")
+      return
+    }
 
     const token = await getToken()
     if (!token) return
@@ -118,6 +123,7 @@ export default function FormulariosClientPage() {
           fields: allFields,
           qrcode_id: selectedQrcode || null,
           api_key: apiKey,
+          campaign_name: !selectedQrcode ? campaignName.trim() : null,
         }),
       })
 
@@ -138,6 +144,7 @@ export default function FormulariosClientPage() {
     setSelectedFields(["name"])
     setCustomFields([])
     setSelectedQrcode("")
+    setCampaignName("")
   }
 
   const handleDeleteForm = async (formId: string) => {
@@ -503,6 +510,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                       )}
                     </span>
                   </div>
+                  {form.campaign_name && (
+                    <div className="flex justify-between items-center">
+                      <span>Campanha:</span>
+                      <span className="font-medium text-slate-900 text-xs bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full truncate max-w-[140px]">{form.campaign_name}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <span>Leads recebidos:</span>
                     <span className="font-medium text-slate-900">{form.submissions_count || 0}</span>
@@ -738,10 +751,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <label className="block text-sm font-medium text-slate-700 mb-1">
                       Vincular a um QR Code (opcional)
                     </label>
-                    <p className="text-xs text-slate-500 mb-2">Se vincular, os leads capturados aparecerão associados ao QR Code selecionado.</p>
+                    <p className="text-xs text-slate-500 mb-2">Se vincular, os leads capturados aparecerão associados ao QR Code selecionado. Caso contrário, escolha "independente" e defina um nome de campanha abaixo.</p>
                     <select
                       value={selectedQrcode}
-                      onChange={(e) => setSelectedQrcode(e.target.value)}
+                      onChange={(e) => { setSelectedQrcode(e.target.value); if (e.target.value) setCampaignName("") }}
                       className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                     >
                       <option value="">Nenhum (captura independente)</option>
@@ -752,6 +765,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                       ))}
                     </select>
                   </div>
+
+                  {!selectedQrcode && (
+                    <div className="border-2 border-amber-200 bg-amber-50 rounded-xl p-4">
+                      <label className="block text-sm font-semibold text-amber-900 mb-1">
+                        Nome da Campanha <span className="text-red-500">*</span>
+                      </label>
+                      <p className="text-xs text-amber-700 mb-2">
+                        Como este formulário é independente (sem QR Code), informe a qual campanha ou origem esses leads pertencem. Isso ajuda a organizar e identificar os leads no CRM.
+                      </p>
+                      <input
+                        type="text"
+                        value={campaignName}
+                        onChange={(e) => setCampaignName(e.target.value)}
+                        placeholder="Ex: Marcha para Jesus 2026, Site Institucional, Evento Maio..."
+                        className="w-full px-4 py-2 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white text-sm"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -762,7 +793,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <Button
                   onClick={handleCreateForm}
                   className="flex-1 bg-purple-600 hover:bg-purple-700"
-                  disabled={!formName.trim()}
+                  disabled={!formName.trim() || (!selectedQrcode && !campaignName.trim())}
                 >
                   Criar Formulário
                 </Button>
@@ -843,6 +874,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     >
                       {copiedField === "endpoint" ? <CheckCircle className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
                     </Button>
+                  </div>
+                </div>
+
+                {/* GUIA DE CAMPOS */}
+                <div className="border-2 border-purple-200 rounded-xl overflow-hidden">
+                  <div className="bg-purple-600 px-4 py-3 flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-white" />
+                    <h3 className="font-semibold text-white text-sm">⚠️ Atenção: Não é só a API — os campos do formulário importam!</h3>
+                  </div>
+                  <div className="p-4 bg-purple-50 space-y-3">
+                    <p className="text-sm text-purple-900">
+                      Para que os dados sejam capturados corretamente no CRM, os campos do seu formulário HTML precisam ter os <strong>atributos <code className="bg-purple-100 px-1 rounded">name</code> corretos</strong>. A API lê esses valores pelo nome do campo — não pelo label visual.
+                    </p>
+                    <div className="bg-white rounded-lg border border-purple-200 overflow-hidden">
+                      <div className="grid grid-cols-3 bg-purple-100 px-3 py-2 text-xs font-semibold text-purple-800">
+                        <span>Dado capturado</span>
+                        <span>Name do campo HTML</span>
+                        <span>Exemplo</span>
+                      </div>
+                      {[
+                        { campo: "Nome", name: "name", ex: "João Silva" },
+                        { campo: "E-mail", name: "email", ex: "joao@email.com" },
+                        { campo: "Telefone / WhatsApp", name: "phone", ex: "(11) 99999-9999" },
+                        { campo: "Empresa / Igreja", name: "company", ex: "Igreja Batista" },
+                        { campo: "Mensagem / Obs.", name: "message", ex: "Cidade · Estimativa..." },
+                        ...(selectedForm?.fields || [])
+                          .filter((f: string) => f.startsWith("custom:") || f.startsWith("select:"))
+                          .map((f: string) => {
+                            const label = f.startsWith("select:") ? f.split(":")[1] : f.replace("custom:", "")
+                            const key = `custom_${label.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "")}`
+                            return { campo: label, name: key, ex: "valor do campo" }
+                          }),
+                      ].map(({ campo, name, ex }) => (
+                        <div key={name} className="grid grid-cols-3 px-3 py-2 text-xs border-t border-purple-100 items-center">
+                          <span className="text-slate-700">{campo}</span>
+                          <code className="font-mono text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded text-[11px]">name="{name}"</code>
+                          <span className="text-slate-500 truncate">{ex}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
+                      <strong>Exemplo prático:</strong> Se o formulário do seu site tem um campo de WhatsApp, ele deve ter <code className="bg-amber-100 px-1 rounded">name="phone"</code> no HTML. Caso contrário, o dado <strong>não será capturado</strong>.
+                    </div>
                   </div>
                 </div>
 

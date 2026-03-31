@@ -27,6 +27,7 @@ export async function GET(request: NextRequest) {
         active: meta.active !== false,
         style: form.style || {},
         submissions_count: form.submissions_count || 0,
+        campaign_name: meta.campaign_name || null,
       }
     })
 
