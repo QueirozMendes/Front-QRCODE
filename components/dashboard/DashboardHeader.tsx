@@ -66,6 +66,10 @@ function NotifIcon({ type }: { type: string }) {
   )
 }
 
+function sortByDateDesc(arr: Notification[]): Notification[] {
+  return [...arr].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+}
+
 export default function DashboardHeader() {
   const { accessToken, isLoading: authLoading } = useAuth()
   const [showDropdown, setShowDropdown] = useState(false)
@@ -88,7 +92,7 @@ export default function DashboardHeader() {
       const res = await fetch("/api/notifications", { headers: authHeader() })
       if (res.ok) {
         const data = await res.json()
-        setNotifications(data.notifications || [])
+        setNotifications(sortByDateDesc(data.notifications || []))
         setUnread(data.unread ?? 0)
         setTotal(data.total ?? 0)
       }
@@ -101,7 +105,7 @@ export default function DashboardHeader() {
       const res = await fetch("/api/notifications?all=true", { headers: authHeader() })
       if (res.ok) {
         const data = await res.json()
-        setAllNotifications(data.notifications || [])
+        setAllNotifications(sortByDateDesc(data.notifications || []))
         setUnread(data.unread ?? 0)
         setTotal(data.total ?? 0)
       }
@@ -293,8 +297,8 @@ export default function DashboardHeader() {
                               const showOlderLabel =
                                 tab === "all" &&
                                 unread > 0 &&
-                                idx === unread &&
-                                idx < displayedInDropdown.length
+                                n.read &&
+                                (idx === 0 || !displayedInDropdown[idx - 1]?.read)
                               return (
                                 <div key={n.id}>
                                   {showOlderLabel && (
@@ -423,7 +427,10 @@ export default function DashboardHeader() {
                     <p className="text-xs font-bold text-slate-500 uppercase tracking-wide px-3 pb-1 pt-1">Novas</p>
                   )}
                   {allNotifications.map((n, idx) => {
-                    const showOlderLabel = unread > 0 && idx === unread
+                    const showOlderLabel =
+                      unread > 0 &&
+                      n.read &&
+                      (idx === 0 || !allNotifications[idx - 1]?.read)
                     return (
                       <div key={n.id}>
                         {showOlderLabel && (
