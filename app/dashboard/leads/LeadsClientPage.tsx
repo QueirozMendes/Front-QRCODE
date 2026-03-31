@@ -27,6 +27,7 @@ import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { useAuth } from "@/contexts/AuthContext"
 import { createBrowserClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { swalConfirm, swalSuccess, swalError } from "@/lib/swal"
 
 export default function LeadsClientPage() {
   const [isLoading, setIsLoading] = useState(true)
@@ -83,7 +84,8 @@ export default function LeadsClientPage() {
   }, [authLoading, fetchLeads])
 
   const handleDelete = async (leadId: string) => {
-    if (!confirm("Tem certeza que deseja excluir este lead?")) return
+    const result = await swalConfirm("Excluir lead?", "Esta ação não pode ser desfeita.")
+    if (!result.isConfirmed) return
 
     try {
       let token = accessToken
