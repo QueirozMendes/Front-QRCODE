@@ -94,7 +94,10 @@ function Navigation() {
           <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
             <QrCode className="h-6 w-6 text-white" />
           </div>
-          <span className="text-xl font-bold text-slate-900">QR Flow</span>
+          <div className="flex items-center gap-2">
+            <span className="text-xl font-bold text-slate-900">QR Flow</span>
+            <span className="text-[10px] font-semibold bg-purple-100 text-purple-700 border border-purple-200 rounded-full px-1.5 py-0.5 leading-none tracking-wide">V1.0</span>
+          </div>
         </Link>
 
         <nav className="hidden lg:flex items-center space-x-8">
@@ -325,7 +328,10 @@ function Navigation() {
               <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center shadow-sm">
                 <QrCode className="h-4.5 w-4.5 text-white" />
               </div>
-              <span className="text-base font-bold text-slate-900 tracking-tight">QR Flow</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-base font-bold text-slate-900 tracking-tight">QR Flow</span>
+                <span className="text-[9px] font-semibold bg-purple-100 text-purple-700 border border-purple-200 rounded-full px-1.5 py-0.5 leading-none tracking-wide">V1.0</span>
+              </div>
             </Link>
             <button
               onClick={() => setIsMobileMenuOpen(false)}

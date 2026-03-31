@@ -44,7 +44,10 @@ export default function NavigationOrange() {
           <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-amber-500 rounded-lg flex items-center justify-center">
             <QrCode className="h-6 w-6 text-white" />
           </div>
-          <span className="text-xl font-bold text-slate-900">QR Flow</span>
+          <div className="flex items-center gap-2">
+            <span className="text-xl font-bold text-slate-900">QR Flow</span>
+            <span className="text-[10px] font-semibold bg-orange-100 text-orange-700 border border-orange-200 rounded-full px-1.5 py-0.5 leading-none tracking-wide">V1.0</span>
+          </div>
         </Link>
 
         {/* Desktop Navigation */}
