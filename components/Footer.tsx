@@ -18,17 +18,6 @@ export default function Footer() {
               A plataforma completa para criar, gerenciar e otimizar QR Codes dinâmicos que convertem visitantes em
               clientes.
             </p>
-            <div className="flex space-x-4">
-              <div className="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center hover:bg-purple-600 transition-colors cursor-pointer">
-                <span className="text-sm font-bold">f</span>
-              </div>
-              <div className="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center hover:bg-purple-600 transition-colors cursor-pointer">
-                <span className="text-sm font-bold">in</span>
-              </div>
-              <div className="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center hover:bg-purple-600 transition-colors cursor-pointer">
-                <span className="text-sm font-bold">@</span>
-              </div>
-            </div>
           </div>
 
           <div>
