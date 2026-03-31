@@ -37,6 +37,13 @@ export async function ensureSystemNotifications(userId: string) {
         type: "system",
         link: "/dashboard",
       },
+      {
+        key: "system_update_dashboard_v1_0",
+        title: "🚀 Atualização do Sistema — V1.0",
+        message: "Seu dashboard foi completamente renovado! Novidades desta versão: • Gráfico de Scans dos Últimos 7 Dias — veja a evolução diária dos seus escaneamentos em tempo real • Top QR Codes — ranking dos seus QR Codes com mais scans • Leads Recentes — últimos contatos capturados direto no painel • Status da Conta — seu plano, validade e uso em um único card • Ações Rápidas — acesse Criar QR, Analytics, Disparos WhatsApp, Leads, Pastas e Automações com um clique • Badge V1.0 exibido ao lado do logo em toda a plataforma. Aproveite as novidades!",
+        type: "system",
+        link: "/dashboard",
+      },
     ]
     for (const notif of systemNotifications) {
       const existing = await db.query(
