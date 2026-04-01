@@ -8,7 +8,6 @@ import { Globe, Plus, Trash2, X, Loader2, CheckCircle, Clock, AlertTriangle, Cop
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import LoadingScreen from "@/components/LoadingScreen"
 import { useAuth } from "@/contexts/AuthContext"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { swalSuccess, swalError } from "@/lib/swal"
 
 interface CustomDomain {
@@ -30,18 +29,12 @@ export default function DominiosClientPage() {
   const [copiedField, setCopiedField] = useState("")
   const { accessToken } = useAuth()
 
-  const getToken = async () => {
-    if (accessToken) return accessToken
-    const supabase = createBrowserClient()
-    const { data: { session } } = await supabase.auth.getSession()
-    return session?.access_token || null
-  }
+  const authHeader = () => accessToken ? { Authorization: `Bearer ${accessToken}` } : {}
 
   const fetchDomains = async () => {
-    const token = await getToken()
-    if (!token) { setIsLoading(false); return }
+    if (!accessToken) { setIsLoading(false); return }
     try {
-      const res = await fetch("/api/domains", { headers: { Authorization: `Bearer ${token}` } })
+      const res = await fetch("/api/domains", { headers: authHeader() })
       if (res.ok) {
         const data = await res.json()
         setDomains(data.domains || [])
@@ -50,18 +43,15 @@ export default function DominiosClientPage() {
     setIsLoading(false)
   }
 
-  useEffect(() => { fetchDomains() }, [])
+  useEffect(() => { if (accessToken !== undefined) fetchDomains() }, [accessToken])
 
   const handleAdd = async () => {
-    if (!newDomain.trim()) return
+    if (!newDomain.trim() || !accessToken) return
     setSaving(true)
-    const token = await getToken()
-    if (!token) { setSaving(false); return }
-
     try {
       const res = await fetch("/api/domains", {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        headers: { ...authHeader(), "Content-Type": "application/json" },
         body: JSON.stringify({ domain: newDomain.trim() }),
       })
       const data = await res.json()
@@ -81,10 +71,9 @@ export default function DominiosClientPage() {
 
   const handleDelete = async (domain: CustomDomain) => {
     if (!confirm(`Remover o domínio "${domain.domain}"?`)) return
-    const token = await getToken()
-    if (!token) return
+    if (!accessToken) return
     try {
-      await fetch(`/api/domains?id=${domain.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
+      await fetch(`/api/domains?id=${domain.id}`, { method: "DELETE", headers: authHeader() })
       swalSuccess("Domínio removido!", "")
       fetchDomains()
     } catch (err) {

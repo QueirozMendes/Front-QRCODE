@@ -8,7 +8,6 @@ import { MessageCircle, Phone, Bell, BellOff, Save, Loader2, CheckCircle, XCircl
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import LoadingScreen from "@/components/LoadingScreen"
 import { useAuth } from "@/contexts/AuthContext"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { swalSuccess, swalError } from "@/lib/swal"
 
 interface WhatsAppConfig {
@@ -34,16 +33,10 @@ export default function WhatsAppClientPage() {
   const [templates, setTemplates] = useState<{ name: string; message: string }[]>([])
   const [saving, setSaving] = useState(false)
   const { accessToken } = useAuth()
-
-  const getToken = async () => {
-    if (accessToken) return accessToken
-    const supabase = createBrowserClient()
-    const { data: { session } } = await supabase.auth.getSession()
-    return session?.access_token || null
-  }
+  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const fetchConfig = async () => {
-    const token = await getToken()
+    const token = accessToken
     if (!token) { setIsLoading(false); return }
     try {
       const res = await fetch("/api/whatsapp", { headers: { Authorization: `Bearer ${token}` } })
@@ -67,7 +60,7 @@ export default function WhatsAppClientPage() {
 
   const handleSave = async () => {
     setSaving(true)
-    const token = await getToken()
+    const token = accessToken
     if (!token) { setSaving(false); return }
 
     try {

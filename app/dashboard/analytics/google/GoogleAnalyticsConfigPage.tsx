@@ -20,7 +20,6 @@ import {
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import { useAuth } from "@/contexts/AuthContext"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import Link from "next/link"
 
@@ -43,12 +42,7 @@ export default function GoogleAnalyticsConfigPage() {
   const fetchCampaigns = useCallback(async () => {
     setIsLoading(true)
     try {
-      let token = accessToken
-      if (!token) {
-        const supabase = createBrowserClient()
-        const { data: { session } } = await supabase.auth.getSession()
-        token = session?.access_token || null
-      }
+      const token = accessToken
       if (!token) { setIsLoading(false); return }
 
       const res = await fetch("/api/campaigns/list", {
@@ -83,12 +77,7 @@ export default function GoogleAnalyticsConfigPage() {
   const saveGA = async (campaignId: string) => {
     setSavingId(campaignId)
     try {
-      let token = accessToken
-      if (!token) {
-        const supabase = createBrowserClient()
-        const { data: { session } } = await supabase.auth.getSession()
-        token = session?.access_token || null
-      }
+      const token = accessToken
       if (!token) return
 
       const gaTrackingId = gaInputs[campaignId]?.trim() || ""
@@ -131,12 +120,7 @@ export default function GoogleAnalyticsConfigPage() {
   const removeGA = async (campaignId: string) => {
     setSavingId(campaignId)
     try {
-      let token = accessToken
-      if (!token) {
-        const supabase = createBrowserClient()
-        const { data: { session } } = await supabase.auth.getSession()
-        token = session?.access_token || null
-      }
+      const token = accessToken
       if (!token) return
 
       const res = await fetch("/api/campaigns/update-ga", {

@@ -8,7 +8,6 @@ import { Users, Plus, Trash2, X, Loader2, Shield, Eye, Pencil, Mail, Clock, Chec
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import LoadingScreen from "@/components/LoadingScreen"
 import { useAuth } from "@/contexts/AuthContext"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { swalSuccess, swalError } from "@/lib/swal"
 
 interface TeamMember {
@@ -47,16 +46,10 @@ export default function EquipeClientPage() {
   })
   const [saving, setSaving] = useState(false)
   const { accessToken } = useAuth()
-
-  const getToken = async () => {
-    if (accessToken) return accessToken
-    const supabase = createBrowserClient()
-    const { data: { session } } = await supabase.auth.getSession()
-    return session?.access_token || null
-  }
+  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const fetchMembers = async () => {
-    const token = await getToken()
+    const token = accessToken
     if (!token) { setIsLoading(false); return }
     try {
       const res = await fetch("/api/teams", { headers: { Authorization: `Bearer ${token}` } })
@@ -73,7 +66,7 @@ export default function EquipeClientPage() {
   const handleInvite = async () => {
     if (!inviteEmail.trim()) return
     setSaving(true)
-    const token = await getToken()
+    const token = accessToken
     if (!token) { setSaving(false); return }
 
     try {
@@ -99,7 +92,7 @@ export default function EquipeClientPage() {
 
   const handleRemove = async (member: TeamMember) => {
     if (!confirm(`Remover ${member.email} da equipe?`)) return
-    const token = await getToken()
+    const token = accessToken
     if (!token) return
     try {
       const res = await fetch(`/api/teams?id=${member.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
@@ -113,7 +106,7 @@ export default function EquipeClientPage() {
   }
 
   const handleUpdateRole = async (member: TeamMember, newRole: string) => {
-    const token = await getToken()
+    const token = accessToken
     if (!token) return
     try {
       await fetch("/api/teams", {

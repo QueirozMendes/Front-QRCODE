@@ -24,7 +24,6 @@ import {
 import LoadingScreen from "@/components/LoadingScreen"
 import CampaignDetailModal from "@/components/CampaignDetailModal"
 import Link from "next/link"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { useAuth } from "@/contexts/AuthContext"
 
 export default function CampanhasClientPage() {
@@ -38,12 +37,7 @@ export default function CampanhasClientPage() {
 
   useEffect(() => {
     const loadCampaigns = async () => {
-      let token = accessToken
-      if (!token) {
-        const supabase = createBrowserClient()
-        const { data: { session } } = await supabase.auth.getSession()
-        token = session?.access_token || null
-      }
+      const token = accessToken
 
       if (!token) {
         setIsLoading(false)
@@ -70,19 +64,13 @@ export default function CampanhasClientPage() {
 
     loadCampaigns()
   }, [accessToken])
-
-  const getToken = async () => {
-    if (accessToken) return accessToken
-    const supabase = createBrowserClient()
-    const { data: { session } } = await supabase.auth.getSession()
-    return session?.access_token || null
-  }
+  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const handleDelete = async (campaignId: string) => {
     const confirmResult = await swalConfirm("Excluir campanha?", "Esta ação não pode ser desfeita. Todos os QR Codes e dados serão perdidos.")
     if (!confirmResult.isConfirmed) return
 
-    const token = await getToken()
+    const token = accessToken
     if (!token) return
 
     try {
@@ -101,7 +89,7 @@ export default function CampanhasClientPage() {
 
   const toggleStatus = async (campaignId: string, currentStatus: string) => {
     const newStatus = currentStatus === "active" ? "paused" : "active"
-    const token = await getToken()
+    const token = accessToken
     if (!token) return
 
     try {
@@ -417,7 +405,7 @@ export default function CampanhasClientPage() {
           onClose={() => setSelectedCampaign(null)}
           onUrlUpdated={() => {
             const loadCampaigns = async () => {
-              const token = await getToken()
+              const token = accessToken
               if (!token) return
               try {
                 const response = await fetch("/api/campaigns/list", {

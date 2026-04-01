@@ -11,7 +11,6 @@ import {
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { useAuth } from "@/contexts/AuthContext"
 import { swalSuccess, swalError, swalToast, swalConfirm } from "@/lib/swal"
 import FormStyleEditor, { defaultStyle, generateStyledHtmlCode, type FormStyle } from "@/components/dashboard/FormStyleEditor"
@@ -49,16 +48,10 @@ export default function FormulariosClientPage() {
   const [linkingForm, setLinkingForm] = useState<any>(null)
   const [selectedCampaignId, setSelectedCampaignId] = useState("")
   const [isMigrating, setIsMigrating] = useState(false)
-
-  const getToken = async () => {
-    if (accessToken) return accessToken
-    const supabase = createBrowserClient()
-    const { data: { session } } = await supabase.auth.getSession()
-    return session?.access_token || null
-  }
+  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const loadData = async () => {
-    const token = await getToken()
+    const token = accessToken
     if (!token) {
       setIsLoading(false)
       return
@@ -88,7 +81,7 @@ export default function FormulariosClientPage() {
 
   const handleLinkFormToCampaign = async () => {
     if (!linkingForm) return
-    const token = await getToken()
+    const token = accessToken
     if (!token) return
 
     try {
@@ -124,7 +117,7 @@ export default function FormulariosClientPage() {
     )
     if (!result.isConfirmed) return
 
-    const token = await getToken()
+    const token = accessToken
     if (!token) return
 
     setIsMigrating(true)
@@ -162,7 +155,7 @@ export default function FormulariosClientPage() {
       return
     }
 
-    const token = await getToken()
+    const token = accessToken
     if (!token) return
 
     const apiKey = generateApiKey()
@@ -219,7 +212,7 @@ export default function FormulariosClientPage() {
     const result = await swalConfirm("Excluir formulário?", "A chave de API será invalidada. Esta ação não pode ser desfeita.")
     if (!result.isConfirmed) return
 
-    const token = await getToken()
+    const token = accessToken
     if (!token) return
 
     try {
@@ -245,7 +238,7 @@ export default function FormulariosClientPage() {
     const result = await swalConfirm("Gerar nova chave?", "A chave anterior deixará de funcionar.")
     if (!result.isConfirmed) return
 
-    const token = await getToken()
+    const token = accessToken
     if (!token) return
 
     const newKey = generateApiKey()
@@ -274,7 +267,7 @@ export default function FormulariosClientPage() {
 
   const handleSaveStyle = async () => {
     if (!selectedForm) return
-    const token = await getToken()
+    const token = accessToken
     if (!token) return
 
     setSavingStyle(true)

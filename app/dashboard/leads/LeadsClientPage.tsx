@@ -33,7 +33,6 @@ import {
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { useAuth } from "@/contexts/AuthContext"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { swalConfirm, swalSuccess, swalError } from "@/lib/swal"
 
@@ -60,12 +59,7 @@ export default function LeadsClientPage() {
   const fetchLeads = useCallback(async (page = 1) => {
     setIsLoading(true)
     try {
-      let token = accessToken
-      if (!token) {
-        const supabase = createBrowserClient()
-        const { data: { session } } = await supabase.auth.getSession()
-        token = session?.access_token || null
-      }
+      const token = accessToken
       if (!token) { setIsLoading(false); return }
 
       const params = new URLSearchParams({
@@ -103,12 +97,7 @@ export default function LeadsClientPage() {
     if (!result.isConfirmed) return
 
     try {
-      let token = accessToken
-      if (!token) {
-        const supabase = createBrowserClient()
-        const { data: { session } } = await supabase.auth.getSession()
-        token = session?.access_token || null
-      }
+      const token = accessToken
       if (!token) return
 
       const res = await fetch("/api/leads/delete", {
@@ -141,12 +130,7 @@ export default function LeadsClientPage() {
     toast({ title: "Preparando...", description: "Gerando arquivo CSV com todos os leads." })
 
     try {
-      let token = accessToken
-      if (!token) {
-        const supabase = createBrowserClient()
-        const { data: { session } } = await supabase.auth.getSession()
-        token = session?.access_token || null
-      }
+      const token = accessToken
       if (!token) return
 
       const params = new URLSearchParams({ export: "true" })

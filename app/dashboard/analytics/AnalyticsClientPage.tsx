@@ -23,7 +23,6 @@ import { TrendingUp, Users, Target, QrCode, Download, MapPin, Smartphone, HelpCi
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { useAuth } from "@/contexts/AuthContext"
-import { createBrowserClient } from "@/lib/supabase/client"
 
 const COLORS = ["#8b5cf6", "#ec4899", "#f59e0b", "#10b981", "#3b82f6", "#ef4444", "#6366f1"]
 
@@ -37,12 +36,7 @@ export default function AnalyticsClientPage() {
   const fetchAnalytics = useCallback(async () => {
     setIsLoading(true)
     try {
-      let token = accessToken
-      if (!token) {
-        const supabase = createBrowserClient()
-        const { data: { session } } = await supabase.auth.getSession()
-        token = session?.access_token || null
-      }
+      const token = accessToken
 
       if (!token) {
         setIsLoading(false)

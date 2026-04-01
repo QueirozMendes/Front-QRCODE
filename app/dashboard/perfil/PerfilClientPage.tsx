@@ -9,7 +9,6 @@ import { User, Mail, Phone, Camera, Save, Key, Bell, Shield, CreditCard, Crown, 
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { useAuth } from "@/contexts/AuthContext"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { swalSuccess, swalError } from "@/lib/swal"
 
 export default function PerfilClientPage() {

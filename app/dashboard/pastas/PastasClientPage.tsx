@@ -8,7 +8,6 @@ import { FolderOpen, Plus, Pencil, Trash2, QrCode, X, Loader2, FolderKanban } fr
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import LoadingScreen from "@/components/LoadingScreen"
 import { useAuth } from "@/contexts/AuthContext"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { swalSuccess, swalError } from "@/lib/swal"
 
 interface Folder {
@@ -42,16 +41,10 @@ export default function PastasClientPage() {
   const [description, setDescription] = useState("")
   const [saving, setSaving] = useState(false)
   const { accessToken } = useAuth()
-
-  const getToken = async () => {
-    if (accessToken) return accessToken
-    const supabase = createBrowserClient()
-    const { data: { session } } = await supabase.auth.getSession()
-    return session?.access_token || null
-  }
+  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const fetchFolders = async () => {
-    const token = await getToken()
+    const token = accessToken
     if (!token) { setIsLoading(false); return }
     try {
       const res = await fetch("/api/folders", { headers: { Authorization: `Bearer ${token}` } })
@@ -70,7 +63,7 @@ export default function PastasClientPage() {
   const handleSave = async () => {
     if (!name.trim()) return
     setSaving(true)
-    const token = await getToken()
+    const token = accessToken
     if (!token) { setSaving(false); return }
 
     try {
@@ -102,7 +95,7 @@ export default function PastasClientPage() {
 
   const handleDelete = async (folder: Folder) => {
     if (!confirm(`Tem certeza que deseja excluir a pasta "${folder.name}"? Os QR Codes não serão excluídos.`)) return
-    const token = await getToken()
+    const token = accessToken
     if (!token) return
     try {
       const res = await fetch(`/api/folders?id=${folder.id}`, {

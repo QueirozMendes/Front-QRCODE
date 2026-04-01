@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge"
 import { LinkIcon, Plus, Search, Copy, Edit, Trash2, Eye, BarChart3, ExternalLink, Power, Calendar, HelpCircle } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
 
@@ -26,12 +25,7 @@ export default function LinksClientPage() {
     if (authLoading) return
 
     const loadLinks = async () => {
-      let token = accessToken
-      if (!token) {
-        const supabase = createBrowserClient()
-        const { data: { session } } = await supabase.auth.getSession()
-        token = session?.access_token || null
-      }
+      const token = accessToken
 
       if (!token) {
         setIsLoading(false)
@@ -61,15 +55,13 @@ export default function LinksClientPage() {
   const handleDelete = async (linkId: string) => {
     const result = await swalConfirm("Excluir link?", "O QR Code e seus dados de scan também serão removidos.")
     if (!result.isConfirmed) return
-    const supabase = createBrowserClient()
-    const { data: { session } } = await supabase.auth.getSession()
-    if (!session?.access_token) return
+    if (!accessToken) return
 
     try {
       const response = await fetch("/api/links/delete", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${session.access_token}`,
+          Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ qrcodeId: linkId }),
@@ -87,12 +79,7 @@ export default function LinksClientPage() {
     if (!editUrl.trim()) return
     setSaving(true)
 
-    let token = accessToken
-    if (!token) {
-      const supabase = createBrowserClient()
-      const { data: { session } } = await supabase.auth.getSession()
-      token = session?.access_token || null
-    }
+    const token = accessToken
 
     if (!token) {
       setSaving(false)

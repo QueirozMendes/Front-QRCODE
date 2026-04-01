@@ -8,7 +8,6 @@ import { Zap, Plus, Trash2, X, Loader2, Play, Pause, Mail, MessageCircle, Webhoo
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import LoadingScreen from "@/components/LoadingScreen"
 import { useAuth } from "@/contexts/AuthContext"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { swalSuccess, swalError } from "@/lib/swal"
 
 interface Automation {
@@ -56,16 +55,10 @@ export default function AutomacoesClientPage() {
   const [saving, setSaving] = useState(false)
   const [step, setStep] = useState(1)
   const { accessToken } = useAuth()
-
-  const getToken = async () => {
-    if (accessToken) return accessToken
-    const supabase = createBrowserClient()
-    const { data: { session } } = await supabase.auth.getSession()
-    return session?.access_token || null
-  }
+  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const fetchAutomations = async () => {
-    const token = await getToken()
+    const token = accessToken
     if (!token) { setIsLoading(false); return }
     try {
       const res = await fetch("/api/automations", { headers: { Authorization: `Bearer ${token}` } })
@@ -82,7 +75,7 @@ export default function AutomacoesClientPage() {
   const handleCreate = async () => {
     if (!name.trim() || !triggerType || !actionType) return
     setSaving(true)
-    const token = await getToken()
+    const token = accessToken
     if (!token) { setSaving(false); return }
 
     try {
@@ -107,7 +100,7 @@ export default function AutomacoesClientPage() {
   }
 
   const toggleStatus = async (automation: Automation) => {
-    const token = await getToken()
+    const token = accessToken
     if (!token) return
     const newStatus = automation.status === "active" ? "paused" : "active"
     try {
@@ -122,7 +115,7 @@ export default function AutomacoesClientPage() {
 
   const handleDelete = async (automation: Automation) => {
     if (!confirm(`Excluir a automação "${automation.name}"?`)) return
-    const token = await getToken()
+    const token = accessToken
     if (!token) return
     try {
       await fetch(`/api/automations?id=${automation.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })

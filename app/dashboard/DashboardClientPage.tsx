@@ -29,7 +29,6 @@ import Link from "next/link"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import CampaignDetailModal from "@/components/CampaignDetailModal"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { useAuth } from "@/contexts/AuthContext"
 
 export default function DashboardClientPage() {
@@ -47,12 +46,7 @@ export default function DashboardClientPage() {
     if (authLoading) return
 
     const loadDashboard = async () => {
-      let token = accessToken
-      if (!token) {
-        const supabase = createBrowserClient()
-        const { data: { session } } = await supabase.auth.getSession()
-        token = session?.access_token || null
-      }
+      const token = accessToken
 
       if (!token) { setIsLoading(false); return }
 
