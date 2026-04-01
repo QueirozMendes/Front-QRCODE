@@ -31,6 +31,8 @@ import {
   Shield,
   Send,
   BookUser,
+  Mail,
+  MailOpen,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -79,6 +81,16 @@ export default function DashboardSidebar() {
         { icon: Send, label: "Disparos", href: "/dashboard/disparos" },
       ],
     },
+    {
+      icon: Mail,
+      label: "E-mail Marketing",
+      href: "/dashboard/email-marketing",
+      badge: "novo",
+      subItems: [
+        { icon: MailOpen, label: "Campanhas", href: "/dashboard/email-marketing" },
+        { icon: Send, label: "Nova Campanha", href: "/dashboard/email-marketing/nova" },
+      ],
+    },
     { icon: Globe, label: "Domínios", href: "/dashboard/dominios" },
     { icon: User, label: "Perfil", href: "/dashboard/perfil" },
     { icon: CreditCard, label: "Assinaturas", href: "/dashboard/assinaturas" },
@@ -91,10 +103,12 @@ export default function DashboardSidebar() {
     pathname.startsWith("/dashboard/whatsapp") ||
     pathname.startsWith("/dashboard/contatos") ||
     pathname.startsWith("/dashboard/disparos")
+  const isEmailMarketingSection = pathname.startsWith("/dashboard/email-marketing")
 
   const [analyticsOpen, setAnalyticsOpen] = useState(isAnalyticsSection)
   const [leadsOpen, setLeadsOpen] = useState(isLeadsSection)
   const [whatsappOpen, setWhatsappOpen] = useState(isWhatsAppSection)
+  const [emailMarketingOpen, setEmailMarketingOpen] = useState(isEmailMarketingSection)
 
   useEffect(() => {
     if (isAnalyticsSection) setAnalyticsOpen(true)
@@ -108,10 +122,15 @@ export default function DashboardSidebar() {
     if (isWhatsAppSection) setWhatsappOpen(true)
   }, [isWhatsAppSection])
 
+  useEffect(() => {
+    if (isEmailMarketingSection) setEmailMarketingOpen(true)
+  }, [isEmailMarketingSection])
+
   const getSubMenuState = (href: string) => {
     if (href === "/dashboard/analytics") return { open: analyticsOpen, toggle: () => setAnalyticsOpen(!analyticsOpen) }
     if (href === "/dashboard/leads") return { open: leadsOpen, toggle: () => setLeadsOpen(!leadsOpen) }
     if (href === "/dashboard/whatsapp") return { open: whatsappOpen, toggle: () => setWhatsappOpen(!whatsappOpen) }
+    if (href === "/dashboard/email-marketing") return { open: emailMarketingOpen, toggle: () => setEmailMarketingOpen(!emailMarketingOpen) }
     return { open: false, toggle: () => {} }
   }
 
