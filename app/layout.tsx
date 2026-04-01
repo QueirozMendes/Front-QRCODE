@@ -2,6 +2,7 @@ import type React from "react"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import { Suspense } from "react"
+import Script from "next/script"
 import "./globals.css"
 import { AuthProvider } from "@/contexts/AuthContext"
 import CookieConsent from "@/components/CookieConsent"
@@ -130,6 +131,18 @@ export default function RootLayout({
         />
       </head>
       <body className={`font-sans ${inter.variable}`}>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-EDWME8QXMY"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-EDWME8QXMY');
+          `}
+        </Script>
         <AuthProvider>
           <Suspense fallback={null}>{children}</Suspense>
           <CookieConsent />
