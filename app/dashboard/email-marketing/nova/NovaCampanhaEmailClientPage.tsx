@@ -103,9 +103,12 @@ export default function NovaCampanhaEmailClientPage() {
     setStep("editor")
   }
 
-  const parseCsv = async () => {
-    if (!csvText.trim()) return
+  const [csvError, setCsvError] = useState<string | null>(null)
+
+  const parseCsv = async (silent = false): Promise<{ email: string; name?: string }[]> => {
+    if (!csvText.trim()) return []
     setCsvParsing(true)
+    setCsvError(null)
     try {
       const res = await fetch("/api/email-marketing/import-csv", {
         method: "POST",
@@ -113,7 +116,13 @@ export default function NovaCampanhaEmailClientPage() {
         body: JSON.stringify({ csv_text: csvText }),
       })
       const d = await res.json()
-      if (d.contacts) setCsvContacts(d.contacts)
+      if (d.contacts && d.contacts.length > 0) {
+        setCsvContacts(d.contacts)
+        return d.contacts
+      } else if (d.error) {
+        if (!silent) setCsvError(d.error)
+      }
+      return []
     } finally {
       setCsvParsing(false)
     }
@@ -353,23 +362,36 @@ export default function NovaCampanhaEmailClientPage() {
             {form.recipient_source === "custom" && (
               <div className="space-y-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">Cole o conteúdo do CSV aqui</Label>
-                  <p className="text-xs text-slate-400">Primeira linha deve ser o cabeçalho. Colunas aceitas: <strong>email</strong>, <strong>nome</strong></p>
+                  <Label className="text-xs">Cole os e-mails aqui</Label>
+                  <p className="text-xs text-slate-400">
+                    Aceita: <strong>um e-mail por linha</strong>, ou CSV com colunas <strong>email, nome</strong>
+                  </p>
                   <textarea
                     value={csvText}
-                    onChange={(e) => setCsvText(e.target.value)}
+                    onChange={(e) => { setCsvText(e.target.value); setCsvError(null); setCsvContacts([]) }}
                     rows={6}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm font-mono resize-none focus:outline-none focus:ring-2 focus:ring-violet-300"
-                    placeholder={"email,nome\njoao@exemplo.com,João Silva\nmaria@exemplo.com,Maria Souza"}
+                    className={`w-full rounded-md border px-3 py-2 text-sm font-mono resize-none focus:outline-none focus:ring-2 focus:ring-violet-300 ${csvError ? "border-red-300 bg-red-50" : "border-slate-200"}`}
+                    placeholder={"joao@exemplo.com\nmaria@empresa.com\n\nOu em formato CSV:\nemail,nome\njoao@exemplo.com,João Silva"}
                   />
                 </div>
+                {csvError && (
+                  <p className="text-xs text-red-600 font-medium flex items-center gap-1">
+                    ❌ {csvError}
+                  </p>
+                )}
                 <div className="flex gap-2 items-center">
-                  <Button variant="outline" size="sm" onClick={parseCsv} disabled={!csvText.trim() || csvParsing} className="gap-1.5">
-                    <Upload className="w-3.5 h-3.5" /> {csvParsing ? "Processando..." : "Processar CSV"}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => parseCsv()}
+                    disabled={!csvText.trim() || csvParsing}
+                    className="gap-1.5"
+                  >
+                    <Upload className="w-3.5 h-3.5" /> {csvParsing ? "Processando..." : "Processar"}
                   </Button>
                   {csvContacts.length > 0 && (
                     <span className="text-sm text-green-600 font-medium flex items-center gap-1">
-                      <CheckCircle className="w-3.5 h-3.5" /> {csvContacts.length} contatos importados
+                      <CheckCircle className="w-3.5 h-3.5" /> {csvContacts.length} contato{csvContacts.length !== 1 ? "s" : ""} importado{csvContacts.length !== 1 ? "s" : ""}
                     </span>
                   )}
                 </div>
@@ -384,7 +406,19 @@ export default function NovaCampanhaEmailClientPage() {
             <Button
               size="sm"
               className="bg-violet-600 hover:bg-violet-700 text-white gap-1.5"
-              onClick={() => setStep("revisao")}
+              onClick={async () => {
+                if (form.recipient_source === "custom") {
+                  let contacts = csvContacts
+                  if (contacts.length === 0 && csvText.trim()) {
+                    contacts = await parseCsv()
+                  }
+                  if (contacts.length === 0) {
+                    setCsvError("Adicione pelo menos um e-mail válido antes de continuar.")
+                    return
+                  }
+                }
+                setStep("revisao")
+              }}
             >
               Próximo: Revisão <ChevronRight className="w-4 h-4" />
             </Button>
