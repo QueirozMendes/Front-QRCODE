@@ -10,15 +10,22 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { title, message, type = "system", link = "/dashboard" } = body
+    const { title, message, type = "system", link = "/dashboard", target_user_id } = body
 
     if (!title || !message) {
       return NextResponse.json({ error: "title e message são obrigatórios" }, { status: 400 })
     }
 
     const db = getPool()
-    const usersRes = await db.query("SELECT id FROM profiles")
-    const userIds: string[] = usersRes.rows.map((r: any) => r.id)
+
+    let userIds: string[] = []
+
+    if (target_user_id && target_user_id !== "all") {
+      userIds = [target_user_id]
+    } else {
+      const usersRes = await db.query("SELECT id FROM profiles")
+      userIds = usersRes.rows.map((r: any) => r.id)
+    }
 
     let sent = 0
     for (const uid of userIds) {
