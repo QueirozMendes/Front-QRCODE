@@ -74,10 +74,9 @@ export async function createSubscription(data: CreatePreferenceData) {
         payer_email: data.userEmail,
         back_url: `${appUrl}/dashboard/assinaturas?subscription=success`,
         external_reference: JSON.stringify({
-          user_id: data.userId,
-          organization_id: data.organizationId,
-          plan_type: data.planType,
-          billing_cycle: "monthly",
+          userId: data.userId,
+          planType: data.planType,
+          billingCycle: "monthly",
         }),
         status: "pending",
       },
@@ -120,14 +119,12 @@ export async function createPaymentPreference(data: CreatePreferenceData) {
         },
         auto_return: "approved",
         notification_url: `${appUrl}/api/webhooks/mercadopago`,
-        metadata: {
-          user_id: data.userId,
-          organization_id: data.organizationId,
-          plan_type: data.planType,
-          billing_cycle: data.billingCycle,
-        },
         statement_descriptor: "QR Flow",
-        external_reference: `${data.userId}_${data.planType}_${Date.now()}`,
+        external_reference: JSON.stringify({
+          userId: data.userId,
+          planType: data.planType,
+          billingCycle: data.billingCycle,
+        }),
       },
     })
 

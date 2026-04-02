@@ -15,14 +15,15 @@ export async function POST(request: NextRequest) {
       const payment = await getPaymentStatus(data.id)
       if (!payment) return NextResponse.json({ received: true })
 
-      const externalRef = payment.external_reference ? JSON.parse(payment.external_reference) : {}
+      let externalRef: any = {}
+      try { externalRef = payment.external_reference ? JSON.parse(payment.external_reference) : {} } catch {}
       const userId = externalRef.userId
       const planType = externalRef.planType
       const billingCycle = externalRef.billingCycle
 
       if (payment.status === "approved" && userId && planType) {
         const planEnd = new Date()
-        if (billingCycle === "annual") {
+        if (billingCycle === "yearly") {
           planEnd.setFullYear(planEnd.getFullYear() + 1)
         } else {
           planEnd.setMonth(planEnd.getMonth() + 1)
@@ -40,7 +41,8 @@ export async function POST(request: NextRequest) {
       const subscription = await getSubscriptionStatus(data.id)
       if (!subscription) return NextResponse.json({ received: true })
 
-      const externalRef = subscription.external_reference ? JSON.parse(subscription.external_reference) : {}
+      let externalRef: any = {}
+      try { externalRef = subscription.external_reference ? JSON.parse(subscription.external_reference) : {} } catch {}
       const userId = externalRef.userId
       const planType = externalRef.planType
 
