@@ -8,7 +8,7 @@ import {
   Search, RefreshCw, Crown, Activity, Target, UserPlus,
   X, ChevronDown, ArrowRight, MoveRight, Zap, Settings,
   KeyRound, Shield, Trash2, CalendarDays, BadgeCheck, User2,
-  Check, AlertTriangle, Eye, EyeOff,
+  Check, AlertTriangle, Eye, EyeOff, Bell, Send,
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -54,6 +54,15 @@ export default function AdminPage() {
   const [transferSuccess, setTransferSuccess] = useState("")
   const [transferError, setTransferError] = useState("")
   const transferSectionRef = useRef<HTMLDivElement>(null)
+
+  // Notification broadcast state
+  const [notifTarget, setNotifTarget] = useState("all")
+  const [notifTitle, setNotifTitle] = useState("")
+  const [notifMessage, setNotifMessage] = useState("")
+  const [notifType, setNotifType] = useState("system")
+  const [notifLink, setNotifLink] = useState("/dashboard")
+  const [notifLoading, setNotifLoading] = useState(false)
+  const [notifFeedback, setNotifFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null)
 
   // Settings modal state
   const [settingsUser, setSettingsUser] = useState<UserRow | null>(null)
@@ -155,6 +164,43 @@ export default function AdminPage() {
       }
     } catch { setTransferError("Erro de conexão") }
     setTransferLoading(false)
+  }
+
+  const handleSendNotification = async () => {
+    if (!notifTitle.trim() || !notifMessage.trim()) {
+      setNotifFeedback({ type: "error", text: "Título e mensagem são obrigatórios." })
+      return
+    }
+    setNotifLoading(true)
+    setNotifFeedback(null)
+    try {
+      const res = await fetch("/api/admin/broadcast-notification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({
+          title: notifTitle.trim(),
+          message: notifMessage.trim(),
+          type: notifType,
+          link: notifLink.trim() || "/dashboard",
+          target_user_id: notifTarget,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setNotifFeedback({ type: "error", text: data.error || "Erro ao enviar notificação." })
+      } else {
+        const dest = notifTarget === "all" ? "todos os usuários" : users.find(u => u.id === notifTarget)?.full_name || "usuário selecionado"
+        setNotifFeedback({ type: "success", text: `Notificação enviada para ${dest} (${data.sent} conta${data.sent !== 1 ? "s" : ""})!` })
+        setNotifTitle("")
+        setNotifMessage("")
+        setNotifTarget("all")
+        setNotifType("system")
+        setNotifLink("/dashboard")
+      }
+    } catch {
+      setNotifFeedback({ type: "error", text: "Erro de conexão. Tente novamente." })
+    }
+    setNotifLoading(false)
   }
 
   const openSettings = (u: UserRow) => {
@@ -550,6 +596,123 @@ export default function AdminPage() {
             {transferLoading
               ? <><RefreshCw className="h-4 w-4 animate-spin" /> Transferindo...</>
               : <><ArrowRight className="h-4 w-4" /> Transferir {selectedCampaigns.length > 0 ? `${selectedCampaigns.length} campanha(s)` : "campanhas"}</>}
+          </Button>
+        </div>
+      </div>
+
+      {/* ── Enviar Notificação ── */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="px-6 py-5 border-b border-slate-100 flex items-center gap-4"
+          style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)" }}>
+          <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+            style={{ background: "linear-gradient(135deg, #f59e0b, #d97706)" }}>
+            <Bell className="h-5 w-5 text-white" />
+          </div>
+          <div>
+            <h2 className="font-bold text-white text-base">Enviar notificação</h2>
+            <p className="text-sm mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>
+              Escreva uma mensagem e escolha quem vai receber
+            </p>
+          </div>
+        </div>
+
+        <div className="p-6 space-y-5">
+          {/* Destinatário */}
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Destinatário</label>
+            <div className="relative">
+              <select
+                value={notifTarget}
+                onChange={(e) => setNotifTarget(e.target.value)}
+                className="w-full h-11 px-4 pr-10 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent">
+                <option value="all">🌐 Todos os usuários</option>
+                {users.map(u => (
+                  <option key={u.id} value={u.id}>
+                    {u.role === "master" ? "👑 " : "👤 "}
+                    {u.full_name ? `${u.full_name} (${u.email})` : u.email}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+            </div>
+          </div>
+
+          {/* Tipo e título na mesma linha */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Tipo</label>
+              <div className="relative">
+                <select
+                  value={notifType}
+                  onChange={(e) => setNotifType(e.target.value)}
+                  className="w-full h-11 px-4 pr-10 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent">
+                  <option value="system">⚙️ Sistema</option>
+                  <option value="info">ℹ️ Informação</option>
+                  <option value="success">✅ Sucesso</option>
+                  <option value="warning">⚠️ Aviso</option>
+                </select>
+                <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+              </div>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Título *</label>
+              <Input
+                placeholder="Ex: Nova funcionalidade disponível!"
+                value={notifTitle}
+                onChange={(e) => setNotifTitle(e.target.value)}
+                className="h-11 rounded-xl"
+              />
+            </div>
+          </div>
+
+          {/* Mensagem */}
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Mensagem *</label>
+            <textarea
+              rows={3}
+              placeholder="Escreva aqui o conteúdo da notificação que os usuários verão..."
+              value={notifMessage}
+              onChange={(e) => setNotifMessage(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 resize-none focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+            />
+          </div>
+
+          {/* Link */}
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">
+              Link ao clicar <span className="text-slate-400 font-normal normal-case">(opcional)</span>
+            </label>
+            <Input
+              placeholder="/dashboard"
+              value={notifLink}
+              onChange={(e) => setNotifLink(e.target.value)}
+              className="h-11 rounded-xl font-mono text-sm"
+            />
+          </div>
+
+          {/* Feedback */}
+          {notifFeedback && (
+            <div className={`flex items-start gap-3 px-4 py-3 rounded-xl border text-sm font-medium ${
+              notifFeedback.type === "success"
+                ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                : "bg-red-50 border-red-200 text-red-800"
+            }`}>
+              {notifFeedback.type === "success"
+                ? <Check className="h-4 w-4 shrink-0 mt-0.5" />
+                : <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />}
+              {notifFeedback.text}
+            </div>
+          )}
+
+          {/* Botão */}
+          <Button
+            onClick={handleSendNotification}
+            disabled={notifLoading || !notifTitle.trim() || !notifMessage.trim()}
+            className="w-full h-11 rounded-xl text-white gap-2 border-0"
+            style={{ background: notifLoading ? "#92400e" : "linear-gradient(135deg, #f59e0b, #d97706)" }}>
+            {notifLoading
+              ? <><RefreshCw className="h-4 w-4 animate-spin" /> Enviando...</>
+              : <><Send className="h-4 w-4" /> Enviar notificação{notifTarget !== "all" ? " para usuário selecionado" : " para todos"}</>}
           </Button>
         </div>
       </div>
