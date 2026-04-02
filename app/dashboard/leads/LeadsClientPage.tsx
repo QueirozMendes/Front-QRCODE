@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import {
   Users,
   Search,
@@ -16,39 +18,44 @@ import {
   Building2,
   ChevronLeft,
   ChevronRight,
-  Filter,
   Eye,
   X,
   MessageSquare,
-  Globe,
   User,
   Clock,
   Zap,
   Tag,
-  MapPin,
   Copy,
   CheckCircle,
   ExternalLink,
+  Pencil,
+  Save,
+  RefreshCw,
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { useAuth } from "@/contexts/AuthContext"
 import { useToast } from "@/hooks/use-toast"
-import { swalConfirm, swalSuccess, swalError } from "@/lib/swal"
+import { swalConfirm } from "@/lib/swal"
 
 export default function LeadsClientPage() {
   const [isLoading, setIsLoading] = useState(true)
-  const [searchTerm, setSearchTerm] = useState("")
   const [searchInput, setSearchInput] = useState("")
+  const [searchTerm, setSearchTerm] = useState("")
   const [leads, setLeads] = useState<any[]>([])
   const [campaigns, setCampaigns] = useState<any[]>([])
   const [selectedCampaign, setSelectedCampaign] = useState("all")
   const [stats, setStats] = useState({ total: 0, withEmail: 0, withPhone: 0, withCompany: 0 })
   const [pagination, setPagination] = useState({ page: 1, limit: 50, totalPages: 1 })
   const [selectedLead, setSelectedLead] = useState<any>(null)
+  const [editMode, setEditMode] = useState(false)
+  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", company: "", campaign_id: "" })
+  const [saving, setSaving] = useState(false)
   const [copiedField, setCopiedField] = useState("")
   const { accessToken, isLoading: authLoading } = useAuth()
   const { toast } = useToast()
+
+  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const copyToClipboard = (text: string, field: string) => {
     navigator.clipboard.writeText(text)
@@ -59,64 +66,78 @@ export default function LeadsClientPage() {
   const fetchLeads = useCallback(async (page = 1) => {
     setIsLoading(true)
     try {
-      const token = accessToken
-      if (!token) { setIsLoading(false); return }
-
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: "50",
-      })
+      if (!accessToken) { setIsLoading(false); return }
+      const params = new URLSearchParams({ page: String(page), limit: "50" })
       if (searchTerm) params.set("search", searchTerm)
-      if (selectedCampaign !== "all") params.set("campaign", selectedCampaign)
+      if (selectedCampaign !== "all") params.set("campaign_id", selectedCampaign)
 
-      const res = await fetch(`/api/leads/list?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-
+      const res = await fetch(`/api/leads/list?${params}`, { headers: authHeader() })
       if (!res.ok) throw new Error("Erro ao carregar leads")
       const data = await res.json()
-
       setLeads(data.leads || [])
       setCampaigns(data.campaigns || [])
       setStats(data.stats || { total: 0, withEmail: 0, withPhone: 0, withCompany: 0 })
       setPagination(data.pagination || { page: 1, limit: 50, totalPages: 1 })
-    } catch (err) {
-      console.error(err)
+    } catch {
       toast({ title: "Erro", description: "Não foi possível carregar os leads.", variant: "destructive" })
     } finally {
       setIsLoading(false)
     }
   }, [accessToken, searchTerm, selectedCampaign, toast])
 
-  useEffect(() => {
-    if (!authLoading) fetchLeads()
-  }, [authLoading, fetchLeads])
+  useEffect(() => { if (!authLoading) fetchLeads() }, [authLoading, fetchLeads])
+
+  const openLead = (lead: any) => {
+    setSelectedLead(lead)
+    setEditMode(false)
+    setEditForm({
+      name: lead.name || "",
+      email: lead.email || "",
+      phone: lead.phone || "",
+      company: lead.company || "",
+      campaign_id: lead.campaign_id || "",
+    })
+  }
+
+  const handleSave = async () => {
+    if (!selectedLead) return
+    setSaving(true)
+    try {
+      const res = await fetch("/api/leads/update", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", ...authHeader() },
+        body: JSON.stringify({ id: selectedLead.id, ...editForm }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error)
+
+      const updated = data.lead
+      setLeads(prev => prev.map(l => l.id === updated.id ? { ...l, ...updated } : l))
+      setSelectedLead({ ...selectedLead, ...updated })
+      setEditMode(false)
+      toast({ title: "Lead atualizado", description: "As informações foram salvas com sucesso." })
+    } catch (err: any) {
+      toast({ title: "Erro", description: err.message || "Não foi possível salvar.", variant: "destructive" })
+    } finally {
+      setSaving(false)
+    }
+  }
 
   const handleDelete = async (leadId: string) => {
     const result = await swalConfirm("Excluir lead?", "Esta ação não pode ser desfeita.")
     if (!result.isConfirmed) return
-
     try {
-      const token = accessToken
-      if (!token) return
-
       const res = await fetch("/api/leads/delete", {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json", ...authHeader() },
         body: JSON.stringify({ leadId }),
       })
-
-      if (!res.ok) throw new Error("Erro ao excluir")
-
+      if (!res.ok) throw new Error()
       setLeads(prev => prev.filter(l => l.id !== leadId))
       setStats(prev => ({ ...prev, total: prev.total - 1 }))
       if (selectedLead?.id === leadId) setSelectedLead(null)
       toast({ title: "Lead excluído", description: "O lead foi removido com sucesso." })
-    } catch (err) {
-      console.error(err)
+    } catch {
       toast({ title: "Erro", description: "Não foi possível excluir o lead.", variant: "destructive" })
     }
   }
@@ -126,24 +147,15 @@ export default function LeadsClientPage() {
       toast({ title: "Sem dados", description: "Não há leads para exportar.", variant: "destructive" })
       return
     }
-
     toast({ title: "Preparando...", description: "Gerando arquivo CSV com todos os leads." })
-
     try {
-      const token = accessToken
-      if (!token) return
-
       const params = new URLSearchParams({ export: "true" })
       if (searchTerm) params.set("search", searchTerm)
-      if (selectedCampaign !== "all") params.set("campaign", selectedCampaign)
-
-      const res = await fetch(`/api/leads/list?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!res.ok) throw new Error("Erro ao exportar")
+      if (selectedCampaign !== "all") params.set("campaign_id", selectedCampaign)
+      const res = await fetch(`/api/leads/list?${params}`, { headers: authHeader() })
+      if (!res.ok) throw new Error()
       const data = await res.json()
       const allLeads = data.leads || []
-
       const headers = ["Nome", "Email", "Telefone", "Empresa", "Mensagem", "Campanha", "Fonte", "Data"]
       const csvRows = [headers.join(",")]
       allLeads.forEach((lead: any) => {
@@ -154,355 +166,434 @@ export default function LeadsClientPage() {
             lead.phone || "",
             lead.company || "",
             (lead.message || "").replace(/"/g, '""'),
-            lead.campaigns?.name || "",
+            lead.campaigns?.name || lead.campaign_name || "",
             lead.source === "api_external" ? "API Externa" : "QR Code",
             new Date(lead.created_at).toLocaleDateString("pt-BR"),
-          ]
-            .map((v) => `"${v}"`)
-            .join(",")
+          ].map((v) => `"${v}"`).join(",")
         )
       })
-      const bom = "\uFEFF"
-      const blob = new Blob([bom + csvRows.join("\n")], { type: "text/csv;charset=utf-8" })
+      const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8" })
       const url = URL.createObjectURL(blob)
       const a = document.createElement("a")
       a.href = url
       a.download = `leads_${new Date().toISOString().split("T")[0]}.csv`
       a.click()
       URL.revokeObjectURL(url)
-      toast({ title: "Exportado", description: `${allLeads.length} leads exportados com sucesso.` })
-    } catch (err) {
-      console.error(err)
-      toast({ title: "Erro", description: "Não foi possível exportar os leads.", variant: "destructive" })
+      toast({ title: "Exportado", description: `${allLeads.length} leads exportados.` })
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível exportar.", variant: "destructive" })
     }
   }
 
-  const handleSearch = () => {
-    setSearchTerm(searchInput)
-  }
+  const campaignName = (lead: any) => lead.campaigns?.name || lead.campaign_name || null
 
-  if (isLoading && leads.length === 0) {
-    return <LoadingScreen text="Carregando Leads..." variant="purple" />
-  }
+  if (isLoading && leads.length === 0) return <LoadingScreen text="Carregando Leads..." variant="purple" />
 
   return (
     <div>
       <DashboardHeader />
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="p-4 sm:p-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">
-                <Users className="h-5 w-5 text-purple-600" />
+        {/* Stats */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { label: "Total de Leads", value: stats.total, icon: Users, color: "purple" },
+            { label: "Com Email", value: stats.withEmail, icon: Mail, color: "green" },
+            { label: "Com Telefone", value: stats.withPhone, icon: Phone, color: "blue" },
+            { label: "Com Empresa", value: stats.withCompany, icon: Building2, color: "amber" },
+          ].map((s) => (
+            <Card key={s.label} className="p-4 sm:p-6">
+              <div className={`w-10 h-10 rounded-lg bg-${s.color}-100 flex items-center justify-center mb-2`}>
+                <s.icon className={`h-5 w-5 text-${s.color}-600`} />
               </div>
-            </div>
-            <p className="text-2xl font-bold text-slate-900">{stats.total}</p>
-            <p className="text-sm text-slate-600 mt-1">Total de Leads</p>
-          </Card>
-          <Card className="p-4 sm:p-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
-                <Mail className="h-5 w-5 text-green-600" />
-              </div>
-            </div>
-            <p className="text-2xl font-bold text-slate-900">{stats.withEmail}</p>
-            <p className="text-sm text-slate-600 mt-1">Com Email</p>
-          </Card>
-          <Card className="p-4 sm:p-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-                <Phone className="h-5 w-5 text-blue-600" />
-              </div>
-            </div>
-            <p className="text-2xl font-bold text-slate-900">{stats.withPhone}</p>
-            <p className="text-sm text-slate-600 mt-1">Com Telefone</p>
-          </Card>
-          <Card className="p-4 sm:p-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center">
-                <Building2 className="h-5 w-5 text-amber-600" />
-              </div>
-            </div>
-            <p className="text-2xl font-bold text-slate-900">{stats.withCompany}</p>
-            <p className="text-sm text-slate-600 mt-1">Com Empresa</p>
-          </Card>
+              <p className="text-2xl font-bold text-slate-900">{s.value}</p>
+              <p className="text-sm text-slate-600 mt-1">{s.label}</p>
+            </Card>
+          ))}
         </div>
 
-        <Card className="p-5 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+        {/* Help card */}
+        <Card className="p-4 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center shrink-0 mt-0.5">
               <HelpCircle className="h-4 w-4 text-purple-600" />
             </div>
-            <div className="space-y-2">
-              <h3 className="font-semibold text-purple-900 text-sm">O que são Leads?</h3>
+            <div>
+              <h3 className="font-semibold text-purple-900 text-sm mb-1">O que são Leads?</h3>
               <p className="text-xs text-purple-800 leading-relaxed">
-                Leads são os contatos capturados através dos seus formulários e QR Codes. Cada pessoa que preenche um formulário de captura aparece aqui com nome, email, telefone e outras informações.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-1 text-[11px] text-purple-700">
-                <span className="flex items-center gap-1"><Mail className="h-3 w-3" /> <strong>Com Email:</strong> Leads com email para contato</span>
-                <span className="flex items-center gap-1"><Phone className="h-3 w-3" /> <strong>Com Telefone:</strong> Leads com telefone disponível</span>
-                <span className="flex items-center gap-1"><Building2 className="h-3 w-3" /> <strong>Com Empresa:</strong> Leads corporativos identificados</span>
-              </div>
-              <p className="text-[11px] text-purple-700 pt-0.5">
-                <strong>Dica:</strong> Use o botão &quot;Exportar CSV&quot; para baixar todos os leads e importar no seu CRM, planilha ou ferramenta de email marketing. Você também pode filtrar por campanha e usar a busca para encontrar leads específicos.
+                Leads são os contatos capturados através dos seus formulários e QR Codes. Clique em qualquer lead para ver os detalhes ou editar as informações. Use o filtro de campanha para visualizar apenas os leads de uma campanha específica.
               </p>
             </div>
           </div>
         </Card>
 
+        {/* Filters */}
         <Card className="p-4">
-          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-            <div className="flex flex-1 w-full sm:w-auto gap-2">
-              <div className="relative flex-1">
+          <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+            <div className="flex flex-1 w-full gap-2 flex-wrap">
+              <div className="relative flex-1 min-w-[200px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Buscar por nome, email, empresa..."
+                  placeholder="Buscar por nome, email, telefone, empresa..."
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                  onKeyDown={(e) => e.key === "Enter" && setSearchTerm(searchInput)}
                   className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
                 />
               </div>
               <select
                 value={selectedCampaign}
                 onChange={(e) => setSelectedCampaign(e.target.value)}
-                className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white min-w-[180px]"
               >
                 <option value="all">Todas as Campanhas</option>
                 {campaigns.map((c: any) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
+              <Button
+                size="sm"
+                className="bg-purple-600 hover:bg-purple-700 text-white gap-1.5"
+                onClick={() => setSearchTerm(searchInput)}
+              >
+                <Search className="h-4 w-4" /> Buscar
+              </Button>
+              {(searchTerm || selectedCampaign !== "all") && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => { setSearchTerm(""); setSearchInput(""); setSelectedCampaign("all") }}
+                  className="gap-1.5 text-slate-500"
+                >
+                  <X className="h-3.5 w-3.5" /> Limpar
+                </Button>
+              )}
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" className="gap-2 bg-transparent text-sm" onClick={exportLeads}>
+            <div className="flex gap-2 shrink-0">
+              <Button variant="outline" size="sm" onClick={fetchLeads} disabled={isLoading}>
+                <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+              </Button>
+              <Button variant="outline" size="sm" className="gap-2" onClick={exportLeads}>
                 <Download className="h-4 w-4" />
                 <span className="hidden sm:inline">Exportar CSV</span>
               </Button>
             </div>
           </div>
+          {selectedCampaign !== "all" && (
+            <div className="mt-2 text-xs text-purple-700 flex items-center gap-1.5">
+              <Tag className="h-3 w-3" />
+              Filtrando: <strong>{campaigns.find(c => c.id === selectedCampaign)?.name || selectedCampaign}</strong>
+              <button onClick={() => setSelectedCampaign("all")} className="ml-1 hover:text-red-500">
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          )}
         </Card>
 
+        {/* Lead detail/edit modal */}
         {selectedLead && (
           <>
-            <div
-              className="fixed inset-0 bg-black/50 z-50 backdrop-blur-sm"
-              onClick={() => setSelectedLead(null)}
-            />
+            <div className="fixed inset-0 bg-black/50 z-50 backdrop-blur-sm" onClick={() => setSelectedLead(null)} />
             <div className="fixed inset-4 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-lg bg-white rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden max-h-[90vh]">
 
-              {/* Header com gradiente */}
-              <div className="bg-gradient-to-br from-purple-600 to-violet-700 p-6 relative">
+              {/* Header */}
+              <div className="bg-gradient-to-br from-purple-600 to-violet-700 p-5 relative">
                 <button
                   onClick={() => setSelectedLead(null)}
-                  className="absolute top-4 right-4 p-1.5 rounded-full bg-white/20 hover:bg-white/30 transition-colors text-white"
+                  className="absolute top-4 right-4 p-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
-
                 <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-white font-bold text-lg shrink-0">
                     {selectedLead.name
                       ? selectedLead.name.split(" ").map((n: string) => n[0]).slice(0, 2).join("").toUpperCase()
-                      : selectedLead.phone
-                      ? <Phone className="h-6 w-6" />
                       : <User className="h-6 w-6" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-white font-bold text-lg leading-tight truncate">
+                    <h3 className="text-white font-bold text-base leading-tight truncate">
                       {selectedLead.name || selectedLead.email || selectedLead.phone || "Lead sem identificação"}
                     </h3>
-                    <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <Badge className={`text-xs border-0 ${
-                        selectedLead.source === "external_api" || selectedLead.source === "api_external"
-                          ? "bg-blue-400/30 text-blue-100"
-                          : "bg-white/20 text-white"
-                      }`}>
-                        {selectedLead.source === "external_api" || selectedLead.source === "api_external"
-                          ? "🔗 API Externa"
-                          : "📱 QR Code"}
-                      </Badge>
-                      {selectedLead.status && (
-                        <Badge className="text-xs border-0 bg-green-400/30 text-green-100">
-                          {selectedLead.status === "new" ? "Novo" : selectedLead.status === "contacted" ? "Contatado" : selectedLead.status}
-                        </Badge>
-                      )}
-                    </div>
+                    {campaignName(selectedLead) && (
+                      <p className="text-purple-200 text-xs mt-0.5 truncate flex items-center gap-1">
+                        <Tag className="h-3 w-3" /> {campaignName(selectedLead)}
+                      </p>
+                    )}
                   </div>
+                  <button
+                    onClick={() => setEditMode(!editMode)}
+                    className={`p-2 rounded-lg transition-colors ${editMode ? "bg-white text-purple-700" : "bg-white/20 hover:bg-white/30 text-white"}`}
+                    title={editMode ? "Cancelar edição" : "Editar lead"}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
 
-              {/* Corpo */}
-              <div className="overflow-y-auto flex-1 p-6 space-y-5">
+              {/* Body */}
+              <div className="overflow-y-auto flex-1 p-5 space-y-4">
 
-                {/* Contato */}
-                <div>
-                  <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Informações de Contato</h4>
-                  <div className="space-y-2">
-                    {selectedLead.email && (
-                      <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 group">
-                        <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                          <Mail className="h-4 w-4 text-blue-600" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs text-slate-500">E-mail</p>
-                          <p className="text-sm font-medium text-slate-900 truncate">{selectedLead.email}</p>
-                        </div>
-                        <button
-                          onClick={() => copyToClipboard(selectedLead.email, "email")}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-slate-200"
-                        >
-                          {copiedField === "email" ? <CheckCircle className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4 text-slate-400" />}
-                        </button>
-                      </div>
-                    )}
-                    {selectedLead.phone && (
-                      <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 group">
-                        <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0">
-                          <Phone className="h-4 w-4 text-green-600" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs text-slate-500">Telefone / WhatsApp</p>
-                          <p className="text-sm font-medium text-slate-900">{selectedLead.phone}</p>
-                        </div>
-                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <a
-                            href={`https://wa.me/${selectedLead.phone.replace(/\D/g, "")}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg hover:bg-green-100 text-green-600"
-                            title="Abrir no WhatsApp"
-                          >
-                            <ExternalLink className="h-4 w-4" />
-                          </a>
-                          <button
-                            onClick={() => copyToClipboard(selectedLead.phone, "phone")}
-                            className="p-1.5 rounded-lg hover:bg-slate-200"
-                          >
-                            {copiedField === "phone" ? <CheckCircle className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4 text-slate-400" />}
-                          </button>
+                {editMode ? (
+                  <div className="space-y-4">
+                    <p className="text-xs text-purple-700 bg-purple-50 border border-purple-200 rounded-lg px-3 py-2">
+                      ✏️ Edite as informações do lead abaixo e clique em <strong>Salvar</strong>.
+                    </p>
+
+                    <div className="grid grid-cols-1 gap-3">
+                      <div className="space-y-1">
+                        <Label className="text-xs text-slate-600">Nome completo</Label>
+                        <div className="relative">
+                          <User className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                          <Input
+                            value={editForm.name}
+                            onChange={(e) => setEditForm(p => ({ ...p, name: e.target.value }))}
+                            placeholder="Nome do lead"
+                            className="pl-9 h-9 text-sm"
+                          />
                         </div>
                       </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs text-slate-600">E-mail</Label>
+                        <div className="relative">
+                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                          <Input
+                            value={editForm.email}
+                            onChange={(e) => setEditForm(p => ({ ...p, email: e.target.value }))}
+                            placeholder="email@exemplo.com"
+                            type="email"
+                            className="pl-9 h-9 text-sm"
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs text-slate-600">Telefone / WhatsApp</Label>
+                        <div className="relative">
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                          <Input
+                            value={editForm.phone}
+                            onChange={(e) => setEditForm(p => ({ ...p, phone: e.target.value }))}
+                            placeholder="(11) 99999-9999"
+                            className="pl-9 h-9 text-sm"
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs text-slate-600">Empresa</Label>
+                        <div className="relative">
+                          <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                          <Input
+                            value={editForm.company}
+                            onChange={(e) => setEditForm(p => ({ ...p, company: e.target.value }))}
+                            placeholder="Nome da empresa"
+                            className="pl-9 h-9 text-sm"
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs text-slate-600">Campanha</Label>
+                        <div className="relative">
+                          <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                          <select
+                            value={editForm.campaign_id}
+                            onChange={(e) => setEditForm(p => ({ ...p, campaign_id: e.target.value }))}
+                            className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white h-9"
+                          >
+                            <option value="">Sem campanha</option>
+                            {campaigns.map((c: any) => (
+                              <option key={c.id} value={c.id}>{c.name}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <p className="text-[11px] text-slate-400">Selecione a campanha que este lead pertence</p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {/* Informações de contato */}
+                    <div>
+                      <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Informações de Contato</h4>
+                      <div className="space-y-2">
+                        {selectedLead.email && (
+                          <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 group">
+                            <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
+                              <Mail className="h-4 w-4 text-blue-600" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs text-slate-500">E-mail</p>
+                              <p className="text-sm font-medium text-slate-900 truncate">{selectedLead.email}</p>
+                            </div>
+                            <button onClick={() => copyToClipboard(selectedLead.email, "email")} className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-slate-200">
+                              {copiedField === "email" ? <CheckCircle className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4 text-slate-400" />}
+                            </button>
+                          </div>
+                        )}
+                        {selectedLead.phone && (
+                          <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 group">
+                            <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center shrink-0">
+                              <Phone className="h-4 w-4 text-green-600" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs text-slate-500">Telefone / WhatsApp</p>
+                              <p className="text-sm font-medium text-slate-900">{selectedLead.phone}</p>
+                            </div>
+                            <div className="flex gap-1 opacity-0 group-hover:opacity-100">
+                              <a href={`https://wa.me/${selectedLead.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-lg hover:bg-green-100 text-green-600">
+                                <ExternalLink className="h-4 w-4" />
+                              </a>
+                              <button onClick={() => copyToClipboard(selectedLead.phone, "phone")} className="p-1.5 rounded-lg hover:bg-slate-200">
+                                {copiedField === "phone" ? <CheckCircle className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4 text-slate-400" />}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                        {!selectedLead.email && !selectedLead.phone && (
+                          <p className="text-sm text-slate-400 italic px-1">Nenhuma informação de contato</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Empresa / Campanha */}
+                    {(selectedLead.company || campaignName(selectedLead)) && (
+                      <div>
+                        <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Dados Comerciais</h4>
+                        <div className="space-y-2">
+                          {selectedLead.company && (
+                            <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
+                              <div className="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center shrink-0">
+                                <Building2 className="h-4 w-4 text-orange-600" />
+                              </div>
+                              <div>
+                                <p className="text-xs text-slate-500">Empresa</p>
+                                <p className="text-sm font-medium text-slate-900">{selectedLead.company}</p>
+                              </div>
+                            </div>
+                          )}
+                          {campaignName(selectedLead) && (
+                            <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
+                              <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
+                                <Tag className="h-4 w-4 text-purple-600" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-xs text-slate-500">Campanha</p>
+                                <p className="text-sm font-medium text-slate-900 truncate">{campaignName(selectedLead)}</p>
+                              </div>
+                              <button
+                                onClick={() => { setSelectedCampaign(selectedLead.campaign_id); setSelectedLead(null) }}
+                                className="text-xs text-purple-600 hover:underline shrink-0"
+                              >
+                                Filtrar
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     )}
-                    {!selectedLead.email && !selectedLead.phone && (
-                      <p className="text-sm text-slate-400 italic px-1">Nenhuma informação de contato</p>
+
+                    {/* Mensagem */}
+                    {selectedLead.message && (
+                      <div>
+                        <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Mensagem</h4>
+                        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                          <p className="text-sm text-slate-700 leading-relaxed">{selectedLead.message}</p>
+                        </div>
+                      </div>
                     )}
-                  </div>
-                </div>
 
-                {/* Empresa / Campanha */}
-                {(selectedLead.company || selectedLead.campaigns?.name) && (
-                  <div>
-                    <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Dados Comerciais</h4>
-                    <div className="space-y-2">
-                      {selectedLead.company && (
-                        <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
-                          <div className="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
-                            <Building2 className="h-4 w-4 text-orange-600" />
-                          </div>
-                          <div>
-                            <p className="text-xs text-slate-500">Empresa</p>
-                            <p className="text-sm font-medium text-slate-900">{selectedLead.company}</p>
-                          </div>
+                    {/* Custom fields */}
+                    {selectedLead.custom_fields && Object.keys(selectedLead.custom_fields).length > 0 && (
+                      <div>
+                        <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Campos Adicionais</h4>
+                        <div className="space-y-2">
+                          {Object.entries(selectedLead.custom_fields).map(([key, val]) => (
+                            <div key={key} className="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
+                              <div className="w-8 h-8 rounded-lg bg-violet-100 flex items-center justify-center shrink-0">
+                                <Zap className="h-4 w-4 text-violet-600" />
+                              </div>
+                              <div>
+                                <p className="text-xs text-slate-500 capitalize">{key.replace(/_/g, " ")}</p>
+                                <p className="text-sm font-medium text-slate-900">{String(val)}</p>
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                      )}
-                      {selectedLead.campaigns?.name && (
-                        <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
-                          <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
-                            <Tag className="h-4 w-4 text-purple-600" />
-                          </div>
-                          <div>
-                            <p className="text-xs text-slate-500">Campanha</p>
-                            <p className="text-sm font-medium text-slate-900">{selectedLead.campaigns.name}</p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
+                      </div>
+                    )}
 
-                {/* Mensagem / campos extras */}
-                {selectedLead.message && (
-                  <div>
-                    <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Mensagem</h4>
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                      <p className="text-sm text-slate-700 leading-relaxed">{selectedLead.message}</p>
+                    <div className="flex items-center gap-2 pt-1 border-t border-slate-100">
+                      <Clock className="h-3.5 w-3.5 text-slate-400" />
+                      <p className="text-xs text-slate-400">
+                        Capturado em{" "}
+                        {new Date(selectedLead.created_at).toLocaleDateString("pt-BR", {
+                          day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
+                        })}
+                      </p>
                     </div>
-                  </div>
+                  </>
                 )}
-
-                {/* Custom fields */}
-                {selectedLead.custom_fields && Object.keys(selectedLead.custom_fields).length > 0 && (
-                  <div>
-                    <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Campos Adicionais</h4>
-                    <div className="space-y-2">
-                      {Object.entries(selectedLead.custom_fields).map(([key, val]) => (
-                        <div key={key} className="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
-                          <div className="w-8 h-8 rounded-lg bg-violet-100 flex items-center justify-center flex-shrink-0">
-                            <Zap className="h-4 w-4 text-violet-600" />
-                          </div>
-                          <div>
-                            <p className="text-xs text-slate-500 capitalize">{key.replace(/_/g, " ")}</p>
-                            <p className="text-sm font-medium text-slate-900">{String(val)}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Rodapé com data */}
-                <div className="flex items-center gap-2 pt-1 border-t border-slate-100">
-                  <Clock className="h-3.5 w-3.5 text-slate-400" />
-                  <p className="text-xs text-slate-400">
-                    Capturado em{" "}
-                    {new Date(selectedLead.created_at).toLocaleDateString("pt-BR", {
-                      day: "2-digit",
-                      month: "long",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </p>
-                </div>
               </div>
 
-              {/* Footer com ações */}
+              {/* Footer */}
               <div className="p-4 border-t border-slate-100 flex gap-2">
-                {selectedLead.phone && (
-                  <a
-                    href={`https://wa.me/${selectedLead.phone.replace(/\D/g, "")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-xl text-sm font-medium transition-colors"
-                  >
-                    <MessageSquare className="h-4 w-4" />
-                    WhatsApp
-                  </a>
+                {editMode ? (
+                  <>
+                    <Button variant="outline" size="sm" onClick={() => setEditMode(false)} className="gap-1.5">
+                      <X className="h-4 w-4" /> Cancelar
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="flex-1 bg-purple-600 hover:bg-purple-700 text-white gap-1.5"
+                      onClick={handleSave}
+                      disabled={saving}
+                    >
+                      {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                      {saving ? "Salvando..." : "Salvar Alterações"}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    {selectedLead.phone && (
+                      <a
+                        href={`https://wa.me/${selectedLead.phone.replace(/\D/g, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-xl text-sm font-medium transition-colors"
+                      >
+                        <MessageSquare className="h-4 w-4" /> WhatsApp
+                      </a>
+                    )}
+                    {selectedLead.email && (
+                      <a
+                        href={`mailto:${selectedLead.email}`}
+                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm font-medium transition-colors"
+                      >
+                        <Mail className="h-4 w-4" /> E-mail
+                      </a>
+                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setEditMode(true)}
+                      className="gap-1.5 text-purple-600 border-purple-200 hover:bg-purple-50"
+                    >
+                      <Pencil className="h-4 w-4" /> Editar
+                    </Button>
+                    <button
+                      onClick={() => { handleDelete(selectedLead.id); setSelectedLead(null) }}
+                      className="p-2.5 rounded-xl border border-red-200 text-red-500 hover:bg-red-50 transition-colors"
+                      title="Excluir lead"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </>
                 )}
-                {selectedLead.email && (
-                  <a
-                    href={`mailto:${selectedLead.email}`}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm font-medium transition-colors"
-                  >
-                    <Mail className="h-4 w-4" />
-                    Enviar E-mail
-                  </a>
-                )}
-                <button
-                  onClick={() => { handleDelete(selectedLead.id); setSelectedLead(null) }}
-                  className="p-2.5 rounded-xl border border-red-200 text-red-500 hover:bg-red-50 transition-colors"
-                  title="Excluir lead"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
               </div>
             </div>
           </>
         )}
 
+        {/* Table */}
         {leads.length > 0 ? (
           <>
             <Card>
@@ -516,7 +607,7 @@ export default function LeadsClientPage() {
                       <th className="text-left p-4 text-sm font-semibold text-slate-700 hidden lg:table-cell">Empresa</th>
                       <th className="text-left p-4 text-sm font-semibold text-slate-700 hidden lg:table-cell">Campanha</th>
                       <th className="text-left p-4 text-sm font-semibold text-slate-700">Data</th>
-                      <th className="text-right p-4 text-sm font-semibold text-slate-700">A&ccedil;&otilde;es</th>
+                      <th className="text-right p-4 text-sm font-semibold text-slate-700">Ações</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -531,7 +622,7 @@ export default function LeadsClientPage() {
                         <td className="p-4">
                           <div className="flex items-center gap-2 text-sm text-slate-600">
                             <Mail className="h-3 w-3 shrink-0" />
-                            <span className="truncate max-w-[180px]">{lead.email || "-"}</span>
+                            <span className="truncate max-w-[160px]">{lead.email || "-"}</span>
                           </div>
                         </td>
                         <td className="p-4 hidden md:table-cell">
@@ -544,7 +635,16 @@ export default function LeadsClientPage() {
                           <div className="text-sm text-slate-900">{lead.company || "-"}</div>
                         </td>
                         <td className="p-4 hidden lg:table-cell">
-                          <div className="text-sm text-slate-900">{lead.campaigns?.name || "-"}</div>
+                          <div className="text-sm text-slate-900">
+                            {campaignName(lead) ? (
+                              <button
+                                onClick={() => setSelectedCampaign(lead.campaign_id)}
+                                className="text-purple-600 hover:underline text-left"
+                              >
+                                {campaignName(lead)}
+                              </button>
+                            ) : "-"}
+                          </div>
                         </td>
                         <td className="p-4">
                           <div className="flex items-center gap-2 text-sm text-slate-600">
@@ -557,10 +657,20 @@ export default function LeadsClientPage() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => setSelectedLead(lead)}
+                              onClick={() => openLead(lead)}
                               className="text-slate-600 hover:text-purple-600"
+                              title="Ver detalhes"
                             >
                               <Eye className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => { openLead(lead); setEditMode(true) }}
+                              className="text-slate-600 hover:text-blue-600"
+                              title="Editar lead"
+                            >
+                              <Pencil className="h-4 w-4" />
                             </Button>
                             <Button
                               variant="ghost"
@@ -582,42 +692,39 @@ export default function LeadsClientPage() {
             {pagination.totalPages > 1 && (
               <div className="flex items-center justify-between">
                 <p className="text-sm text-slate-500">
-                  P&aacute;gina {pagination.page} de {pagination.totalPages} ({stats.total} leads)
+                  Página {pagination.page} de {pagination.totalPages} ({stats.total} leads)
                 </p>
                 <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={pagination.page <= 1}
-                    onClick={() => fetchLeads(pagination.page - 1)}
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                    Anterior
+                  <Button variant="outline" size="sm" disabled={pagination.page <= 1} onClick={() => fetchLeads(pagination.page - 1)}>
+                    <ChevronLeft className="h-4 w-4" /> Anterior
                   </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={pagination.page >= pagination.totalPages}
-                    onClick={() => fetchLeads(pagination.page + 1)}
-                  >
-                    Pr&oacute;xima
-                    <ChevronRight className="h-4 w-4" />
+                  <Button variant="outline" size="sm" disabled={pagination.page >= pagination.totalPages} onClick={() => fetchLeads(pagination.page + 1)}>
+                    Próxima <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
             )}
           </>
-        ) : (
+        ) : !isLoading ? (
           <Card className="p-12 text-center">
-            <Users className="h-16 w-16 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">Nenhum lead encontrado</h3>
-            <p className="text-slate-600 mb-4">
+            <div className="w-16 h-16 bg-purple-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <Users className="h-8 w-8 text-purple-400" />
+            </div>
+            <h3 className="text-slate-700 font-semibold mb-1">
+              {searchTerm || selectedCampaign !== "all" ? "Nenhum lead encontrado" : "Nenhum lead ainda"}
+            </h3>
+            <p className="text-slate-500 text-sm">
               {searchTerm || selectedCampaign !== "all"
-                ? "Tente ajustar os filtros de busca"
-                : "Seus leads aparecer\u00E3o aqui quando algu\u00E9m preencher um formul\u00E1rio vinculado ao seu QR Code"}
+                ? "Tente ajustar os filtros de busca."
+                : "Os leads capturados pelos seus formulários e QR Codes aparecerão aqui."}
             </p>
+            {(searchTerm || selectedCampaign !== "all") && (
+              <Button variant="outline" size="sm" className="mt-4" onClick={() => { setSearchTerm(""); setSearchInput(""); setSelectedCampaign("all") }}>
+                Limpar filtros
+              </Button>
+            )}
           </Card>
-        )}
+        ) : null}
       </div>
     </div>
   )
