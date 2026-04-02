@@ -87,6 +87,13 @@ export default function DominiosClientPage() {
     setTimeout(() => setCopiedField(""), 2000)
   }
 
+  const getDnsRecordsArray = (dns_records: any): any[] => {
+    if (!dns_records) return []
+    if (Array.isArray(dns_records)) return dns_records
+    // Legacy format: object with cname/txt keys
+    return Object.values(dns_records).filter(Boolean) as any[]
+  }
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "active": return <Badge className="bg-green-100 text-green-700 border-green-200"><CheckCircle className="h-3 w-3 mr-1" /> Ativo</Badge>
@@ -174,10 +181,10 @@ export default function DominiosClientPage() {
                   </div>
                 </div>
 
-                {domain.status === "pending" && domain.dns_records && (
+                {domain.status === "pending" && getDnsRecordsArray(domain.dns_records).length > 0 && (
                   <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 space-y-3">
                     <h4 className="text-sm font-semibold text-amber-900">Configure estes registros DNS:</h4>
-                    {domain.dns_records.map((record: any, i: number) => (
+                    {getDnsRecordsArray(domain.dns_records).map((record: any, i: number) => (
                       <div key={i} className="bg-white rounded-lg p-3 border border-amber-100">
                         <div className="flex items-center justify-between mb-1">
                           <Badge variant="outline" className="text-xs">{record.type}</Badge>
