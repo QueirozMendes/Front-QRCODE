@@ -6,7 +6,7 @@ import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { swalSuccess, swalError } from "@/lib/swal"
+import { swalSuccess, swalError, swalConfirm } from "@/lib/swal"
 import {
   Users, Plus, Trash2, Search, Upload, Phone, Mail,
   FolderOpen, X, Download, ChevronRight, Loader2, UserPlus, List
@@ -97,7 +97,8 @@ export default function ContactsClientPage() {
 
   const handleDeleteList = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation()
-    if (!confirm("Deletar esta lista e todos os seus contatos?")) return
+    const result = await swalConfirm("Deletar lista?", "Todos os contatos desta lista serão removidos. Esta ação não pode ser desfeita.")
+    if (!result.isConfirmed) return
     const res = await fetch(`/api/contacts/lists?id=${id}`, { method: "DELETE", headers })
     if (res.ok) {
       if (selectedList?.id === id) setSelectedList(null)

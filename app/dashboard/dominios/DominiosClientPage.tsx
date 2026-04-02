@@ -8,7 +8,7 @@ import { Globe, Plus, Trash2, X, Loader2, CheckCircle, Clock, AlertTriangle, Cop
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import LoadingScreen from "@/components/LoadingScreen"
 import { useAuth } from "@/contexts/AuthContext"
-import { swalSuccess, swalError } from "@/lib/swal"
+import { swalSuccess, swalError, swalConfirm } from "@/lib/swal"
 
 interface CustomDomain {
   id: string
@@ -70,7 +70,8 @@ export default function DominiosClientPage() {
   }
 
   const handleDelete = async (domain: CustomDomain) => {
-    if (!confirm(`Remover o domínio "${domain.domain}"?`)) return
+    const result = await swalConfirm(`Remover domínio "${domain.domain}"?`, "Você poderá adicionar novamente quando quiser.")
+    if (!result.isConfirmed) return
     if (!accessToken) return
     try {
       await fetch(`/api/domains?id=${domain.id}`, { method: "DELETE", headers: authHeader() })

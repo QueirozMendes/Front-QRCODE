@@ -8,7 +8,7 @@ import { Zap, Plus, Trash2, X, Loader2, Play, Pause, Mail, MessageCircle, Webhoo
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import LoadingScreen from "@/components/LoadingScreen"
 import { useAuth } from "@/contexts/AuthContext"
-import { swalSuccess, swalError } from "@/lib/swal"
+import { swalSuccess, swalError, swalConfirm } from "@/lib/swal"
 
 interface Automation {
   id: string
@@ -114,7 +114,8 @@ export default function AutomacoesClientPage() {
   }
 
   const handleDelete = async (automation: Automation) => {
-    if (!confirm(`Excluir a automação "${automation.name}"?`)) return
+    const result = await swalConfirm(`Excluir automação "${automation.name}"?`, "Esta ação não pode ser desfeita.")
+    if (!result.isConfirmed) return
     const token = accessToken
     if (!token) return
     try {

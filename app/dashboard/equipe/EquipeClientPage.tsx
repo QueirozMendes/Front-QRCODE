@@ -8,7 +8,7 @@ import { Users, Plus, Trash2, X, Loader2, Shield, Eye, Pencil, Mail, Clock, Chec
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import LoadingScreen from "@/components/LoadingScreen"
 import { useAuth } from "@/contexts/AuthContext"
-import { swalSuccess, swalError } from "@/lib/swal"
+import { swalSuccess, swalError, swalConfirm } from "@/lib/swal"
 
 interface TeamMember {
   id: string
@@ -91,7 +91,8 @@ export default function EquipeClientPage() {
   }
 
   const handleRemove = async (member: TeamMember) => {
-    if (!confirm(`Remover ${member.email} da equipe?`)) return
+    const result = await swalConfirm("Remover membro?", `${member.email} perderá o acesso ao painel.`)
+    if (!result.isConfirmed) return
     const token = accessToken
     if (!token) return
     try {

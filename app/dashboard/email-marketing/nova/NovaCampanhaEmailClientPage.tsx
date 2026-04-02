@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/contexts/AuthContext"
+import { swalSuccess, swalError, swalConfirm } from "@/lib/swal"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -130,7 +131,7 @@ export default function NovaCampanhaEmailClientPage() {
 
   const saveDraft = async (): Promise<string | null> => {
     if (!form.name || !form.subject) {
-      alert("Preencha o nome e assunto da campanha")
+      swalError("Campos obrigatórios", "Preencha o nome e o assunto da campanha antes de continuar.")
       return null
     }
     setSaving(true)
@@ -165,7 +166,8 @@ export default function NovaCampanhaEmailClientPage() {
   const sendCampaign = async () => {
     const id = await saveDraft()
     if (!id) return
-    if (!confirm(`Confirma o envio da campanha "${form.name}"? Esta ação não pode ser desfeita.`)) return
+    const confirm = await swalConfirm(`Enviar campanha "${form.name}"?`, "Esta ação não pode ser desfeita. Os e-mails serão enviados imediatamente.")
+    if (!confirm.isConfirmed) return
     setSending(true)
     try {
       const res = await fetch("/api/email-marketing/send", {
@@ -175,10 +177,10 @@ export default function NovaCampanhaEmailClientPage() {
       })
       const d = await res.json()
       if (res.ok) {
-        alert(`✅ Campanha enviada com sucesso!\n${d.sent} e-mails enviados${d.errors > 0 ? `, ${d.errors} com erro` : ""}.`)
+        await swalSuccess("Campanha enviada!", `${d.sent} e-mail(s) enviado(s)${d.errors > 0 ? ` · ${d.errors} com erro` : ""}.`)
         router.push("/dashboard/email-marketing")
       } else {
-        alert(`❌ Erro: ${d.error}`)
+        swalError("Erro ao enviar", d.error || "Não foi possível enviar a campanha.")
       }
     } finally {
       setSending(false)
@@ -293,7 +295,7 @@ export default function NovaCampanhaEmailClientPage() {
           </div>
 
           <div className="flex justify-between">
-            <Button variant="outline" size="sm" onClick={async () => { await saveDraft(); alert("Rascunho salvo!") }} disabled={saving} className="gap-1.5">
+            <Button variant="outline" size="sm" onClick={async () => { const id = await saveDraft(); if (id) swalSuccess("Rascunho salvo!", "Você pode continuar editando quando quiser.") }} disabled={saving} className="gap-1.5">
               <Save className="w-4 h-4" /> {saving ? "Salvando..." : "Salvar Rascunho"}
             </Button>
             <Button
@@ -469,7 +471,7 @@ export default function NovaCampanhaEmailClientPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={async () => { await saveDraft(); alert("Rascunho salvo!") }}
+                onClick={async () => { const id = await saveDraft(); if (id) swalSuccess("Rascunho salvo!", "Você pode continuar editando quando quiser.") }}
                 disabled={saving}
                 className="gap-1.5"
               >

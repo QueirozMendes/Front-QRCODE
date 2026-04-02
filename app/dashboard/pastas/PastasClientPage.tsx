@@ -8,7 +8,7 @@ import { FolderOpen, Plus, Pencil, Trash2, QrCode, X, Loader2, FolderKanban } fr
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import LoadingScreen from "@/components/LoadingScreen"
 import { useAuth } from "@/contexts/AuthContext"
-import { swalSuccess, swalError } from "@/lib/swal"
+import { swalSuccess, swalError, swalConfirm } from "@/lib/swal"
 
 interface Folder {
   id: string
@@ -94,7 +94,8 @@ export default function PastasClientPage() {
   }
 
   const handleDelete = async (folder: Folder) => {
-    if (!confirm(`Tem certeza que deseja excluir a pasta "${folder.name}"? Os QR Codes não serão excluídos.`)) return
+    const result = await swalConfirm(`Excluir pasta "${folder.name}"?`, "Os QR Codes dentro da pasta não serão excluídos.")
+    if (!result.isConfirmed) return
     const token = accessToken
     if (!token) return
     try {

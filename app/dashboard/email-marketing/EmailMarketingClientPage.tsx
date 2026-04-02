@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/contexts/AuthContext"
+import { swalSuccess, swalError, swalConfirm } from "@/lib/swal"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -100,7 +101,8 @@ export default function EmailMarketingClientPage() {
   }, [accessToken])
 
   const deleteCampaign = async (id: string) => {
-    if (!confirm("Tem certeza que deseja excluir esta campanha?")) return
+    const result = await swalConfirm("Excluir campanha?", "Esta ação não pode ser desfeita.")
+    if (!result.isConfirmed) return
     setDeletingId(id)
     try {
       await fetch(`/api/email-marketing/campaigns/${id}`, {
