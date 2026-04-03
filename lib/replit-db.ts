@@ -122,6 +122,7 @@ export async function saveWebsiteLead(data: {
   name?: string
   email?: string
   phone?: string
+  cpf?: string
   company?: string
   message?: string
   tags?: string[]
@@ -145,8 +146,8 @@ export async function saveWebsiteLead(data: {
     const campaignId = await getMasterCapturesCampaignId(masterId)
 
     const result = await db.query(
-      `INSERT INTO leads (user_id, campaign_id, name, email, phone, company, message, source, status, tags, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'novo', $9, now(), now())
+      `INSERT INTO leads (user_id, campaign_id, name, email, phone, cpf, company, message, source, status, tags, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'novo', $10, now(), now())
        RETURNING id`,
       [
         masterId,
@@ -154,6 +155,7 @@ export async function saveWebsiteLead(data: {
         data.name || null,
         data.email || null,
         data.phone || null,
+        data.cpf || null,
         data.company || null,
         data.message || null,
         data.source,

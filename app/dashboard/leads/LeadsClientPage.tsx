@@ -31,6 +31,7 @@ import {
   Pencil,
   Save,
   RefreshCw,
+  CreditCard,
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
@@ -49,7 +50,7 @@ export default function LeadsClientPage() {
   const [pagination, setPagination] = useState({ page: 1, limit: 50, totalPages: 1 })
   const [selectedLead, setSelectedLead] = useState<any>(null)
   const [editMode, setEditMode] = useState(false)
-  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", company: "", campaign_id: "" })
+  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", cpf: "", company: "", campaign_id: "" })
   const [saving, setSaving] = useState(false)
   const [copiedField, setCopiedField] = useState("")
   const { accessToken, isLoading: authLoading } = useAuth()
@@ -94,6 +95,7 @@ export default function LeadsClientPage() {
       name: lead.name || "",
       email: lead.email || "",
       phone: lead.phone || "",
+      cpf: lead.cpf || "",
       company: lead.company || "",
       campaign_id: lead.campaign_id || "",
     })
@@ -156,7 +158,7 @@ export default function LeadsClientPage() {
       if (!res.ok) throw new Error()
       const data = await res.json()
       const allLeads = data.leads || []
-      const headers = ["Nome", "Email", "Telefone", "Empresa", "Mensagem", "Campanha", "Fonte", "Data"]
+      const headers = ["Nome", "Email", "Telefone", "CPF", "Empresa", "Mensagem", "Campanha", "Fonte", "Data"]
       const csvRows = [headers.join(",")]
       allLeads.forEach((lead: any) => {
         csvRows.push(
@@ -164,6 +166,7 @@ export default function LeadsClientPage() {
             lead.name || "",
             lead.email || "",
             lead.phone || "",
+            lead.cpf || "",
             lead.company || "",
             (lead.message || "").replace(/"/g, '""'),
             lead.campaigns?.name || lead.campaign_name || "",
@@ -379,6 +382,18 @@ export default function LeadsClientPage() {
                         </div>
                       </div>
                       <div className="space-y-1">
+                        <Label className="text-xs text-slate-600">CPF</Label>
+                        <div className="relative">
+                          <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                          <Input
+                            value={editForm.cpf}
+                            onChange={(e) => setEditForm(p => ({ ...p, cpf: e.target.value }))}
+                            placeholder="000.000.000-00"
+                            className="pl-9 h-9 text-sm"
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-1">
                         <Label className="text-xs text-slate-600">Empresa</Label>
                         <div className="relative">
                           <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
@@ -448,7 +463,21 @@ export default function LeadsClientPage() {
                             </div>
                           </div>
                         )}
-                        {!selectedLead.email && !selectedLead.phone && (
+                        {selectedLead.cpf && (
+                          <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 group">
+                            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
+                              <CreditCard className="h-4 w-4 text-purple-600" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs text-slate-500">CPF</p>
+                              <p className="text-sm font-medium text-slate-900">{selectedLead.cpf}</p>
+                            </div>
+                            <button onClick={() => copyToClipboard(selectedLead.cpf, "cpf")} className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-slate-200">
+                              {copiedField === "cpf" ? <CheckCircle className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4 text-slate-400" />}
+                            </button>
+                          </div>
+                        )}
+                        {!selectedLead.email && !selectedLead.phone && !selectedLead.cpf && (
                           <p className="text-sm text-slate-400 italic px-1">Nenhuma informação de contato</p>
                         )}
                       </div>

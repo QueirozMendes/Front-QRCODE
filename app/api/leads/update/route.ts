@@ -7,7 +7,7 @@ export async function PUT(request: NextRequest) {
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
     const body = await request.json()
-    const { id, name, email, phone, company, campaign_id } = body
+    const { id, name, email, phone, cpf, company, campaign_id } = body
 
     if (!id) return NextResponse.json({ error: "ID do lead obrigatório" }, { status: 400 })
 
@@ -24,15 +24,17 @@ export async function PUT(request: NextRequest) {
         name = COALESCE($1, name),
         email = COALESCE($2, email),
         phone = COALESCE($3, phone),
-        company = COALESCE($4, company),
-        campaign_id = $5,
+        cpf = COALESCE($4, cpf),
+        company = COALESCE($5, company),
+        campaign_id = $6,
         updated_at = NOW()
-       WHERE id = $6 AND user_id = $7
+       WHERE id = $7 AND user_id = $8
        RETURNING *`,
       [
         name !== undefined ? (name || null) : null,
         email !== undefined ? (email || null) : null,
         phone !== undefined ? (phone || null) : null,
+        cpf !== undefined ? (cpf || null) : null,
         company !== undefined ? (company || null) : null,
         campaign_id || null,
         id,

@@ -35,6 +35,36 @@ function checkRateLimit(ip: string): boolean {
   return true
 }
 
+function validateCPF(cpf: string): boolean {
+  const digits = cpf.replace(/\D/g, "")
+  if (digits.length !== 11) return false
+  if (/^(\d)\1+$/.test(digits)) return false
+  let sum = 0
+  for (let i = 0; i < 9; i++) sum += parseInt(digits[i]) * (10 - i)
+  let remainder = (sum * 10) % 11
+  if (remainder === 10 || remainder === 11) remainder = 0
+  if (remainder !== parseInt(digits[9])) return false
+  sum = 0
+  for (let i = 0; i < 10; i++) sum += parseInt(digits[i]) * (11 - i)
+  remainder = (sum * 10) % 11
+  if (remainder === 10 || remainder === 11) remainder = 0
+  return remainder === parseInt(digits[10])
+}
+
+let migrationDone = false
+
+async function ensureColumns(db: any) {
+  if (migrationDone) return
+  try {
+    await db.query(`ALTER TABLE profiles ADD COLUMN IF NOT EXISTS phone TEXT`)
+    await db.query(`ALTER TABLE profiles ADD COLUMN IF NOT EXISTS cpf TEXT`)
+    await db.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS cpf TEXT`)
+    migrationDone = true
+  } catch {
+    migrationDone = true
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     if (!isAllowedOrigin(request)) {
@@ -53,14 +83,28 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { name, email, password, inviteCode } = body
+    const { name, email, password, inviteCode, phone, cpf } = body
 
     if (!name || !email || !password) {
       return NextResponse.json({ error: "Nome, email e senha são obrigatórios" }, { status: 400 })
     }
 
+    if (!phone || String(phone).replace(/\D/g, "").length < 10) {
+      return NextResponse.json({ error: "Telefone é obrigatório. Digite um número válido com DDD." }, { status: 400 })
+    }
+
+    if (!cpf) {
+      return NextResponse.json({ error: "CPF é obrigatório" }, { status: 400 })
+    }
+    if (!validateCPF(cpf)) {
+      return NextResponse.json({ error: "CPF inválido. Verifique e tente novamente." }, { status: 400 })
+    }
+
     const trimmedName = String(name).trim()
     const trimmedEmail = String(email).trim().toLowerCase()
+    const trimmedPhone = String(phone).trim()
+    const trimmedCPF = String(cpf).replace(/\D/g, "")
+    const formattedCPF = trimmedCPF.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4")
 
     if (trimmedName.length < 2 || trimmedName.length > 100) {
       return NextResponse.json({ error: "Nome deve ter entre 2 e 100 caracteres" }, { status: 400 })
@@ -75,9 +119,16 @@ export async function POST(request: NextRequest) {
 
     const db = getPool()
 
+    await ensureColumns(db)
+
     const existing = await db.query("SELECT id FROM profiles WHERE email = $1 LIMIT 1", [trimmedEmail])
     if (existing.rows[0]) {
       return NextResponse.json({ error: "Este email já está cadastrado. Tente fazer login." }, { status: 409 })
+    }
+
+    const existingCPF = await db.query("SELECT id FROM profiles WHERE cpf = $1 LIMIT 1", [formattedCPF])
+    if (existingCPF.rows[0]) {
+      return NextResponse.json({ error: "Este CPF já está cadastrado em outra conta." }, { status: 409 })
     }
 
     const passwordHash = await hashPassword(password)
@@ -85,11 +136,11 @@ export async function POST(request: NextRequest) {
     const userId = crypto.randomUUID()
 
     await db.query(
-      `INSERT INTO profiles (id, email, full_name, role, subscription, password_hash,
+      `INSERT INTO profiles (id, email, full_name, phone, cpf, role, subscription, password_hash,
         trial_qrcodes_created, trial_qrcodes_limit, trial_campaigns_created, trial_campaigns_limit,
         trial_ends_at, created_at, updated_at)
-       VALUES ($1, $2, $3, 'user', 'trial', $4, 0, 5, 0, 5, $5, now(), now())`,
-      [userId, trimmedEmail, trimmedName, passwordHash, trialEndsAt]
+       VALUES ($1, $2, $3, $4, $5, 'user', 'trial', $6, 0, 5, 0, 5, $7, now(), now())`,
+      [userId, trimmedEmail, trimmedName, trimmedPhone, formattedCPF, passwordHash, trialEndsAt]
     )
 
     if (inviteCode) {
@@ -111,7 +162,7 @@ export async function POST(request: NextRequest) {
       await saveTrialSignup({
         name: trimmedName,
         email: trimmedEmail,
-        phone: body.phone || null,
+        phone: trimmedPhone,
         company: body.company || null,
         supabase_user_id: userId,
         status: "confirmed",
@@ -131,7 +182,8 @@ export async function POST(request: NextRequest) {
         source: "trial_signup",
         name: trimmedName,
         email: trimmedEmail,
-        phone: body.phone || undefined,
+        phone: trimmedPhone,
+        cpf: formattedCPF,
         company: body.company || undefined,
         message: `Novo cadastro trial — 7 dias de teste`,
         tags: ["trial_signup", "website", "novo_usuario"],

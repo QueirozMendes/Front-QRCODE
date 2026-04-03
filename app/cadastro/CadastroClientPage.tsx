@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   QrCode, Mail, Lock, User, CheckCircle, AlertCircle,
-  Eye, EyeOff, Shield, Sparkles, BarChart3, Zap, ArrowRight, Users, Ticket
+  Eye, EyeOff, Shield, Sparkles, BarChart3, Zap, ArrowRight, Users, Ticket,
+  Phone, CreditCard
 } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 
@@ -22,6 +23,8 @@ function CadastroForm() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
+    cpf: "",
     password: "",
     confirmPassword: "",
     inviteCode: inviteFromUrl,
@@ -65,11 +68,28 @@ function CadastroForm() {
     }
   }
 
+  const maskPhone = (value: string) => {
+    const digits = value.replace(/\D/g, "").slice(0, 11)
+    if (digits.length <= 2) return digits
+    if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`
+    if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
+  }
+
+  const maskCPF = (value: string) => {
+    const digits = value.replace(/\D/g, "").slice(0, 11)
+    if (digits.length <= 3) return digits
+    if (digits.length <= 6) return `${digits.slice(0, 3)}.${digits.slice(3)}`
+    if (digits.length <= 9) return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`
+    return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`
+  }
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }))
+    const { name, value } = e.target
+    let maskedValue = value
+    if (name === "phone") maskedValue = maskPhone(value)
+    if (name === "cpf") maskedValue = maskCPF(value)
+    setFormData((prev) => ({ ...prev, [name]: maskedValue }))
     setError("")
   }
 
@@ -77,13 +97,24 @@ function CadastroForm() {
     e.preventDefault()
     setError("")
 
-    if (!formData.name.trim() || !formData.email.trim() || !formData.password || !formData.confirmPassword) {
-      setError("Por favor, preencha todos os campos")
+    if (!formData.name.trim() || !formData.email.trim() || !formData.phone.trim() || !formData.cpf.trim() || !formData.password || !formData.confirmPassword) {
+      setError("Por favor, preencha todos os campos obrigatórios")
       return
     }
 
     if (formData.name.trim().length < 2) {
       setError("Digite seu nome completo")
+      return
+    }
+
+    if (formData.phone.replace(/\D/g, "").length < 10) {
+      setError("Digite um telefone válido com DDD. Ex: (11) 99999-9999")
+      return
+    }
+
+    const cpfDigits = formData.cpf.replace(/\D/g, "")
+    if (cpfDigits.length !== 11) {
+      setError("CPF inválido. Digite os 11 dígitos.")
       return
     }
 
@@ -111,7 +142,10 @@ function CadastroForm() {
         body: JSON.stringify({
           name: formData.name.trim(),
           email: formData.email.trim().toLowerCase(),
+          phone: formData.phone.trim(),
+          cpf: formData.cpf.trim(),
           password: formData.password,
+          inviteCode: formData.inviteCode.trim() || undefined,
         }),
       })
 
@@ -381,6 +415,55 @@ function CadastroForm() {
                   style={{ paddingLeft: "2.75rem", height: "3rem", borderRadius: "0.75rem", border: "1px solid #e2e8f0", background: "#fff", fontSize: "1rem" }}
                 />
               </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="phone" className="text-sm font-medium" style={{ color: "#334155" }}>
+                  Telefone / WhatsApp <span style={{ color: "#ef4444" }}>*</span>
+                </Label>
+                <div className="relative">
+                  <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-[18px] w-[18px]" style={{ color: "#94a3b8" }} />
+                  <Input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="(11) 99999-9999"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    disabled={isLoading}
+                    style={{ paddingLeft: "2.75rem", height: "3rem", borderRadius: "0.75rem", border: "1px solid #e2e8f0", background: "#fff", fontSize: "1rem" }}
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="cpf" className="text-sm font-medium" style={{ color: "#334155" }}>
+                  CPF <span style={{ color: "#ef4444" }}>*</span>
+                </Label>
+                <div className="relative">
+                  <CreditCard className="absolute left-3.5 top-1/2 -translate-y-1/2 h-[18px] w-[18px]" style={{ color: "#94a3b8" }} />
+                  <Input
+                    id="cpf"
+                    name="cpf"
+                    type="text"
+                    autoComplete="off"
+                    placeholder="000.000.000-00"
+                    value={formData.cpf}
+                    onChange={handleChange}
+                    disabled={isLoading}
+                    inputMode="numeric"
+                    style={{ paddingLeft: "2.75rem", height: "3rem", borderRadius: "0.75rem", border: "1px solid #e2e8f0", background: "#fff", fontSize: "1rem" }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5 rounded-xl px-4 py-3" style={{ background: "#f0fdf4", border: "1px solid #bbf7d0" }}>
+              <Shield className="h-4 w-4 flex-shrink-0 mt-0.5" style={{ color: "#16a34a" }} />
+              <p className="text-xs leading-relaxed" style={{ color: "#15803d" }}>
+                <strong>Seus dados estão seguros e sem compromisso.</strong> As informações são utilizadas apenas para identificação e nunca serão compartilhadas com terceiros.
+              </p>
             </div>
 
             <div className="space-y-1.5">
