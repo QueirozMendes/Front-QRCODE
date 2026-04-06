@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { type ChangeEvent, useState, useEffect, useCallback } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -32,6 +32,7 @@ import {
   Save,
   RefreshCw,
   CreditCard,
+  Plus,
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
@@ -53,6 +54,9 @@ export default function LeadsClientPage() {
   const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", cpf: "", company: "", campaign_id: "" })
   const [saving, setSaving] = useState(false)
   const [copiedField, setCopiedField] = useState("")
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const [createForm, setCreateForm] = useState({ name: "", email: "", phone: "", cpf: "", company: "", message: "", campaign_id: "" })
   const { accessToken, isLoading: authLoading } = useAuth()
   const { toast } = useToast()
 
@@ -141,6 +145,56 @@ export default function LeadsClientPage() {
       toast({ title: "Lead excluído", description: "O lead foi removido com sucesso." })
     } catch {
       toast({ title: "Erro", description: "Não foi possível excluir o lead.", variant: "destructive" })
+    }
+  }
+
+  const maskPhone = (value: string) => {
+    const d = value.replace(/\D/g, "").slice(0, 11)
+    if (d.length <= 2) return d
+    if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`
+    if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`
+    return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
+  }
+
+  const maskCPF = (value: string) => {
+    const d = value.replace(/\D/g, "").slice(0, 11)
+    if (d.length <= 3) return d
+    if (d.length <= 6) return `${d.slice(0, 3)}.${d.slice(3)}`
+    if (d.length <= 9) return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`
+    return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`
+  }
+
+  const handleCreateChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target
+    let v = value
+    if (name === "phone") v = maskPhone(value)
+    if (name === "cpf") v = maskCPF(value)
+    setCreateForm(prev => ({ ...prev, [name]: v }))
+  }
+
+  const handleCreate = async () => {
+    if (!createForm.name.trim() && !createForm.email.trim() && !createForm.phone.trim()) {
+      toast({ title: "Atenção", description: "Informe pelo menos nome, email ou telefone.", variant: "destructive" })
+      return
+    }
+    setCreating(true)
+    try {
+      const res = await fetch("/api/leads/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeader() },
+        body: JSON.stringify(createForm),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error)
+      setLeads(prev => [data.lead, ...prev])
+      setStats(prev => ({ ...prev, total: prev.total + 1 }))
+      setShowCreateModal(false)
+      setCreateForm({ name: "", email: "", phone: "", cpf: "", company: "", message: "", campaign_id: "" })
+      toast({ title: "Lead cadastrado!", description: "O lead foi adicionado com sucesso." })
+    } catch (err: any) {
+      toast({ title: "Erro", description: err.message || "Não foi possível cadastrar o lead.", variant: "destructive" })
+    } finally {
+      setCreating(false)
     }
   }
 
@@ -281,6 +335,15 @@ export default function LeadsClientPage() {
                 <Download className="h-4 w-4" />
                 <span className="hidden sm:inline">Exportar CSV</span>
               </Button>
+              <Button
+                size="sm"
+                className="gap-2 text-white"
+                style={{ background: "linear-gradient(to right, #7c3aed, #8b5cf6)" }}
+                onClick={() => { setShowCreateModal(true); setCreateForm({ name: "", email: "", phone: "", cpf: "", company: "", message: "", campaign_id: "" }) }}
+              >
+                <Plus className="h-4 w-4" />
+                <span className="hidden sm:inline">Novo Lead</span>
+              </Button>
             </div>
           </div>
           {selectedCampaign !== "all" && (
@@ -293,6 +356,130 @@ export default function LeadsClientPage() {
             </div>
           )}
         </Card>
+
+        {/* Create Lead Modal */}
+        {showCreateModal && (
+          <>
+            <div className="fixed inset-0 bg-black/50 z-50 backdrop-blur-sm" onClick={() => setShowCreateModal(false)} />
+            <div className="fixed inset-4 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-lg bg-white rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden max-h-[90vh]">
+              <div className="bg-gradient-to-br from-purple-600 to-violet-700 p-5 relative">
+                <button
+                  onClick={() => setShowCreateModal(false)}
+                  className="absolute top-4 right-4 p-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                    <Plus className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-white font-bold text-base">Cadastrar Novo Lead</h3>
+                    <p className="text-purple-200 text-xs mt-0.5">Preencha as informações do contato</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="overflow-y-auto flex-1 p-5 space-y-4">
+                <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                  Informe pelo menos <strong>nome</strong>, <strong>email</strong> ou <strong>telefone</strong>.
+                </p>
+
+                <div className="grid grid-cols-1 gap-3">
+                  <div className="space-y-1">
+                    <Label className="text-xs text-slate-600">Nome completo</Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                      <Input name="name" value={createForm.name} onChange={handleCreateChange} placeholder="Nome do lead" className="pl-9 h-9 text-sm" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs text-slate-600">E-mail</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                      <Input name="email" type="email" value={createForm.email} onChange={handleCreateChange} placeholder="email@exemplo.com" className="pl-9 h-9 text-sm" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label className="text-xs text-slate-600">Telefone / WhatsApp</Label>
+                      <div className="relative">
+                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                        <Input name="phone" value={createForm.phone} onChange={handleCreateChange} placeholder="(11) 99999-9999" className="pl-9 h-9 text-sm" inputMode="numeric" />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-slate-600">CPF</Label>
+                      <div className="relative">
+                        <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                        <Input name="cpf" value={createForm.cpf} onChange={handleCreateChange} placeholder="000.000.000-00" className="pl-9 h-9 text-sm" inputMode="numeric" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs text-slate-600">Empresa</Label>
+                    <div className="relative">
+                      <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                      <Input name="company" value={createForm.company} onChange={handleCreateChange} placeholder="Nome da empresa" className="pl-9 h-9 text-sm" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs text-slate-600">Campanha</Label>
+                    <div className="relative">
+                      <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                      <select
+                        name="campaign_id"
+                        value={createForm.campaign_id}
+                        onChange={handleCreateChange}
+                        className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white h-9"
+                      >
+                        <option value="">Sem campanha</option>
+                        {campaigns.map((c: any) => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs text-slate-600">Observação / Mensagem</Label>
+                    <textarea
+                      name="message"
+                      value={createForm.message}
+                      onChange={handleCreateChange}
+                      placeholder="Anotações sobre o lead..."
+                      rows={3}
+                      className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 resize-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 border-t border-slate-100 flex gap-2 justify-end bg-slate-50/50">
+                <Button variant="outline" size="sm" onClick={() => setShowCreateModal(false)} disabled={creating}>
+                  Cancelar
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={handleCreate}
+                  disabled={creating}
+                  className="text-white gap-2"
+                  style={{ background: "linear-gradient(to right, #7c3aed, #8b5cf6)" }}
+                >
+                  {creating ? (
+                    <><div className="h-3.5 w-3.5 border-2 border-white rounded-full animate-spin" style={{ borderTopColor: "transparent" }} /> Salvando...</>
+                  ) : (
+                    <><Save className="h-3.5 w-3.5" /> Cadastrar Lead</>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </>
+        )}
 
         {/* Lead detail/edit modal */}
         {selectedLead && (
