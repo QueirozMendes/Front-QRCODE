@@ -186,17 +186,17 @@ export default function DashboardSidebar() {
         } lg:translate-x-0`}
       >
         {/* Logo + ThemeToggle - Desktop Only */}
-        <div className="hidden lg:flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
-              <QrCode className="h-6 w-6 text-white" />
+        <div className="hidden lg:flex items-center justify-between px-4 py-4 border-b border-slate-200 dark:border-slate-700">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-9 h-9 flex-shrink-0 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
+              <QrCode className="h-5 w-5 text-white" />
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xl font-bold text-slate-900 dark:text-white">QR Flow</span>
-              <span className="text-[10px] font-semibold bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-700 rounded-full px-1.5 py-0.5 leading-none tracking-wide">V1.0</span>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-lg font-bold text-slate-900 dark:text-white whitespace-nowrap">QR Flow</span>
+              <span className="text-[9px] font-semibold bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-700 rounded-full px-1.5 py-0.5 leading-none tracking-wide whitespace-nowrap flex-shrink-0">V1.0</span>
             </div>
           </div>
-          <ThemeToggle size="sm" />
+          <ThemeToggle size="sm" className="flex-shrink-0 ml-1" />
         </div>
 
         {/* Navigation */}
