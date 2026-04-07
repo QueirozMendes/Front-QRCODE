@@ -19,6 +19,7 @@ import {
   CreditCard,
   MessageCircle as MessageCircleIcon,
   MessageSquare,
+  Send,
 } from "lucide-react"
 import ContactSpecialistModal from "@/components/ContactSpecialistModal"
 
@@ -122,7 +123,7 @@ function Navigation() {
               <span>Produtos</span>
               <ChevronDown className={`h-4 w-4 transition-transform ${openDropdown === "produtos" ? "rotate-180" : ""}`} />
             </button>
-            <div className={`absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-slate-200 transition-all duration-200 z-50 ${openDropdown === "produtos" ? "opacity-100 visible" : "opacity-0 invisible"}`}>
+            <div className={`absolute top-full left-0 mt-2 w-72 bg-white rounded-lg shadow-lg border border-slate-200 transition-all duration-200 z-50 ${openDropdown === "produtos" ? "opacity-100 visible" : "opacity-0 invisible"}`}>
               <div className="p-2">
                 <Link
                   href="/produtos/qr-dinamicos"
@@ -177,6 +178,28 @@ function Navigation() {
                   <div>
                     <div className="font-medium text-slate-900">Disparos WhatsApp</div>
                     <div className="text-sm text-slate-600">Mensagens em massa</div>
+                  </div>
+                </Link>
+                <Link
+                  href="/produtos/email-marketing"
+                  onClick={() => setOpenDropdown(null)}
+                  className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
+                >
+                  <Send className="h-5 w-5 text-rose-600" />
+                  <div>
+                    <div className="font-medium text-slate-900">E-mail Marketing</div>
+                    <div className="text-sm text-slate-600">Editor visual + métricas</div>
+                  </div>
+                </Link>
+                <Link
+                  href="/produtos/automacoes"
+                  onClick={() => setOpenDropdown(null)}
+                  className="flex items-center space-x-3 p-3 rounded-lg hover:bg-purple-50 transition-colors"
+                >
+                  <Zap className="h-5 w-5 text-violet-600" />
+                  <div>
+                    <div className="font-medium text-slate-900">Automações</div>
+                    <div className="text-sm text-slate-600">Fluxos automáticos de leads</div>
                   </div>
                 </Link>
                 <Link
@@ -373,6 +396,8 @@ function Navigation() {
                       { href: "/produtos/crm", icon: Users, label: "CRM Integrado", desc: "Capture leads automaticamente", color: "text-green-600 bg-green-50" },
                       { href: "/produtos/personalizacao", icon: Palette, label: "Personalização Total", desc: "Cores e logos infinitos", color: "text-orange-600 bg-orange-50" },
                       { href: "/produtos/whatsapp", icon: MessageSquare, label: "Disparos WhatsApp", desc: "Mensagens em massa", color: "text-emerald-600 bg-emerald-50" },
+                      { href: "/produtos/email-marketing", icon: Send, label: "E-mail Marketing", desc: "Editor visual + métricas", color: "text-rose-600 bg-rose-50" },
+                      { href: "/produtos/automacoes", icon: Zap, label: "Automações", desc: "Fluxos automáticos de leads", color: "text-violet-600 bg-violet-50" },
                     ].map(({ href, icon: Icon, label, desc, color }) => (
                       <Link key={href} href={href} onClick={() => setIsMobileMenuOpen(false)}
                         className="flex items-center gap-3 px-2.5 py-2.5 rounded-xl active:bg-white transition-colors">

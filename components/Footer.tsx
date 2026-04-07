@@ -15,8 +15,8 @@ export default function Footer() {
               <span className="text-xl font-bold">QR Flow</span>
             </div>
             <p className="text-slate-300 leading-relaxed mb-6">
-              A plataforma completa para criar, gerenciar e otimizar QR Codes dinâmicos que convertem visitantes em
-              clientes.
+              A plataforma completa de marketing digital para negócios brasileiros — QR Codes dinâmicos,
+              WhatsApp em massa, e-mail marketing, CRM e automações em um único lugar.
             </p>
           </div>
 
@@ -41,6 +41,21 @@ export default function Footer() {
               <li>
                 <Link href="/produtos/personalizacao" className="text-slate-300 hover:text-white transition-colors">
                   Personalização
+                </Link>
+              </li>
+              <li>
+                <Link href="/produtos/whatsapp" className="text-slate-300 hover:text-white transition-colors">
+                  Disparos WhatsApp
+                </Link>
+              </li>
+              <li>
+                <Link href="/produtos/email-marketing" className="text-slate-300 hover:text-white transition-colors">
+                  E-mail Marketing
+                </Link>
+              </li>
+              <li>
+                <Link href="/produtos/automacoes" className="text-slate-300 hover:text-white transition-colors">
+                  Automações
                 </Link>
               </li>
             </ul>

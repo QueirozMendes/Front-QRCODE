@@ -282,14 +282,13 @@ export default function ClientPage() {
               Plataforma #1 de QR Codes Dinâmicos no Brasil
             </Badge>
             <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-balance leading-tight text-slate-900 animate-fade-in-up px-2">
-              Crie QR Codes Dinâmicos que
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-violet-600"> Capturam Leads </span>
-              e Aumentam Vendas
+              A plataforma completa de
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-violet-600"> Marketing Digital </span>
+              para negócios brasileiros
             </h1>
             <p className="text-lg sm:text-xl text-slate-600 text-pretty max-w-3xl mx-auto animate-fade-in-up animation-delay-200 px-4">
-              A plataforma completa para criar, personalizar e rastrear QR Codes dinâmicos com analytics avançados,
-              CRM integrado e integrações com Salesforce, HubSpot, RD Station e mais de 5.000 ferramentas.
-              Transforme campanhas offline em leads qualificados automaticamente.
+              QR Codes dinâmicos, disparos WhatsApp em massa, e-mail marketing, automações inteligentes e CRM de leads —
+              tudo integrado em uma única plataforma. Conecte o marketing offline ao digital e converta mais.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center animate-fade-in-up animation-delay-400 px-4">
               <Link href="/cadastro">
@@ -329,19 +328,19 @@ export default function ClientPage() {
           </div>
 
           {/* Stats Bar */}
-          <div className="mt-12 sm:mt-16 max-w-4xl mx-auto">
+          <div className="mt-12 sm:mt-16 max-w-5xl mx-auto">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 bg-white rounded-2xl p-6 shadow-lg border border-slate-100">
               <div className="text-center">
                 <div className="text-2xl sm:text-3xl font-bold text-purple-600">8</div>
                 <div className="text-xs sm:text-sm text-slate-600">Tipos de QR Code</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl sm:text-3xl font-bold text-purple-600">20+</div>
-                <div className="text-xs sm:text-sm text-slate-600">Templates profissionais</div>
+                <div className="text-2xl sm:text-3xl font-bold text-emerald-600">94%</div>
+                <div className="text-xs sm:text-sm text-slate-600">Taxa abertura WhatsApp</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl sm:text-3xl font-bold text-purple-600">11+</div>
-                <div className="text-xs sm:text-sm text-slate-600">Integrações nativas</div>
+                <div className="text-2xl sm:text-3xl font-bold text-blue-600">5.000+</div>
+                <div className="text-xs sm:text-sm text-slate-600">Integrações disponíveis</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl sm:text-3xl font-bold text-purple-600">99.9%</div>
@@ -427,14 +426,14 @@ export default function ClientPage() {
         <div className="container mx-auto px-4 sm:px-6">
           <div className="text-center mb-10 sm:mb-16">
             <Badge variant="secondary" className="bg-purple-100 text-purple-800 border-purple-200 mb-4">
-              Funcionalidades Completas
+              Plataforma Completa
             </Badge>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4">
-              Tudo que você precisa para gerenciar QR Codes, campanhas e leads
+              Tudo que sua empresa precisa para vender mais — em um único lugar
             </h2>
             <p className="text-lg text-slate-600 max-w-3xl mx-auto">
-              O QR Flow é a plataforma mais completa do Brasil para criar QR Codes dinâmicos,
-              gerenciar campanhas de marketing e capturar leads qualificados com analytics avançados.
+              Do QR Code ao WhatsApp, do e-mail marketing às automações: o QR Flow reúne as principais
+              ferramentas de marketing digital para negócios brasileiros que querem crescer.
             </p>
           </div>
 
@@ -544,6 +543,78 @@ export default function ClientPage() {
                 <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />API REST documentada</li>
                 <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Webhooks em tempo real</li>
                 <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Exemplos em cURL, JS, Python, PHP</li>
+              </ul>
+            </div>
+
+            {/* Disparos WhatsApp */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift group animate-on-scroll">
+              <div className="w-14 h-14 bg-gradient-to-br from-[#25D366] to-[#128C7E] rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <MessageSquare className="h-7 w-7 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">Disparos WhatsApp em Massa</h3>
+              <p className="text-slate-600 mb-4">
+                Envie mensagens personalizadas em massa via WhatsApp com taxa de abertura de 94%. Importe listas CSV,
+                use templates com variáveis, suporte a imagens e acompanhe o progresso em tempo real.
+              </p>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Templates personalizados com variáveis</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Importação de listas via CSV</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Suporte a imagens, vídeos e documentos</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Progresso e relatório em tempo real</li>
+              </ul>
+            </div>
+
+            {/* E-mail Marketing */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift group animate-on-scroll">
+              <div className="w-14 h-14 bg-gradient-to-br from-rose-500 to-pink-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <Send className="h-7 w-7 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">E-mail Marketing Profissional</h3>
+              <p className="text-slate-600 mb-4">
+                Crie campanhas de e-mail com editor visual estilo Canva. 8 tipos de blocos, 5 templates prontos,
+                mala direta personalizada, rastreamento de abertura, cliques e bounces.
+              </p>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Editor canvas com drag-and-drop</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />5 templates prontos para usar</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Personalização com nome/variáveis</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Métricas de abertura e cliques</li>
+              </ul>
+            </div>
+
+            {/* Automações */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift group animate-on-scroll">
+              <div className="w-14 h-14 bg-gradient-to-br from-violet-500 to-purple-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <Zap className="h-7 w-7 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">Automações de Marketing</h3>
+              <p className="text-slate-600 mb-4">
+                Configure gatilhos automáticos: quando um lead escaneia um QR Code ou preenche um formulário,
+                dispara automaticamente uma mensagem WhatsApp, e-mail ou envia ao CRM — sem intervenção manual.
+              </p>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Gatilhos por scan, formulário ou tempo</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Ações: WhatsApp, e-mail, webhook, CRM</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Log completo de execuções</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Ativar/pausar automações a qualquer hora</li>
+              </ul>
+            </div>
+
+            {/* Domínios Personalizados */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift group animate-on-scroll">
+              <div className="w-14 h-14 bg-gradient-to-br from-slate-600 to-slate-700 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <Globe className="h-7 w-7 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">Domínios Personalizados (White-label)</h3>
+              <p className="text-slate-600 mb-4">
+                Use seu próprio domínio nos links dos QR Codes. Configure via CNAME e TXT com verificação automática.
+                Seus clientes verão apenas a sua marca — sem rastro do QR Flow.
+              </p>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Verificação automática de DNS</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Suporte a múltiplos domínios</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />White-label completo para agências</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Disponível no plano Master Hub</li>
               </ul>
             </div>
           </div>
@@ -1081,6 +1152,178 @@ export default function ClientPage() {
         </div>
       </section>
 
+      {/* ===== WHATSAPP EM DESTAQUE ===== */}
+      <section className="py-12 sm:py-20 bg-gradient-to-br from-emerald-50 to-green-50 animate-on-scroll">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
+              <div>
+                <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 border-emerald-200 mb-4">
+                  Disparos WhatsApp
+                </Badge>
+                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
+                  Alcance clientes no canal com maior taxa de abertura do mundo
+                </h2>
+                <p className="text-slate-600 mb-6">
+                  O WhatsApp tem 94% de taxa de abertura — 5x mais que o e-mail. Com o QR Flow, você envia
+                  mensagens personalizadas em massa, com imagens, vídeos e documentos, para listas de contatos
+                  importadas via CSV. Tudo com progresso em tempo real e relatório completo.
+                </p>
+                <div className="space-y-3 mb-6">
+                  {[
+                    "Templates personalizados com variáveis ({{nome}}, {{empresa}}...)",
+                    "Importação de listas CSV com múltiplos campos",
+                    "Suporte completo a imagens, vídeos, áudios e documentos",
+                    "Progresso de envio em tempo real com contador",
+                    "Gerenciamento de provedores e configurações de conta",
+                    "Histórico de campanhas e mensagens enviadas",
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-center gap-3">
+                      <CheckCircle className="h-4 w-4 text-emerald-600 flex-shrink-0" />
+                      <span className="text-sm text-slate-700">{item}</span>
+                    </div>
+                  ))}
+                </div>
+                <Link href="/produtos/whatsapp">
+                  <Button className="bg-[#25D366] hover:bg-[#1da851] text-white font-medium">
+                    <MessageSquare className="h-4 w-4 mr-2" />
+                    Conhecer Disparos WhatsApp
+                  </Button>
+                </Link>
+              </div>
+              <div className="bg-white rounded-2xl p-6 shadow-xl border border-emerald-100">
+                <div className="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+                  <div className="w-10 h-10 bg-gradient-to-br from-[#25D366] to-[#128C7E] rounded-full flex items-center justify-center">
+                    <MessageSquare className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <div className="font-bold text-slate-900">Campanha Black Friday</div>
+                    <div className="text-xs text-slate-500">Disparo em andamento</div>
+                  </div>
+                  <div className="ml-auto">
+                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                  </div>
+                </div>
+                <div className="space-y-3 mb-5">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-slate-600">Progresso</span>
+                    <span className="font-bold text-emerald-600">4.832 / 5.000</span>
+                  </div>
+                  <div className="w-full bg-slate-100 rounded-full h-2.5">
+                    <div className="bg-gradient-to-r from-emerald-400 to-green-500 h-2.5 rounded-full" style={{ width: "96%" }}></div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-3 mb-5">
+                  <div className="bg-emerald-50 rounded-xl p-3 text-center border border-emerald-100">
+                    <div className="text-xl font-bold text-emerald-700">94%</div>
+                    <div className="text-xs text-slate-600">Abertura</div>
+                  </div>
+                  <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
+                    <div className="text-xl font-bold text-blue-700">67%</div>
+                    <div className="text-xs text-slate-600">Resposta</div>
+                  </div>
+                  <div className="bg-purple-50 rounded-xl p-3 text-center border border-purple-100">
+                    <div className="text-xl font-bold text-purple-700">12%</div>
+                    <div className="text-xs text-slate-600">Conversão</div>
+                  </div>
+                </div>
+                <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                  <div className="text-xs text-slate-500 mb-2">Preview da mensagem:</div>
+                  <div className="bg-[#dcf8c6] rounded-lg p-3 text-sm text-slate-800 rounded-tl-none">
+                    Olá <span className="font-bold">João</span>! 🎉 Nossa Black Friday começou! Aproveite até <span className="font-bold">60% OFF</span> em toda a loja. Clique aqui: [link]
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== EMAIL MARKETING EM DESTAQUE ===== */}
+      <section className="py-12 sm:py-20 bg-white animate-on-scroll">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
+              <div className="order-2 lg:order-1 bg-gradient-to-br from-rose-50 to-pink-50 rounded-2xl p-6 shadow-xl border border-rose-100">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-rose-100">
+                  <div className="font-bold text-slate-900">Editor de E-mail</div>
+                  <div className="flex gap-2">
+                    <div className="w-3 h-3 bg-red-400 rounded-full"></div>
+                    <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
+                    <div className="w-3 h-3 bg-green-400 rounded-full"></div>
+                  </div>
+                </div>
+                <div className="space-y-2 mb-4">
+                  <div className="bg-gradient-to-r from-purple-600 to-violet-600 rounded-lg p-4 text-white text-center">
+                    <div className="text-lg font-bold">🚀 Novidade exclusiva!</div>
+                    <div className="text-sm text-purple-200 mt-1">Bloco Header</div>
+                  </div>
+                  <div className="bg-white rounded-lg p-3 border border-rose-100 text-sm text-slate-700">
+                    <div className="font-medium mb-1">Olá {"{{nome}}"}, temos algo especial para você...</div>
+                    <div className="text-xs text-slate-400">Bloco de Texto com variáveis</div>
+                  </div>
+                  <div className="bg-purple-600 rounded-lg py-2 px-4 text-white text-center text-sm font-medium">
+                    Quero saber mais →
+                    <div className="text-xs text-purple-300">Bloco de Botão</div>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg p-2 border border-slate-100 text-xs text-slate-400 text-center">
+                    Bloco Footer — Descadastrar | Privacidade
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="bg-white rounded-lg p-2 text-center border border-rose-100">
+                    <div className="text-sm font-bold text-rose-600">34%</div>
+                    <div className="text-xs text-slate-500">Abertura</div>
+                  </div>
+                  <div className="bg-white rounded-lg p-2 text-center border border-rose-100">
+                    <div className="text-sm font-bold text-blue-600">8%</div>
+                    <div className="text-xs text-slate-500">Cliques</div>
+                  </div>
+                  <div className="bg-white rounded-lg p-2 text-center border border-rose-100">
+                    <div className="text-sm font-bold text-green-600">2.4%</div>
+                    <div className="text-xs text-slate-500">Conversão</div>
+                  </div>
+                </div>
+              </div>
+              <div className="order-1 lg:order-2">
+                <Badge variant="secondary" className="bg-rose-100 text-rose-800 border-rose-200 mb-4">
+                  E-mail Marketing
+                </Badge>
+                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
+                  Crie campanhas de e-mail profissionais com editor visual
+                </h2>
+                <p className="text-slate-600 mb-6">
+                  Nosso editor de e-mail estilo Canva permite montar newsletters, promoções e sequências de
+                  nutrição de leads com drag-and-drop. 8 tipos de blocos, 5 templates prontos, mala direta
+                  personalizada e métricas detalhadas de abertura e cliques.
+                </p>
+                <div className="space-y-3 mb-6">
+                  {[
+                    "Editor canvas com 8 blocos: header, hero, texto, imagem, botão, divisor, footer e espaço",
+                    "5 templates prontos: Promoção, Newsletter, Boas-vindas, Lembrete, Em Branco",
+                    "Mala direta com substituição de variáveis ({{nome}}, {{email}})",
+                    "Envio para leads do sistema ou lista CSV personalizada",
+                    "Rastreamento de taxa de abertura, cliques e bounces",
+                    "Visualização prévia do e-mail antes de enviar",
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-center gap-3">
+                      <CheckCircle className="h-4 w-4 text-rose-600 flex-shrink-0" />
+                      <span className="text-sm text-slate-700">{item}</span>
+                    </div>
+                  ))}
+                </div>
+                <Link href="/produtos/email-marketing">
+                  <Button className="bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-medium">
+                    <Send className="h-4 w-4 mr-2" />
+                    Conhecer E-mail Marketing
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ===== CASOS DE USO POR SEGMENTO ===== */}
       <section className="py-12 sm:py-20 bg-gradient-to-br from-slate-50 to-purple-50 animate-on-scroll">
         <div className="container mx-auto px-4 sm:px-6">
@@ -1482,6 +1725,26 @@ export default function ClientPage() {
                 answer:
                   "Sim! O pagamento dos planos é feito via MercadoPago, o que garante segurança e praticidade para empresas brasileiras. Você pode pagar com cartão de crédito, boleto, Pix e outros métodos disponíveis no MercadoPago.",
               },
+              {
+                question: "Como funciona o disparo de WhatsApp em massa?",
+                answer:
+                  "Você importa sua lista de contatos via CSV, cria ou seleciona um template de mensagem com variáveis personalizadas ({{nome}}, {{empresa}}, etc.), inclui imagens ou documentos se quiser, e inicia o disparo. O sistema envia as mensagens automaticamente e mostra o progresso em tempo real. A taxa de abertura do WhatsApp é de 94%, muito superior ao e-mail.",
+              },
+              {
+                question: "Como funciona o módulo de E-mail Marketing?",
+                answer:
+                  "O QR Flow possui um editor visual de e-mails estilo Canva com 8 tipos de blocos (header, hero, texto, imagem, botão, divisor, footer e espaço em branco) e 5 templates prontos. Você monta a campanha, define os destinatários (leads do sistema ou CSV), personaliza com variáveis como {{nome}} e {{email}}, e envia em poucos cliques. O painel mostra métricas de abertura, cliques e bounces.",
+              },
+              {
+                question: "O que são as Automações de Marketing do QR Flow?",
+                answer:
+                  "As automações permitem criar fluxos automáticos baseados em gatilhos. Por exemplo: quando um lead escaneia um QR Code específico, o sistema pode automaticamente enviar uma mensagem de WhatsApp, um e-mail de boas-vindas e criar o contato no seu CRM — tudo sem intervenção manual. Você configura os gatilhos e ações, e o QR Flow executa e registra tudo no log.",
+              },
+              {
+                question: "O que são os Domínios Personalizados (white-label)?",
+                answer:
+                  "No plano Master Hub, você pode usar seu próprio domínio nos links dos QR Codes. Em vez de 'qrflow.com.br/seu-qr', seus clientes verão 'links.suaempresa.com.br/seu-qr'. A configuração é feita via CNAME e TXT com verificação automática. Perfeito para agências de marketing que gerenciam múltiplos clientes.",
+              },
             ].map((faq, index) => (
               <div
                 key={index}
@@ -1513,11 +1776,11 @@ export default function ClientPage() {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center text-white">
             <h2 className="text-3xl lg:text-4xl font-bold mb-4 animate-fade-in-up">
-              Pronto para transformar suas campanhas com QR Codes dinâmicos?
+              Tudo o que você precisa para crescer — em uma só plataforma
             </h2>
             <p className="text-xl text-purple-100 mb-8 animate-fade-in-up animation-delay-200">
-              Junte-se a centenas de empresas brasileiras que já usam QR Flow para capturar mais leads,
-              rastrear campanhas offline e aumentar vendas. Comece gratis agora!
+              QR Codes dinâmicos, WhatsApp em massa, e-mail marketing, CRM e automações. Junte-se a centenas
+              de empresas brasileiras que já vendem mais com o QR Flow. Comece grátis agora!
             </p>
 
             {trialSuccess ? (
