@@ -22,7 +22,6 @@ import {
   Send,
 } from "lucide-react"
 import ContactSpecialistModal from "@/components/ContactSpecialistModal"
-import { ThemeToggle } from "@/components/ThemeToggle"
 
 function Navigation() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -221,7 +220,6 @@ function Navigation() {
         </nav>
 
         <div className="hidden lg:flex items-center space-x-2">
-          <ThemeToggle />
           <Link
             href="/login"
             className="flex items-center space-x-1 text-slate-700 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-medium py-2 px-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800"
@@ -247,7 +245,6 @@ function Navigation() {
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <ThemeToggle size="sm" />
           <button
             onClick={toggleMobileMenu}
             className="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
