@@ -739,7 +739,7 @@ function ApiCodeTabs({
         <Button
           variant="ghost"
           size="sm"
-          className="absolute top-2 right-2 text-slate-400 hover:text-white hover:bg-slate-700"
+          className="absolute top-2 right-2 text-slate-400 hover:text-slate-200 hover:bg-slate-700"
           onClick={() => onCopy(examples[activeTab], `code-${activeTab}`)}
         >
           {copiedField === `code-${activeTab}` ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}

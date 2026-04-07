@@ -601,17 +601,17 @@ export default function SuporteClientPage() {
               <h4 className="font-bold text-lg mb-6">Produto</h4>
               <ul className="space-y-3">
                 <li>
-                  <a href="/produtos" className="text-slate-300 hover:text-white transition-colors">
+                  <a href="/produtos" className="text-slate-300 hover:text-purple-300 transition-colors">
                     Produtos
                   </a>
                 </li>
                 <li>
-                  <a href="/precos" className="text-slate-300 hover:text-white transition-colors">
+                  <a href="/precos" className="text-slate-300 hover:text-purple-300 transition-colors">
                     Preços
                   </a>
                 </li>
                 <li>
-                  <a href="/recursos" className="text-slate-300 hover:text-white transition-colors">
+                  <a href="/recursos" className="text-slate-300 hover:text-purple-300 transition-colors">
                     Recursos
                   </a>
                 </li>
@@ -622,12 +622,12 @@ export default function SuporteClientPage() {
               <h4 className="font-bold text-lg mb-6">Legal</h4>
               <ul className="space-y-3">
                 <li>
-                  <a href="/termos" className="text-slate-300 hover:text-white transition-colors">
+                  <a href="/termos" className="text-slate-300 hover:text-purple-300 transition-colors">
                     Termos de Uso
                   </a>
                 </li>
                 <li>
-                  <a href="/privacidade" className="text-slate-300 hover:text-white transition-colors">
+                  <a href="/privacidade" className="text-slate-300 hover:text-purple-300 transition-colors">
                     Privacidade
                   </a>
                 </li>
@@ -638,22 +638,22 @@ export default function SuporteClientPage() {
               <h4 className="font-bold text-lg mb-6">Suporte</h4>
               <ul className="space-y-3">
                 <li>
-                  <a href="/suporte" className="text-slate-300 hover:text-white transition-colors">
+                  <a href="/suporte" className="text-slate-300 hover:text-purple-300 transition-colors">
                     Central de Ajuda
                   </a>
                 </li>
                 <li>
-                  <a href="/recursos" className="text-slate-300 hover:text-white transition-colors">
+                  <a href="/recursos" className="text-slate-300 hover:text-purple-300 transition-colors">
                     Recursos
                   </a>
                 </li>
                 <li>
-                  <a href="/produtos" className="text-slate-300 hover:text-white transition-colors">
+                  <a href="/produtos" className="text-slate-300 hover:text-purple-300 transition-colors">
                     Produtos
                   </a>
                 </li>
                 <li>
-                  <a href="/precos" className="text-slate-300 hover:text-white transition-colors">
+                  <a href="/precos" className="text-slate-300 hover:text-purple-300 transition-colors">
                     Preços
                   </a>
                 </li>
@@ -665,13 +665,13 @@ export default function SuporteClientPage() {
             <div className="flex flex-col md:flex-row items-center justify-between">
               <p className="text-slate-400 text-sm">© 2026 QR Flow. Todos os direitos reservados.</p>
               <div className="flex space-x-6 mt-4 md:mt-0">
-                <a href="/privacidade" className="text-slate-400 hover:text-white text-sm transition-colors">
+                <a href="/privacidade" className="text-slate-400 hover:text-purple-300 text-sm transition-colors">
                   Privacidade
                 </a>
-                <a href="/termos" className="text-slate-400 hover:text-white text-sm transition-colors">
+                <a href="/termos" className="text-slate-400 hover:text-purple-300 text-sm transition-colors">
                   Termos
                 </a>
-                <a href="/suporte" className="text-slate-400 hover:text-white text-sm transition-colors">
+                <a href="/suporte" className="text-slate-400 hover:text-purple-300 text-sm transition-colors">
                   Suporte
                 </a>
               </div>

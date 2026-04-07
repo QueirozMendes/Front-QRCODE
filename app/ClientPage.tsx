@@ -674,7 +674,7 @@ export default function ClientPage() {
                   <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />Exportação PNG, SVG e PDF</li>
                 </ul>
                 <Link href="/produtos/qr-dinamicos">
-                  <Button size="sm" variant="outline" className="w-full border-amber-300 text-amber-700 hover:bg-amber-500 hover:text-white hover:border-amber-500 transition-all">
+                  <Button size="sm" variant="outline" className="w-full border-amber-300 text-amber-700 hover:bg-amber-500 hover:text-slate-900 hover:border-amber-500 transition-all">
                     Conhecer <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                   </Button>
                 </Link>
@@ -716,7 +716,7 @@ export default function ClientPage() {
                   <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-blue-500 flex-shrink-0" />Relatórios PDF automáticos</li>
                 </ul>
                 <Link href="/produtos/analytics">
-                  <Button size="sm" variant="outline" className="w-full border-blue-300 text-blue-700 hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all">
+                  <Button size="sm" variant="outline" className="w-full border-blue-300 text-blue-700 hover:bg-blue-500 hover:text-slate-900 hover:border-blue-500 transition-all">
                     Conhecer <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                   </Button>
                 </Link>
@@ -758,7 +758,7 @@ export default function ClientPage() {
                   <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />Exportação CSV e API</li>
                 </ul>
                 <Link href="/produtos/crm">
-                  <Button size="sm" variant="outline" className="w-full border-green-300 text-green-700 hover:bg-green-500 hover:text-white hover:border-green-500 transition-all">
+                  <Button size="sm" variant="outline" className="w-full border-green-300 text-green-700 hover:bg-green-500 hover:text-slate-900 hover:border-green-500 transition-all">
                     Conhecer <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                   </Button>
                 </Link>
@@ -800,7 +800,7 @@ export default function ClientPage() {
                   <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-purple-500 flex-shrink-0" />Gradientes e efeitos visuais</li>
                 </ul>
                 <Link href="/produtos/personalizacao">
-                  <Button size="sm" variant="outline" className="w-full border-purple-300 text-purple-700 hover:bg-purple-500 hover:text-white hover:border-purple-500 transition-all">
+                  <Button size="sm" variant="outline" className="w-full border-purple-300 text-purple-700 hover:bg-purple-500 hover:text-slate-900 hover:border-purple-500 transition-all">
                     Conhecer <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                   </Button>
                 </Link>
@@ -842,7 +842,7 @@ export default function ClientPage() {
                   <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />Progresso em tempo real</li>
                 </ul>
                 <Link href="/produtos/whatsapp">
-                  <Button size="sm" variant="outline" className="w-full border-emerald-300 text-emerald-700 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 transition-all">
+                  <Button size="sm" variant="outline" className="w-full border-emerald-300 text-emerald-700 hover:bg-emerald-500 hover:text-slate-900 hover:border-emerald-500 transition-all">
                     Conhecer <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                   </Button>
                 </Link>
@@ -884,7 +884,7 @@ export default function ClientPage() {
                   <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-violet-500 flex-shrink-0" />11 integrações nativas</li>
                 </ul>
                 <Link href="/recursos/integracoes">
-                  <Button size="sm" variant="outline" className="w-full border-violet-300 text-violet-700 hover:bg-violet-500 hover:text-white hover:border-violet-500 transition-all">
+                  <Button size="sm" variant="outline" className="w-full border-violet-300 text-violet-700 hover:bg-violet-500 hover:text-slate-900 hover:border-violet-500 transition-all">
                     Conhecer <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                   </Button>
                 </Link>

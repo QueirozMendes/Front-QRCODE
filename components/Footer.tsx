@@ -24,37 +24,37 @@ export default function Footer() {
             <h4 className="font-bold text-lg mb-6">Produtos</h4>
             <ul className="space-y-3">
               <li>
-                <Link href="/produtos/qr-dinamicos" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/produtos/qr-dinamicos" className="text-slate-300 hover:text-purple-300 transition-colors">
                   QR Codes Dinâmicos
                 </Link>
               </li>
               <li>
-                <Link href="/produtos/analytics" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/produtos/analytics" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Analytics Avançados
                 </Link>
               </li>
               <li>
-                <Link href="/produtos/crm" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/produtos/crm" className="text-slate-300 hover:text-purple-300 transition-colors">
                   CRM Integrado
                 </Link>
               </li>
               <li>
-                <Link href="/produtos/personalizacao" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/produtos/personalizacao" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Personalização
                 </Link>
               </li>
               <li>
-                <Link href="/produtos/whatsapp" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/produtos/whatsapp" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Disparos WhatsApp
                 </Link>
               </li>
               <li>
-                <Link href="/produtos/email-marketing" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/produtos/email-marketing" className="text-slate-300 hover:text-purple-300 transition-colors">
                   E-mail Marketing
                 </Link>
               </li>
               <li>
-                <Link href="/produtos/automacoes" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/produtos/automacoes" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Automações
                 </Link>
               </li>
@@ -65,22 +65,22 @@ export default function Footer() {
             <h4 className="font-bold text-lg mb-6">Recursos</h4>
             <ul className="space-y-3">
               <li>
-                <Link href="/recursos/geracao" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/recursos/geracao" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Geração de QR Codes
                 </Link>
               </li>
               <li>
-                <Link href="/recursos/rastreamento" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/recursos/rastreamento" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Rastreamento
                 </Link>
               </li>
               <li>
-                <Link href="/recursos/campanhas" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/recursos/campanhas" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Campanhas
                 </Link>
               </li>
               <li>
-                <Link href="/recursos/integracoes" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/recursos/integracoes" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Integrações
                 </Link>
               </li>
@@ -91,22 +91,22 @@ export default function Footer() {
             <h4 className="font-bold text-lg mb-6">Suporte</h4>
             <ul className="space-y-3">
               <li>
-                <Link href="/suporte" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/suporte" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Central de Ajuda
                 </Link>
               </li>
               <li>
-                <Link href="/precos" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/precos" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Preços
                 </Link>
               </li>
               <li>
-                <Link href="/termos" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/termos" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Termos de Uso
                 </Link>
               </li>
               <li>
-                <Link href="/privacidade" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/privacidade" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Privacidade
                 </Link>
               </li>
@@ -119,13 +119,13 @@ export default function Footer() {
             {/* Updated copyright para QR Flow */}
             <p className="text-slate-400 text-sm">© 2026 QR Flow. Todos os direitos reservados.</p>
             <div className="flex space-x-6 mt-4 md:mt-0">
-              <Link href="/privacidade" className="text-slate-400 hover:text-white text-sm transition-colors">
+              <Link href="/privacidade" className="text-slate-400 hover:text-purple-300 text-sm transition-colors">
                 Privacidade
               </Link>
-              <Link href="/termos" className="text-slate-400 hover:text-white text-sm transition-colors">
+              <Link href="/termos" className="text-slate-400 hover:text-purple-300 text-sm transition-colors">
                 Termos
               </Link>
-              <Link href="/suporte" className="text-slate-400 hover:text-white text-sm transition-colors">
+              <Link href="/suporte" className="text-slate-400 hover:text-purple-300 text-sm transition-colors">
                 Suporte
               </Link>
             </div>

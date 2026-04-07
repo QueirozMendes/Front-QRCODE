@@ -357,7 +357,7 @@ export default function DisparosClientPage() {
               <Button
                 onClick={() => { setShowQrModal(true); startQRScan() }}
                 variant="outline"
-                className="border-green-400 text-green-700 bg-white hover:bg-green-600 hover:text-white hover:border-green-600 gap-2"
+                className="border-green-400 text-green-700 bg-white hover:bg-green-600 hover:text-slate-900 hover:border-green-600 gap-2"
               >
                 <QrCode className="h-4 w-4" /> Conectar WhatsApp
               </Button>

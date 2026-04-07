@@ -388,22 +388,22 @@ export default function CRMClientPage() {
               <h3 className="font-semibold mb-4">Produto</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/produtos/qr-dinamicos" className="hover:text-white transition-colors">
+                  <Link href="/produtos/qr-dinamicos" className="hover:text-purple-300 transition-colors">
                     QR Codes Dinâmicos
                   </Link>
                 </li>
                 <li>
-                  <Link href="/produtos/analytics" className="hover:text-white transition-colors">
+                  <Link href="/produtos/analytics" className="hover:text-purple-300 transition-colors">
                     Analytics
                   </Link>
                 </li>
                 <li>
-                  <Link href="/produtos/crm" className="hover:text-white transition-colors">
+                  <Link href="/produtos/crm" className="hover:text-purple-300 transition-colors">
                     CRM Integrado
                   </Link>
                 </li>
                 <li>
-                  <Link href="/produtos/personalizacao" className="hover:text-white transition-colors">
+                  <Link href="/produtos/personalizacao" className="hover:text-purple-300 transition-colors">
                     Personalização
                   </Link>
                 </li>
@@ -413,27 +413,27 @@ export default function CRMClientPage() {
               <h3 className="font-semibold mb-4">Recursos</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/recursos" className="hover:text-white transition-colors">
+                  <Link href="/recursos" className="hover:text-purple-300 transition-colors">
                     Todos os Recursos
                   </Link>
                 </li>
                 <li>
-                  <Link href="/recursos/geracao" className="hover:text-white transition-colors">
+                  <Link href="/recursos/geracao" className="hover:text-purple-300 transition-colors">
                     Geração
                   </Link>
                 </li>
                 <li>
-                  <Link href="/recursos/rastreamento" className="hover:text-white transition-colors">
+                  <Link href="/recursos/rastreamento" className="hover:text-purple-300 transition-colors">
                     Rastreamento
                   </Link>
                 </li>
                 <li>
-                  <Link href="/recursos/campanhas" className="hover:text-white transition-colors">
+                  <Link href="/recursos/campanhas" className="hover:text-purple-300 transition-colors">
                     Campanhas
                   </Link>
                 </li>
                 <li>
-                  <Link href="/recursos/integracoes" className="hover:text-white transition-colors">
+                  <Link href="/recursos/integracoes" className="hover:text-purple-300 transition-colors">
                     Integrações
                   </Link>
                 </li>
@@ -443,17 +443,17 @@ export default function CRMClientPage() {
               <h3 className="font-semibold mb-4">Suporte</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/suporte" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-purple-300 transition-colors">
                     Central de Ajuda
                   </Link>
                 </li>
                 <li>
-                  <Link href="/suporte" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-purple-300 transition-colors">
                     Documentação
                   </Link>
                 </li>
                 <li>
-                  <Link href="/suporte" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-purple-300 transition-colors">
                     Contato
                   </Link>
                 </li>

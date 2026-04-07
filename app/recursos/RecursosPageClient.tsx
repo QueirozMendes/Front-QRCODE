@@ -540,17 +540,17 @@ export default function RecursosPageClient() {
               <h3 className="font-semibold mb-4">Produto</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/produtos" className="hover:text-white transition-colors">
+                  <Link href="/produtos" className="hover:text-purple-300 transition-colors">
                     Produtos
                   </Link>
                 </li>
                 <li>
-                  <Link href="/precos" className="hover:text-white transition-colors">
+                  <Link href="/precos" className="hover:text-purple-300 transition-colors">
                     Preços
                   </Link>
                 </li>
                 <li>
-                  <Link href="/recursos" className="hover:text-white transition-colors">
+                  <Link href="/recursos" className="hover:text-purple-300 transition-colors">
                     Recursos
                   </Link>
                 </li>
@@ -560,12 +560,12 @@ export default function RecursosPageClient() {
               <h3 className="font-semibold mb-4">Legal</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/termos" className="hover:text-white transition-colors">
+                  <Link href="/termos" className="hover:text-purple-300 transition-colors">
                     Termos de Uso
                   </Link>
                 </li>
                 <li>
-                  <Link href="/privacidade" className="hover:text-white transition-colors">
+                  <Link href="/privacidade" className="hover:text-purple-300 transition-colors">
                     Privacidade
                   </Link>
                 </li>
@@ -575,17 +575,17 @@ export default function RecursosPageClient() {
               <h3 className="font-semibold mb-4">Suporte</h3>
               <ul className="space-y-2 text-slate-400">
                 <li>
-                  <Link href="/suporte" className="hover:text-white transition-colors">
+                  <Link href="/suporte" className="hover:text-purple-300 transition-colors">
                     Central de Suporte
                   </Link>
                 </li>
                 <li>
-                  <Link href="/precos" className="hover:text-white transition-colors">
+                  <Link href="/precos" className="hover:text-purple-300 transition-colors">
                     Planos e Preços
                   </Link>
                 </li>
                 <li>
-                  <Link href="/cadastro" className="hover:text-white transition-colors">
+                  <Link href="/cadastro" className="hover:text-purple-300 transition-colors">
                     Criar Conta
                   </Link>
                 </li>

@@ -257,17 +257,17 @@ function LoginForm() {
               <h4 className="font-semibold mb-4 text-sm">Produtos</h4>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <Link href="/produtos/qr-dinamicos" className="text-slate-400 hover:text-white transition-colors">
+                  <Link href="/produtos/qr-dinamicos" className="text-slate-400 hover:text-purple-300 transition-colors">
                     QR Codes Dinâmicos
                   </Link>
                 </li>
                 <li>
-                  <Link href="/produtos/analytics" className="text-slate-400 hover:text-white transition-colors">
+                  <Link href="/produtos/analytics" className="text-slate-400 hover:text-purple-300 transition-colors">
                     Analytics
                   </Link>
                 </li>
                 <li>
-                  <Link href="/produtos/crm" className="text-slate-400 hover:text-white transition-colors">
+                  <Link href="/produtos/crm" className="text-slate-400 hover:text-purple-300 transition-colors">
                     CRM Integrado
                   </Link>
                 </li>
@@ -278,17 +278,17 @@ function LoginForm() {
               <h4 className="font-semibold mb-4 text-sm">Recursos</h4>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <Link href="/recursos/geracao" className="text-slate-400 hover:text-white transition-colors">
+                  <Link href="/recursos/geracao" className="text-slate-400 hover:text-purple-300 transition-colors">
                     Geração de QR Codes
                   </Link>
                 </li>
                 <li>
-                  <Link href="/recursos/rastreamento" className="text-slate-400 hover:text-white transition-colors">
+                  <Link href="/recursos/rastreamento" className="text-slate-400 hover:text-purple-300 transition-colors">
                     Rastreamento
                   </Link>
                 </li>
                 <li>
-                  <Link href="/recursos/campanhas" className="text-slate-400 hover:text-white transition-colors">
+                  <Link href="/recursos/campanhas" className="text-slate-400 hover:text-purple-300 transition-colors">
                     Campanhas
                   </Link>
                 </li>
@@ -299,17 +299,17 @@ function LoginForm() {
               <h4 className="font-semibold mb-4 text-sm">Empresa</h4>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <Link href="/suporte" className="text-slate-400 hover:text-white transition-colors">
+                  <Link href="/suporte" className="text-slate-400 hover:text-purple-300 transition-colors">
                     Suporte
                   </Link>
                 </li>
                 <li>
-                  <Link href="/precos" className="text-slate-400 hover:text-white transition-colors">
+                  <Link href="/precos" className="text-slate-400 hover:text-purple-300 transition-colors">
                     Preços
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contato" className="text-slate-400 hover:text-white transition-colors">
+                  <Link href="/contato" className="text-slate-400 hover:text-purple-300 transition-colors">
                     Contato
                   </Link>
                 </li>
