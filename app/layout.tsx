@@ -83,6 +83,9 @@ export const metadata: Metadata = {
     },
   },
   generator: "Next.js",
+  verification: {
+    google: "7i7vHIRVCgUkRPtBOU-xHxhhpYz7ofTWxvRLLPdvob4",
+  },
 }
 
 const structuredData = {
