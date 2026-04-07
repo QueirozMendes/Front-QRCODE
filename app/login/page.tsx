@@ -5,6 +5,13 @@ import LoadingScreen from "@/components/LoadingScreen"
 export const metadata = {
   title: "Login - QR Flow",
   description: "Faça login na sua conta QR Flow e gerencie seus QR Codes dinâmicos",
+  alternates: {
+    canonical: "https://qrflow.com.br/login",
+  },
+  robots: {
+    index: true,
+    follow: false,
+  },
 }
 
 export default function LoginPage() {

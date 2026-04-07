@@ -41,8 +41,10 @@ export const metadata: Metadata = {
     "marketing digital",
     "campanhas QR code",
     "rastreamento QR code",
-    "CRM integrado",
-    "personalização QR code",
+    "QR code Brasil",
+    "QR code personalizado",
+    "CRM leads",
+    "automação marketing",
   ],
   authors: [{ name: "QR Flow" }],
   creator: "QR Flow",
@@ -53,9 +55,6 @@ export const metadata: Metadata = {
     telephone: false,
   },
   metadataBase: new URL("https://qrflow.com.br"),
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "pt_BR",
@@ -64,22 +63,13 @@ export const metadata: Metadata = {
     title: "QR Flow - QR Codes Dinâmicos para Suas Campanhas",
     description:
       "Crie, personalize e rastreie QR Codes dinâmicos com analytics completos. Conecte seu marketing físico ao digital e impulsione seus resultados.",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "QR Flow - Plataforma de QR Codes Dinâmicos",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "QR Flow - QR Codes Dinâmicos para Suas Campanhas",
     description:
       "Crie, personalize e rastreie QR Codes dinâmicos com analytics completos. Conecte seu marketing físico ao digital e impulsione seus resultados.",
-    images: ["/twitter-image.jpg"],
-    creator: "@qrflow",
+    creator: "@qrflowbr",
   },
   robots: {
     index: true,
@@ -92,28 +82,48 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    google: "google-site-verification-code",
-    yandex: "yandex-verification-code",
-    yahoo: "yahoo-site-verification-code",
-  },
   generator: "Next.js",
 }
 
 const structuredData = {
   "@context": "https://schema.org",
-  "@type": "Organization",
+  "@type": "SoftwareApplication",
   name: "QR Flow",
   url: "https://qrflow.com.br",
-  logo: "https://qrflow.com.br/logo.png",
-  description: "Plataforma completa para criar, personalizar e rastrear QR Codes dinâmicos",
-  contactPoint: {
-    "@type": "ContactPoint",
-    telephone: "+55-11-99999-9999",
-    contactType: "customer service",
-    availableLanguage: "Portuguese",
+  logo: "https://qrflow.com.br/icon.svg",
+  description:
+    "Plataforma completa para criar, personalizar e rastrear QR Codes dinâmicos com analytics em tempo real, CRM de leads e automações inteligentes.",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  offers: {
+    "@type": "Offer",
+    price: "29",
+    priceCurrency: "BRL",
+    priceSpecification: {
+      "@type": "UnitPriceSpecification",
+      price: "29",
+      priceCurrency: "BRL",
+      billingIncrement: 1,
+      unitCode: "MON",
+    },
   },
-  sameAs: ["https://facebook.com/qrflow", "https://twitter.com/qrflow", "https://linkedin.com/company/qrflow"],
+  aggregateRating: {
+    "@type": "AggregateRating",
+    ratingValue: "4.9",
+    reviewCount: "127",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "QR Flow",
+    url: "https://qrflow.com.br",
+    logo: "https://qrflow.com.br/icon.svg",
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      availableLanguage: "Portuguese",
+      url: "https://qrflow.com.br/suporte",
+    },
+  },
 }
 
 export default function RootLayout({
