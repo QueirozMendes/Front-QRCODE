@@ -128,159 +128,158 @@
 }
 
 /* ===================================================================
-   DARK MODE — OVERRIDES GLOBAIS
-   Corrige cards brancos, textos ilegíveis e inputs hardcoded
-   sem precisar alterar cada página individualmente.
+   DARK MODE — OVERRIDES DO DASHBOARD (qf-dashboard)
+   Escopados APENAS ao dashboard — não afetam o site público.
+   Corrige cards brancos, textos ilegíveis e inputs hardcoded.
 =================================================================== */
-.dark .bg-white {
+
+/* Fundos brancos/claros */
+.dark .qf-dashboard .bg-white {
   background-color: oklch(0.17 0.015 285) !important;
 }
-.dark .bg-slate-50 {
+.dark .qf-dashboard .bg-slate-50 {
   background-color: oklch(0.15 0.012 285) !important;
 }
-.dark .bg-slate-100 {
+.dark .qf-dashboard .bg-slate-100 {
   background-color: oklch(0.20 0.015 285) !important;
 }
-.dark .bg-gray-50 {
+.dark .qf-dashboard .bg-gray-50 {
   background-color: oklch(0.15 0.012 285) !important;
 }
-.dark .bg-gray-100 {
+.dark .qf-dashboard .bg-gray-100 {
   background-color: oklch(0.20 0.015 285) !important;
 }
 
 /* Textos escuros → claros no dark mode */
-.dark .text-slate-900,
-.dark .text-gray-900 {
+.dark .qf-dashboard .text-slate-900,
+.dark .qf-dashboard .text-gray-900 {
   color: oklch(0.93 0.01 285) !important;
 }
-.dark .text-slate-800,
-.dark .text-gray-800 {
+.dark .qf-dashboard .text-slate-800,
+.dark .qf-dashboard .text-gray-800 {
   color: oklch(0.87 0.01 285) !important;
 }
-.dark .text-slate-700,
-.dark .text-gray-700 {
+.dark .qf-dashboard .text-slate-700,
+.dark .qf-dashboard .text-gray-700 {
   color: oklch(0.78 0.015 285) !important;
 }
-.dark .text-slate-600,
-.dark .text-gray-600 {
+.dark .qf-dashboard .text-slate-600,
+.dark .qf-dashboard .text-gray-600 {
   color: oklch(0.68 0.02 285) !important;
 }
-.dark .text-slate-500,
-.dark .text-gray-500 {
+.dark .qf-dashboard .text-slate-500,
+.dark .qf-dashboard .text-gray-500 {
   color: oklch(0.58 0.02 285) !important;
 }
 
 /* Bordas → dark no modo escuro */
-.dark .border-slate-200,
-.dark .border-gray-200 {
+.dark .qf-dashboard .border-slate-200,
+.dark .qf-dashboard .border-gray-200 {
   border-color: oklch(0.27 0.03 285) !important;
 }
-.dark .border-slate-100,
-.dark .border-gray-100 {
+.dark .qf-dashboard .border-slate-100,
+.dark .qf-dashboard .border-gray-100 {
   border-color: oklch(0.22 0.02 285) !important;
 }
-.dark .border-slate-300,
-.dark .border-gray-300 {
+.dark .qf-dashboard .border-slate-300,
+.dark .qf-dashboard .border-gray-300 {
   border-color: oklch(0.30 0.03 285) !important;
 }
 
 /* Divisores e separadores */
-.dark .divide-slate-200 > * + * {
+.dark .qf-dashboard .divide-slate-200 > * + * {
   border-color: oklch(0.27 0.03 285) !important;
 }
 
-/* Inputs hardcoded */
-.dark input:not([class*="dark:"]),
-.dark textarea:not([class*="dark:"]),
-.dark select:not([class*="dark:"]) {
+/* Inputs hardcoded no dashboard */
+.dark .qf-dashboard input,
+.dark .qf-dashboard textarea,
+.dark .qf-dashboard select {
   background-color: oklch(0.20 0.02 285);
   border-color: oklch(0.30 0.03 285);
   color: oklch(0.93 0.01 285);
 }
-.dark input::placeholder,
-.dark textarea::placeholder {
+.dark .qf-dashboard input::placeholder,
+.dark .qf-dashboard textarea::placeholder {
   color: oklch(0.55 0.02 285);
 }
 
 /* Tabelas */
-.dark thead,
-.dark .bg-slate-50 thead {
+.dark .qf-dashboard thead {
   background-color: oklch(0.20 0.015 285) !important;
 }
-.dark th {
+.dark .qf-dashboard th {
   color: oklch(0.75 0.02 285) !important;
 }
-.dark tr {
+.dark .qf-dashboard tr {
   border-color: oklch(0.25 0.02 285);
 }
-
-/* Hover em linhas de tabela */
-.dark tr:hover td {
+.dark .qf-dashboard tr:hover td {
   background-color: oklch(0.22 0.02 285);
 }
 
 /* Cards com shadow */
-.dark .shadow-sm {
+.dark .qf-dashboard .shadow-sm {
   box-shadow: 0 1px 2px rgba(0,0,0,0.4) !important;
 }
-.dark .shadow-md {
+.dark .qf-dashboard .shadow-md {
   box-shadow: 0 4px 6px rgba(0,0,0,0.4) !important;
 }
-.dark .shadow-lg {
+.dark .qf-dashboard .shadow-lg {
   box-shadow: 0 10px 15px rgba(0,0,0,0.5) !important;
 }
-.dark .shadow-xl {
+.dark .qf-dashboard .shadow-xl {
   box-shadow: 0 20px 25px rgba(0,0,0,0.6) !important;
 }
 
 /* Help cards (caixas informativas roxas) */
-.dark .bg-purple-50 {
+.dark .qf-dashboard .bg-purple-50 {
   background-color: oklch(0.20 0.04 285) !important;
 }
-.dark .border-purple-200 {
+.dark .qf-dashboard .border-purple-200 {
   border-color: oklch(0.38 0.08 285) !important;
 }
-.dark .text-purple-800 {
+.dark .qf-dashboard .text-purple-800 {
   color: oklch(0.78 0.10 285) !important;
 }
-.dark .text-purple-900 {
+.dark .qf-dashboard .text-purple-900 {
   color: oklch(0.83 0.10 285) !important;
 }
 
 /* Badges e pills */
-.dark .bg-green-100 {
+.dark .qf-dashboard .bg-green-100 {
   background-color: oklch(0.22 0.06 155) !important;
 }
-.dark .text-green-800 {
+.dark .qf-dashboard .text-green-800 {
   color: oklch(0.72 0.14 155) !important;
 }
-.dark .bg-red-100 {
+.dark .qf-dashboard .bg-red-100 {
   background-color: oklch(0.22 0.06 25) !important;
 }
-.dark .text-red-800 {
+.dark .qf-dashboard .text-red-800 {
   color: oklch(0.72 0.14 25) !important;
 }
-.dark .bg-yellow-100 {
+.dark .qf-dashboard .bg-yellow-100 {
   background-color: oklch(0.24 0.06 85) !important;
 }
-.dark .text-yellow-800 {
+.dark .qf-dashboard .text-yellow-800 {
   color: oklch(0.78 0.14 85) !important;
 }
-.dark .bg-blue-100 {
+.dark .qf-dashboard .bg-blue-100 {
   background-color: oklch(0.22 0.05 235) !important;
 }
-.dark .text-blue-800 {
+.dark .qf-dashboard .text-blue-800 {
   color: oklch(0.72 0.12 235) !important;
 }
-.dark .text-blue-600 {
+.dark .qf-dashboard .text-blue-600 {
   color: oklch(0.65 0.14 235) !important;
 }
 
 /* Hover states nos cards clicáveis */
-.dark .hover\:bg-slate-50:hover {
+.dark .qf-dashboard .hover\:bg-slate-50:hover {
   background-color: oklch(0.22 0.015 285) !important;
 }
-.dark .hover\:bg-slate-100:hover {
+.dark .qf-dashboard .hover\:bg-slate-100:hover {
   background-color: oklch(0.24 0.015 285) !important;
 }
 
