@@ -7,6 +7,7 @@ import "./globals.css"
 import { AuthProvider } from "@/contexts/AuthContext"
 import CookieConsent from "@/components/CookieConsent"
 import { Toaster } from "@/components/ui/toaster"
+import { ThemeProvider } from "@/components/theme-provider"
 
 const inter = Inter({
   subsets: ["latin"],
@@ -135,7 +136,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
@@ -156,11 +157,13 @@ export default function RootLayout({
             gtag('config', 'G-EDWME8QXMY');
           `}
         </Script>
-        <AuthProvider>
-          <Suspense fallback={null}>{children}</Suspense>
-          <CookieConsent />
-          <Toaster />
-        </AuthProvider>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange={false}>
+          <AuthProvider>
+            <Suspense fallback={null}>{children}</Suspense>
+            <CookieConsent />
+            <Toaster />
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   )
