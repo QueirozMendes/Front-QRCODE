@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "QR Flow - QR Codes, WhatsApp, E-mail Marketing e Automações em Uma Só Plataforma",
     description:
-      "Plataforma completa de marketing digital para negócios brasileiros. QR Codes dinâmicos, disparos WhatsApp com 94% de abertura, e-mail marketing e automações inteligentes. Teste grátis!",
+      "Plataforma completa de marketing digital para escalar o seu negócio. QR Codes dinâmicos, disparos WhatsApp com 94% de abertura, e-mail marketing e automações inteligentes. Teste grátis!",
     type: "website",
     url: "https://qrflow.com.br",
     siteName: "QR Flow",

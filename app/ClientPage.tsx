@@ -284,7 +284,7 @@ export default function ClientPage() {
             <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-balance leading-tight text-slate-900 animate-fade-in-up px-2">
               A plataforma completa de
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-violet-600"> Marketing Digital </span>
-              para negócios brasileiros
+              para escalar o seu negócio
             </h1>
             <p className="text-lg sm:text-xl text-slate-600 text-pretty max-w-3xl mx-auto animate-fade-in-up animation-delay-200 px-4">
               QR Codes dinâmicos, disparos WhatsApp em massa, e-mail marketing, automações inteligentes e CRM de leads —
@@ -433,7 +433,7 @@ export default function ClientPage() {
             </h2>
             <p className="text-lg text-slate-600 max-w-3xl mx-auto">
               Do QR Code ao WhatsApp, do e-mail marketing às automações: o QR Flow reúne as principais
-              ferramentas de marketing digital para negócios brasileiros que querem crescer.
+              ferramentas de marketing digital para negócios que querem crescer.
             </p>
           </div>
 
