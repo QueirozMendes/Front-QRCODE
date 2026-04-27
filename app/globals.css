@@ -526,3 +526,22 @@ html {
   background-color: var(--color-primary);
   color: var(--color-primary-foreground);
 }
+
+/* Kanban column vertical scrollbar — purple branded */
+.kanban-column-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.kanban-column-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.kanban-column-scroll::-webkit-scrollbar-thumb {
+  background: rgba(167, 139, 250, 0.4);
+  border-radius: 3px;
+}
+.kanban-column-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.6);
+}
+.kanban-column-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(167, 139, 250, 0.4) transparent;
+}

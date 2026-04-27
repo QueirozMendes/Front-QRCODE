@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { DragDropContext, Droppable, Draggable, type DropResult } from "@hello-pangea/dnd"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -103,6 +103,43 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
   const [quickAddName, setQuickAddName] = useState("")
   const [quickAddValue, setQuickAddValue] = useState("")
   const [quickAddSaving, setQuickAddSaving] = useState(false)
+
+  // Click-drag horizontal scroll
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const dragState = useRef({ active: false, startX: 0, scrollLeft: 0 })
+
+  function handleScrollMouseDown(e: React.MouseEvent) {
+    if (!scrollRef.current) return
+    const target = e.target as HTMLElement
+    // Skip drag if clicking on cards, buttons, inputs, links — preserves DnD + click-to-open
+    if (
+      target.closest("[data-kanban-card]") ||
+      target.closest("button") ||
+      target.closest("a") ||
+      target.closest("input") ||
+      target.closest("textarea")
+    ) {
+      return
+    }
+    dragState.current.active = true
+    dragState.current.startX = e.pageX - scrollRef.current.offsetLeft
+    dragState.current.scrollLeft = scrollRef.current.scrollLeft
+    scrollRef.current.style.cursor = "grabbing"
+  }
+
+  function handleScrollMouseMove(e: React.MouseEvent) {
+    if (!dragState.current.active || !scrollRef.current) return
+    e.preventDefault()
+    const x = e.pageX - scrollRef.current.offsetLeft
+    const walk = (x - dragState.current.startX) * 1.5
+    scrollRef.current.scrollLeft = dragState.current.scrollLeft - walk
+  }
+
+  function handleScrollMouseUp() {
+    if (!scrollRef.current) return
+    dragState.current.active = false
+    scrollRef.current.style.cursor = "grab"
+  }
 
   async function init() {
     try {
@@ -358,10 +395,15 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
       ) : (
         <DragDropContext onDragEnd={handleDragEnd}>
           <div
-            className="overflow-x-auto overflow-y-hidden pb-4"
+            ref={scrollRef}
+            className="overflow-x-auto overflow-y-hidden pb-4 cursor-grab select-none"
             style={{ scrollbarColor: "#a78bfa #e9d5ff", scrollbarWidth: "thin" }}
+            onMouseDown={handleScrollMouseDown}
+            onMouseMove={handleScrollMouseMove}
+            onMouseUp={handleScrollMouseUp}
+            onMouseLeave={handleScrollMouseUp}
           >
-            <div className="flex gap-3 w-max" style={{ minHeight: "60vh" }}>
+            <div className="flex gap-3 w-max">
             {stages.map((stage) => {
               const stats = totalsByStage.find((t) => t.id === stage.id)
               return (
@@ -394,7 +436,7 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
                       <div
                         ref={provided.innerRef}
                         {...provided.droppableProps}
-                        className={`flex-1 p-2 space-y-2 transition-colors min-h-[200px] ${
+                        className={`flex-1 p-2 space-y-2 transition-colors min-h-[200px] max-h-[640px] overflow-y-auto kanban-column-scroll ${
                           snapshot.isDraggingOver ? "bg-purple-50 dark:bg-purple-950/30" : ""
                         }`}
                       >
@@ -405,6 +447,7 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
                                 ref={prov.innerRef}
                                 {...prov.draggableProps}
                                 {...prov.dragHandleProps}
+                                data-kanban-card
                                 onClick={() => onOpenLead?.(lead.id)}
                                 className={`group bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-3 cursor-grab active:cursor-grabbing hover:shadow-md transition-all hover:border-purple-300 ${
                                   snap.isDragging ? "shadow-2xl ring-2 ring-purple-400 rotate-1" : ""
