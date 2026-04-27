@@ -449,8 +449,13 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
                                 {...prov.dragHandleProps}
                                 data-kanban-card
                                 onClick={() => onOpenLead?.(lead.id)}
-                                className={`group bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-3 cursor-pointer hover:shadow-md transition-all hover:border-purple-300 ${
-                                  snap.isDragging ? "shadow-2xl ring-2 ring-purple-400 rotate-1 cursor-grabbing" : ""
+                                style={{
+                                  ...(prov.draggableProps.style || {}),
+                                  ...((prov.dragHandleProps as any)?.style || {}),
+                                  cursor: snap.isDragging ? "grabbing" : "pointer",
+                                }}
+                                className={`group bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-3 hover:shadow-md transition-all hover:border-purple-300 ${
+                                  snap.isDragging ? "shadow-2xl ring-2 ring-purple-400 rotate-1" : ""
                                 }`}
                               >
                                 <div className="flex items-start justify-between gap-2 mb-1.5">
