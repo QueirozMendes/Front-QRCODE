@@ -357,7 +357,11 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
         </div>
       ) : (
         <DragDropContext onDragEnd={handleDragEnd}>
-          <div className="flex gap-3 overflow-x-auto pb-4 -mx-2 px-2" style={{ minHeight: "60vh" }}>
+          <div
+            className="overflow-x-auto overflow-y-hidden pb-4"
+            style={{ scrollbarColor: "#a78bfa #e9d5ff", scrollbarWidth: "thin" }}
+          >
+            <div className="flex gap-3 w-max" style={{ minHeight: "60vh" }}>
             {stages.map((stage) => {
               const stats = totalsByStage.find((t) => t.id === stage.id)
               return (
@@ -500,6 +504,7 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
               <Plus className="h-6 w-6" />
               <span className="text-sm font-medium">Adicionar etapa</span>
             </button>
+            </div>
           </div>
         </DragDropContext>
       )}
