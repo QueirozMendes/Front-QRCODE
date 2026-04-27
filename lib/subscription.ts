@@ -10,7 +10,7 @@ export async function checkUserSubscription(userId: string): Promise<{
   try {
     const db = getPool()
     const res = await db.query(
-      `SELECT role, subscription, subscription_status, trial_ends_at, email, full_name
+      `SELECT role, subscription, subscription_status, subscription_ends_at, trial_ends_at, email, full_name
        FROM profiles WHERE id = $1 LIMIT 1`,
       [userId]
     )
@@ -18,7 +18,25 @@ export async function checkUserSubscription(userId: string): Promise<{
     if (!profile) return { active: false, reason: "user_not_found" }
 
     if (profile.role === "master") return { active: true }
-    if (PAID_PLANS.includes(profile.subscription) && profile.subscription_status === "active") return { active: true }
+
+    if (PAID_PLANS.includes(profile.subscription)) {
+      // Grandfather legacy users: treat null/empty subscription_status as active
+      // (data created before the strict status flow). Only block explicit non-active states.
+      const statusOk = !profile.subscription_status || profile.subscription_status === "active"
+      if (!statusOk) {
+        return { active: false, reason: `subscription_${profile.subscription_status}` }
+      }
+      // Validate subscription_ends_at — yearly one-time payments and stale monthly
+      // subscriptions must expire when the period ends, not give lifetime access.
+      if (profile.subscription_ends_at) {
+        const endDate = new Date(profile.subscription_ends_at)
+        if (endDate <= new Date()) {
+          return { active: false, reason: "subscription_expired" }
+        }
+      }
+      return { active: true }
+    }
+
     if (profile.subscription === "trial") {
       const trialEnd = profile.trial_ends_at ? new Date(profile.trial_ends_at) : null
       if (trialEnd && trialEnd > new Date()) return { active: true }

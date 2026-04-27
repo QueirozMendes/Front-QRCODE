@@ -10,6 +10,8 @@ interface User {
   name: string
   role: "master" | "admin" | "user"
   subscription: "trial" | "start" | "avancado" | "master_hub" | null
+  subscription_status?: "active" | "paused" | "cancelled" | "inactive" | null
+  subscription_ends_at?: string | null
   permissions: string[]
   trial_ends_at: string | null
   is_active: boolean

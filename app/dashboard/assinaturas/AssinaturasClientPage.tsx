@@ -22,21 +22,45 @@ export default function AssinaturasClientPage() {
   useEffect(() => {
     const payment = searchParams.get("payment")
     const subscription = searchParams.get("subscription")
-    if (payment) {
-      setPaymentStatus(payment)
-      if (payment === "success") {
-        refreshProfile()
-      }
-    }
-    if (subscription) {
-      setPaymentStatus(subscription)
-      if (subscription === "success") {
-        refreshProfile()
-      }
+    const returnedFromCheckout = payment === "success" || subscription === "success"
+
+    if (payment) setPaymentStatus(payment)
+    if (subscription) setPaymentStatus(subscription)
+
+    if (returnedFromCheckout) {
+      // Fallback: when the user returns from MP checkout, the webhook may not
+      // have arrived yet. Force a server-side reconciliation against MP.
+      ;(async () => {
+        try {
+          await fetch("/api/mercadopago/verify-payment", { method: "POST" })
+        } catch {}
+        await refreshProfile()
+      })()
     }
     const timer = setTimeout(() => setIsLoading(false), 1500)
     return () => clearTimeout(timer)
   }, [searchParams])
+
+  const handleVerifyPayment = async () => {
+    setProcessingPayment("__verify__")
+    try {
+      const res = await fetch("/api/mercadopago/verify-payment", { method: "POST" })
+      const data = await res.json()
+      if (data.reconciled) {
+        await refreshProfile()
+        setPaymentStatus("success")
+      } else {
+        swalError(
+          "Nenhum pagamento encontrado",
+          data.message || "Não localizamos pagamentos aprovados para esta conta. Se acabou de pagar, aguarde alguns minutos e tente novamente."
+        )
+      }
+    } catch (err: any) {
+      swalError("Erro ao verificar", err?.message || "Não foi possível verificar agora.")
+    } finally {
+      setProcessingPayment(null)
+    }
+  }
 
   const handleSubscribe = async (planName: string) => {
     try {
@@ -195,10 +219,45 @@ export default function AssinaturasClientPage() {
         {paymentStatus === "pending" && (
           <div className="max-w-3xl mx-auto bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-center gap-3">
             <Clock className="h-5 w-5 text-yellow-600 flex-shrink-0" />
-            <div>
+            <div className="flex-1">
               <p className="font-medium text-yellow-900">Pagamento pendente</p>
               <p className="text-sm text-yellow-700">Seu pagamento está sendo processado. Você receberá uma confirmação em breve.</p>
             </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleVerifyPayment}
+              disabled={processingPayment === "__verify__"}
+              className="border-yellow-400 text-yellow-900 hover:bg-yellow-100"
+            >
+              {processingPayment === "__verify__" ? (
+                <><Loader2 className="h-3 w-3 mr-1 animate-spin" /> Verificando...</>
+              ) : (
+                "Já paguei, verificar"
+              )}
+            </Button>
+          </div>
+        )}
+
+        {user?.subscription && user.subscription !== "trial" && user.subscription_status !== "active" && (
+          <div className="max-w-3xl mx-auto bg-orange-50 border border-orange-200 rounded-lg p-4 flex items-center gap-3">
+            <Clock className="h-5 w-5 text-orange-600 flex-shrink-0" />
+            <div className="flex-1">
+              <p className="font-medium text-orange-900">Não vê seu plano ativo após pagar?</p>
+              <p className="text-sm text-orange-700">Clique para reconciliar com o Mercado Pago e ativar seu acesso agora.</p>
+            </div>
+            <Button
+              size="sm"
+              onClick={handleVerifyPayment}
+              disabled={processingPayment === "__verify__"}
+              className="bg-orange-600 hover:bg-orange-700 text-white"
+            >
+              {processingPayment === "__verify__" ? (
+                <><Loader2 className="h-3 w-3 mr-1 animate-spin" /> Verificando...</>
+              ) : (
+                "Verificar pagamento"
+              )}
+            </Button>
           </div>
         )}
 

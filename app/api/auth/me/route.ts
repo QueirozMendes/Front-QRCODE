@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
 
     const db = getPool()
     const result = await db.query(
-      "SELECT id, email, full_name, role, subscription, trial_ends_at, trial_qrcodes_created, trial_qrcodes_limit, trial_campaigns_created, trial_campaigns_limit, must_change_password FROM profiles WHERE id = $1 LIMIT 1",
+      "SELECT id, email, full_name, role, subscription, subscription_status, subscription_ends_at, trial_ends_at, trial_qrcodes_created, trial_qrcodes_limit, trial_campaigns_created, trial_campaigns_limit, must_change_password FROM profiles WHERE id = $1 LIMIT 1",
       [payload.userId]
     )
 
@@ -47,9 +47,13 @@ export async function GET(request: NextRequest) {
 
     const PAID_PLANS = ["start", "avancado", "master_hub"]
     const isMaster = profile.role === "master"
-    const isPaid = PAID_PLANS.includes(profile.subscription)
+    const subEndsAt = profile.subscription_ends_at ? new Date(profile.subscription_ends_at) : null
+    const subStillValid = !subEndsAt || subEndsAt > new Date()
+    // Grandfather legacy paid users: null/empty subscription_status counts as active.
+    const subStatusOk = !profile.subscription_status || profile.subscription_status === "active"
+    const isPaid = PAID_PLANS.includes(profile.subscription) && subStatusOk && subStillValid
     const trialEndsAt = profile.trial_ends_at ? new Date(profile.trial_ends_at) : null
-    const trialActive = trialEndsAt ? trialEndsAt > new Date() : false
+    const trialActive = profile.subscription === "trial" && trialEndsAt ? trialEndsAt > new Date() : false
     const isActive = isMaster || isPaid || trialActive
 
     const user = {
@@ -58,6 +62,8 @@ export async function GET(request: NextRequest) {
       name: profile.full_name || "",
       role: profile.role || "user",
       subscription: profile.subscription || "trial",
+      subscription_status: profile.subscription_status || null,
+      subscription_ends_at: profile.subscription_ends_at || null,
       permissions: getPermissions(profile.role || "user"),
       trial_ends_at: profile.trial_ends_at || null,
       is_active: isActive,
