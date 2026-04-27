@@ -85,7 +85,7 @@ export default function IntegracoesClientPage() {
                   </div>
                   <div className="flex items-center justify-center gap-2">
                     <CheckCircle className="h-4 w-4 text-green-500" />
-                    <span>Pipedrive</span>
+                    <span>Zoho CRM</span>
                   </div>
                   <div className="flex items-center justify-center gap-2">
                     <CheckCircle className="h-4 w-4 text-green-500" />

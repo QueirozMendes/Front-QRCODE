@@ -92,7 +92,7 @@ Este documento audita todas as funcionalidades prometidas no site vs o que está
 - Captura automática de leads ao escanear QR Code
 - Lead scoring inteligente
 - Segmentação por comportamento
-- Integração com Salesforce, HubSpot, Pipedrive
+- Integração com Salesforce, HubSpot, Zoho CRM
 - Qualificação automática
 
 **Status:** ⚠️ **PARCIAL**

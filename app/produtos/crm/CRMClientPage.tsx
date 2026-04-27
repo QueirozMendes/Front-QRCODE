@@ -52,7 +52,7 @@ const integrations = [
   { name: "HubSpot", logo: "🔗", description: "Sincronização bidirecional completa" },
   { name: "Salesforce", logo: "☁️", description: "Integração nativa com API" },
   { name: "RD Station", logo: "🚀", description: "Automação de marketing completa" },
-  { name: "Pipedrive", logo: "📊", description: "Pipeline de vendas otimizado" },
+  { name: "Zoho CRM", logo: "📊", description: "Funil de vendas otimizado" },
   { name: "Mailchimp", logo: "📧", description: "E-mail marketing automatizado" },
   { name: "ActiveCampaign", logo: "⚡", description: "Automação avançada" },
 ]

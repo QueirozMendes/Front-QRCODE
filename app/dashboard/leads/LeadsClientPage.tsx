@@ -281,7 +281,7 @@ export default function LeadsClientPage() {
               <HelpCircle className="h-4 w-4 text-purple-600" />
             </div>
             <div>
-              <h3 className="font-semibold text-purple-900 text-sm mb-1">CRM de vendas estilo Pipedrive</h3>
+              <h3 className="font-semibold text-purple-900 text-sm mb-1">CRM de vendas estilo Kanban</h3>
               <p className="text-xs text-purple-800 leading-relaxed">
                 Organize seus leads em funis com etapas customizáveis, arraste cards entre estágios, registre o valor de cada negócio e acompanhe ganhos e perdas. Alterne entre <strong>Kanban</strong> (visão de funil) e <strong>Lista</strong> (visão tabular) a qualquer momento.
               </p>

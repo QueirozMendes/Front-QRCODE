@@ -103,7 +103,7 @@ function JsonLd() {
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     url: "https://qrflow.com.br",
-    description: "Gerador de QR Codes dinâmicos com rastreamento, analytics avançados, CRM de leads e integrações com Salesforce, HubSpot, Pipedrive e RD Station.",
+    description: "Gerador de QR Codes dinâmicos com rastreamento, analytics avançados, CRM de leads e integrações com Salesforce, HubSpot, RD Station e Zoho CRM.",
     offers: [
       {
         "@type": "Offer",
@@ -156,7 +156,7 @@ function JsonLd() {
         name: "Quais CRMs e ferramentas posso integrar com o QR Flow?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Temos integrações nativas com Salesforce, HubSpot, Pipedrive, RD Station, Mailchimp, ActiveCampaign, Zapier, Make, n8n e Google Sheets. Também oferecemos API REST completa para integrações customizadas.",
+          text: "Temos integrações nativas com Salesforce, HubSpot, RD Station, Zoho CRM, Mailchimp, ActiveCampaign, Zapier, Make, n8n e Google Sheets. Também oferecemos API REST completa para integrações customizadas.",
         },
       },
       {

@@ -97,7 +97,7 @@ export default function SuporteClientPage() {
     {
       question: "Posso integrar com meu CRM atual?",
       answer:
-        "Sim! Temos integrações nativas com os principais CRMs do mercado: Salesforce, HubSpot, Pipedrive, RD Station, ActiveCampaign, Mailchimp e muitos outros. Também oferecemos API REST completa para integrações customizadas. Nossa equipe técnica pode ajudar na configuração.",
+        "Sim! Temos integrações nativas com os principais CRMs do mercado: Salesforce, HubSpot, Zoho CRM, RD Station, ActiveCampaign, Mailchimp e muitos outros. Também oferecemos API REST completa para integrações customizadas. Nossa equipe técnica pode ajudar na configuração.",
     },
     {
       question: "Quantos QR Codes posso criar em cada plano?",

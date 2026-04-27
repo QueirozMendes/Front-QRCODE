@@ -197,7 +197,7 @@ export default function ClientPage() {
     }
 
     if (message.includes("integração") || message.includes("api") || message.includes("conectar")) {
-      return "Nossas integrações são poderosas!\n\n- Salesforce, HubSpot, Pipedrive\n- RD Station, Mailchimp, ActiveCampaign\n- Zapier, Make, n8n\n- Google Sheets, Google Analytics\n- API REST completa\n- Webhooks em tempo real\n- Formulários incorporáveis\n\nConecte com mais de 5.000 ferramentas!"
+      return "Nossas integrações são poderosas!\n\n- Salesforce, HubSpot, Zoho CRM\n- RD Station, Mailchimp, ActiveCampaign\n- Zapier, Make, n8n\n- Google Sheets, Google Analytics\n- API REST completa\n- Webhooks em tempo real\n- Formulários incorporáveis\n\nConecte com mais de 5.000 ferramentas!"
     }
 
     if (message.includes("oi") || message.includes("ola") || message.includes("bom dia") || message.includes("boa tarde") || message.includes("boa noite")) {
@@ -535,7 +535,7 @@ export default function ClientPage() {
               </div>
               <h3 className="text-xl font-bold text-slate-900 mb-3">Integrações com 5.000+ Ferramentas</h3>
               <p className="text-slate-600 mb-4">
-                Conecte o QR Flow com Salesforce, HubSpot, Pipedrive, RD Station, Mailchimp, ActiveCampaign
+                Conecte o QR Flow com Salesforce, HubSpot, Zoho CRM, RD Station, Mailchimp, ActiveCampaign
                 e muito mais. Use Zapier, Make ou n8n para automações avançadas, ou nossa API REST completa.
               </p>
               <ul className="space-y-2 text-sm text-slate-600">
@@ -750,7 +750,7 @@ export default function ClientPage() {
               <div className="p-6 bg-white flex flex-col flex-1">
                 <h3 className="text-lg font-bold text-slate-900 mb-2">CRM Integrado</h3>
                 <p className="text-slate-600 text-sm mb-4 flex-1">
-                  Capture leads automaticamente a cada scan. Integre com HubSpot, Salesforce, Pipedrive e RD Station.
+                  Capture leads automaticamente a cada scan. Integre com HubSpot, Salesforce, Zoho CRM e RD Station.
                 </p>
                 <ul className="space-y-1.5 mb-5 text-sm text-slate-600">
                   <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />Lead scoring inteligente</li>
@@ -1111,7 +1111,7 @@ export default function ClientPage() {
                 </p>
                 <div className="space-y-3">
                   {[
-                    "Salesforce, HubSpot, Pipedrive — CRMs líderes do mercado",
+                    "Salesforce, HubSpot, Zoho CRM — CRMs líderes do mercado",
                     "RD Station, Mailchimp, ActiveCampaign — email marketing",
                     "Zapier, Make, n8n — conecte com 5.000+ apps",
                     "Google Sheets — exporte dados para planilhas",
@@ -1131,7 +1131,7 @@ export default function ClientPage() {
                   {[
                     { name: "HubSpot", emoji: "🟠" },
                     { name: "Salesforce", emoji: "☁️" },
-                    { name: "Pipedrive", emoji: "🟢" },
+                    { name: "Zoho CRM", emoji: "🟢" },
                     { name: "RD Station", emoji: "🔵" },
                     { name: "Mailchimp", emoji: "🐵" },
                     { name: "ActiveCampaign", emoji: "💙" },
@@ -1688,7 +1688,7 @@ export default function ClientPage() {
               {
                 question: "Quais CRMs e ferramentas posso integrar com o QR Flow?",
                 answer:
-                  "Temos integrações nativas com Salesforce, HubSpot, Pipedrive, RD Station, Mailchimp, ActiveCampaign, Zapier, Make (Integromat), n8n e Google Sheets. Também oferecemos API REST completa com documentação e exemplos em cURL, JavaScript, Python e PHP para integrações customizadas com qualquer ferramenta.",
+                  "Temos integrações nativas com Salesforce, HubSpot, Zoho CRM, RD Station, Mailchimp, ActiveCampaign, Zapier, Make (Integromat), n8n e Google Sheets. Também oferecemos API REST completa com documentação e exemplos em cURL, JavaScript, Python e PHP para integrações customizadas com qualquer ferramenta.",
               },
               {
                 question: "Quantos QR Codes posso criar?",
