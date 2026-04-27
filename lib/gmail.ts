@@ -484,3 +484,170 @@ export async function sendQrBlockedEmail(data: {
     html,
   })
 }
+
+export async function sendSubscriptionContractEmail(data: {
+  to: string
+  userName: string
+  userEmail: string
+  userCpf?: string | null
+  userPhone?: string | null
+  planName: string
+  planType: string
+  billingCycle: "monthly" | "yearly"
+  price: number
+  contractNumber: string
+  startDate: string
+  endDate: string
+  paymentId?: string | null
+}) {
+  const transporter = getTransporter()
+  const cycleLabel = data.billingCycle === "monthly" ? "Mensal (recorrente)" : "Anual"
+  const priceFormatted = data.price.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+  const html = `
+    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:680px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+      <div style="background:linear-gradient(135deg,#1e1b4b,#4c1d95);padding:36px 28px;text-align:center;">
+        <div style="width:56px;height:56px;background:rgba(255,255,255,0.15);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          <span style="font-size:28px;">📄</span>
+        </div>
+        <h1 style="color:#ffffff;margin:0 0 6px 0;font-size:24px;font-weight:800;letter-spacing:-0.3px;">Contrato de Assinatura</h1>
+        <p style="color:rgba(255,255,255,0.65);margin:0;font-size:14px;">QR Flow — Pagamento confirmado</p>
+      </div>
+
+      <div style="padding:32px 28px;">
+        <p style="color:#1e293b;font-size:16px;margin:0 0 6px 0;">Olá, <strong>${data.userName.split(" ")[0]}</strong>!</p>
+        <p style="color:#475569;font-size:15px;line-height:1.7;margin:0 0 24px 0;">
+          Recebemos a confirmação do seu pagamento. Sua assinatura do plano <strong>${data.planName}</strong> foi ativada com sucesso.
+          Abaixo segue o seu <strong>contrato de prestação de serviços</strong> referente à assinatura.
+        </p>
+
+        <div style="background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:22px;margin-bottom:24px;">
+          <h3 style="color:#4c1d95;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin:0 0 14px 0;">Dados da assinatura</h3>
+          <table style="width:100%;border-collapse:collapse;font-size:14px;">
+            <tr><td style="padding:6px 0;color:#64748b;width:160px;">Nº do contrato:</td><td style="padding:6px 0;color:#1e293b;font-weight:700;">${data.contractNumber}</td></tr>
+            <tr><td style="padding:6px 0;color:#64748b;border-top:1px solid #f1f5f9;">Plano:</td><td style="padding:6px 0;color:#7c3aed;font-weight:700;border-top:1px solid #f1f5f9;">${data.planName}</td></tr>
+            <tr><td style="padding:6px 0;color:#64748b;border-top:1px solid #f1f5f9;">Modalidade:</td><td style="padding:6px 0;color:#1e293b;border-top:1px solid #f1f5f9;">${cycleLabel}</td></tr>
+            <tr><td style="padding:6px 0;color:#64748b;border-top:1px solid #f1f5f9;">Valor:</td><td style="padding:6px 0;color:#1e293b;font-weight:700;border-top:1px solid #f1f5f9;">R$ ${priceFormatted} ${data.billingCycle === "monthly" ? "/mês" : "/ano"}</td></tr>
+            <tr><td style="padding:6px 0;color:#64748b;border-top:1px solid #f1f5f9;">Início da vigência:</td><td style="padding:6px 0;color:#1e293b;border-top:1px solid #f1f5f9;">${data.startDate}</td></tr>
+            <tr><td style="padding:6px 0;color:#64748b;border-top:1px solid #f1f5f9;">Próxima renovação:</td><td style="padding:6px 0;color:#1e293b;border-top:1px solid #f1f5f9;">${data.endDate}</td></tr>
+            ${data.paymentId ? `<tr><td style="padding:6px 0;color:#64748b;border-top:1px solid #f1f5f9;">ID do pagamento:</td><td style="padding:6px 0;color:#1e293b;border-top:1px solid #f1f5f9;font-family:monospace;font-size:12px;">${data.paymentId}</td></tr>` : ""}
+          </table>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:22px;margin-bottom:24px;">
+          <h3 style="color:#4c1d95;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin:0 0 14px 0;">Dados do contratante</h3>
+          <table style="width:100%;border-collapse:collapse;font-size:14px;">
+            <tr><td style="padding:6px 0;color:#64748b;width:160px;">Nome:</td><td style="padding:6px 0;color:#1e293b;">${data.userName}</td></tr>
+            <tr><td style="padding:6px 0;color:#64748b;border-top:1px solid #f1f5f9;">E-mail:</td><td style="padding:6px 0;color:#1e293b;border-top:1px solid #f1f5f9;">${data.userEmail}</td></tr>
+            ${data.userPhone ? `<tr><td style="padding:6px 0;color:#64748b;border-top:1px solid #f1f5f9;">Telefone:</td><td style="padding:6px 0;color:#1e293b;border-top:1px solid #f1f5f9;">${data.userPhone}</td></tr>` : ""}
+            ${data.userCpf ? `<tr><td style="padding:6px 0;color:#64748b;border-top:1px solid #f1f5f9;">CPF:</td><td style="padding:6px 0;color:#1e293b;border-top:1px solid #f1f5f9;">${data.userCpf}</td></tr>` : ""}
+          </table>
+        </div>
+
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:18px 22px;margin-bottom:24px;">
+          <h3 style="color:#92400e;font-size:14px;font-weight:800;margin:0 0 10px 0;">Termos e condições do contrato</h3>
+          <ol style="color:#78350f;font-size:13px;line-height:1.8;margin:0;padding-left:20px;">
+            <li><strong>Objeto:</strong> a CONTRATADA (QR Flow, gabrielmqueiroz12@gmail.com) concede ao CONTRATANTE acesso à plataforma QR Flow, conforme o plano contratado.</li>
+            <li><strong>Vigência:</strong> a assinatura inicia em ${data.startDate} e ${data.billingCycle === "monthly" ? "renova-se automaticamente a cada 30 dias" : "tem duração de 12 meses"} até cancelamento expresso pelo CONTRATANTE.</li>
+            <li><strong>Pagamento:</strong> processado pelo Mercado Pago (MercadoPago.com), em moeda corrente nacional (BRL). O CONTRATANTE autoriza débito recorrente ${data.billingCycle === "monthly" ? "mensal" : "anual"} no método de pagamento escolhido.</li>
+            <li><strong>Cancelamento:</strong> pode ser solicitado a qualquer momento pelo painel ou via suporte. Não há multa de fidelidade. Pagamentos já realizados não são reembolsados após o 7º dia.</li>
+            <li><strong>Direito de arrependimento:</strong> conforme o art. 49 do CDC, o CONTRATANTE pode solicitar reembolso integral em até 7 dias corridos da contratação.</li>
+            <li><strong>Privacidade:</strong> os dados pessoais são tratados conforme a LGPD (Lei 13.709/2018) e a Política de Privacidade disponível em qrflow.com.br/privacidade.</li>
+            <li><strong>Suporte:</strong> e-mail gabrielmqueiroz12@gmail.com e WhatsApp (11) 96092-6422, em horário comercial.</li>
+            <li><strong>Foro:</strong> fica eleito o foro da comarca de São Paulo/SP para dirimir quaisquer dúvidas oriundas deste contrato.</li>
+          </ol>
+        </div>
+
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:16px 20px;margin-bottom:24px;">
+          <p style="color:#166534;font-size:13px;margin:0;line-height:1.7;">
+            ✅ <strong>Aceite eletrônico:</strong> ao realizar o pagamento via Mercado Pago, o CONTRATANTE declara estar de acordo com todos os termos deste contrato. Este e-mail serve como comprovante de aceite.
+          </p>
+        </div>
+
+        <div style="text-align:center;margin-bottom:24px;">
+          <a href="https://qrflow.com.br/dashboard"
+            style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#ffffff;text-decoration:none;padding:14px 36px;border-radius:12px;font-weight:700;font-size:16px;letter-spacing:0.2px;">
+            Acessar minha conta →
+          </a>
+        </div>
+
+        <div style="background:#f8fafc;border-radius:12px;padding:16px 20px;text-align:center;">
+          <p style="color:#64748b;font-size:13px;margin:0 0 8px 0;">Dúvidas sobre o contrato ou a assinatura? Fale conosco:</p>
+          <a href="https://wa.me/5511960926422"
+            style="display:inline-block;background:#25D366;color:#ffffff;font-size:14px;font-weight:600;padding:10px 24px;border-radius:8px;text-decoration:none;">
+            💬 WhatsApp: (11) 96092-6422
+          </a>
+        </div>
+      </div>
+
+      <div style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:16px 28px;text-align:center;">
+        <p style="color:#94a3b8;font-size:12px;margin:0;">QR Flow · <a href="https://qrflow.com.br" style="color:#7c3aed;">qrflow.com.br</a> · CNPJ em registro</p>
+      </div>
+    </div>
+  `
+
+  const info = await transporter.sendMail({
+    from: `"QR Flow" <${OWNER_EMAIL}>`,
+    to: data.to,
+    cc: OWNER_EMAIL,
+    subject: `📄 Contrato de Assinatura QR Flow — ${data.planName} (Nº ${data.contractNumber})`,
+    html,
+  })
+
+  console.log(`Contract email sent: ${info.messageId} to ${data.to} (contract ${data.contractNumber})`)
+  return true
+}
+
+export async function sendLifetimeInquiryEmail(data: {
+  name: string
+  email: string
+  phone: string
+  message?: string
+}) {
+  const transporter = getTransporter()
+  const recipients = ["gabrielmqueiroz12@gmail.com", "aassisdemelo@gmail.com"]
+
+  const html = `
+    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+      <div style="background:linear-gradient(135deg,#f59e0b,#ea580c);padding:32px 24px;text-align:center;">
+        <div style="width:60px;height:60px;background:rgba(255,255,255,0.2);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          <span style="font-size:30px;">👑</span>
+        </div>
+        <h1 style="color:#ffffff;margin:0 0 6px 0;font-size:22px;font-weight:800;">Nova solicitação de Plano Vitalício</h1>
+        <p style="color:rgba(255,255,255,0.85);margin:0;font-size:13px;">QR Flow — Lead premium</p>
+      </div>
+      <div style="padding:28px;">
+        <p style="color:#475569;font-size:15px;line-height:1.6;margin:0 0 20px 0;">
+          Um cliente está interessado no <strong>plano vitalício</strong> e solicitou contato direto:
+        </p>
+        <div style="background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;padding:20px;margin-bottom:20px;">
+          <table style="width:100%;border-collapse:collapse;font-size:14px;">
+            <tr><td style="padding:8px 0;color:#64748b;width:100px;font-weight:600;">Nome:</td><td style="padding:8px 0;color:#1e293b;font-weight:700;">${data.name}</td></tr>
+            <tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;font-weight:600;">E-mail:</td><td style="padding:8px 0;color:#1e293b;border-top:1px solid #f1f5f9;"><a href="mailto:${data.email}" style="color:#7c3aed;text-decoration:none;">${data.email}</a></td></tr>
+            <tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;font-weight:600;">Telefone:</td><td style="padding:8px 0;color:#1e293b;border-top:1px solid #f1f5f9;"><a href="https://wa.me/55${data.phone.replace(/\D/g, "")}" style="color:#25D366;text-decoration:none;font-weight:600;">${data.phone} 💬</a></td></tr>
+          </table>
+        </div>
+        ${data.message ? `
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:16px 18px;margin-bottom:20px;">
+          <p style="color:#92400e;font-size:13px;font-weight:700;margin:0 0 6px 0;">Mensagem do cliente:</p>
+          <p style="color:#78350f;font-size:14px;margin:0;line-height:1.6;">${data.message.replace(/\n/g, "<br/>")}</p>
+        </div>` : ""}
+        <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:14px 18px;text-align:center;">
+          <p style="color:#991b1b;font-size:13px;margin:0;font-weight:600;">⚡ Entre em contato em até 24h para fechar a venda do plano vitalício</p>
+        </div>
+      </div>
+      <div style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:14px 28px;text-align:center;">
+        <p style="color:#94a3b8;font-size:12px;margin:0;">QR Flow · Notificação interna do sistema</p>
+      </div>
+    </div>
+  `
+
+  await transporter.sendMail({
+    from: `"QR Flow Leads" <${OWNER_EMAIL}>`,
+    to: recipients.join(", "),
+    subject: `👑 Lead Vitalício — ${data.name} (${data.phone})`,
+    html,
+  })
+
+  return true
+}

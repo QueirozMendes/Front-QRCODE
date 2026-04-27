@@ -11,15 +11,36 @@ import { Checkbox } from "@/components/ui/checkbox"
 import {
   QrCode, Mail, Lock, User, CheckCircle, AlertCircle,
   Eye, EyeOff, Shield, Sparkles, BarChart3, Zap, ArrowRight, Users, Ticket,
-  Phone
+  Phone, Crown, CreditCard
 } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
+
+const PLAN_LABELS: Record<string, string> = {
+  start: "Start",
+  avancado: "Avançado",
+  master_hub: "Master Hub",
+}
+
+const PLAN_PRICES_DISPLAY: Record<string, { monthly: number; yearly: number }> = {
+  start: { monthly: 29, yearly: 290 },
+  avancado: { monthly: 79, yearly: 790 },
+  master_hub: { monthly: 199, yearly: 1990 },
+}
 
 function CadastroForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { login } = useAuth()
   const inviteFromUrl = searchParams.get("invite") || ""
+  const planFromUrl = searchParams.get("plan") || ""
+  const cycleFromUrl = (searchParams.get("cycle") || "monthly") as "monthly" | "yearly"
+  const modeFromUrl = searchParams.get("mode") || ""
+  const isCheckoutMode = modeFromUrl === "checkout" && PLAN_LABELS[planFromUrl]
+  const isTrialModeWithPlan = modeFromUrl === "trial" && PLAN_LABELS[planFromUrl]
+  const planLabel = PLAN_LABELS[planFromUrl] || ""
+  const planPrice = PLAN_PRICES_DISPLAY[planFromUrl]?.[cycleFromUrl] || 0
+  const cycleLabel = cycleFromUrl === "monthly" ? "/mês" : "/ano"
+  const [redirectingToCheckout, setRedirectingToCheckout] = useState(false)
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -171,6 +192,52 @@ function CadastroForm() {
             console.error("Invite accept error:", inviteErr)
           }
         }
+
+        if (isCheckoutMode) {
+          setRedirectingToCheckout(true)
+          try {
+            const token = typeof window !== "undefined" ? sessionStorage.getItem("qrflow_token") : null
+            const checkoutRes = await fetch("/api/mercadopago/create-preference", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              },
+              body: JSON.stringify({
+                planType: planFromUrl,
+                billingCycle: cycleFromUrl,
+              }),
+            })
+            const checkoutData = await checkoutRes.json()
+            if (checkoutRes.ok && checkoutData.initPoint) {
+              window.location.href = checkoutData.initPoint
+              return
+            }
+            console.error("Checkout error:", checkoutData)
+            // Surface the failure to the user instead of silently bouncing.
+            setSuccess(false)
+            setRedirectingToCheckout(false)
+            setIsLoading(false)
+            setError(
+              (checkoutData?.error
+                ? `Sua conta foi criada, mas houve um problema ao abrir o pagamento: ${checkoutData.error}. Você já pode acessar o painel — abriremos o checkout em "Assinaturas" em alguns segundos.`
+                : "Sua conta foi criada, mas não foi possível abrir o checkout do Mercado Pago. Você será redirecionado para o painel de assinaturas em alguns segundos.")
+            )
+            setTimeout(() => router.push("/dashboard/assinaturas"), 4000)
+            return
+          } catch (checkoutErr) {
+            console.error("Checkout redirect error:", checkoutErr)
+            setSuccess(false)
+            setRedirectingToCheckout(false)
+            setIsLoading(false)
+            setError(
+              "Sua conta foi criada com sucesso, mas houve falha de conexão ao abrir o checkout. Vamos te levar para a área de assinaturas para finalizar."
+            )
+            setTimeout(() => router.push("/dashboard/assinaturas"), 3000)
+            return
+          }
+        }
+
         setTimeout(() => router.push("/dashboard"), 1500)
       } else {
         setTimeout(() => router.push("/login"), 2000)
@@ -199,19 +266,27 @@ function CadastroForm() {
               )}
             </div>
             <h2 className="text-2xl font-bold text-white mb-3">
-              {needsConfirmation ? "Verifique seu email" : "Conta criada com sucesso!"}
+              {needsConfirmation
+                ? "Verifique seu email"
+                : redirectingToCheckout
+                  ? "Conta criada! Abrindo pagamento..."
+                  : "Conta criada com sucesso!"}
             </h2>
             <p className="text-slate-300 mb-6 leading-relaxed">
               {needsConfirmation
                 ? <>Enviamos um link de confirmação para <span style={{ color: "#c4b5fd", fontWeight: 500 }}>{formData.email}</span>. Clique no link para ativar sua conta.</>
-                : "Seu período de teste grátis de 7 dias foi ativado."
+                : redirectingToCheckout
+                  ? <>Estamos te levando para o checkout do Mercado Pago para finalizar a assinatura do plano <strong style={{ color: "#c4b5fd" }}>{planLabel}</strong>.</>
+                  : "Seu período de teste grátis de 7 dias foi ativado."
               }
             </p>
             <div className="rounded-xl p-4 mb-6" style={{ background: "rgba(168,85,247,0.1)", border: "1px solid rgba(168,85,247,0.2)" }}>
               <p className="text-sm leading-relaxed" style={{ color: "#e9d5ff" }}>
                 {needsConfirmation
                   ? "Após confirmar seu email, faça login para acessar seu painel com 5 QR Codes, 5 campanhas, analytics completo e integrações."
-                  : <><strong>Incluído no seu teste:</strong> 5 QR Codes, 5 campanhas, analytics completo, formulários e integrações.</>
+                  : redirectingToCheckout
+                    ? <>📄 Após o pagamento, enviaremos automaticamente o <strong>contrato de assinatura</strong> para o seu e-mail.</>
+                    : <><strong>Incluído no seu teste:</strong> 5 QR Codes, 5 campanhas, analytics completo, formulários e integrações.</>
                 }
               </p>
             </div>
@@ -225,7 +300,9 @@ function CadastroForm() {
             ) : (
               <div className="flex items-center justify-center gap-2" style={{ color: "#94a3b8" }}>
                 <div className="h-4 w-4 border-2 rounded-full animate-spin" style={{ borderColor: "#a78bfa", borderTopColor: "transparent" }} />
-                <p className="text-sm">Redirecionando para o painel...</p>
+                <p className="text-sm">
+                  {redirectingToCheckout ? "Redirecionando para o Mercado Pago..." : "Redirecionando para o painel..."}
+                </p>
               </div>
             )}
           </div>
@@ -335,14 +412,83 @@ function CadastroForm() {
             </Link>
           </div>
 
-          <div className="mb-8">
+          <div className="mb-6">
             <h1 className="text-2xl sm:text-3xl font-bold mb-2" style={{ color: "#0f172a" }}>
-              {inviteInfo ? "Aceite o convite" : "Crie sua conta grátis"}
+              {inviteInfo
+                ? "Aceite o convite"
+                : isCheckoutMode
+                  ? "Crie sua conta para assinar"
+                  : isTrialModeWithPlan
+                    ? "Crie sua conta para começar"
+                    : "Crie sua conta grátis"}
             </h1>
             <p style={{ color: "#64748b" }}>
-              {inviteInfo ? "Crie sua conta para entrar na equipe." : "Comece com 7 dias de acesso completo. Sem cartão de crédito."}
+              {inviteInfo
+                ? "Crie sua conta para entrar na equipe."
+                : isCheckoutMode
+                  ? `Após criar a conta, você será direcionado ao Mercado Pago para finalizar o pagamento do plano ${planLabel}.`
+                  : isTrialModeWithPlan
+                    ? `7 dias grátis no plano ${planLabel}. Sem cartão de crédito agora.`
+                    : "Comece com 7 dias de acesso completo. Sem cartão de crédito."}
             </p>
           </div>
+
+          {(isCheckoutMode || isTrialModeWithPlan) && (
+            <div
+              className="mb-6 rounded-2xl p-4 border-2"
+              style={{
+                background: isCheckoutMode
+                  ? "linear-gradient(135deg, #faf5ff, #ede9fe)"
+                  : "linear-gradient(135deg, #f0fdf4, #ecfccb)",
+                borderColor: isCheckoutMode ? "#c084fc" : "#86efac",
+              }}
+            >
+              <div className="flex items-start gap-3">
+                <div
+                  className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style={{
+                    background: isCheckoutMode
+                      ? "linear-gradient(135deg, #7c3aed, #a855f7)"
+                      : "linear-gradient(135deg, #10b981, #34d399)",
+                  }}
+                >
+                  {isCheckoutMode ? (
+                    <CreditCard className="h-5 w-5 text-white" />
+                  ) : (
+                    <Sparkles className="h-5 w-5 text-white" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1 flex-wrap">
+                    <span className="text-xs font-bold uppercase tracking-wider" style={{ color: isCheckoutMode ? "#6d28d9" : "#15803d" }}>
+                      {isCheckoutMode ? "Assinatura imediata" : "Teste grátis"}
+                    </span>
+                    <span
+                      className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                      style={{
+                        background: isCheckoutMode ? "#7c3aed" : "#10b981",
+                        color: "white",
+                      }}
+                    >
+                      Plano {planLabel}
+                    </span>
+                  </div>
+                  <p className="text-sm font-semibold" style={{ color: "#0f172a" }}>
+                    {isCheckoutMode ? (
+                      <>R$ {planPrice.toLocaleString("pt-BR")}<span className="font-normal text-slate-500">{cycleLabel}</span> · Pagamento via Mercado Pago</>
+                    ) : (
+                      <>7 dias grátis · Depois R$ {planPrice.toLocaleString("pt-BR")}<span className="font-normal text-slate-500">{cycleLabel}</span></>
+                    )}
+                  </p>
+                  <p className="text-xs mt-1" style={{ color: "#64748b" }}>
+                    {isCheckoutMode
+                      ? "📄 Você receberá o contrato de assinatura por e-mail logo após o pagamento."
+                      : "Cancele quando quiser, sem multa."}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             {inviteInfo && (
