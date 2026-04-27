@@ -33,9 +33,12 @@ import {
   RefreshCw,
   CreditCard,
   Plus,
+  LayoutGrid,
+  List as ListIcon,
 } from "lucide-react"
 import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
+import PipelineKanban from "@/components/leads/PipelineKanban"
 import { useAuth } from "@/contexts/AuthContext"
 import { useToast } from "@/hooks/use-toast"
 import { swalConfirm } from "@/lib/swal"
@@ -57,6 +60,8 @@ export default function LeadsClientPage() {
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [creating, setCreating] = useState(false)
   const [createForm, setCreateForm] = useState({ name: "", email: "", phone: "", cpf: "", company: "", message: "", campaign_id: "" })
+  const [viewMode, setViewMode] = useState<"kanban" | "list">("kanban")
+  const [kanbanRefreshKey, setKanbanRefreshKey] = useState(0)
   const { accessToken, isLoading: authLoading } = useAuth()
   const { toast } = useToast()
 
@@ -276,14 +281,78 @@ export default function LeadsClientPage() {
               <HelpCircle className="h-4 w-4 text-purple-600" />
             </div>
             <div>
-              <h3 className="font-semibold text-purple-900 text-sm mb-1">O que são Leads?</h3>
+              <h3 className="font-semibold text-purple-900 text-sm mb-1">CRM de vendas estilo Pipedrive</h3>
               <p className="text-xs text-purple-800 leading-relaxed">
-                Leads são os contatos capturados através dos seus formulários e QR Codes. Clique em qualquer lead para ver os detalhes ou editar as informações. Use o filtro de campanha para visualizar apenas os leads de uma campanha específica.
+                Organize seus leads em funis com etapas customizáveis, arraste cards entre estágios, registre o valor de cada negócio e acompanhe ganhos e perdas. Alterne entre <strong>Kanban</strong> (visão de funil) e <strong>Lista</strong> (visão tabular) a qualquer momento.
               </p>
             </div>
           </div>
         </Card>
 
+        {/* View mode toggle */}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="inline-flex items-center bg-white dark:bg-slate-900 border-2 border-purple-200 dark:border-purple-900 rounded-xl p-1 shadow-sm">
+            <button
+              onClick={() => setViewMode("kanban")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                viewMode === "kanban"
+                  ? "bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow"
+                  : "text-slate-600 dark:text-slate-300 hover:text-purple-600"
+              }`}
+            >
+              <LayoutGrid className="h-4 w-4" />
+              Kanban
+            </button>
+            <button
+              onClick={() => setViewMode("list")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                viewMode === "list"
+                  ? "bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow"
+                  : "text-slate-600 dark:text-slate-300 hover:text-purple-600"
+              }`}
+            >
+              <ListIcon className="h-4 w-4" />
+              Lista
+            </button>
+          </div>
+
+          {viewMode === "kanban" && (
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={() => setKanbanRefreshKey((k) => k + 1)}>
+                <RefreshCw className="h-4 w-4" />
+              </Button>
+              <Button
+                size="sm"
+                className="gap-2 text-white"
+                style={{ background: "linear-gradient(to right, #7c3aed, #8b5cf6)" }}
+                onClick={() => { setShowCreateModal(true); setCreateForm({ name: "", email: "", phone: "", cpf: "", company: "", message: "", campaign_id: "" }) }}
+              >
+                <Plus className="h-4 w-4" />
+                Novo Lead
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {viewMode === "kanban" && (
+          <PipelineKanban
+            authHeader={authHeader}
+            refreshKey={kanbanRefreshKey}
+            onOpenLead={(leadId) => {
+              const lead = leads.find((l) => l.id === leadId)
+              if (lead) openLead(lead)
+              else {
+                fetch(`/api/leads/list?search=${leadId}`, { headers: authHeader() })
+                  .then((r) => r.json())
+                  .then((d) => { const l = (d.leads || []).find((x: any) => x.id === leadId); if (l) openLead(l) })
+                  .catch(() => {})
+              }
+            }}
+          />
+        )}
+
+        {viewMode === "list" && (
+        <>
         {/* Filters */}
         <Card className="p-4">
           <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
@@ -356,6 +425,8 @@ export default function LeadsClientPage() {
             </div>
           )}
         </Card>
+        </>
+        )}
 
         {/* Create Lead Modal */}
         {showCreateModal && (
@@ -809,6 +880,8 @@ export default function LeadsClientPage() {
           </>
         )}
 
+        {viewMode === "list" && (
+        <>
         {/* Table */}
         {leads.length > 0 ? (
           <>
@@ -941,6 +1014,8 @@ export default function LeadsClientPage() {
             )}
           </Card>
         ) : null}
+        </>
+        )}
       </div>
     </div>
   )
