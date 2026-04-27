@@ -180,8 +180,8 @@ export default function ClientPage() {
       return "Nossos Analytics são completos!\n\n- Métricas em tempo real\n- Geolocalização dos usuários\n- Dispositivos utilizados\n- Horarios de maior engajamento\n- Taxa de conversão por campanha\n- Gráficos interativos\n- Integração com Google Analytics\n- Relatórios em PDF\n\nTudo para você tomar decisões baseadas em dados reais!"
     }
 
-    if (message.includes("crm") || message.includes("lead") || message.includes("cliente")) {
-      return "Nosso CRM é um diferencial!\n\n- Captura automática de leads\n- Nome, email, telefone, empresa\n- Localização geográfica\n- Dispositivo utilizado\n- Origem da campanha\n- Formulários personalizáveis\n- API para integrações\n- Exportação CSV\n\nAlguém escaneia seu QR Code e já vira lead qualificado na sua base!"
+    if (message.includes("crm") || message.includes("lead") || message.includes("cliente") || message.includes("kanban") || message.includes("funil") || message.includes("pipeline")) {
+      return "Nosso CRM Visual é um diferencial!\n\n- Kanban com drag-and-drop entre etapas\n- Funis ilimitados e customizáveis (cor, nome, ordem)\n- Valor por negócio com soma por etapa em tempo real\n- Botões Ganho/Perdido com motivo da perda\n- Alerta de lead parado há +14 dias\n- Alterna entre Kanban e Lista a qualquer hora\n- Captura automática via QR Code\n- Integra com Salesforce, HubSpot, Zoho CRM, RD Station\n- Exportação CSV + API REST\n\nAlguém escaneia seu QR Code e já vira card no seu funil!"
     }
 
     if (message.includes("preco") || message.includes("valor") || message.includes("custo") || message.includes("plano")) {
@@ -492,21 +492,21 @@ export default function ClientPage() {
               </ul>
             </div>
 
-            {/* CRM de Leads */}
+            {/* CRM Visual com Kanban */}
             <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift group animate-on-scroll">
-              <div className="w-14 h-14 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-fuchsia-500 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <Users className="h-7 w-7 text-white" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">CRM de Leads Integrado</h3>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">CRM Visual com Kanban</h3>
               <p className="text-slate-600 mb-4">
-                Capture leads automaticamente quando alguém escaneia seu QR Code. Gerencie contatos,
-                filtre por campanha, visualize detalhes e exporte para CSV. Tudo em um único painel.
+                Organize seus leads em funis com etapas customizáveis. Arraste cards entre estágios, registre
+                o valor de cada negócio e marque ganhos ou perdidos com 1 clique. Alterne entre Kanban e Lista.
               </p>
               <ul className="space-y-2 text-sm text-slate-600">
-                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Captura automática de leads</li>
-                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Filtro por campanha e período</li>
-                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Exportação CSV com UTF-8</li>
-                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Painel de detalhes do lead</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Funis ilimitados e drag-and-drop</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Valor por negócio + soma por etapa</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Ganho/Perdido com motivo registrado</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Captura automática via QR Code</li>
               </ul>
             </div>
 
@@ -539,7 +539,7 @@ export default function ClientPage() {
                 e muito mais. Use Zapier, Make ou n8n para automações avançadas, ou nossa API REST completa.
               </p>
               <ul className="space-y-2 text-sm text-slate-600">
-                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />11 integrações nativas</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />11 integrações via API/webhooks</li>
                 <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />API REST documentada</li>
                 <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Webhooks em tempo real</li>
                 <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />Exemplos em cURL, JS, Python, PHP</li>
@@ -723,42 +723,42 @@ export default function ClientPage() {
               </div>
             </div>
 
-            {/* 3. CRM Integrado */}
-            <div className="group rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border border-green-100 flex flex-col">
-              <div className="bg-gradient-to-br from-green-500 to-emerald-500 p-6">
+            {/* 3. CRM Visual com Kanban */}
+            <div className="group rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border border-purple-100 flex flex-col">
+              <div className="bg-gradient-to-br from-purple-500 to-fuchsia-500 p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div className="w-11 h-11 bg-white/25 rounded-xl flex items-center justify-center">
                     <Users className="h-6 w-6 text-white" />
                   </div>
-                  <Badge className="bg-white/25 text-white border-0 text-xs font-medium">Automático</Badge>
+                  <Badge className="bg-white/25 text-white border-0 text-xs font-medium">Kanban</Badge>
                 </div>
                 <div className="space-y-2">
                   <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
-                    <span className="text-white/90 text-xs">Leads este mês</span>
-                    <span className="text-white font-bold text-sm">1.847</span>
+                    <span className="text-white/90 text-xs">Total na pipeline</span>
+                    <span className="text-white font-bold text-sm">R$ 247k</span>
                   </div>
                   <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
-                    <span className="text-white/90 text-xs">Qualificados</span>
-                    <span className="text-white font-bold text-sm">342 (18%)</span>
+                    <span className="text-white/90 text-xs">Negócios em aberto</span>
+                    <span className="text-white font-bold text-sm">18 deals</span>
                   </div>
                   <div className="bg-white/20 rounded-lg px-3 py-2 flex items-center justify-between">
-                    <span className="text-white/90 text-xs">Convertidos</span>
-                    <span className="text-green-200 font-bold text-sm">89 fechamentos</span>
+                    <span className="text-white/90 text-xs">Ganhos no mês</span>
+                    <span className="text-green-200 font-bold text-sm">R$ 89k</span>
                   </div>
                 </div>
               </div>
               <div className="p-6 bg-white flex flex-col flex-1">
-                <h3 className="text-lg font-bold text-slate-900 mb-2">CRM Integrado</h3>
+                <h3 className="text-lg font-bold text-slate-900 mb-2">CRM Visual com Kanban</h3>
                 <p className="text-slate-600 text-sm mb-4 flex-1">
-                  Capture leads automaticamente a cada scan. Integre com HubSpot, Salesforce, Zoho CRM e RD Station.
+                  Funis customizáveis, drag-and-drop, valor por negócio, ganhos/perdidos. Tudo integrado ao QR Code.
                 </p>
                 <ul className="space-y-1.5 mb-5 text-sm text-slate-600">
-                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />Lead scoring inteligente</li>
-                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />Formulários personalizáveis</li>
-                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />Exportação CSV e API</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-purple-500 flex-shrink-0" />Funis ilimitados e etapas custom</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-purple-500 flex-shrink-0" />Soma de R$ por etapa em tempo real</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-purple-500 flex-shrink-0" />Ganho/Perdido com motivo</li>
                 </ul>
                 <Link href="/produtos/crm">
-                  <Button size="sm" variant="outline" className="w-full border-green-300 text-green-700 hover:bg-green-500 hover:text-slate-900 hover:border-green-500 transition-all">
+                  <Button size="sm" variant="outline" className="w-full border-purple-300 text-purple-700 hover:bg-purple-500 hover:text-white hover:border-purple-500 transition-all">
                     Conhecer <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                   </Button>
                 </Link>
@@ -881,7 +881,7 @@ export default function ClientPage() {
                 <ul className="space-y-1.5 mb-5 text-sm text-slate-600">
                   <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-violet-500 flex-shrink-0" />Webhooks em tempo real</li>
                   <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-violet-500 flex-shrink-0" />API REST documentada</li>
-                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-violet-500 flex-shrink-0" />11 integrações nativas</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 text-violet-500 flex-shrink-0" />11 integrações via API/webhooks</li>
                 </ul>
                 <Link href="/recursos/integracoes">
                   <Button size="sm" variant="outline" className="w-full border-violet-300 text-violet-700 hover:bg-violet-500 hover:text-slate-900 hover:border-violet-500 transition-all">
@@ -1688,7 +1688,7 @@ export default function ClientPage() {
               {
                 question: "Quais CRMs e ferramentas posso integrar com o QR Flow?",
                 answer:
-                  "Temos integrações nativas com Salesforce, HubSpot, Zoho CRM, RD Station, Mailchimp, ActiveCampaign, Zapier, Make (Integromat), n8n e Google Sheets. Também oferecemos API REST completa com documentação e exemplos em cURL, JavaScript, Python e PHP para integrações customizadas com qualquer ferramenta.",
+                  "Conectamos com Salesforce, HubSpot, Zoho CRM, RD Station, Mailchimp, ActiveCampaign, Zapier, Make (Integromat), n8n e Google Sheets via API REST e webhooks. Oferecemos documentação completa e exemplos em cURL, JavaScript, Python e PHP para integrar com qualquer ferramenta.",
               },
               {
                 question: "Quantos QR Codes posso criar?",
