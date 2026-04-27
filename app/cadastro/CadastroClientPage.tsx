@@ -678,7 +678,23 @@ function CadastroForm() {
               {isLoading ? (
                 <>
                   <div className="mr-2 h-5 w-5 border-2 border-white rounded-full animate-spin" style={{ borderTopColor: "transparent" }} />
-                  Criando sua conta...
+                  {isCheckoutMode ? "Preparando pagamento..." : "Criando sua conta..."}
+                </>
+              ) : isCheckoutMode ? (
+                <>
+                  <CreditCard className="mr-2 h-4 w-4" />
+                  Continuar para pagamento
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </>
+              ) : isTrialModeWithPlan ? (
+                <>
+                  Começar teste grátis
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </>
+              ) : inviteInfo ? (
+                <>
+                  Aceitar convite e entrar
+                  <ArrowRight className="ml-2 h-4 w-4" />
                 </>
               ) : (
                 <>
@@ -687,6 +703,11 @@ function CadastroForm() {
                 </>
               )}
             </Button>
+            {isCheckoutMode && (
+              <p className="text-center text-xs mt-3" style={{ color: "#64748b" }}>
+                🔒 Pagamento processado com segurança pelo Mercado Pago.
+              </p>
+            )}
           </form>
 
           <div className="mt-6 text-center">
