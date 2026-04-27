@@ -124,7 +124,6 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
     dragState.current.active = true
     dragState.current.startX = e.pageX - scrollRef.current.offsetLeft
     dragState.current.scrollLeft = scrollRef.current.scrollLeft
-    scrollRef.current.style.cursor = "grabbing"
   }
 
   function handleScrollMouseMove(e: React.MouseEvent) {
@@ -138,7 +137,6 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
   function handleScrollMouseUp() {
     if (!scrollRef.current) return
     dragState.current.active = false
-    scrollRef.current.style.cursor = "grab"
   }
 
   async function init() {
@@ -396,7 +394,7 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
         <DragDropContext onDragEnd={handleDragEnd}>
           <div
             ref={scrollRef}
-            className="overflow-x-auto overflow-y-hidden pb-4 cursor-grab select-none"
+            className="overflow-x-auto overflow-y-hidden pb-4 select-none"
             style={{ scrollbarColor: "#a78bfa #e9d5ff", scrollbarWidth: "thin" }}
             onMouseDown={handleScrollMouseDown}
             onMouseMove={handleScrollMouseMove}
@@ -452,7 +450,7 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
                                 style={{
                                   ...(prov.draggableProps.style || {}),
                                   ...((prov.dragHandleProps as any)?.style || {}),
-                                  cursor: snap.isDragging ? "grabbing" : "pointer",
+                                  cursor: "default",
                                 }}
                                 className={`group bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-3 hover:shadow-md transition-all hover:border-purple-300 ${
                                   snap.isDragging ? "shadow-2xl ring-2 ring-purple-400 rotate-1" : ""
