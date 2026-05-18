@@ -1,12 +1,22 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getAuthUser } from "@/lib/db"
 import { initWAEngine, getWAQR, getWAState } from "@/lib/wa-engine"
+import { claimInternalWAOwnership } from "@/lib/chatbot-engine"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getAuthUser(request)
     if (!user || user.role !== "master") {
       return NextResponse.json({ error: "Acesso restrito ao CEO" }, { status: 403 })
+    }
+
+    // Master who initiates the WhatsApp pairing becomes the chatbot owner.
+    // This routes ALL inbound messages from the shared Baileys socket to their
+    // flows only, preventing cross-tenant contamination.
+    try {
+      await claimInternalWAOwnership(user.id)
+    } catch (e) {
+      console.error("[wa-qr] claimInternalWAOwnership error:", e)
     }
 
     const reset = request.nextUrl.searchParams.get("reset") === "true"

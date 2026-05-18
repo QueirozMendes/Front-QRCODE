@@ -115,6 +115,35 @@ export async function initWAEngine() {
     })
 
     sock.ev.on("creds.update", saveCreds)
+
+    // Incoming messages → chatbot engine
+    sock.ev.on("messages.upsert", async (m: any) => {
+      try {
+        const messages = m?.messages || []
+        for (const msg of messages) {
+          if (!msg?.message || msg.key?.fromMe) continue
+          const jid: string = msg.key?.remoteJid || ""
+          // Ignore groups / status broadcasts — only individual chats
+          if (!jid || !jid.endsWith("@s.whatsapp.net")) continue
+          const phone = jid.replace(/@s\.whatsapp\.net$/, "")
+          const text: string =
+            msg.message?.conversation ||
+            msg.message?.extendedTextMessage?.text ||
+            msg.message?.imageMessage?.caption ||
+            msg.message?.videoMessage?.caption ||
+            ""
+          if (!text || !text.trim()) continue
+          const contactName: string | null = msg.pushName || null
+          const messageId: string | null = msg.key?.id || null
+          const { processIncomingMessage } = await import("@/lib/chatbot-engine")
+          processIncomingMessage({ phone, text, contactName, messageId }).catch((err) =>
+            console.error("[WA] chatbot processing error:", err?.message || err)
+          )
+        }
+      } catch (err: any) {
+        console.error("[WA] messages.upsert handler error:", err?.message || err)
+      }
+    })
   } catch (err: any) {
     console.error("[WA] Erro ao inicializar:", err?.message || err)
     global.__waState = "disconnected"
