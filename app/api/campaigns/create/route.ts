@@ -8,11 +8,16 @@ export async function POST(request: NextRequest) {
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
     const body = await request.json()
-    const { campaignName, url: destinationUrl, shortCode, qrColor, bgColor, dotStyle } = body
+    const { campaignName: rawName, url: destinationUrl, shortCode, qrColor, bgColor, dotStyle, description: rawDesc } = body
 
-    if (!campaignName || !destinationUrl) {
-      return NextResponse.json({ error: "Nome da campanha e URL são obrigatórios" }, { status: 400 })
+    const campaignName = typeof rawName === "string" ? rawName.trim() : ""
+    if (!campaignName) {
+      return NextResponse.json({ error: "Nome da campanha é obrigatório" }, { status: 400 })
     }
+    if (campaignName.length > 120) {
+      return NextResponse.json({ error: "Nome da campanha muito longo (máx. 120 caracteres)" }, { status: 400 })
+    }
+    const description = typeof rawDesc === "string" ? rawDesc.trim().slice(0, 500) : null
 
     const db = getPool()
 
@@ -22,22 +27,38 @@ export async function POST(request: NextRequest) {
     )
     const profile = profileRes.rows[0]
 
+    // Trial expiration always blocks. QR-code limit only applies when we're
+    // actually creating a QR Code (i.e. when destinationUrl is provided).
     if (profile) {
       if (profile.subscription === "trial" && profile.trial_ends_at && new Date(profile.trial_ends_at) < new Date()) {
         return NextResponse.json({ error: "Seu período de teste expirou. Assine um plano para continuar." }, { status: 403 })
       }
-      const created = profile.trial_qrcodes_created || 0
-      const limit = profile.trial_qrcodes_limit || 5
-      if (profile.subscription !== "master_hub" && profile.subscription !== "avancado" && created >= limit) {
-        return NextResponse.json({ error: "Limite de QR Codes atingido. Faça upgrade do seu plano." }, { status: 403 })
+      if (destinationUrl) {
+        const created = profile.trial_qrcodes_created || 0
+        const limit = profile.trial_qrcodes_limit || 5
+        if (profile.subscription !== "master_hub" && profile.subscription !== "avancado" && created >= limit) {
+          return NextResponse.json({ error: "Limite de QR Codes atingido. Faça upgrade do seu plano." }, { status: 403 })
+        }
       }
     }
 
     const campaignRes = await db.query(
-      "INSERT INTO campaigns (user_id, name, status) VALUES ($1, $2, 'active') RETURNING *",
-      [user.id, campaignName]
+      "INSERT INTO campaigns (user_id, name, description, status) VALUES ($1, $2, $3, 'active') RETURNING *",
+      [user.id, campaignName, description]
     )
     const campaign = campaignRes.rows[0]
+
+    // No URL → create just the campaign (empty shell, user can add QR Codes later).
+    if (!destinationUrl) {
+      createNotification({
+        userId: user.id,
+        title: "Nova campanha criada",
+        message: `Sua campanha '${campaignName}' foi criada. Adicione QR Codes quando quiser.`,
+        type: "success",
+        link: "/dashboard/campanhas",
+      }).catch(() => {})
+      return NextResponse.json({ success: true, campaign, qrcode: null })
+    }
 
     const generateShortCode = () => {
       const chars = "abcdefghijklmnopqrstuvwxyz0123456789"

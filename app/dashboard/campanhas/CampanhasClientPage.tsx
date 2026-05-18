@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { swalConfirm, swalSuccess } from "@/lib/swal"
+import { swalConfirm, swalSuccess, swalError, Swal } from "@/lib/swal"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -116,6 +116,57 @@ export default function CampanhasClientPage() {
     return process.env.NEXT_PUBLIC_APP_URL || "https://qrflow.com.br"
   }
 
+  const handleCreateBlankCampaign = async () => {
+    const { value: formValues } = await Swal.fire({
+      title: "Nova campanha em branco",
+      html:
+        `<input id="swal-name" class="swal2-input" placeholder="Nome da campanha *" maxlength="80">` +
+        `<textarea id="swal-desc" class="swal2-textarea" placeholder="Descrição (opcional)" maxlength="300"></textarea>`,
+      focusConfirm: false,
+      showCancelButton: true,
+      confirmButtonText: "Criar",
+      cancelButtonText: "Cancelar",
+      confirmButtonColor: "#7c3aed",
+      preConfirm: () => {
+        const name = (document.getElementById("swal-name") as HTMLInputElement)?.value?.trim()
+        const desc = (document.getElementById("swal-desc") as HTMLTextAreaElement)?.value?.trim()
+        if (!name) {
+          Swal.showValidationMessage("Informe um nome para a campanha")
+          return false
+        }
+        return { name, desc }
+      },
+    })
+    if (!formValues) return
+    try {
+      const res = await fetch("/api/campaigns/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify({ campaignName: formValues.name, description: formValues.desc }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || "Erro ao criar campanha")
+      setCampaigns((prev) => [
+        {
+          ...data.campaign,
+          scans: 0,
+          leads: 0,
+          qrcodeCount: 0,
+          qrcodes: [],
+          totalClicks: 0,
+          conversion: "0",
+        },
+        ...prev,
+      ])
+      await swalSuccess("Campanha criada!", "Você pode adicionar QR Codes a ela quando quiser.")
+    } catch (err: any) {
+      swalError("Erro", err.message)
+    }
+  }
+
   if (isLoading) {
     return <LoadingScreen text="Carregando Campanhas..." variant="purple" />
   }
@@ -143,12 +194,22 @@ export default function CampanhasClientPage() {
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Minhas Campanhas</h1>
           <p className="text-slate-600 mt-1">Gerencie todos os seus QR Codes em um só lugar</p>
         </div>
-        <Link href="/dashboard/criar">
-          <Button className="bg-purple-600 hover:bg-purple-700 w-full sm:w-auto">
-            <Plus className="h-4 w-4 mr-2" />
-            Nova Campanha
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <Button
+            variant="outline"
+            className="w-full sm:w-auto"
+            onClick={handleCreateBlankCampaign}
+          >
+            <FolderKanban className="h-4 w-4 mr-2" />
+            Campanha em branco
           </Button>
-        </Link>
+          <Link href="/dashboard/criar" className="w-full sm:w-auto">
+            <Button className="bg-purple-600 hover:bg-purple-700 w-full sm:w-auto">
+              <Plus className="h-4 w-4 mr-2" />
+              Nova Campanha com QR Code
+            </Button>
+          </Link>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
