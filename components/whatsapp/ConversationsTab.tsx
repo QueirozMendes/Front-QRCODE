@@ -1,9 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { MessageSquare, User, Loader2, CheckCircle, Clock, UserCog, XCircle, Phone, ChevronLeft } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
+import { MessageSquare, User, Loader2, CheckCircle, Clock, UserCog, XCircle, Phone, ChevronLeft, Send, RefreshCw, Bot } from "lucide-react"
+import { swalConfirm, swalError } from "@/lib/swal"
 
 interface Session {
   id: string
@@ -66,6 +69,10 @@ export default function ConversationsTab({ authHeader }: Props) {
   const [selected, setSelected] = useState<Session | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
   const [loadingMessages, setLoadingMessages] = useState(false)
+  const [replyText, setReplyText] = useState("")
+  const [sending, setSending] = useState(false)
+  const [updatingStatus, setUpdatingStatus] = useState(false)
+  const messagesEndRef = useRef<HTMLDivElement>(null)
 
   async function load() {
     setLoading(true)
@@ -83,24 +90,102 @@ export default function ConversationsTab({ authHeader }: Props) {
 
   useEffect(() => { load() }, [filter])
 
-  async function loadMessages(s: Session) {
-    setSelected(s)
-    setLoadingMessages(true)
+  // Poll for new messages every 5s when a conversation is open
+  useEffect(() => {
+    if (!selected) return
+    const interval = setInterval(() => loadMessages(selected, true), 5000)
+    return () => clearInterval(interval)
+  }, [selected?.id])
+
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+  }, [messages.length])
+
+  const requestedSessionRef = useRef<string | null>(null)
+  async function loadMessages(s: Session, silent = false) {
+    if (!silent) {
+      setSelected(s)
+      setLoadingMessages(true)
+      requestedSessionRef.current = s.id
+    }
+    const reqId = s.id
     try {
       const res = await fetch(`/api/whatsapp-bot/sessions/${s.id}`, { headers: authHeader() })
       const data = await res.json()
+      // Drop stale responses if the user switched conversations
+      if (requestedSessionRef.current !== reqId) return
       setMessages(data.messages || [])
+      if (data.session && silent) {
+        // Keep status in sync if it changed server-side
+        setSelected((prev) => prev && prev.id === reqId ? { ...prev, status: data.session.status } : prev)
+      }
     } catch (err) {
       console.error(err)
     } finally {
-      setLoadingMessages(false)
+      if (!silent && requestedSessionRef.current === reqId) setLoadingMessages(false)
+    }
+  }
+
+  async function sendReply() {
+    if (!selected || !replyText.trim()) return
+    const text = replyText.trim()
+    setSending(true)
+    try {
+      const res = await fetch(`/api/whatsapp-bot/sessions/${selected.id}/reply`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeader() },
+        body: JSON.stringify({ text }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || "Erro ao enviar")
+      setReplyText("")
+      // Optimistic update + refetch
+      await loadMessages(selected, true)
+      setSelected((prev) => prev ? { ...prev, status: "handoff" } : prev)
+      load() // refresh list
+    } catch (err: any) {
+      swalError("Não consegui enviar", err.message || "Verifique se o WhatsApp está conectado.")
+    } finally {
+      setSending(false)
+    }
+  }
+
+  async function changeStatus(status: "completed" | "handoff") {
+    if (!selected) return
+    if (status === "completed") {
+      const result = await swalConfirm("Encerrar conversa?", "A conversa será marcada como concluída. Se o cliente mandar nova mensagem, um novo bot pode ser iniciado.")
+      if (!result.isConfirmed) return
+    }
+    setUpdatingStatus(true)
+    try {
+      const res = await fetch(`/api/whatsapp-bot/sessions/${selected.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...authHeader() },
+        body: JSON.stringify({ status }),
+      })
+      if (!res.ok) throw new Error("Falha ao atualizar")
+      setSelected((prev) => prev ? { ...prev, status } : prev)
+      load()
+    } catch (err: any) {
+      swalError("Erro", err.message)
+    } finally {
+      setUpdatingStatus(false)
+    }
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault()
+      sendReply()
     }
   }
 
   if (selected) {
+    const canReply = selected.status === "handoff" || selected.status === "active"
     return (
       <div className="space-y-4">
-        <button onClick={() => { setSelected(null); setMessages([]) }} className="flex items-center gap-1 text-sm text-purple-600 hover:text-purple-700 font-medium">
+        <button onClick={() => { requestedSessionRef.current = null; setSelected(null); setMessages([]); setReplyText("") }} className="flex items-center gap-1 text-sm text-purple-600 hover:text-purple-700 font-medium">
           <ChevronLeft className="h-4 w-4" /> Voltar pras conversas
         </button>
 
@@ -116,30 +201,78 @@ export default function ConversationsTab({ authHeader }: Props) {
                 <p className="text-xs text-slate-400 mt-0.5">Bot: {selected.flow_name || "—"}</p>
               </div>
             </div>
-            <Badge className={STATUS_META[selected.status].color}>{STATUS_META[selected.status].label}</Badge>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Badge className={STATUS_META[selected.status].color}>{STATUS_META[selected.status].label}</Badge>
+              <Button variant="outline" size="sm" onClick={() => loadMessages(selected)} disabled={loadingMessages}>
+                <RefreshCw className={`h-3.5 w-3.5 ${loadingMessages ? "animate-spin" : ""}`} />
+              </Button>
+              {(selected.status === "handoff" || selected.status === "active") && (
+                <Button variant="outline" size="sm" onClick={() => changeStatus("completed")} disabled={updatingStatus}>
+                  <CheckCircle className="h-3.5 w-3.5 mr-1" /> Encerrar
+                </Button>
+              )}
+            </div>
           </div>
+
+          {selected.status === "active" && (
+            <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-900 flex items-start gap-2">
+              <Bot className="h-4 w-4 mt-0.5 flex-shrink-0" />
+              <p>O bot está conversando com esse contato. Se você mandar uma mensagem agora, o bot pausa e você assume o atendimento.</p>
+            </div>
+          )}
 
           {loadingMessages ? (
             <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 text-purple-500 animate-spin" /></div>
           ) : (
-            <div className="mt-4 space-y-3 max-h-[500px] overflow-y-auto">
+            <div className="mt-4 space-y-3 max-h-[450px] overflow-y-auto pr-1">
               {messages.map((m) => (
                 <div key={m.id} className={`flex ${m.direction === "out" ? "justify-end" : "justify-start"}`}>
                   <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${m.direction === "out" ? "bg-purple-600 text-white" : "bg-slate-100 text-slate-900"}`}>
-                    <p className="text-sm whitespace-pre-wrap">{m.content}</p>
+                    <p className="text-sm whitespace-pre-wrap break-words">{m.content}</p>
                     <p className={`text-xs mt-1 ${m.direction === "out" ? "text-purple-200" : "text-slate-500"}`}>{timeAgo(m.created_at)}</p>
                   </div>
                 </div>
               ))}
               {messages.length === 0 && <p className="text-center text-sm text-slate-400 py-8">Sem mensagens</p>}
+              <div ref={messagesEndRef} />
             </div>
           )}
 
-          {selected.status === "handoff" && (
-            <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-900">
-              <strong>Esse contato pediu atendimento humano.</strong> Responda direto pelo WhatsApp do número conectado. (Inbox de resposta dentro do sistema vem na próxima atualização.)
+          {canReply && (
+            <div className="mt-4 pt-4 border-t border-slate-200">
+              <div className="flex gap-2 items-end">
+                <Textarea
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder={selected.status === "active"
+                    ? "Digite pra assumir o atendimento (o bot vai pausar)…"
+                    : "Sua resposta…"}
+                  rows={2}
+                  className="resize-none flex-1"
+                  disabled={sending}
+                />
+                <Button
+                  onClick={sendReply}
+                  disabled={sending || !replyText.trim()}
+                  className="bg-purple-600 hover:bg-purple-700 h-[60px] px-4"
+                >
+                  {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                </Button>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1.5">Enter envia · Shift+Enter quebra linha</p>
             </div>
           )}
+
+          {(selected.status === "completed" || selected.status === "cancelled") && (
+            <div className="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700 flex items-center justify-between gap-3">
+              <span>Conversa {selected.status === "completed" ? "encerrada" : "cancelada"}. Pra responder de novo, reabra.</span>
+              <Button variant="outline" size="sm" onClick={() => changeStatus("handoff")} disabled={updatingStatus}>
+                Reabrir
+              </Button>
+            </div>
+          )}
+
           {selected.lead_id && (
             <div className="mt-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-900">
               ✓ Esse contato virou um <strong>lead no CRM</strong>. Veja em Leads → Visão Geral.
@@ -158,14 +291,14 @@ export default function ConversationsTab({ authHeader }: Props) {
           <div>
             <h3 className="font-semibold text-green-900 text-sm">Conversas do bot</h3>
             <p className="text-xs text-green-900 mt-1">
-              Aqui ficam todas as conversas que o bot teve com seus clientes. Marcadas como <strong>"Aguarda você"</strong> são as que pediram atendimento humano — você precisa responder.
+              Todas as conversas que o bot teve com seus clientes. As marcadas como <strong>"Aguarda você"</strong> pediram atendimento humano — clique e responda direto daqui. Quando você escreve numa conversa em andamento, o bot pausa automaticamente e você assume.
             </p>
           </div>
         </div>
       </Card>
 
       {/* Filters */}
-      <div className="flex gap-2 flex-wrap">
+      <div className="flex gap-2 flex-wrap items-center">
         {[
           { v: "all",       label: "Todas" },
           { v: "handoff",   label: "Aguardando você" },
@@ -182,6 +315,9 @@ export default function ConversationsTab({ authHeader }: Props) {
             {f.label}
           </button>
         ))}
+        <Button variant="outline" size="sm" onClick={load} disabled={loading} className="ml-auto">
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+        </Button>
       </div>
 
       {loading ? (

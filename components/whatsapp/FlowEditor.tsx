@@ -1,14 +1,15 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
   MessageSquare, HelpCircle, ListChecks, UserPlus, UserCog, Flag,
-  Plus, Trash2, ArrowDown, GripVertical, Info, Save, Loader2, X
+  Plus, Trash2, ArrowDown, GripVertical, Info, Save, Loader2, X, LayoutGrid, List
 } from "lucide-react"
 import { swalSuccess, swalError } from "@/lib/swal"
+import FlowCanvas from "./FlowCanvas"
 
 export type NodeType = "message" | "question" | "choice" | "capture_lead" | "handoff" | "end"
 
@@ -73,6 +74,8 @@ export default function FlowEditor({ initialFlow, authHeader, onSaved, onCancel 
   )
   const [saving, setSaving] = useState(false)
   const [keywordInput, setKeywordInput] = useState("")
+  const [viewMode, setViewMode] = useState("visual" as "visual" | "list")
+  const canvasPositionsRef = useRef<Record<string, { x: number; y: number }>>({})
 
   function update<K extends keyof Flow>(key: K, value: Flow[K]) {
     setFlow((f) => ({ ...f, [key]: value }))
@@ -288,9 +291,45 @@ export default function FlowEditor({ initialFlow, authHeader, onSaved, onCancel 
 
       {/* Nodes */}
       <Card className="p-5">
-        <h3 className="font-semibold text-slate-900 mb-1">3. Fluxo da conversa</h3>
-        <p className="text-xs text-slate-500 mb-4">Os blocos rodam em ordem, de cima pra baixo. Pergunta e Opções esperam resposta — os outros seguem direto.</p>
+        <div className="flex items-start justify-between gap-3 mb-4 flex-wrap">
+          <div>
+            <h3 className="font-semibold text-slate-900 mb-1">3. Fluxo da conversa</h3>
+            <p className="text-xs text-slate-500">
+              {viewMode === "visual"
+                ? "Arraste os blocos pra montar o fluxo. Conecte os pontos coloridos pra ligar um ao outro."
+                : "Os blocos rodam em ordem, de cima pra baixo. Pergunta e Opções esperam resposta — os outros seguem direto."}
+            </p>
+          </div>
+          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode("visual")}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition ${
+                viewMode === "visual" ? "bg-purple-600 text-white" : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" /> Visual
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition ${
+                viewMode === "list" ? "bg-purple-600 text-white" : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <List className="h-3.5 w-3.5" /> Lista
+            </button>
+          </div>
+        </div>
 
+        {viewMode === "visual" ? (
+          <FlowCanvas
+            nodes={flow.nodes}
+            onChange={(nodes) => update("nodes", nodes)}
+            positionsRef={canvasPositionsRef}
+          />
+        ) : (
+          <div>
         {/* Add buttons */}
         <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-5 p-3 bg-slate-50 rounded-lg">
           {(Object.keys(NODE_META) as NodeType[]).map((type) => {
@@ -460,6 +499,8 @@ export default function FlowEditor({ initialFlow, authHeader, onSaved, onCancel 
                 </div>
               )
             })}
+          </div>
+        )}
           </div>
         )}
       </Card>

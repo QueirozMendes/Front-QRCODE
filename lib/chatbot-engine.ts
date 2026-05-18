@@ -177,7 +177,10 @@ function startNode(flow: ChatbotFlow): FlowNode | null {
 // Resolve fall-through: when a `next` field is empty/null, fall through to
 // whichever node comes immediately AFTER `fromNodeId` in flow.nodes order.
 // Matches editor UX where "→ Próximo da lista" means literally the next-in-array.
+// Special sentinel "__end__" means "explicit end of branch" (used by visual canvas
+// when the user disconnects an edge): no fallback, branch terminates.
 function resolveNext(flow: ChatbotFlow, fromNodeId: string, explicit: string | null | undefined): string | null {
+  if (explicit === "__end__") return null
   if (explicit) return explicit
   const idx = flow.nodes.findIndex((n) => n.id === fromNodeId)
   if (idx < 0 || idx + 1 >= flow.nodes.length) return null
@@ -241,6 +244,18 @@ async function getActiveSession(client: any, userId: string, phone: string) {
   const result = await client.query(
     `SELECT * FROM chatbot_sessions
      WHERE user_id = $1 AND phone = $2 AND status = 'active'
+     ORDER BY last_message_at DESC LIMIT 1`,
+    [userId, phone]
+  )
+  return result.rows[0] || null
+}
+
+// Includes handoff sessions — when a human took over, we still want to log
+// inbound messages there instead of starting a brand-new flow.
+async function getLiveSession(client: any, userId: string, phone: string) {
+  const result = await client.query(
+    `SELECT * FROM chatbot_sessions
+     WHERE user_id = $1 AND phone = $2 AND status IN ('active', 'handoff')
      ORDER BY last_message_at DESC LIMIT 1`,
     [userId, phone]
   )
@@ -550,12 +565,43 @@ async function processForUser(
       `${userId}:${phone}`,
     ])
 
-    const existingSession = await getActiveSession(client, userId, phone)
+    const existingSession = await getLiveSession(client, userId, phone)
 
     if (existingSession) {
       await client.query("COMMIT")
       // Log + process outside the tx so sendWAMessage I/O doesn't hold the lock.
       await logMessage(existingSession.id, "in", text)
+      await getPool().query(
+        `UPDATE chatbot_sessions SET last_message_at = now() WHERE id = $1`,
+        [existingSession.id]
+      )
+
+      // Human took over → don't run the bot. Notify the operator once per
+      // inbound burst (only if the previous message was outbound).
+      if (existingSession.status === "handoff") {
+        try {
+          const prev = await getPool().query(
+            `SELECT direction FROM chatbot_messages
+               WHERE session_id = $1 AND id NOT IN (
+                 SELECT id FROM chatbot_messages WHERE session_id = $1 ORDER BY created_at DESC LIMIT 1
+               )
+               ORDER BY created_at DESC LIMIT 1`,
+            [existingSession.id]
+          )
+          const lastWasOut = prev.rows[0]?.direction === "out"
+          if (lastWasOut) {
+            const { createNotification } = await import("@/lib/notifications")
+            await createNotification({
+              userId,
+              title: "Nova mensagem no WhatsApp",
+              message: `${existingSession.contact_name || phone}: ${text.slice(0, 80)}${text.length > 80 ? "…" : ""}`,
+              type: "whatsapp",
+              link: "/dashboard/whatsapp",
+            })
+          }
+        } catch {}
+        return
+      }
 
       const flowRes = await db.query(`SELECT * FROM chatbot_flows WHERE id = $1`, [
         existingSession.flow_id,

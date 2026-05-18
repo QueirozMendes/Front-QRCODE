@@ -30,6 +30,45 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
+export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+  try {
+    const user = await getAuthUser(request)
+    if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
+    const body = await request.json().catch(() => ({}))
+    const status = String(body?.status || "")
+    const allowed = ["active", "completed", "handoff", "cancelled"]
+    if (!allowed.includes(status)) {
+      return NextResponse.json({ error: "Status inválido" }, { status: 400 })
+    }
+    const db = getPool()
+    // If reopening to "active", clear any other active session for the same phone
+    // to satisfy the partial unique index.
+    if (status === "active") {
+      const cur = await db.query(
+        `SELECT phone FROM chatbot_sessions WHERE id = $1 AND user_id = $2`,
+        [params.id, user.id]
+      )
+      const phone = cur.rows[0]?.phone
+      if (phone) {
+        await db.query(
+          `UPDATE chatbot_sessions SET status = 'cancelled', completed_at = now()
+             WHERE user_id = $1 AND phone = $2 AND status = 'active' AND id <> $3`,
+          [user.id, phone, params.id]
+        )
+      }
+    }
+    const completed = status === "completed" || status === "cancelled" ? ", completed_at = now()" : ""
+    await db.query(
+      `UPDATE chatbot_sessions SET status = $1, last_message_at = now()${completed}
+         WHERE id = $2 AND user_id = $3`,
+      [status, params.id, user.id]
+    )
+    return NextResponse.json({ ok: true })
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 })
+  }
+}
+
 export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const user = await getAuthUser(request)
