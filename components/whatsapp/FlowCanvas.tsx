@@ -2,15 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import ReactFlow, {
+  ReactFlowProvider,
   Background,
   Controls,
   MiniMap,
-  addEdge,
-  applyEdgeChanges,
-  applyNodeChanges,
   Handle,
   Position,
   MarkerType,
+  useReactFlow,
   type Node,
   type Edge,
   type NodeChange,
@@ -190,7 +189,18 @@ interface Props {
   positionsRef?: { current: Record<string, Pos> }
 }
 
-export default function FlowCanvas({ nodes: flowNodes, onChange, positionsRef }: Props) {
+export default function FlowCanvas(props: Props) {
+  // ReactFlowProvider is required so internal hooks (and external imperative
+  // calls like fitView) work reliably across re-renders/state updates.
+  return (
+    <ReactFlowProvider>
+      <FlowCanvasInner {...props} />
+    </ReactFlowProvider>
+  )
+}
+
+function FlowCanvasInner({ nodes: flowNodes, onChange, positionsRef }: Props) {
+  const rf = useReactFlow()
   const [positions, setPositionsState] = useState<Record<string, Pos>>(() => autoLayout(flowNodes, positionsRef?.current || {}))
   const setPositions = useCallback((updater: Record<string, Pos> | ((prev: Record<string, Pos>) => Record<string, Pos>)) => {
     setPositionsState((prev) => {
@@ -201,10 +211,17 @@ export default function FlowCanvas({ nodes: flowNodes, onChange, positionsRef }:
   }, [positionsRef])
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
-  // Re-layout when new nodes appear
+  // Re-layout when new nodes appear, then fit the viewport so they're visible.
   useEffect(() => {
     setPositions((prev) => autoLayout(flowNodes, prev))
-  }, [flowNodes.length])
+    if (flowNodes.length > 0) {
+      // Defer to next tick so React Flow has time to measure the new nodes.
+      const t = setTimeout(() => {
+        try { rf.fitView({ padding: 0.2, duration: 300, maxZoom: 1 }) } catch {}
+      }, 50)
+      return () => clearTimeout(t)
+    }
+  }, [flowNodes.length, rf, setPositions])
 
   const rfNodes = useMemo(() => toRFNodes(flowNodes, positions), [flowNodes, positions])
   const rfEdges = useMemo(() => toRFEdges(flowNodes), [flowNodes])

@@ -9,7 +9,18 @@ import {
   Plus, Trash2, ArrowDown, GripVertical, Info, Save, Loader2, X, LayoutGrid, List
 } from "lucide-react"
 import { swalSuccess, swalError } from "@/lib/swal"
-import FlowCanvas from "./FlowCanvas"
+import dynamic from "next/dynamic"
+
+// ReactFlow needs the browser (uses window/document at import time) and is
+// known to misbehave under Next.js App Router SSR — load it on the client only.
+const FlowCanvas = dynamic(() => import("./FlowCanvas"), {
+  ssr: false,
+  loading: () => (
+    <div className="border-2 border-slate-200 rounded-lg bg-slate-50 flex items-center justify-center text-sm text-slate-500" style={{ height: 620 }}>
+      Carregando editor visual…
+    </div>
+  ),
+})
 
 export type NodeType = "message" | "question" | "choice" | "capture_lead" | "handoff" | "end"
 
