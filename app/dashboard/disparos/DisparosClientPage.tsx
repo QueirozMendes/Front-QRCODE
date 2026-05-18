@@ -109,10 +109,11 @@ export default function DisparosClientPage() {
   const handleConfirmCancel = () => { confirmState.resolve?.(false); setConfirmState({ open: false, message: "", resolve: null }) }
 
   const headers = { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" }
-  const isCEO = user?.role === "master"
+  // Multi-tenant: every user has their own WhatsApp instance.
+  const isCEO = true
 
   const fetchInternalStatus = useCallback(async () => {
-    if (!accessToken || !isCEO) return
+    if (!accessToken) return
     const res = await fetch("/api/wa-status", { headers })
     if (res.ok) {
       const d = await res.json()

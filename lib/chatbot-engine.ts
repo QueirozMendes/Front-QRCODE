@@ -408,7 +408,7 @@ async function executeAndAdvance(
     if (node.type === "message") {
       const text = interpolate(node.text || "", data)
       if (text) {
-        const sent = await sendWAMessage(phone, text)
+        const sent = await sendWAMessage(userId, phone, text)
         if (sent.success) await logMessage(session.id, "out", text)
       }
       currentId = resolveNext(flow, node.id, node.next)
@@ -418,7 +418,7 @@ async function executeAndAdvance(
     if (node.type === "question") {
       const text = interpolate(node.text || "", data)
       if (text) {
-        const sent = await sendWAMessage(phone, text)
+        const sent = await sendWAMessage(userId, phone, text)
         if (sent.success) await logMessage(session.id, "out", text)
       }
       await updateSession(session.id, { current_node_id: node.id })
@@ -432,7 +432,7 @@ async function executeAndAdvance(
         .join("\n")
       const full = [intro, optionsText].filter(Boolean).join("\n\n")
       if (full) {
-        const sent = await sendWAMessage(phone, full)
+        const sent = await sendWAMessage(userId, phone, full)
         if (sent.success) await logMessage(session.id, "out", full)
       }
       await updateSession(session.id, { current_node_id: node.id })
@@ -452,7 +452,7 @@ async function executeAndAdvance(
     if (node.type === "handoff") {
       const text = interpolate(node.text || "Um atendente vai te responder em breve.", data)
       if (text) {
-        const sent = await sendWAMessage(phone, text)
+        const sent = await sendWAMessage(userId, phone, text)
         if (sent.success) await logMessage(session.id, "out", text)
       }
       await updateSession(session.id, {
@@ -476,7 +476,7 @@ async function executeAndAdvance(
     if (node.type === "end") {
       const text = node.text ? interpolate(node.text, data) : ""
       if (text) {
-        const sent = await sendWAMessage(phone, text)
+        const sent = await sendWAMessage(userId, phone, text)
         if (sent.success) await logMessage(session.id, "out", text)
       }
       await updateSession(session.id, {
@@ -503,11 +503,11 @@ async function executeAndAdvance(
 
 /**
  * Process an incoming WhatsApp message. Called by lib/wa-engine.ts on every
- * inbound message from the singleton Baileys socket.
+ * inbound message from a user's Baileys socket.
  *
- * Tenant routing: this server has ONE shared Baileys session. We look up its
- * registered owner in `wa_internal_owner` and only process for that user.
- * Without an owner, the message is dropped silently.
+ * Multi-tenant: each user has their own isolated Baileys instance, so the
+ * userId is captured in the listener closure and passed in directly. No
+ * shared-ownership lookup is required.
  *
  * Idempotency: each WhatsApp message ID is recorded once. Re-emits from
  * Baileys (reconnect/sync) are skipped.
@@ -516,12 +516,14 @@ async function executeAndAdvance(
  * sessions and double-execution under concurrent inbound bursts.
  */
 export async function processIncomingMessage(opts: {
+  userId: string
   phone: string
   text: string
   contactName?: string | null
   messageId?: string | null
 }) {
-  const { phone: rawPhone, text, contactName, messageId } = opts
+  const { userId, phone: rawPhone, text, contactName, messageId } = opts
+  if (!userId) return
   const phone = normalizePhone(rawPhone)
   if (!phone || !text || !text.trim()) return
 
@@ -532,20 +534,15 @@ export async function processIncomingMessage(opts: {
     return
   }
 
-  // Idempotency: skip if we've seen this message ID before
+  // Idempotency: skip if we've seen this message ID before.
+  // Scope the de-dup key by user so two users receiving the same Baileys-side
+  // message-id (extremely unlikely but possible across instances) don't collide.
   if (messageId) {
-    const fresh = await claimMessageOnce(messageId)
+    const fresh = await claimMessageOnce(`${userId}:${messageId}`)
     if (!fresh) return
   }
 
-  // Single-tenant routing
-  const ownerId = await getInternalWAOwnerId()
-  if (!ownerId) {
-    console.warn("[chatbot] no owner registered for internal WA — message dropped. User must claim ownership in WhatsApp tab.")
-    return
-  }
-
-  await processForUser(ownerId, phone, text, contactName || null)
+  await processForUser(userId, phone, text, contactName || null)
 }
 
 async function processForUser(
@@ -640,7 +637,7 @@ async function processForUser(
           const intro = currentNode.text || "Escolha uma opção:"
           const optionsText = opts.map((o, i) => `${i + 1}. ${o.label}`).join("\n")
           const msg = `Não entendi. Por favor, responda com o número da opção:\n\n${intro}\n\n${optionsText}`
-          const sent = await sendWAMessage(phone, msg)
+          const sent = await sendWAMessage(userId, phone, msg)
           if (sent.success) await logMessage(existingSession.id, "out", msg)
           return
         }

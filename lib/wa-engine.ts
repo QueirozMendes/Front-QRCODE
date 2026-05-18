@@ -4,28 +4,71 @@ process.env.WS_NO_BUFFER_UTIL = "1"
 import path from "path"
 import fs from "fs"
 
+// ============================================================================
+// PER-USER MULTI-INSTANCE BAILEYS
+// ----------------------------------------------------------------------------
+// Each user has their own isolated Baileys socket, auth dir, QR and state.
+// Instances live in a global Map keyed by userId so they survive Next.js
+// hot-reloads and HTTP request boundaries.
+//
+// Lifecycle correctness:
+//   - Every event handler captures its own `sock` in the closure and only
+//     mutates the instance if `inst.socket === sock`. This prevents an old
+//     socket's `close`/`open` event from clobbering a freshly-created one
+//     (e.g. after a reset).
+//   - reset/disconnect proactively tears down the previous socket
+//     (end + removeAllListeners) and cancels any pending reconnect timer
+//     before clearing in-memory state, so no orphan listener keeps running.
+//   - Reconnect timers store their handle on the instance so disconnect/
+//     reset can cancel them.
+// ============================================================================
+
+type WAState = "connecting" | "connected" | "disconnected"
+
+interface WAInstance {
+  socket: any | null
+  qr: string | null
+  state: WAState
+  initializing: boolean
+  reconnectTimer: NodeJS.Timeout | null
+}
+
 declare global {
-  var __waSocket: any | undefined
-  var __waQR: string | undefined
-  var __waState: "connecting" | "connected" | "disconnected"
-  var __waQRListeners: Array<(qr: string) => void>
-  var __waInitializing: boolean
+  // eslint-disable-next-line no-var
+  var __waInstances: Map<string, WAInstance> | undefined
 }
 
-global.__waState = global.__waState || "disconnected"
-global.__waQRListeners = global.__waQRListeners || []
-global.__waInitializing = global.__waInitializing || false
-
-export function getWAState() {
-  return global.__waState || "disconnected"
+function getInstances(): Map<string, WAInstance> {
+  if (!global.__waInstances) global.__waInstances = new Map()
+  return global.__waInstances
 }
 
-export function getWAQR() {
-  return global.__waQR || null
+function getOrCreateInstance(userId: string): WAInstance {
+  const map = getInstances()
+  let inst = map.get(userId)
+  if (!inst) {
+    inst = { socket: null, qr: null, state: "disconnected", initializing: false, reconnectTimer: null }
+    map.set(userId, inst)
+  }
+  return inst
 }
 
-export function getWASocket() {
-  return global.__waSocket || null
+export function getWAState(userId: string): WAState {
+  return getInstances().get(userId)?.state || "disconnected"
+}
+
+export function getWAQR(userId: string): string | null {
+  return getInstances().get(userId)?.qr || null
+}
+
+export function getWASocket(userId: string): any | null {
+  return getInstances().get(userId)?.socket || null
+}
+
+function sessionDirFor(userId: string): string {
+  // Sanitize userId for filesystem (UUID is already safe, but defensive).
+  const safe = userId.replace(/[^a-zA-Z0-9_-]/g, "_")
+  return path.join(process.cwd(), "wa-sessions", `u_${safe}`)
 }
 
 // Minimal pino-compatible silent logger that satisfies Baileys
@@ -36,33 +79,59 @@ function makeSilentLogger(): any {
   return base
 }
 
-export async function initWAEngine() {
-  if (global.__waInitializing || global.__waState === "connected") {
-    console.log("[WA] initWAEngine skipped — state:", global.__waState, "initializing:", global.__waInitializing)
+/**
+ * Cancel any pending reconnect timer and tear down a Baileys socket cleanly
+ * without logging out (so creds stay on disk). Used by reset and as a guard
+ * before creating a new socket.
+ */
+function teardownSocket(inst: WAInstance) {
+  if (inst.reconnectTimer) {
+    clearTimeout(inst.reconnectTimer)
+    inst.reconnectTimer = null
+  }
+  const old = inst.socket
+  if (old) {
+    try { old.ev?.removeAllListeners?.("connection.update") } catch {}
+    try { old.ev?.removeAllListeners?.("creds.update") } catch {}
+    try { old.ev?.removeAllListeners?.("messages.upsert") } catch {}
+    try { old.end?.(undefined) } catch {}
+    try { old.ws?.close?.() } catch {}
+  }
+  inst.socket = null
+}
+
+export async function initWAEngine(userId: string) {
+  if (!userId) {
+    console.warn("[WA] initWAEngine called without userId")
     return
   }
-  global.__waInitializing = true
-  global.__waState = "connecting"
-  global.__waQR = undefined
-  console.log("[WA] Starting Baileys engine...")
+  const inst = getOrCreateInstance(userId)
+  if (inst.initializing || inst.state === "connected") {
+    console.log(`[WA:${userId.slice(0, 8)}] init skipped — state:`, inst.state, "initializing:", inst.initializing)
+    return
+  }
+  // Defensive: if a stale socket reference exists, tear it down before
+  // creating a new one. Prevents listener pile-up on rapid re-inits.
+  teardownSocket(inst)
+
+  inst.initializing = true
+  inst.state = "connecting"
+  inst.qr = null
+  console.log(`[WA:${userId.slice(0, 8)}] Starting Baileys engine...`)
 
   try {
-    console.log("[WA] Importing Baileys...")
     const baileys = await import("@whiskeysockets/baileys" as any)
     const makeWASocket = baileys.default
     const { useMultiFileAuthState, DisconnectReason, makeCacheableSignalKeyStore } = baileys
-    console.log("[WA] Baileys imported OK")
 
-    const sessionDir = path.join(process.cwd(), "wa-sessions", "internal")
+    const sessionDir = sessionDirFor(userId)
     if (!fs.existsSync(sessionDir)) {
       fs.mkdirSync(sessionDir, { recursive: true })
-      console.log("[WA] Created session dir:", sessionDir)
     }
 
     const { state, saveCreds } = await useMultiFileAuthState(sessionDir)
-    console.log("[WA] Auth state loaded, creds registered:", !!state.creds.registered)
 
-    // Fixed version — avoids network call to WA servers for version check
+    // Fixed version — avoids network call to WA servers
     const version: [number, number, number] = [2, 3000, 1035194821]
 
     const sock = makeWASocket({
@@ -79,51 +148,66 @@ export async function initWAEngine() {
       keepAliveIntervalMs: 10000,
     })
 
-    global.__waSocket = sock
-    console.log("[WA] Socket created, waiting for QR/connection...")
+    inst.socket = sock
 
+    // ---- connection.update --------------------------------------------------
+    // The `sock` is captured in the closure. We only mutate the instance if
+    // `inst.socket === sock` — otherwise this is a stale handler from a socket
+    // that was already replaced/torn down, and we drop the event.
     sock.ev.on("connection.update", async (update: any) => {
       const { connection, lastDisconnect, qr } = update
-      console.log("[WA] connection.update:", { connection, hasQR: !!qr, lastDisconnect: lastDisconnect?.error?.message })
+      const i = getOrCreateInstance(userId)
+      if (i.socket !== sock) {
+        // Stale event from a replaced socket — ignore so we don't clobber
+        // the new instance's state.
+        return
+      }
+      console.log(`[WA:${userId.slice(0, 8)}] update:`, { connection, hasQR: !!qr, err: lastDisconnect?.error?.message })
 
       if (qr) {
-        global.__waQR = qr
-        global.__waState = "connecting"
-        console.log("[WA] QR code received!")
-        global.__waQRListeners.forEach(fn => fn(qr))
+        i.qr = qr
+        i.state = "connecting"
       }
 
       if (connection === "close") {
         const statusCode = (lastDisconnect?.error as any)?.output?.statusCode
-        console.log("[WA] Connection closed, statusCode:", statusCode)
-        global.__waState = "disconnected"
-        global.__waSocket = null
-        global.__waInitializing = false
+        i.state = "disconnected"
+        i.socket = null
+        i.initializing = false
         const shouldReconnect = statusCode !== DisconnectReason.loggedOut
         if (shouldReconnect) {
-          console.log("[WA] Will reconnect in 3s...")
-          setTimeout(() => initWAEngine(), 3000)
+          console.log(`[WA:${userId.slice(0, 8)}] Will reconnect in 3s...`)
+          // Store timer so disconnect/reset can cancel it.
+          if (i.reconnectTimer) clearTimeout(i.reconnectTimer)
+          i.reconnectTimer = setTimeout(() => {
+            const cur = getOrCreateInstance(userId)
+            cur.reconnectTimer = null
+            initWAEngine(userId).catch((e) => console.error("[WA] reconnect error:", e))
+          }, 3000)
         }
       }
 
       if (connection === "open") {
-        global.__waState = "connected"
-        global.__waQR = undefined
-        global.__waInitializing = false
-        console.log("[WA] WhatsApp conectado com sucesso!")
+        i.state = "connected"
+        i.qr = null
+        i.initializing = false
+        console.log(`[WA:${userId.slice(0, 8)}] WhatsApp conectado com sucesso!`)
       }
     })
 
     sock.ev.on("creds.update", saveCreds)
 
-    // Incoming messages → chatbot engine
+    // ---- messages.upsert ----------------------------------------------------
+    // Inbound messages → chatbot engine, scoped to THIS user. Guard against
+    // stale-socket events the same way as connection.update.
     sock.ev.on("messages.upsert", async (m: any) => {
       try {
+        const i = getOrCreateInstance(userId)
+        if (i.socket !== sock) return
         const messages = m?.messages || []
         for (const msg of messages) {
           if (!msg?.message || msg.key?.fromMe) continue
           const jid: string = msg.key?.remoteJid || ""
-          // Ignore groups / status broadcasts — only individual chats
           if (!jid || !jid.endsWith("@s.whatsapp.net")) continue
           const phone = jid.replace(/@s\.whatsapp\.net$/, "")
           const text: string =
@@ -136,38 +220,42 @@ export async function initWAEngine() {
           const contactName: string | null = msg.pushName || null
           const messageId: string | null = msg.key?.id || null
           const { processIncomingMessage } = await import("@/lib/chatbot-engine")
-          processIncomingMessage({ phone, text, contactName, messageId }).catch((err) =>
-            console.error("[WA] chatbot processing error:", err?.message || err)
+          processIncomingMessage({ userId, phone, text, contactName, messageId }).catch((err) =>
+            console.error(`[WA:${userId.slice(0, 8)}] chatbot processing error:`, err?.message || err)
           )
         }
       } catch (err: any) {
-        console.error("[WA] messages.upsert handler error:", err?.message || err)
+        console.error(`[WA:${userId.slice(0, 8)}] messages.upsert handler error:`, err?.message || err)
       }
     })
   } catch (err: any) {
-    console.error("[WA] Erro ao inicializar:", err?.message || err)
-    global.__waState = "disconnected"
-    global.__waInitializing = false
+    console.error(`[WA:${userId.slice(0, 8)}] Erro ao inicializar:`, err?.message || err)
+    inst.state = "disconnected"
+    inst.initializing = false
   }
 }
 
-export async function sendWAMessage(phone: string, text: string, imageUrl?: string | null): Promise<{ success: boolean; error?: string }> {
-  const sock = global.__waSocket
-  if (!sock || global.__waState !== "connected") {
+export async function sendWAMessage(
+  userId: string,
+  phone: string,
+  text: string,
+  imageUrl?: string | null
+): Promise<{ success: boolean; error?: string }> {
+  const inst = getInstances().get(userId)
+  if (!inst || !inst.socket || inst.state !== "connected") {
     return { success: false, error: "WhatsApp não conectado" }
   }
+  const sock = inst.socket
 
   try {
     const jid = phone.includes("@") ? phone : `${phone}@s.whatsapp.net`
 
     if (imageUrl) {
       if (imageUrl.startsWith("data:")) {
-        // base64 data URL → Buffer
         const base64Data = imageUrl.split(",")[1]
         const buffer = Buffer.from(base64Data, "base64")
         await sock.sendMessage(jid, { image: buffer, caption: text })
       } else {
-        // URL externa
         await sock.sendMessage(jid, { image: { url: imageUrl }, caption: text })
       }
     } else {
@@ -180,21 +268,52 @@ export async function sendWAMessage(phone: string, text: string, imageUrl?: stri
   }
 }
 
-export async function disconnectWA() {
-  const sock = global.__waSocket
+/**
+ * Full disconnect: logs out (invalidating WhatsApp-side session), wipes
+ * credentials on disk so the next pairing generates a fresh QR, and cancels
+ * any pending reconnect. Safe to call concurrently.
+ */
+export async function disconnectWA(userId: string) {
+  const inst = getInstances().get(userId)
+  if (!inst) return
+  if (inst.reconnectTimer) {
+    clearTimeout(inst.reconnectTimer)
+    inst.reconnectTimer = null
+  }
+  const sock = inst.socket
   if (sock) {
     try { await sock.logout() } catch {}
+    try { sock.ev?.removeAllListeners?.("connection.update") } catch {}
+    try { sock.ev?.removeAllListeners?.("creds.update") } catch {}
+    try { sock.ev?.removeAllListeners?.("messages.upsert") } catch {}
+    try { sock.end?.(undefined) } catch {}
+    try { sock.ws?.close?.() } catch {}
   }
-  global.__waSocket = null
-  global.__waState = "disconnected"
-  global.__waQR = undefined
-  global.__waInitializing = false
+  inst.socket = null
+  inst.state = "disconnected"
+  inst.qr = null
+  inst.initializing = false
 
-  // Limpa os arquivos de sessão — necessário para gerar novo QR na próxima conexão
-  const sessionDir = path.join(process.cwd(), "wa-sessions", "internal")
+  const sessionDir = sessionDirFor(userId)
   try {
     if (fs.existsSync(sessionDir)) {
-      fs.readdirSync(sessionDir).forEach(f => fs.rmSync(path.join(sessionDir, f), { force: true }))
+      fs.readdirSync(sessionDir).forEach((f) =>
+        fs.rmSync(path.join(sessionDir, f), { force: true })
+      )
     }
   } catch {}
+}
+
+/**
+ * Force-reset a stuck instance (used by the "reset" button in the QR UI).
+ * Tears down the existing socket (without logging out, so creds survive) and
+ * cancels any pending reconnect timer, so a subsequent init starts clean.
+ */
+export function resetWAInstance(userId: string) {
+  const inst = getInstances().get(userId)
+  if (!inst) return
+  teardownSocket(inst)
+  inst.state = "disconnected"
+  inst.qr = null
+  inst.initializing = false
 }

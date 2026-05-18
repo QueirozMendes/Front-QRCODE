@@ -34,7 +34,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     )
 
     // Send via WhatsApp
-    const sent = await sendWAMessage(session.phone, text)
+    const sent = await sendWAMessage(user.id, session.phone, text)
     if (!sent.success) {
       return NextResponse.json({ error: sent.error || "Falha ao enviar pelo WhatsApp" }, { status: 502 })
     }

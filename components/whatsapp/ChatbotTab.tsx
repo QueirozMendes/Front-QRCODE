@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Bot, Plus, Edit, Trash2, Power, PowerOff, MessageSquare, Users, Loader2, Sparkles, Info, AlertTriangle } from "lucide-react"
+import { Bot, Plus, Edit, Trash2, Power, PowerOff, MessageSquare, Users, Loader2, Sparkles, Info } from "lucide-react"
 import { swalConfirm, swalError, swalSuccess } from "@/lib/swal"
 import FlowEditor, { type FlowNode } from "./FlowEditor"
 
@@ -99,15 +99,6 @@ export default function ChatbotTab({ authHeader }: Props) {
   const [editing, setEditing] = useState<Flow | null>(null)
   const [creating, setCreating] = useState(false)
   const [showTemplates, setShowTemplates] = useState(false)
-  const [ownership, setOwnership] = useState<{ owner: { id: string; name: string; email: string } | null; isOwner: boolean } | null>(null)
-  const [claiming, setClaiming] = useState(false)
-
-  async function loadOwnership() {
-    try {
-      const res = await fetch("/api/whatsapp-bot/ownership", { headers: authHeader() })
-      if (res.ok) setOwnership(await res.json())
-    } catch {}
-  }
 
   async function load() {
     setLoading(true)
@@ -116,7 +107,6 @@ export default function ChatbotTab({ authHeader }: Props) {
       const res = await fetch("/api/whatsapp-bot/flows", { headers: authHeader() })
       const data = await res.json()
       setFlows(data.flows || [])
-      await loadOwnership()
     } catch (err: any) {
       console.error(err)
     } finally {
@@ -125,21 +115,6 @@ export default function ChatbotTab({ authHeader }: Props) {
   }
 
   useEffect(() => { load() }, [])
-
-  async function claimOwnership() {
-    setClaiming(true)
-    try {
-      const res = await fetch("/api/whatsapp-bot/ownership", { method: "POST", headers: authHeader() })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || "Erro")
-      await loadOwnership()
-      await swalSuccess("Tudo certo!", "Agora as mensagens recebidas no WhatsApp vão acionar os SEUS bots.")
-    } catch (err: any) {
-      swalError("Erro", err.message)
-    } finally {
-      setClaiming(false)
-    }
-  }
 
   async function toggleActive(flow: Flow) {
     try {
@@ -198,31 +173,9 @@ export default function ChatbotTab({ authHeader }: Props) {
 
   return (
     <div className="space-y-5">
-      {/* Ownership banner — critical for multi-tenant safety */}
-      {ownership && !ownership.isOwner && (
-        <Card className="p-4 bg-amber-50 border-amber-300">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
-            <div className="flex-1 space-y-2">
-              <p className="text-sm font-semibold text-amber-900">
-                {ownership.owner
-                  ? `O WhatsApp está vinculado à conta de ${ownership.owner.name || ownership.owner.email}.`
-                  : "Ninguém reivindicou esse WhatsApp ainda."}
-              </p>
-              <p className="text-xs text-amber-800 leading-relaxed">
-                Como o servidor compartilha uma única conexão de WhatsApp, todas as mensagens recebidas vão pros bots da pessoa que reivindicou. Os SEUS bots só vão responder se você for o dono.
-              </p>
-              <Button size="sm" onClick={claimOwnership} disabled={claiming} className="bg-amber-600 hover:bg-amber-700 text-white">
-                {claiming ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : null}
-                Reivindicar pra minha conta
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
-      {ownership?.isOwner && flows.some(f => f.is_active) && (
+      {flows.some(f => f.is_active) && (
         <div className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-3 py-2 flex items-center gap-2">
-          <Bot className="h-3.5 w-3.5" /> Seus bots estão ativos e recebendo mensagens do WhatsApp.
+          <Bot className="h-3.5 w-3.5" /> Seus bots estão ativos e recebendo mensagens do seu WhatsApp.
         </div>
       )}
 

@@ -6,14 +6,14 @@ async function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-async function sendViaInternal(phone: string, text: string, imageUrl?: string | null): Promise<{ success: boolean; error?: string }> {
+async function sendViaInternal(userId: string, phone: string, text: string, imageUrl?: string | null): Promise<{ success: boolean; error?: string }> {
   try {
     const { sendWAMessage, getWAState } = await import("@/lib/wa-engine")
-    const state = getWAState()
+    const state = getWAState(userId)
     if (state !== "connected") {
       return { success: false, error: "WhatsApp interno não está conectado. Escaneie o QR Code primeiro." }
     }
-    return await sendWAMessage(phone, text, imageUrl)
+    return await sendWAMessage(userId, phone, text, imageUrl)
   } catch (err: any) {
     return { success: false, error: err.message }
   }
@@ -86,7 +86,7 @@ async function sendBroadcastJob(broadcastId: string, userId: string) {
 
     if (isInternal) {
       const { getWAState } = await import("@/lib/wa-engine")
-      if (getWAState() !== "connected") {
+      if (getWAState(userId) !== "connected") {
         await db.query(
           "UPDATE whatsapp_broadcasts SET status = 'error', finished_at = now() WHERE id = $1",
           [broadcastId]
@@ -123,7 +123,7 @@ async function sendBroadcastJob(broadcastId: string, userId: string) {
       let result: { success: boolean; error?: string }
 
       if (isInternal) {
-        result = await sendViaInternal(phone, text, broadcast.image_url)
+        result = await sendViaInternal(userId, phone, text, broadcast.image_url)
       } else {
         result = await sendViaEvolution(instance, phone, text, broadcast.image_url)
       }
