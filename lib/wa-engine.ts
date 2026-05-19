@@ -3,6 +3,7 @@ process.env.WS_NO_BUFFER_UTIL = "1"
 
 import path from "path"
 import fs from "fs"
+import { getPool } from "@/lib/db"
 
 // ============================================================================
 // PER-USER MULTI-INSTANCE BAILEYS
@@ -317,6 +318,43 @@ export async function sendWAMessage(
   const sock = inst.socket
 
   try {
+    // ----------------------------------------------------------------------
+    // RACE FIX (crítico): geramos o messageId NÓS e reservamos no dedupe
+    // ANTES de chamar sock.sendMessage. Sem isso, a Baileys emite o evento
+    // messages.upsert com fromMe=true antes do nosso caller conseguir gravar
+    // a reserva — o mirrorOutboundFromPhone roda primeiro, duplica a bolha
+    // como "celular" E força a sessão pra handoff (pausando o bot no meio
+    // do fluxo). O bug ficou visível quando 2 contatos conversavam em
+    // paralelo: um deles ficava preso em "Aguarda você" depois da primeira
+    // pergunta do bot.
+    // ----------------------------------------------------------------------
+    const baileys: any = await import("@whiskeysockets/baileys" as any)
+    const genId =
+      baileys.generateMessageID ||
+      baileys.generateMessageIDV2 ||
+      baileys.default?.generateMessageID ||
+      baileys.default?.generateMessageIDV2
+    const preMessageId: string | null = typeof genId === "function" ? genId() : null
+
+    if (preMessageId) {
+      try {
+        // Tabela é criada lazily por ensureChatbotSchema() na primeira interação
+        // do chatbot — não fazemos DDL aqui pra não pesar o hot path. Se a
+        // tabela não existir (raríssimo: send manual antes de qualquer flow),
+        // o INSERT vai falhar e cair no catch — a mensagem ainda sai.
+        await getPool().query(
+          `INSERT INTO chatbot_processed_messages (message_id) VALUES ($1)
+             ON CONFLICT (message_id) DO NOTHING`,
+          [preMessageId]
+        )
+      } catch (err: any) {
+        // Falha aqui não bloqueia o envio — apenas reabre a janela de race.
+        // Logamos pra investigação mas continuamos.
+        console.error(`[wa] pre-claim msgId falhou (continuando):`, err?.message || err)
+      }
+    }
+
+    const sendOpts = preMessageId ? { messageId: preMessageId } : undefined
     const jid = phone.includes("@") ? phone : `${phone}@s.whatsapp.net`
     let sent: any = null
 
@@ -341,23 +379,22 @@ export async function sendWAMessage(
       }
       const mimetype = "audio/ogg; codecs=opus"
       const buffer = Buffer.from(b64, "base64")
-      sent = await sock.sendMessage(jid, { audio: buffer, mimetype, ptt: true })
+      sent = await sock.sendMessage(jid, { audio: buffer, mimetype, ptt: true }, sendOpts)
     } else if (imageUrl) {
       if (imageUrl.startsWith("data:")) {
         const base64Data = imageUrl.split(",")[1]
         const buffer = Buffer.from(base64Data, "base64")
-        sent = await sock.sendMessage(jid, { image: buffer, caption: text })
+        sent = await sock.sendMessage(jid, { image: buffer, caption: text }, sendOpts)
       } else {
-        sent = await sock.sendMessage(jid, { image: { url: imageUrl }, caption: text })
+        sent = await sock.sendMessage(jid, { image: { url: imageUrl }, caption: text }, sendOpts)
       }
     } else {
-      sent = await sock.sendMessage(jid, { text })
+      sent = await sock.sendMessage(jid, { text }, sendOpts)
     }
 
-    // Captura messageId pra cross-path dedupe: o reply do dashboard insere uma
-    // linha em chatbot_processed_messages e quando o mesmo fromMe vier no
-    // upsert do Baileys, o mirror skipa silenciosamente.
-    const messageId: string | null = sent?.key?.id || null
+    // Preferimos o id que reservamos (garante match com a reserva); cai pro
+    // sent.key.id só se a Baileys ignorou o option (não deveria).
+    const messageId: string | null = preMessageId || sent?.key?.id || null
     return { success: true, messageId }
   } catch (err: any) {
     return { success: false, error: err.message || "Erro ao enviar" }
