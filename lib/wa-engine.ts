@@ -212,8 +212,14 @@ export async function initWAEngine(userId: string) {
           const fromMe = !!msg.key?.fromMe
           if (!msg?.message) { console.log(`${tag} skip: empty payload jid=${jid}`); continue }
           if (fromMe) { console.log(`${tag} skip: fromMe jid=${jid}`); continue }
-          if (!jid || !jid.endsWith("@s.whatsapp.net")) { console.log(`${tag} skip: non-1to1 jid=${jid}`); continue }
-          const phone = jid.replace(/@s\.whatsapp\.net$/, "")
+          // Accept both @s.whatsapp.net (legacy) and @lid (modern LinkedID privacy JIDs)
+          // for 1:1 chats. Skip groups (@g.us), broadcasts, newsletter, etc.
+          const is1to1 = jid.endsWith("@s.whatsapp.net") || jid.endsWith("@lid")
+          if (!jid || !is1to1) { console.log(`${tag} skip: non-1to1 jid=${jid}`); continue }
+          // Identifier passed to the chatbot engine = the JID itself (so we can
+          // reply to it later). For @lid, sending back requires the @lid JID,
+          // NOT a stripped phone number, since the real PN may be hidden.
+          const phone = jid
           const text: string =
             msg.message?.conversation ||
             msg.message?.extendedTextMessage?.text ||

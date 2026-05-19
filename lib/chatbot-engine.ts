@@ -162,7 +162,16 @@ async function claimMessageOnce(messageId: string): Promise<boolean> {
 // ============================================================================
 
 export function normalizePhone(raw: string): string {
-  return String(raw).replace(/\D/g, "")
+  const s = String(raw || "").trim()
+  if (!s) return ""
+  // Preserve full WhatsApp JIDs intact (sendWAMessage needs them as-is to reply).
+  // Strip any device suffix like ":42" before the @ part.
+  if (s.includes("@")) {
+    const [user, domain] = s.split("@")
+    return `${user.replace(/:\d+$/, "")}@${domain}`
+  }
+  // Bare numeric phone — strip non-digits.
+  return s.replace(/\D/g, "")
 }
 
 function findNode(flow: ChatbotFlow, nodeId: string | null | undefined): FlowNode | null {
