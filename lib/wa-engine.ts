@@ -326,10 +326,14 @@ export async function disconnectWA(userId: string) {
  * folders (created when the user clicked "Conectar" but never scanned the QR)
  * are skipped.
  */
-let __waAutoRestoreDone = false
 export async function restoreAllWASessions(): Promise<void> {
-  if (__waAutoRestoreDone) return
-  __waAutoRestoreDone = true
+  // Guard on globalThis so the once-only semantics survive even if Next bundles
+  // this module into multiple chunks within the same process.
+  const g = globalThis as any
+  if (g.__waAutoRestoreDone) return
+  g.__waAutoRestoreDone = true
+  // Tiny delay so we don't fight with the request that triggered the import.
+  await new Promise((r) => setTimeout(r, 50))
   const root = path.join(process.cwd(), "wa-sessions")
   try {
     if (!fs.existsSync(root)) return
@@ -366,4 +370,20 @@ export function resetWAInstance(userId: string) {
   inst.state = "disconnected"
   inst.qr = null
   inst.initializing = false
+}
+
+// ---------------------------------------------------------------------------
+// MODULE-LOAD AUTO-RESTORE
+// ---------------------------------------------------------------------------
+// We can't use Next 14's `instrumentation` hook here — enabling
+// `experimental.instrumentationHook` triggers a webpack/page-data collection
+// regression on this project. Instead, we kick off the restore as a one-time
+// side-effect the first time this module is imported by any /api/wa-* route
+// in the Node runtime. Idempotent thanks to `__waAutoRestoreDone`.
+// ---------------------------------------------------------------------------
+if (typeof process !== "undefined" && process.env.NEXT_RUNTIME === "nodejs") {
+  // Fire-and-forget — never block module evaluation.
+  restoreAllWASessions().catch((e) =>
+    console.error("[WA] module-load auto-restore error:", e?.message || e)
+  )
 }

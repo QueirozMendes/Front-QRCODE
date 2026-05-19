@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { Navigation } from "@/components/Navigation"
+import Navigation from "@/components/Navigation"
 import { LoadingScreen } from "@/components/LoadingScreen"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
