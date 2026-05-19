@@ -17,6 +17,7 @@ const nextConfig = {
   allowedDevOrigins: devOrigins,
   swcMinify: true,
   experimental: {
+    instrumentationHook: true,
     serverComponentsExternalPackages: [
       '@whiskeysockets/baileys',
       'ws',

@@ -316,6 +316,45 @@ export async function disconnectWA(userId: string) {
 }
 
 /**
+ * Boot-time auto-restore: scans the wa-sessions/ directory and re-initializes
+ * a Baileys engine for every user whose credentials are still on disk. This
+ * keeps bots alive across server restarts, redeploys and cold starts WITHOUT
+ * requiring the user to open the dashboard. Idempotent — initWAEngine is a
+ * no-op when an instance is already connected/initializing.
+ *
+ * Only sessions whose creds folder is non-empty are restored — fresh empty
+ * folders (created when the user clicked "Conectar" but never scanned the QR)
+ * are skipped.
+ */
+let __waAutoRestoreDone = false
+export async function restoreAllWASessions(): Promise<void> {
+  if (__waAutoRestoreDone) return
+  __waAutoRestoreDone = true
+  const root = path.join(process.cwd(), "wa-sessions")
+  try {
+    if (!fs.existsSync(root)) return
+    const entries = fs.readdirSync(root, { withFileTypes: true })
+    for (const ent of entries) {
+      if (!ent.isDirectory()) continue
+      if (!ent.name.startsWith("u_")) continue
+      const userId = ent.name.slice(2)
+      if (!userId) continue
+      const dir = path.join(root, ent.name)
+      // Must have at least one creds file (creds.json) to be worth restoring.
+      const files = fs.readdirSync(dir).filter((f) => !f.startsWith("."))
+      if (!files.includes("creds.json")) continue
+      console.log(`[WA] auto-restoring session for user ${userId.slice(0, 8)}...`)
+      // Fire-and-forget — don't block boot on a single slow socket handshake.
+      initWAEngine(userId).catch((e) =>
+        console.error(`[WA] auto-restore failed for ${userId.slice(0, 8)}:`, e?.message || e)
+      )
+    }
+  } catch (err: any) {
+    console.error("[WA] restoreAllWASessions error:", err?.message || err)
+  }
+}
+
+/**
  * Force-reset a stuck instance (used by the "reset" button in the QR UI).
  * Tears down the existing socket (without logging out, so creds survive) and
  * cancels any pending reconnect timer, so a subsequent init starts clean.
