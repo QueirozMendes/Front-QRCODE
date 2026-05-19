@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { MessageSquare, User, Loader2, CheckCircle, Clock, UserCog, XCircle, Phone, ChevronLeft, Send, RefreshCw, Bot, ImageIcon, X, Smartphone } from "lucide-react"
+import { MessageSquare, User, Loader2, CheckCircle, Clock, UserCog, XCircle, Phone, ChevronLeft, Send, RefreshCw, Bot, ImageIcon, X, Smartphone, Mic, Square } from "lucide-react"
 import { swalConfirm, swalError } from "@/lib/swal"
 
 interface Session {
@@ -27,6 +27,7 @@ interface Message {
   direction: "in" | "out"
   content: string
   image_url: string | null
+  audio_url: string | null
   source: "bot" | "dashboard" | "phone" | null
   created_at: string
 }
@@ -75,6 +76,11 @@ export default function ConversationsTab({ authHeader }: Props) {
   const [sending, setSending] = useState(false)
   const [updatingStatus, setUpdatingStatus] = useState(false)
   const [pendingImage, setPendingImage] = useState<{ dataUrl: string; name: string } | null>(null)
+  const [pendingAudio, setPendingAudio] = useState<{ dataUrl: string; name: string; size: number } | null>(null)
+  const [recording, setRecording] = useState(false)
+  const recorderRef = useRef<MediaRecorder | null>(null)
+  const recordedChunksRef = useRef<Blob[]>([])
+  const recorderStreamRef = useRef<MediaStream | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
@@ -159,21 +165,96 @@ export default function ConversationsTab({ authHeader }: Props) {
     reader.readAsDataURL(file)
   }
 
+  async function startRecording() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      // PTT do WhatsApp só toca confiável em Opus (OGG/WebM). Se o navegador
+      // do operador não suporta nenhum, abortamos com mensagem clara em vez
+      // de gravar num formato que o servidor vai rejeitar depois.
+      const candidates = ["audio/ogg;codecs=opus", "audio/webm;codecs=opus", "audio/webm"]
+      const mimeType = candidates.find(
+        (c) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(c)
+      )
+      if (!mimeType) {
+        stream.getTracks().forEach((t) => t.stop())
+        swalError("Navegador incompatível", "Seu navegador não suporta gravar em Opus. Tente o Chrome ou Firefox.")
+        return
+      }
+      const rec = new MediaRecorder(stream, { mimeType })
+      recordedChunksRef.current = []
+      recorderStreamRef.current = stream
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunksRef.current.push(e.data) }
+      rec.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop())
+        recorderStreamRef.current = null
+        const blob = new Blob(recordedChunksRef.current, { type: rec.mimeType || "audio/webm" })
+        recordedChunksRef.current = []
+        if (blob.size === 0) { setRecording(false); return }
+        if (blob.size > 5 * 1024 * 1024) {
+          swalError("Áudio muito longo", "O limite é 5MB.")
+          setRecording(false)
+          return
+        }
+        const reader = new FileReader()
+        reader.onload = () => {
+          setPendingAudio({ dataUrl: String(reader.result), name: "gravacao", size: blob.size })
+          setRecording(false)
+        }
+        reader.onerror = () => { swalError("Erro", "Falha ao processar gravação."); setRecording(false) }
+        reader.readAsDataURL(blob)
+      }
+      recorderRef.current = rec
+      rec.start()
+      setRecording(true)
+    } catch (err: any) {
+      swalError("Sem acesso ao microfone", err?.message || "Permita o uso do microfone no navegador.")
+    }
+  }
+
+  function stopRecording() {
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      recorderRef.current.stop()
+    }
+  }
+
+  // Cleanup ao desmontar: garante que microfone e MediaRecorder são liberados
+  // mesmo se o usuário sair da página/aba no meio de uma gravação.
+  useEffect(() => {
+    return () => {
+      try {
+        if (recorderRef.current && recorderRef.current.state !== "inactive") {
+          recorderRef.current.stop()
+        }
+      } catch {}
+      try {
+        recorderStreamRef.current?.getTracks().forEach((t) => t.stop())
+      } catch {}
+      recorderStreamRef.current = null
+      recorderRef.current = null
+      recordedChunksRef.current = []
+    }
+  }, [])
+
   async function sendReply() {
     if (!selected) return
     const text = replyText.trim()
-    if (!text && !pendingImage) return
+    if (!text && !pendingImage && !pendingAudio) return
     setSending(true)
     try {
       const res = await fetch(`/api/whatsapp-bot/sessions/${selected.id}/reply`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...authHeader() },
-        body: JSON.stringify({ text, imageUrl: pendingImage?.dataUrl || null }),
+        body: JSON.stringify({
+          text,
+          imageUrl: pendingImage?.dataUrl || null,
+          audioUrl: pendingAudio?.dataUrl || null,
+        }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Erro ao enviar")
       setReplyText("")
       setPendingImage(null)
+      setPendingAudio(null)
       // Optimistic update + refetch
       await loadMessages(selected, true)
       setSelected((prev) => prev ? { ...prev, status: "handoff" } : prev)
@@ -261,13 +342,16 @@ export default function ConversationsTab({ authHeader }: Props) {
             <div className="mt-4 space-y-3 max-h-[450px] overflow-y-auto pr-1">
               {messages.map((m) => {
                 const isOut = m.direction === "out"
-                const showText = m.content && m.content !== "[imagem]"
+                const showText = m.content && m.content !== "[imagem]" && m.content !== "[áudio]"
                 return (
                   <div key={m.id} className={`flex ${isOut ? "justify-end" : "justify-start"}`}>
                     <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${isOut ? "bg-purple-600 text-white" : "bg-slate-100 text-slate-900"}`}>
                       {m.image_url && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={m.image_url} alt="" className="rounded-lg mb-2 max-h-64 max-w-full object-contain bg-black/10" />
+                      )}
+                      {m.audio_url && (
+                        <audio controls src={m.audio_url} className="mb-2 max-w-full" preload="metadata" />
                       )}
                       {showText && <p className="text-sm whitespace-pre-wrap break-words">{m.content}</p>}
                       <div className={`flex items-center gap-1.5 text-xs mt-1 ${isOut ? "text-purple-200" : "text-slate-500"}`}>
@@ -308,6 +392,29 @@ export default function ConversationsTab({ authHeader }: Props) {
                   </button>
                 </div>
               )}
+              {pendingAudio && (
+                <div className="mb-2 flex items-center gap-2 p-2 bg-slate-50 border border-slate-200 rounded-lg">
+                  <div className="h-10 w-10 rounded bg-purple-100 flex items-center justify-center flex-shrink-0">
+                    <Mic className="h-5 w-5 text-purple-600" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium text-slate-700 truncate">{pendingAudio.name}</p>
+                    <audio controls src={pendingAudio.dataUrl} className="h-8 mt-1 max-w-full" />
+                  </div>
+                  <button onClick={() => setPendingAudio(null)} className="p-1.5 hover:bg-slate-200 rounded" title="Remover">
+                    <X className="h-4 w-4 text-slate-600" />
+                  </button>
+                </div>
+              )}
+              {recording && (
+                <div className="mb-2 flex items-center gap-2 p-2 bg-red-50 border border-red-200 rounded-lg">
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse" />
+                  <p className="text-sm text-red-700 font-medium flex-1">Gravando áudio…</p>
+                  <Button type="button" size="sm" variant="outline" onClick={stopRecording}>
+                    <Square className="h-3.5 w-3.5 mr-1" /> Parar
+                  </Button>
+                </div>
+              )}
               <div className="flex gap-2 items-end">
                 <input
                   ref={fileInputRef}
@@ -321,11 +428,22 @@ export default function ConversationsTab({ authHeader }: Props) {
                   variant="outline"
                   size="sm"
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={sending}
+                  disabled={sending || recording}
                   className="h-[60px] px-3"
                   title="Enviar imagem"
                 >
                   <ImageIcon className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant={recording ? "destructive" : "outline"}
+                  size="sm"
+                  onClick={recording ? stopRecording : startRecording}
+                  disabled={sending}
+                  className="h-[60px] px-3"
+                  title={recording ? "Parar gravação" : "Gravar áudio"}
+                >
+                  {recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                 </Button>
                 <Textarea
                   value={replyText}
@@ -333,22 +451,26 @@ export default function ConversationsTab({ authHeader }: Props) {
                   onKeyDown={handleKeyDown}
                   placeholder={pendingImage
                     ? "Legenda da imagem (opcional)…"
-                    : selected.status === "active"
-                      ? "Digite pra assumir o atendimento (o bot vai pausar)…"
-                      : "Sua resposta…"}
+                    : pendingAudio
+                      ? "Áudio pronto pra enviar"
+                      : recording
+                        ? "Gravando…"
+                        : selected.status === "active"
+                          ? "Digite pra assumir o atendimento (o bot vai pausar)…"
+                          : "Sua resposta…"}
                   rows={2}
                   className="resize-none flex-1"
-                  disabled={sending}
+                  disabled={sending || recording}
                 />
                 <Button
                   onClick={sendReply}
-                  disabled={sending || (!replyText.trim() && !pendingImage)}
+                  disabled={sending || recording || (!replyText.trim() && !pendingImage && !pendingAudio)}
                   className="bg-purple-600 hover:bg-purple-700 h-[60px] px-4"
                 >
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 </Button>
               </div>
-              <p className="text-[11px] text-slate-400 mt-1.5">Enter envia · Shift+Enter quebra linha · Mensagens que você enviar pelo celular aparecem aqui automaticamente</p>
+              <p className="text-[11px] text-slate-400 mt-1.5">Enter envia · Shift+Enter quebra linha · Mensagens, fotos e áudios que você enviar pelo celular aparecem aqui automaticamente</p>
             </div>
           )}
 

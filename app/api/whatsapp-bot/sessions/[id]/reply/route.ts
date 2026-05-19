@@ -17,7 +17,8 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     const body = await request.json().catch(() => ({}))
     const text = String(body?.text || "").trim()
     const imageUrl = body?.imageUrl ? String(body.imageUrl) : null
-    if (!text && !imageUrl) return NextResponse.json({ error: "Mensagem vazia" }, { status: 400 })
+    const audioUrl = body?.audioUrl ? String(body.audioUrl) : null
+    if (!text && !imageUrl && !audioUrl) return NextResponse.json({ error: "Mensagem vazia" }, { status: 400 })
 
     // SSRF guard: só aceita data: URLs (UI sempre manda dataURL). URLs externas
     // poderiam fazer o servidor buscar IPs internos via Baileys.
@@ -27,6 +28,20 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       }
       if (imageUrl.length > 7_500_000) {
         return NextResponse.json({ error: "Imagem muito grande (máx ~5MB)" }, { status: 413 })
+      }
+    }
+    if (audioUrl) {
+      // PTT confiável só com Opus (OGG/WebM). Bloqueia upload de mp3/wav que
+      // o WhatsApp não toca consistentemente quando enviado como voice note.
+      const lower = audioUrl.slice(0, 64).toLowerCase()
+      const isOpus = lower.startsWith("data:audio/ogg") || lower.startsWith("data:audio/webm")
+      if (!isOpus) {
+        return NextResponse.json({
+          error: "Formato de áudio não suportado. Use o botão de gravar (Opus).",
+        }, { status: 400 })
+      }
+      if (audioUrl.length > 7_500_000) {
+        return NextResponse.json({ error: "Áudio muito grande (máx ~5MB)" }, { status: 413 })
       }
     }
 
@@ -51,8 +66,8 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       [params.id]
     )
 
-    // Send via WhatsApp (sendWAMessage já trata text + imageUrl)
-    const sent = await sendWAMessage(user.id, session.phone, text, imageUrl)
+    // Send via WhatsApp (sendWAMessage já trata text + imageUrl + audioUrl)
+    const sent = await sendWAMessage(user.id, session.phone, text, imageUrl, audioUrl)
     if (!sent.success) {
       return NextResponse.json({ error: sent.error || "Falha ao enviar pelo WhatsApp" }, { status: 502 })
     }
@@ -68,12 +83,12 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       )
     }
 
-    // Log the outbound message (content = text, ou "[imagem]" placeholder).
-    const content = text || "[imagem]"
+    // Log the outbound message (content = text, ou "[imagem]"/"[áudio]" placeholder).
+    const content = text || (audioUrl ? "[áudio]" : "[imagem]")
     await db.query(
-      `INSERT INTO chatbot_messages (session_id, direction, content, image_url, source)
-         VALUES ($1, 'out', $2, $3, 'dashboard')`,
-      [params.id, content, imageUrl]
+      `INSERT INTO chatbot_messages (session_id, direction, content, image_url, audio_url, source)
+         VALUES ($1, 'out', $2, $3, $4, 'dashboard')`,
+      [params.id, content, imageUrl, audioUrl]
     )
 
     return NextResponse.json({ ok: true })

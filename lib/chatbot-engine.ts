@@ -69,6 +69,8 @@ export async function ensureChatbotSchema() {
   // Lazy migration: optional image URL attached to a message (outbound from
   // dashboard or inbound capture). NULL for plain text.
   await db.query(`ALTER TABLE chatbot_messages ADD COLUMN IF NOT EXISTS image_url TEXT`)
+  // Voice notes / audio attachments (data URL ou URL pública). NULL pra texto puro.
+  await db.query(`ALTER TABLE chatbot_messages ADD COLUMN IF NOT EXISTS audio_url TEXT`)
   // Source marker so the UI can show "you sent from phone" vs "you sent from dashboard".
   // Values: 'bot' | 'dashboard' | 'phone' | NULL (legacy = bot).
   await db.query(`ALTER TABLE chatbot_messages ADD COLUMN IF NOT EXISTS source TEXT`)
@@ -344,13 +346,13 @@ async function logMessage(
   sessionId: string,
   direction: "in" | "out",
   content: string,
-  opts?: { imageUrl?: string | null; source?: "bot" | "dashboard" | "phone" | null }
+  opts?: { imageUrl?: string | null; audioUrl?: string | null; source?: "bot" | "dashboard" | "phone" | null }
 ) {
   const db = getPool()
   await db.query(
-    `INSERT INTO chatbot_messages (session_id, direction, content, image_url, source)
-       VALUES ($1, $2, $3, $4, $5)`,
-    [sessionId, direction, content, opts?.imageUrl || null, opts?.source || null]
+    `INSERT INTO chatbot_messages (session_id, direction, content, image_url, audio_url, source)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+    [sessionId, direction, content, opts?.imageUrl || null, opts?.audioUrl || null, opts?.source || null]
   )
 }
 
@@ -364,11 +366,13 @@ export async function mirrorOutboundFromPhone(params: {
   userId: string
   phone: string
   text: string
+  imageUrl?: string | null
+  audioUrl?: string | null
   messageId?: string | null
 }): Promise<void> {
-  const { userId, text, messageId } = params
+  const { userId, text, imageUrl, audioUrl, messageId } = params
   const phone = normalizePhone(params.phone)
-  if (!phone || !text) return
+  if (!phone || (!text && !imageUrl && !audioUrl)) return
   await ensureChatbotSchema()
   const db = getPool()
 
@@ -391,7 +395,7 @@ export async function mirrorOutboundFromPhone(params: {
   const session = sRes.rows[0]
   if (!session) return // sem conversa pré-existente, não cria do zero
 
-  await logMessage(session.id, "out", text, { source: "phone" })
+  await logMessage(session.id, "out", text, { imageUrl, audioUrl, source: "phone" })
 
   // Se a sessão estava active (bot conversando) OU completed/cancelled (arquivada),
   // a continuidade do atendimento humano pelo celular deve trazer a conversa pra
@@ -603,14 +607,16 @@ export async function processIncomingMessage(opts: {
   text: string
   contactName?: string | null
   messageId?: string | null
+  imageUrl?: string | null
+  audioUrl?: string | null
 }) {
-  const { userId, phone: rawPhone, text, contactName, messageId } = opts
+  const { userId, phone: rawPhone, text, contactName, messageId, imageUrl, audioUrl } = opts
   const tag = `[chatbot:${(userId||"").slice(0,8)}]`
   if (!userId) { console.log(`${tag} drop: no userId`); return }
   const phone = normalizePhone(rawPhone)
-  if (!phone || !text || !text.trim()) { console.log(`${tag} drop: empty phone/text`); return }
+  if (!phone || (!text && !imageUrl && !audioUrl)) { console.log(`${tag} drop: empty phone/content`); return }
 
-  console.log(`${tag} processIncoming phone=${phone} text="${text.slice(0,60)}"`)
+  console.log(`${tag} processIncoming phone=${phone} text="${text.slice(0,60)}" img=${!!imageUrl} audio=${!!audioUrl}`)
 
   try {
     await ensureChatbotSchema()
@@ -626,7 +632,7 @@ export async function processIncomingMessage(opts: {
   }
 
   try {
-    await processForUser(userId, phone, text, contactName || null)
+    await processForUser(userId, phone, text || "", contactName || null, { imageUrl, audioUrl })
     console.log(`${tag} processIncoming done phone=${phone}`)
   } catch (err: any) {
     console.error(`${tag} processForUser threw:`, err?.message || err)
@@ -637,7 +643,8 @@ async function processForUser(
   userId: string,
   phone: string,
   text: string,
-  contactName: string | null
+  contactName: string | null,
+  media?: { imageUrl?: string | null; audioUrl?: string | null }
 ) {
   const db = getPool()
   const client = await db.connect()
@@ -655,7 +662,7 @@ async function processForUser(
     if (existingSession) {
       await client.query("COMMIT")
       // Log + process outside the tx so sendWAMessage I/O doesn't hold the lock.
-      await logMessage(existingSession.id, "in", text)
+      await logMessage(existingSession.id, "in", text, { imageUrl: media?.imageUrl, audioUrl: media?.audioUrl })
       await getPool().query(
         `UPDATE chatbot_sessions SET last_message_at = now() WHERE id = $1`,
         [existingSession.id]
@@ -792,7 +799,7 @@ async function processForUser(
       client2.release()
     }
 
-    await logMessage(session.id, "in", text)
+    await logMessage(session.id, "in", text, { imageUrl: media?.imageUrl, audioUrl: media?.audioUrl })
 
     // If we picked up an existing session, treat this as a regular response.
     if (session.current_node_id && session.current_node_id !== start.id) {

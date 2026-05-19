@@ -241,25 +241,54 @@ export async function initWAEngine(userId: string) {
           const messageId: string | null = msg.key?.id || null
           const contactName: string | null = msg.pushName || null
 
+          // Download de mídia (imagem / áudio) pra dataURL — assim a UI consegue
+          // exibir/tocar direto do banco sem expor URLs do CDN do WhatsApp.
+          // Áudio cobre voice notes (PTT) e arquivos de áudio. Limite 5MB por
+          // segurança: arquivos maiores ficam só com o placeholder textual.
+          let imageDataUrl: string | null = null
+          let audioDataUrl: string | null = null
+          if (hasImage || hasAudio) {
+            try {
+              const baileys: any = await import("@whiskeysockets/baileys" as any)
+              const dl = baileys.downloadMediaMessage || baileys.default?.downloadMediaMessage
+              if (dl) {
+                const buf: Buffer = await dl(msg, "buffer", {}, { reuploadRequest: sock.updateMediaMessage })
+                if (buf && buf.length > 0 && buf.length <= 5 * 1024 * 1024) {
+                  if (hasImage) {
+                    const mime = msg.message?.imageMessage?.mimetype || "image/jpeg"
+                    imageDataUrl = `data:${mime};base64,${buf.toString("base64")}`
+                  } else if (hasAudio) {
+                    const mime = msg.message?.audioMessage?.mimetype || "audio/ogg"
+                    audioDataUrl = `data:${mime};base64,${buf.toString("base64")}`
+                  }
+                } else {
+                  console.log(`${tag} media too large (${buf?.length || 0} bytes), keeping placeholder`)
+                }
+              }
+            } catch (err: any) {
+              console.error(`${tag} downloadMediaMessage falhou:`, err?.message || err)
+            }
+          }
+
           // ---- fromMe (mensagens enviadas DO próprio celular do usuário) -----
           // Não dispara o bot, mas espelha como 'out' na conversa pra UI ficar
           // em tempo real com o WhatsApp do usuário. Só registra se já existe
           // uma sessão pra esse contato (não cria conversas novas a partir de
           // mensagens do próprio user).
           if (fromMe) {
-            if (!displayText) { console.log(`${tag} skip: fromMe sem conteúdo jid=${jid}`); continue }
-            console.log(`${tag} ← mirror fromMe → phone=${phone} text="${displayText.slice(0,80)}" msgId=${messageId}`)
+            if (!displayText && !imageDataUrl && !audioDataUrl) { console.log(`${tag} skip: fromMe sem conteúdo jid=${jid}`); continue }
+            console.log(`${tag} ← mirror fromMe → phone=${phone} text="${displayText.slice(0,80)}" img=${!!imageDataUrl} audio=${!!audioDataUrl} msgId=${messageId}`)
             const { mirrorOutboundFromPhone } = await import("@/lib/chatbot-engine")
-            mirrorOutboundFromPhone({ userId, phone, text: displayText, messageId }).catch((err) =>
+            mirrorOutboundFromPhone({ userId, phone, text: displayText, imageUrl: imageDataUrl, audioUrl: audioDataUrl, messageId }).catch((err) =>
               console.error(`${tag} mirror fromMe error:`, err?.message || err)
             )
             continue
           }
 
-          if (!displayText) { console.log(`${tag} skip: no text jid=${jid} keys=${Object.keys(msg.message||{}).join(",")}`); continue }
-          console.log(`${tag} → dispatch to chatbot phone=${phone} text="${displayText.slice(0,80)}" msgId=${messageId}`)
+          if (!displayText && !imageDataUrl && !audioDataUrl) { console.log(`${tag} skip: no content jid=${jid} keys=${Object.keys(msg.message||{}).join(",")}`); continue }
+          console.log(`${tag} → dispatch to chatbot phone=${phone} text="${displayText.slice(0,80)}" img=${!!imageDataUrl} audio=${!!audioDataUrl} msgId=${messageId}`)
           const { processIncomingMessage } = await import("@/lib/chatbot-engine")
-          processIncomingMessage({ userId, phone, text: displayText, contactName, messageId }).catch((err) =>
+          processIncomingMessage({ userId, phone, text: displayText, contactName, messageId, imageUrl: imageDataUrl, audioUrl: audioDataUrl }).catch((err) =>
             console.error(`${tag} chatbot processing error:`, err?.message || err)
           )
         }
@@ -278,7 +307,8 @@ export async function sendWAMessage(
   userId: string,
   phone: string,
   text: string,
-  imageUrl?: string | null
+  imageUrl?: string | null,
+  audioUrl?: string | null
 ): Promise<{ success: boolean; error?: string; messageId?: string | null }> {
   const inst = getInstances().get(userId)
   if (!inst || !inst.socket || inst.state !== "connected") {
@@ -290,7 +320,29 @@ export async function sendWAMessage(
     const jid = phone.includes("@") ? phone : `${phone}@s.whatsapp.net`
     let sent: any = null
 
-    if (imageUrl) {
+    if (audioUrl) {
+      // PTT (voice note) só funciona de forma confiável com Opus em OGG/WebM
+      // — mp3/wav uploadados como PTT silenciosamente não tocam em vários
+      // clientes. Rejeitamos no servidor pra não enganar o operador.
+      if (!audioUrl.startsWith("data:")) {
+        return { success: false, error: "Áudio inválido (formato interno)" }
+      }
+      const [meta, b64] = audioUrl.split(",")
+      const m = meta.match(/data:([^;]+)/)
+      const incomingMime = (m?.[1] || "").toLowerCase()
+      const isOpusContainer =
+        incomingMime.startsWith("audio/ogg") ||
+        incomingMime.startsWith("audio/webm")
+      if (!isOpusContainer) {
+        return {
+          success: false,
+          error: "Formato de áudio não suportado pelo WhatsApp. Use a gravação do navegador (Opus/OGG/WebM).",
+        }
+      }
+      const mimetype = "audio/ogg; codecs=opus"
+      const buffer = Buffer.from(b64, "base64")
+      sent = await sock.sendMessage(jid, { audio: buffer, mimetype, ptt: true })
+    } else if (imageUrl) {
       if (imageUrl.startsWith("data:")) {
         const base64Data = imageUrl.split(",")[1]
         const buffer = Buffer.from(base64Data, "base64")
