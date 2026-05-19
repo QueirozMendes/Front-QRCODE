@@ -210,6 +210,8 @@ async function findMatchingFlow(
 
   const lowerText = incomingText.toLowerCase().trim()
   const flows = result.rows as ChatbotFlow[]
+  const tag = `[chatbot:${userId.slice(0,8)}]`
+  console.log(`${tag} findMatchingFlow: ${flows.length} active flow(s), isFirst=${isFirstMessage}, text="${lowerText.slice(0,60)}"`)
 
   // Priority 1: keyword match
   for (const flow of flows) {
@@ -217,6 +219,7 @@ async function findMatchingFlow(
       const matched = flow.trigger_keywords.some((kw) =>
         lowerText.includes(String(kw).toLowerCase().trim())
       )
+      console.log(`${tag}   try keyword flow="${flow.name}" kws=${JSON.stringify(flow.trigger_keywords)} → ${matched}`)
       if (matched) return flow
     }
   }
@@ -224,15 +227,16 @@ async function findMatchingFlow(
   // Priority 2: first message (only for first contact)
   if (isFirstMessage) {
     for (const flow of flows) {
-      if (flow.trigger_type === "first_message") return flow
+      if (flow.trigger_type === "first_message") { console.log(`${tag}   match first_message flow="${flow.name}"`); return flow }
     }
   }
 
   // Priority 3: any message fallback
   for (const flow of flows) {
-    if (flow.trigger_type === "any_message") return flow
+    if (flow.trigger_type === "any_message") { console.log(`${tag}   match any_message flow="${flow.name}"`); return flow }
   }
 
+  console.log(`${tag}   no matching flow`)
   return null
 }
 
@@ -523,26 +527,32 @@ export async function processIncomingMessage(opts: {
   messageId?: string | null
 }) {
   const { userId, phone: rawPhone, text, contactName, messageId } = opts
-  if (!userId) return
+  const tag = `[chatbot:${(userId||"").slice(0,8)}]`
+  if (!userId) { console.log(`${tag} drop: no userId`); return }
   const phone = normalizePhone(rawPhone)
-  if (!phone || !text || !text.trim()) return
+  if (!phone || !text || !text.trim()) { console.log(`${tag} drop: empty phone/text`); return }
+
+  console.log(`${tag} processIncoming phone=${phone} text="${text.slice(0,60)}"`)
 
   try {
     await ensureChatbotSchema()
   } catch (err) {
-    console.error("[chatbot] ensureSchema error:", err)
+    console.error(`${tag} ensureSchema error:`, err)
     return
   }
 
   // Idempotency: skip if we've seen this message ID before.
-  // Scope the de-dup key by user so two users receiving the same Baileys-side
-  // message-id (extremely unlikely but possible across instances) don't collide.
   if (messageId) {
     const fresh = await claimMessageOnce(`${userId}:${messageId}`)
-    if (!fresh) return
+    if (!fresh) { console.log(`${tag} drop: duplicate msgId=${messageId}`); return }
   }
 
-  await processForUser(userId, phone, text, contactName || null)
+  try {
+    await processForUser(userId, phone, text, contactName || null)
+    console.log(`${tag} processIncoming done phone=${phone}`)
+  } catch (err: any) {
+    console.error(`${tag} processForUser threw:`, err?.message || err)
+  }
 }
 
 async function processForUser(

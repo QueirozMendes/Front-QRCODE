@@ -201,14 +201,18 @@ export async function initWAEngine(userId: string) {
     // Inbound messages → chatbot engine, scoped to THIS user. Guard against
     // stale-socket events the same way as connection.update.
     sock.ev.on("messages.upsert", async (m: any) => {
+      const tag = `[WA:${userId.slice(0, 8)}]`
       try {
         const i = getOrCreateInstance(userId)
-        if (i.socket !== sock) return
+        if (i.socket !== sock) { console.log(`${tag} upsert ignored (stale socket)`); return }
         const messages = m?.messages || []
+        console.log(`${tag} messages.upsert type=${m?.type} count=${messages.length}`)
         for (const msg of messages) {
-          if (!msg?.message || msg.key?.fromMe) continue
           const jid: string = msg.key?.remoteJid || ""
-          if (!jid || !jid.endsWith("@s.whatsapp.net")) continue
+          const fromMe = !!msg.key?.fromMe
+          if (!msg?.message) { console.log(`${tag} skip: empty payload jid=${jid}`); continue }
+          if (fromMe) { console.log(`${tag} skip: fromMe jid=${jid}`); continue }
+          if (!jid || !jid.endsWith("@s.whatsapp.net")) { console.log(`${tag} skip: non-1to1 jid=${jid}`); continue }
           const phone = jid.replace(/@s\.whatsapp\.net$/, "")
           const text: string =
             msg.message?.conversation ||
@@ -216,16 +220,17 @@ export async function initWAEngine(userId: string) {
             msg.message?.imageMessage?.caption ||
             msg.message?.videoMessage?.caption ||
             ""
-          if (!text || !text.trim()) continue
+          if (!text || !text.trim()) { console.log(`${tag} skip: no text jid=${jid} keys=${Object.keys(msg.message||{}).join(",")}`); continue }
           const contactName: string | null = msg.pushName || null
           const messageId: string | null = msg.key?.id || null
+          console.log(`${tag} → dispatch to chatbot phone=${phone} text="${text.slice(0,80)}" msgId=${messageId}`)
           const { processIncomingMessage } = await import("@/lib/chatbot-engine")
           processIncomingMessage({ userId, phone, text, contactName, messageId }).catch((err) =>
-            console.error(`[WA:${userId.slice(0, 8)}] chatbot processing error:`, err?.message || err)
+            console.error(`${tag} chatbot processing error:`, err?.message || err)
           )
         }
       } catch (err: any) {
-        console.error(`[WA:${userId.slice(0, 8)}] messages.upsert handler error:`, err?.message || err)
+        console.error(`${tag} messages.upsert handler error:`, err?.message || err)
       }
     })
   } catch (err: any) {
