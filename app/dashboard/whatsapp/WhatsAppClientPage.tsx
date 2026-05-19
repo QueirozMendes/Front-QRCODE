@@ -160,7 +160,7 @@ export default function WhatsAppClientPage() {
 
         {/* Tab content */}
         {activeTab === "connection" && <ConnectionTab authHeader={authHeader} />}
-        {activeTab === "chatbot" && <ChatbotTab authHeader={authHeader} />}
+        {activeTab === "chatbot" && <ChatbotTab authHeader={authHeader} onGoToConnection={() => setActiveTab("connection")} />}
         {activeTab === "conversations" && <ConversationsTab authHeader={authHeader} />}
 
         {activeTab === "notifications" && (

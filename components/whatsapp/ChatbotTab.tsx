@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Bot, Plus, Edit, Trash2, Power, PowerOff, MessageSquare, Users, Loader2, Sparkles, Info } from "lucide-react"
+import { Bot, Plus, Edit, Trash2, Power, PowerOff, MessageSquare, Users, Loader2, Sparkles, Info, AlertTriangle, QrCode } from "lucide-react"
 import { swalConfirm, swalError, swalSuccess } from "@/lib/swal"
 import FlowEditor, { type FlowNode } from "./FlowEditor"
 
@@ -22,6 +22,7 @@ interface Flow {
 
 interface Props {
   authHeader: () => Record<string, string>
+  onGoToConnection?: () => void
 }
 
 const TRIGGER_LABEL: Record<string, string> = {
@@ -93,12 +94,13 @@ const TEMPLATES: Array<{ label: string; desc: string; flow: Partial<Flow> & { no
   },
 ]
 
-export default function ChatbotTab({ authHeader }: Props) {
+export default function ChatbotTab({ authHeader, onGoToConnection }: Props) {
   const [flows, setFlows] = useState<Flow[]>([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<Flow | null>(null)
   const [creating, setCreating] = useState(false)
   const [showTemplates, setShowTemplates] = useState(false)
+  const [waConnected, setWaConnected] = useState<boolean | null>(null)
 
   async function load() {
     setLoading(true)
@@ -115,6 +117,22 @@ export default function ChatbotTab({ authHeader }: Props) {
   }
 
   useEffect(() => { load() }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    const check = async () => {
+      try {
+        const res = await fetch("/api/wa-status", { headers: authHeader() })
+        if (res.ok && !cancelled) {
+          const d = await res.json()
+          setWaConnected(!!d.connected)
+        }
+      } catch {}
+    }
+    check()
+    const id = setInterval(check, 15000)
+    return () => { cancelled = true; clearInterval(id) }
+  }, [])
 
   async function toggleActive(flow: Flow) {
     try {
@@ -173,9 +191,32 @@ export default function ChatbotTab({ authHeader }: Props) {
 
   return (
     <div className="space-y-5">
-      {flows.some(f => f.is_active) && (
+      {waConnected === false && (
+        <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-red-900">Seu WhatsApp não está conectado</p>
+            <p className="text-xs text-red-800 mt-0.5">
+              Sem conexão, o bot não consegue receber nem responder mensagens. Conecte seu WhatsApp pra ativar.
+            </p>
+          </div>
+          {onGoToConnection && (
+            <Button size="sm" onClick={onGoToConnection} className="bg-red-600 hover:bg-red-700 flex-shrink-0">
+              <QrCode className="h-3.5 w-3.5 mr-1.5" /> Conectar agora
+            </Button>
+          )}
+        </div>
+      )}
+
+      {waConnected === true && flows.some(f => f.is_active) && (
         <div className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-3 py-2 flex items-center gap-2">
           <Bot className="h-3.5 w-3.5" /> Seus bots estão ativos e recebendo mensagens do seu WhatsApp.
+        </div>
+      )}
+
+      {waConnected === true && !flows.some(f => f.is_active) && (
+        <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 flex items-center gap-2">
+          <AlertTriangle className="h-3.5 w-3.5" /> WhatsApp conectado, mas nenhum bot está ativo. Ative pelo menos um abaixo.
         </div>
       )}
 
