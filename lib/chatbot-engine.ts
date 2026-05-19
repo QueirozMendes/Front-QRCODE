@@ -357,6 +357,35 @@ async function logMessage(
 }
 
 /**
+ * Log de outbound do bot + cross-path dedupe.
+ *
+ * Crítico: o Baileys ecoa toda mensagem enviada pelo socket de volta como
+ * `fromMe=true` no upsert. Sem reservar o messageId aqui, o mirrorOutboundFromPhone
+ * grava uma cópia da resposta do bot como se tivesse vindo do celular —
+ * duplicando a bolha E forçando a sessão pra 'handoff' (pausando o bot no
+ * meio do fluxo).
+ */
+async function logBotOutbound(
+  sessionId: string,
+  content: string,
+  sent: { success: boolean; messageId?: string | null }
+) {
+  if (!sent.success) return
+  if (sent.messageId) {
+    try {
+      await getPool().query(
+        `INSERT INTO chatbot_processed_messages (message_id) VALUES ($1)
+           ON CONFLICT (message_id) DO NOTHING`,
+        [sent.messageId]
+      )
+    } catch (err: any) {
+      console.error(`[chatbot] dedupe claim falhou (continuando):`, err?.message || err)
+    }
+  }
+  await logMessage(sessionId, "out", content, { source: "bot" })
+}
+
+/**
  * Espelha uma mensagem que o usuário enviou DO PRÓPRIO celular (fromMe na
  * upsert do Baileys) na conversa correspondente. Não cria novas sessões —
  * só atualiza as existentes. Marca a sessão como 'handoff' pra pausar o bot.
@@ -495,7 +524,7 @@ async function executeAndAdvance(
       const text = interpolate(node.text || "", data)
       if (text) {
         const sent = await sendWAMessage(userId, phone, text)
-        if (sent.success) await logMessage(session.id, "out", text, { source: "bot" })
+        await logBotOutbound(session.id, text, sent)
       }
       currentId = resolveNext(flow, node.id, node.next)
       continue
@@ -505,7 +534,7 @@ async function executeAndAdvance(
       const text = interpolate(node.text || "", data)
       if (text) {
         const sent = await sendWAMessage(userId, phone, text)
-        if (sent.success) await logMessage(session.id, "out", text, { source: "bot" })
+        await logBotOutbound(session.id, text, sent)
       }
       await updateSession(session.id, { current_node_id: node.id })
       return
@@ -519,7 +548,7 @@ async function executeAndAdvance(
       const full = [intro, optionsText].filter(Boolean).join("\n\n")
       if (full) {
         const sent = await sendWAMessage(userId, phone, full)
-        if (sent.success) await logMessage(session.id, "out", full, { source: "bot" })
+        await logBotOutbound(session.id, full, sent)
       }
       await updateSession(session.id, { current_node_id: node.id })
       return
@@ -539,7 +568,7 @@ async function executeAndAdvance(
       const text = interpolate(node.text || "Um atendente vai te responder em breve.", data)
       if (text) {
         const sent = await sendWAMessage(userId, phone, text)
-        if (sent.success) await logMessage(session.id, "out", text, { source: "bot" })
+        await logBotOutbound(session.id, text, sent)
       }
       await updateSession(session.id, {
         status: "handoff",
@@ -563,7 +592,7 @@ async function executeAndAdvance(
       const text = node.text ? interpolate(node.text, data) : ""
       if (text) {
         const sent = await sendWAMessage(userId, phone, text)
-        if (sent.success) await logMessage(session.id, "out", text, { source: "bot" })
+        await logBotOutbound(session.id, text, sent)
       }
       await updateSession(session.id, {
         status: "completed",
@@ -733,7 +762,7 @@ async function processForUser(
           const optionsText = opts.map((o, i) => `${i + 1}. ${o.label}`).join("\n")
           const msg = `Não entendi. Por favor, responda com o número da opção:\n\n${intro}\n\n${optionsText}`
           const sent = await sendWAMessage(userId, phone, msg)
-          if (sent.success) await logMessage(existingSession.id, "out", msg, { source: "bot" })
+          await logBotOutbound(existingSession.id, msg, sent)
           return
         }
       } else {
