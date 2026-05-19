@@ -364,22 +364,22 @@ async function captureLeadFromSession(
     const company = data.company || data.empresa || null
     const message = data.message || data.mensagem || null
 
-    let pipelineId = flow.pipeline_id
-    let stageId = flow.stage_id
+    // Make sure the CRM schema + a default pipeline exist for this user.
+    // The chatbot can run before the user ever opens the CRM tab, so we
+    // can't assume `/api/leads/init-crm` has been called.
+    const { ensureDefaultPipelineForUser } = await import("./crm-schema")
+    const defaults = await ensureDefaultPipelineForUser(userId)
 
-    if (!pipelineId || !stageId) {
-      const pip = await db.query(
-        `SELECT id FROM lead_pipelines WHERE user_id = $1 ORDER BY is_default DESC, position ASC LIMIT 1`,
-        [userId]
+    let pipelineId = flow.pipeline_id || defaults.pipelineId
+    let stageId = flow.stage_id || defaults.firstStageId
+
+    // If the flow points to a pipeline but no stage, resolve its first stage.
+    if (pipelineId && !stageId) {
+      const stg = await db.query(
+        `SELECT id FROM lead_stages WHERE pipeline_id = $1 ORDER BY position ASC LIMIT 1`,
+        [pipelineId]
       )
-      pipelineId = pip.rows[0]?.id || null
-      if (pipelineId) {
-        const stg = await db.query(
-          `SELECT id FROM lead_stages WHERE pipeline_id = $1 ORDER BY position ASC LIMIT 1`,
-          [pipelineId]
-        )
-        stageId = stg.rows[0]?.id || null
-      }
+      stageId = stg.rows[0]?.id || null
     }
 
     const result = await db.query(
