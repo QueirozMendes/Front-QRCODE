@@ -4,13 +4,14 @@ import { useState, useEffect } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { MessageCircle, Phone, Bell, Save, Loader2, CheckCircle, XCircle, Plus, Trash2, Smartphone, Bot, Inbox } from "lucide-react"
+import { MessageCircle, Phone, Bell, Save, Loader2, CheckCircle, XCircle, Plus, Trash2, Smartphone, Bot, Inbox, QrCode } from "lucide-react"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import LoadingScreen from "@/components/LoadingScreen"
 import { useAuth } from "@/contexts/AuthContext"
 import { swalSuccess, swalError } from "@/lib/swal"
 import ChatbotTab from "@/components/whatsapp/ChatbotTab"
 import ConversationsTab from "@/components/whatsapp/ConversationsTab"
+import ConnectionTab from "@/components/whatsapp/ConnectionTab"
 
 interface WhatsAppConfig {
   id: string
@@ -24,10 +25,10 @@ interface WhatsAppConfig {
   message_templates: any[]
 }
 
-type Tab = "chatbot" | "conversations" | "notifications"
+type Tab = "connection" | "chatbot" | "conversations" | "notifications"
 
 export default function WhatsAppClientPage() {
-  const [activeTab, setActiveTab] = useState<Tab>("chatbot")
+  const [activeTab, setActiveTab] = useState<Tab>("connection")
   const [isLoading, setIsLoading] = useState(true)
   const [config, setConfig] = useState<WhatsAppConfig | null>(null)
   const [phoneNumber, setPhoneNumber] = useState("")
@@ -118,6 +119,7 @@ export default function WhatsAppClientPage() {
   if (isLoading) return <LoadingScreen text="Carregando WhatsApp..." variant="purple" />
 
   const TABS: Array<{ id: Tab; label: string; icon: any }> = [
+    { id: "connection",    label: "Conexão",       icon: QrCode },
     { id: "chatbot",       label: "Chatbot",       icon: Bot },
     { id: "conversations", label: "Conversas",     icon: Inbox },
     { id: "notifications", label: "Notificações",  icon: Bell },
@@ -157,6 +159,7 @@ export default function WhatsAppClientPage() {
         </div>
 
         {/* Tab content */}
+        {activeTab === "connection" && <ConnectionTab authHeader={authHeader} />}
         {activeTab === "chatbot" && <ChatbotTab authHeader={authHeader} />}
         {activeTab === "conversations" && <ConversationsTab authHeader={authHeader} />}
 
