@@ -398,8 +398,9 @@ export async function mirrorOutboundFromPhone(params: {
   imageUrl?: string | null
   audioUrl?: string | null
   messageId?: string | null
+  senderPn?: string | null
 }): Promise<void> {
-  const { userId, text, imageUrl, audioUrl, messageId } = params
+  const { userId, text, imageUrl, audioUrl, messageId, senderPn } = params
   const phone = normalizePhone(params.phone)
   if (!phone || (!text && !imageUrl && !audioUrl)) return
   await ensureChatbotSchema()
@@ -416,13 +417,23 @@ export async function mirrorOutboundFromPhone(params: {
 
   // Procura a sessão mais recente (qualquer status) pra esse contato.
   const sRes = await db.query(
-    `SELECT id, status FROM chatbot_sessions
+    `SELECT id, status, collected_data FROM chatbot_sessions
        WHERE user_id = $1 AND phone = $2
        ORDER BY last_message_at DESC LIMIT 1`,
     [userId, phone]
   )
   const session = sRes.rows[0]
   if (!session) return // sem conversa pré-existente, não cria do zero
+
+  // Memoriza o telefone real (E.164) na sessão pra capture_lead conseguir
+  // gravar o telefone correto mesmo quando o JID é @lid (telefone oculto).
+  if (senderPn && !(session.collected_data?.__pn)) {
+    const newData = { ...(session.collected_data || {}), __pn: senderPn }
+    await db.query(
+      `UPDATE chatbot_sessions SET collected_data = $1 WHERE id = $2`,
+      [JSON.stringify(newData), session.id]
+    )
+  }
 
   await logMessage(session.id, "out", text, { imageUrl, audioUrl, source: "phone" })
 
@@ -466,6 +477,16 @@ async function captureLeadFromSession(
     const company = data.company || data.empresa || null
     const message = data.message || data.mensagem || null
 
+    // Telefone do lead: prioridade pro que o usuário digitou no fluxo
+    // (data.phone / data.telefone), depois o PN real exposto pelo Baileys
+    // (data.__pn), e por último o `phone` da sessão — mas só se NÃO for um
+    // JID (@lid / @s.whatsapp.net), pra não gravar lixo tipo
+    // "158467214045319@lid" no campo telefone.
+    const typedPhone = data.phone || data.telefone || data.celular || null
+    const realPn = data.__pn || null
+    const sessionPhoneIsJid = String(phone).includes("@")
+    const leadPhone = typedPhone || realPn || (sessionPhoneIsJid ? null : phone)
+
     // Make sure the CRM schema + a default pipeline exist for this user.
     // The chatbot can run before the user ever opens the CRM tab, so we
     // can't assume `/api/leads/init-crm` has been called.
@@ -491,7 +512,7 @@ async function captureLeadFromSession(
         created_at, updated_at
       ) VALUES ($1, $2, $3, $4, $5, $6, 'whatsapp_bot', 'novo', '["whatsapp_bot"]', $7, $8, now(), now())
       RETURNING id`,
-      [userId, name, email, phone, company, message, pipelineId, stageId]
+      [userId, name, email, leadPhone, company, message, pipelineId, stageId]
     )
     return result.rows[0]?.id || null
   } catch (err) {
@@ -638,8 +659,9 @@ export async function processIncomingMessage(opts: {
   messageId?: string | null
   imageUrl?: string | null
   audioUrl?: string | null
+  senderPn?: string | null
 }) {
-  const { userId, phone: rawPhone, text, contactName, messageId, imageUrl, audioUrl } = opts
+  const { userId, phone: rawPhone, text, contactName, messageId, imageUrl, audioUrl, senderPn } = opts
   const tag = `[chatbot:${(userId||"").slice(0,8)}]`
   if (!userId) { console.log(`${tag} drop: no userId`); return }
   const phone = normalizePhone(rawPhone)
@@ -661,7 +683,7 @@ export async function processIncomingMessage(opts: {
   }
 
   try {
-    await processForUser(userId, phone, text || "", contactName || null, { imageUrl, audioUrl })
+    await processForUser(userId, phone, text || "", contactName || null, { imageUrl, audioUrl, senderPn })
     console.log(`${tag} processIncoming done phone=${phone}`)
   } catch (err: any) {
     console.error(`${tag} processForUser threw:`, err?.message || err)
@@ -673,7 +695,7 @@ async function processForUser(
   phone: string,
   text: string,
   contactName: string | null,
-  media?: { imageUrl?: string | null; audioUrl?: string | null }
+  media?: { imageUrl?: string | null; audioUrl?: string | null; senderPn?: string | null }
 ) {
   const db = getPool()
   const client = await db.connect()
@@ -687,6 +709,18 @@ async function processForUser(
     ])
 
     const existingSession = await getLiveSession(client, userId, phone)
+
+    // Memoriza o telefone real (E.164) na sessão. Pro JID @lid (telefone
+    // oculto) esse é o único caminho pro capture_lead gravar o telefone
+    // certo no lead. Só sobrescreve se ainda não tiver.
+    if (existingSession && media?.senderPn && !(existingSession.collected_data?.__pn)) {
+      const newData = { ...(existingSession.collected_data || {}), __pn: media.senderPn }
+      await client.query(
+        `UPDATE chatbot_sessions SET collected_data = $1 WHERE id = $2`,
+        [JSON.stringify(newData), existingSession.id]
+      )
+      existingSession.collected_data = newData
+    }
 
     if (existingSession) {
       await client.query("COMMIT")
@@ -812,6 +846,16 @@ async function processForUser(
         session = again
       } else {
         session = await createSession(client2, userId, flow.id, phone, contactName, start.id)
+        // Grava o PN real (se disponível) no collected_data já na criação,
+        // pra capture_lead achar mesmo se for o primeiro nó do fluxo.
+        if (media?.senderPn) {
+          const newData = { __pn: media.senderPn }
+          await client2.query(
+            `UPDATE chatbot_sessions SET collected_data = $1 WHERE id = $2`,
+            [JSON.stringify(newData), session.id]
+          )
+          session.collected_data = newData
+        }
         await client2.query("COMMIT")
       }
     } catch (err: any) {

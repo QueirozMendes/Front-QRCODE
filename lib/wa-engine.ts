@@ -220,6 +220,26 @@ export async function initWAEngine(userId: string) {
           // reply to it later). For @lid, sending back requires the @lid JID,
           // NOT a stripped phone number, since the real PN may be hidden.
           const phone = jid
+          // Para JIDs @lid, o número de telefone real (E.164) é exposto pelo
+          // Baileys 7.x em `msg.key.remoteJidAlt` (chats 1:1) — o campo
+          // contém o JID @s.whatsapp.net "alternativo" quando o remoteJid é
+          // @lid (e vice-versa). Sem isso, o lead ficava com o @lid bruto
+          // ("158467214045319@lid") gravado no campo telefone.
+          // Ref: node_modules/@whiskeysockets/baileys/lib/Utils/decode-wa-message.js
+          let senderPn: string | null = null
+          const altRaw: string | undefined = msg.key?.remoteJidAlt
+          if (altRaw && typeof altRaw === "string" && altRaw.endsWith("@s.whatsapp.net")) {
+            const user = altRaw.split("@")[0] || ""
+            const digits = user.replace(/:\d+$/, "").replace(/\D/g, "")
+            if (digits) senderPn = digits
+          }
+          // Se o remoteJid principal já é @s.whatsapp.net (chat legado, sem
+          // privacy LID), o próprio JID carrega o número real.
+          if (!senderPn && jid.endsWith("@s.whatsapp.net")) {
+            const user = jid.split("@")[0] || ""
+            const digits = user.replace(/:\d+$/, "").replace(/\D/g, "")
+            if (digits) senderPn = digits
+          }
           const text: string =
             msg.message?.conversation ||
             msg.message?.extendedTextMessage?.text ||
@@ -280,7 +300,7 @@ export async function initWAEngine(userId: string) {
             if (!displayText && !imageDataUrl && !audioDataUrl) { console.log(`${tag} skip: fromMe sem conteúdo jid=${jid}`); continue }
             console.log(`${tag} ← mirror fromMe → phone=${phone} text="${displayText.slice(0,80)}" img=${!!imageDataUrl} audio=${!!audioDataUrl} msgId=${messageId}`)
             const { mirrorOutboundFromPhone } = await import("@/lib/chatbot-engine")
-            mirrorOutboundFromPhone({ userId, phone, text: displayText, imageUrl: imageDataUrl, audioUrl: audioDataUrl, messageId }).catch((err) =>
+            mirrorOutboundFromPhone({ userId, phone, text: displayText, imageUrl: imageDataUrl, audioUrl: audioDataUrl, messageId, senderPn }).catch((err) =>
               console.error(`${tag} mirror fromMe error:`, err?.message || err)
             )
             continue
@@ -289,7 +309,7 @@ export async function initWAEngine(userId: string) {
           if (!displayText && !imageDataUrl && !audioDataUrl) { console.log(`${tag} skip: no content jid=${jid} keys=${Object.keys(msg.message||{}).join(",")}`); continue }
           console.log(`${tag} → dispatch to chatbot phone=${phone} text="${displayText.slice(0,80)}" img=${!!imageDataUrl} audio=${!!audioDataUrl} msgId=${messageId}`)
           const { processIncomingMessage } = await import("@/lib/chatbot-engine")
-          processIncomingMessage({ userId, phone, text: displayText, contactName, messageId, imageUrl: imageDataUrl, audioUrl: audioDataUrl }).catch((err) =>
+          processIncomingMessage({ userId, phone, text: displayText, contactName, messageId, imageUrl: imageDataUrl, audioUrl: audioDataUrl, senderPn }).catch((err) =>
             console.error(`${tag} chatbot processing error:`, err?.message || err)
           )
         }
