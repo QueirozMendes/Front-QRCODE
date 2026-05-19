@@ -19,7 +19,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     if (!sessionRes.rows[0]) return NextResponse.json({ error: "Conversa não encontrada" }, { status: 404 })
 
     const msgRes = await db.query(
-      `SELECT id, direction, content, created_at FROM chatbot_messages
+      `SELECT id, direction, content, image_url, source, created_at FROM chatbot_messages
        WHERE session_id = $1 ORDER BY created_at ASC`,
       [params.id]
     )

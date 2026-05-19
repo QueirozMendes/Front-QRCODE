@@ -66,6 +66,12 @@ export async function ensureChatbotSchema() {
     )
   `)
   await db.query(`CREATE INDEX IF NOT EXISTS idx_chatbot_messages_session ON chatbot_messages(session_id, created_at)`)
+  // Lazy migration: optional image URL attached to a message (outbound from
+  // dashboard or inbound capture). NULL for plain text.
+  await db.query(`ALTER TABLE chatbot_messages ADD COLUMN IF NOT EXISTS image_url TEXT`)
+  // Source marker so the UI can show "you sent from phone" vs "you sent from dashboard".
+  // Values: 'bot' | 'dashboard' | 'phone' | NULL (legacy = bot).
+  await db.query(`ALTER TABLE chatbot_messages ADD COLUMN IF NOT EXISTS source TEXT`)
 
   // Singleton row mapping the shared internal Baileys socket to its OWNER user.
   // Without this, every user with active flows would react to incoming messages,
@@ -334,12 +340,75 @@ async function updateSession(
   await db.query(`UPDATE chatbot_sessions SET ${sets.join(", ")} WHERE id = $${i}`, vals)
 }
 
-async function logMessage(sessionId: string, direction: "in" | "out", content: string) {
+async function logMessage(
+  sessionId: string,
+  direction: "in" | "out",
+  content: string,
+  opts?: { imageUrl?: string | null; source?: "bot" | "dashboard" | "phone" | null }
+) {
   const db = getPool()
   await db.query(
-    `INSERT INTO chatbot_messages (session_id, direction, content) VALUES ($1, $2, $3)`,
-    [sessionId, direction, content]
+    `INSERT INTO chatbot_messages (session_id, direction, content, image_url, source)
+       VALUES ($1, $2, $3, $4, $5)`,
+    [sessionId, direction, content, opts?.imageUrl || null, opts?.source || null]
   )
+}
+
+/**
+ * Espelha uma mensagem que o usuário enviou DO PRÓPRIO celular (fromMe na
+ * upsert do Baileys) na conversa correspondente. Não cria novas sessões —
+ * só atualiza as existentes. Marca a sessão como 'handoff' pra pausar o bot.
+ * Idempotente por messageId via chatbot_processed_messages.
+ */
+export async function mirrorOutboundFromPhone(params: {
+  userId: string
+  phone: string
+  text: string
+  messageId?: string | null
+}): Promise<void> {
+  const { userId, text, messageId } = params
+  const phone = normalizePhone(params.phone)
+  if (!phone || !text) return
+  await ensureChatbotSchema()
+  const db = getPool()
+
+  if (messageId) {
+    const claimed = await db.query(
+      `INSERT INTO chatbot_processed_messages (message_id) VALUES ($1)
+         ON CONFLICT (message_id) DO NOTHING RETURNING message_id`,
+      [messageId]
+    )
+    if (claimed.rowCount === 0) return // já processado
+  }
+
+  // Procura a sessão mais recente (qualquer status) pra esse contato.
+  const sRes = await db.query(
+    `SELECT id, status FROM chatbot_sessions
+       WHERE user_id = $1 AND phone = $2
+       ORDER BY last_message_at DESC LIMIT 1`,
+    [userId, phone]
+  )
+  const session = sRes.rows[0]
+  if (!session) return // sem conversa pré-existente, não cria do zero
+
+  await logMessage(session.id, "out", text, { source: "phone" })
+
+  // Se a sessão estava active (bot conversando) OU completed/cancelled (arquivada),
+  // a continuidade do atendimento humano pelo celular deve trazer a conversa pra
+  // 'handoff' — assim ela reaparece na inbox "Aguardando você" e o bot fica fora.
+  if (session.status === "active" || session.status === "completed" || session.status === "cancelled") {
+    await db.query(
+      `UPDATE chatbot_sessions
+         SET status = 'handoff', current_node_id = NULL, completed_at = NULL, last_message_at = now()
+       WHERE id = $1`,
+      [session.id]
+    )
+  } else {
+    await db.query(
+      `UPDATE chatbot_sessions SET last_message_at = now() WHERE id = $1`,
+      [session.id]
+    )
+  }
 }
 
 // ============================================================================
@@ -422,7 +491,7 @@ async function executeAndAdvance(
       const text = interpolate(node.text || "", data)
       if (text) {
         const sent = await sendWAMessage(userId, phone, text)
-        if (sent.success) await logMessage(session.id, "out", text)
+        if (sent.success) await logMessage(session.id, "out", text, { source: "bot" })
       }
       currentId = resolveNext(flow, node.id, node.next)
       continue
@@ -432,7 +501,7 @@ async function executeAndAdvance(
       const text = interpolate(node.text || "", data)
       if (text) {
         const sent = await sendWAMessage(userId, phone, text)
-        if (sent.success) await logMessage(session.id, "out", text)
+        if (sent.success) await logMessage(session.id, "out", text, { source: "bot" })
       }
       await updateSession(session.id, { current_node_id: node.id })
       return
@@ -446,7 +515,7 @@ async function executeAndAdvance(
       const full = [intro, optionsText].filter(Boolean).join("\n\n")
       if (full) {
         const sent = await sendWAMessage(userId, phone, full)
-        if (sent.success) await logMessage(session.id, "out", full)
+        if (sent.success) await logMessage(session.id, "out", full, { source: "bot" })
       }
       await updateSession(session.id, { current_node_id: node.id })
       return
@@ -466,7 +535,7 @@ async function executeAndAdvance(
       const text = interpolate(node.text || "Um atendente vai te responder em breve.", data)
       if (text) {
         const sent = await sendWAMessage(userId, phone, text)
-        if (sent.success) await logMessage(session.id, "out", text)
+        if (sent.success) await logMessage(session.id, "out", text, { source: "bot" })
       }
       await updateSession(session.id, {
         status: "handoff",
@@ -490,7 +559,7 @@ async function executeAndAdvance(
       const text = node.text ? interpolate(node.text, data) : ""
       if (text) {
         const sent = await sendWAMessage(userId, phone, text)
-        if (sent.success) await logMessage(session.id, "out", text)
+        if (sent.success) await logMessage(session.id, "out", text, { source: "bot" })
       }
       await updateSession(session.id, {
         status: "completed",
@@ -657,7 +726,7 @@ async function processForUser(
           const optionsText = opts.map((o, i) => `${i + 1}. ${o.label}`).join("\n")
           const msg = `Não entendi. Por favor, responda com o número da opção:\n\n${intro}\n\n${optionsText}`
           const sent = await sendWAMessage(userId, phone, msg)
-          if (sent.success) await logMessage(existingSession.id, "out", msg)
+          if (sent.success) await logMessage(existingSession.id, "out", msg, { source: "bot" })
           return
         }
       } else {

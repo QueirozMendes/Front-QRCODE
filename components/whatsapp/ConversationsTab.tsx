@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { MessageSquare, User, Loader2, CheckCircle, Clock, UserCog, XCircle, Phone, ChevronLeft, Send, RefreshCw, Bot } from "lucide-react"
+import { MessageSquare, User, Loader2, CheckCircle, Clock, UserCog, XCircle, Phone, ChevronLeft, Send, RefreshCw, Bot, ImageIcon, X, Smartphone } from "lucide-react"
 import { swalConfirm, swalError } from "@/lib/swal"
 
 interface Session {
@@ -26,6 +26,8 @@ interface Message {
   id: string
   direction: "in" | "out"
   content: string
+  image_url: string | null
+  source: "bot" | "dashboard" | "phone" | null
   created_at: string
 }
 
@@ -72,6 +74,8 @@ export default function ConversationsTab({ authHeader }: Props) {
   const [replyText, setReplyText] = useState("")
   const [sending, setSending] = useState(false)
   const [updatingStatus, setUpdatingStatus] = useState(false)
+  const [pendingImage, setPendingImage] = useState<{ dataUrl: string; name: string } | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   async function load() {
@@ -90,12 +94,22 @@ export default function ConversationsTab({ authHeader }: Props) {
 
   useEffect(() => { load() }, [filter])
 
-  // Poll for new messages every 5s when a conversation is open
+  // Poll for new messages every 2s when a conversation is open (near-realtime
+  // mirror of the user's phone — captures both bot replies and messages the
+  // user sends from their own WhatsApp app).
   useEffect(() => {
     if (!selected) return
-    const interval = setInterval(() => loadMessages(selected, true), 5000)
+    const interval = setInterval(() => loadMessages(selected, true), 2000)
     return () => clearInterval(interval)
   }, [selected?.id])
+
+  // Also refresh the sessions list periodically so new conversations show up
+  // without manual refresh.
+  useEffect(() => {
+    if (selected) return
+    const interval = setInterval(() => load(), 5000)
+    return () => clearInterval(interval)
+  }, [selected, filter])
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
@@ -127,19 +141,39 @@ export default function ConversationsTab({ authHeader }: Props) {
     }
   }
 
+  async function handleImagePick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = "" // permite re-selecionar o mesmo arquivo
+    if (!file) return
+    if (!file.type.startsWith("image/")) {
+      swalError("Arquivo inválido", "Selecione uma imagem (jpg, png, webp).")
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      swalError("Imagem muito grande", "O limite é 5MB.")
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => setPendingImage({ dataUrl: String(reader.result), name: file.name })
+    reader.onerror = () => swalError("Erro", "Não consegui ler o arquivo.")
+    reader.readAsDataURL(file)
+  }
+
   async function sendReply() {
-    if (!selected || !replyText.trim()) return
+    if (!selected) return
     const text = replyText.trim()
+    if (!text && !pendingImage) return
     setSending(true)
     try {
       const res = await fetch(`/api/whatsapp-bot/sessions/${selected.id}/reply`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...authHeader() },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text, imageUrl: pendingImage?.dataUrl || null }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Erro ao enviar")
       setReplyText("")
+      setPendingImage(null)
       // Optimistic update + refetch
       await loadMessages(selected, true)
       setSelected((prev) => prev ? { ...prev, status: "handoff" } : prev)
@@ -225,14 +259,35 @@ export default function ConversationsTab({ authHeader }: Props) {
             <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 text-purple-500 animate-spin" /></div>
           ) : (
             <div className="mt-4 space-y-3 max-h-[450px] overflow-y-auto pr-1">
-              {messages.map((m) => (
-                <div key={m.id} className={`flex ${m.direction === "out" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${m.direction === "out" ? "bg-purple-600 text-white" : "bg-slate-100 text-slate-900"}`}>
-                    <p className="text-sm whitespace-pre-wrap break-words">{m.content}</p>
-                    <p className={`text-xs mt-1 ${m.direction === "out" ? "text-purple-200" : "text-slate-500"}`}>{timeAgo(m.created_at)}</p>
+              {messages.map((m) => {
+                const isOut = m.direction === "out"
+                const showText = m.content && m.content !== "[imagem]"
+                return (
+                  <div key={m.id} className={`flex ${isOut ? "justify-end" : "justify-start"}`}>
+                    <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${isOut ? "bg-purple-600 text-white" : "bg-slate-100 text-slate-900"}`}>
+                      {m.image_url && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={m.image_url} alt="" className="rounded-lg mb-2 max-h-64 max-w-full object-contain bg-black/10" />
+                      )}
+                      {showText && <p className="text-sm whitespace-pre-wrap break-words">{m.content}</p>}
+                      <div className={`flex items-center gap-1.5 text-xs mt-1 ${isOut ? "text-purple-200" : "text-slate-500"}`}>
+                        {isOut && m.source === "phone" && (
+                          <span className="flex items-center gap-0.5" title="Enviada do seu celular">
+                            <Smartphone className="h-3 w-3" /> celular
+                          </span>
+                        )}
+                        {/* source NULL em mensagens antigas era sempre bot — tratamos como bot */}
+                        {isOut && (m.source === "bot" || m.source === null) && (
+                          <span className="flex items-center gap-0.5" title="Resposta automática do bot">
+                            <Bot className="h-3 w-3" /> bot
+                          </span>
+                        )}
+                        <span>{timeAgo(m.created_at)}</span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
               {messages.length === 0 && <p className="text-center text-sm text-slate-400 py-8">Sem mensagens</p>}
               <div ref={messagesEndRef} />
             </div>
@@ -240,27 +295,60 @@ export default function ConversationsTab({ authHeader }: Props) {
 
           {canReply && (
             <div className="mt-4 pt-4 border-t border-slate-200">
+              {pendingImage && (
+                <div className="mb-2 flex items-center gap-2 p-2 bg-slate-50 border border-slate-200 rounded-lg">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={pendingImage.dataUrl} alt="" className="h-14 w-14 object-cover rounded" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium text-slate-700 truncate">{pendingImage.name}</p>
+                    <p className="text-[11px] text-slate-500">Pronto pra enviar. Adicione uma legenda se quiser.</p>
+                  </div>
+                  <button onClick={() => setPendingImage(null)} className="p-1.5 hover:bg-slate-200 rounded" title="Remover">
+                    <X className="h-4 w-4 text-slate-600" />
+                  </button>
+                </div>
+              )}
               <div className="flex gap-2 items-end">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImagePick}
+                  className="hidden"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={sending}
+                  className="h-[60px] px-3"
+                  title="Enviar imagem"
+                >
+                  <ImageIcon className="h-4 w-4" />
+                </Button>
                 <Textarea
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder={selected.status === "active"
-                    ? "Digite pra assumir o atendimento (o bot vai pausar)…"
-                    : "Sua resposta…"}
+                  placeholder={pendingImage
+                    ? "Legenda da imagem (opcional)…"
+                    : selected.status === "active"
+                      ? "Digite pra assumir o atendimento (o bot vai pausar)…"
+                      : "Sua resposta…"}
                   rows={2}
                   className="resize-none flex-1"
                   disabled={sending}
                 />
                 <Button
                   onClick={sendReply}
-                  disabled={sending || !replyText.trim()}
+                  disabled={sending || (!replyText.trim() && !pendingImage)}
                   className="bg-purple-600 hover:bg-purple-700 h-[60px] px-4"
                 >
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 </Button>
               </div>
-              <p className="text-[11px] text-slate-400 mt-1.5">Enter envia · Shift+Enter quebra linha</p>
+              <p className="text-[11px] text-slate-400 mt-1.5">Enter envia · Shift+Enter quebra linha · Mensagens que você enviar pelo celular aparecem aqui automaticamente</p>
             </div>
           )}
 

@@ -211,7 +211,6 @@ export async function initWAEngine(userId: string) {
           const jid: string = msg.key?.remoteJid || ""
           const fromMe = !!msg.key?.fromMe
           if (!msg?.message) { console.log(`${tag} skip: empty payload jid=${jid}`); continue }
-          if (fromMe) { console.log(`${tag} skip: fromMe jid=${jid}`); continue }
           // Accept both @s.whatsapp.net (legacy) and @lid (modern LinkedID privacy JIDs)
           // for 1:1 chats. Skip groups (@g.us), broadcasts, newsletter, etc.
           const is1to1 = jid.endsWith("@s.whatsapp.net") || jid.endsWith("@lid")
@@ -226,12 +225,41 @@ export async function initWAEngine(userId: string) {
             msg.message?.imageMessage?.caption ||
             msg.message?.videoMessage?.caption ||
             ""
-          if (!text || !text.trim()) { console.log(`${tag} skip: no text jid=${jid} keys=${Object.keys(msg.message||{}).join(",")}`); continue }
-          const contactName: string | null = msg.pushName || null
+          // Detect message type for non-text payloads we still want to mirror.
+          const hasImage = !!msg.message?.imageMessage
+          const hasVideo = !!msg.message?.videoMessage
+          const hasAudio = !!msg.message?.audioMessage
+          const hasSticker = !!msg.message?.stickerMessage
+          const hasDoc = !!msg.message?.documentMessage
+          const fallbackContent = hasImage ? "[imagem]"
+            : hasVideo ? "[vídeo]"
+            : hasAudio ? "[áudio]"
+            : hasSticker ? "[figurinha]"
+            : hasDoc ? "[documento]"
+            : ""
+          const displayText = text && text.trim() ? text : fallbackContent
           const messageId: string | null = msg.key?.id || null
-          console.log(`${tag} → dispatch to chatbot phone=${phone} text="${text.slice(0,80)}" msgId=${messageId}`)
+          const contactName: string | null = msg.pushName || null
+
+          // ---- fromMe (mensagens enviadas DO próprio celular do usuário) -----
+          // Não dispara o bot, mas espelha como 'out' na conversa pra UI ficar
+          // em tempo real com o WhatsApp do usuário. Só registra se já existe
+          // uma sessão pra esse contato (não cria conversas novas a partir de
+          // mensagens do próprio user).
+          if (fromMe) {
+            if (!displayText) { console.log(`${tag} skip: fromMe sem conteúdo jid=${jid}`); continue }
+            console.log(`${tag} ← mirror fromMe → phone=${phone} text="${displayText.slice(0,80)}" msgId=${messageId}`)
+            const { mirrorOutboundFromPhone } = await import("@/lib/chatbot-engine")
+            mirrorOutboundFromPhone({ userId, phone, text: displayText, messageId }).catch((err) =>
+              console.error(`${tag} mirror fromMe error:`, err?.message || err)
+            )
+            continue
+          }
+
+          if (!displayText) { console.log(`${tag} skip: no text jid=${jid} keys=${Object.keys(msg.message||{}).join(",")}`); continue }
+          console.log(`${tag} → dispatch to chatbot phone=${phone} text="${displayText.slice(0,80)}" msgId=${messageId}`)
           const { processIncomingMessage } = await import("@/lib/chatbot-engine")
-          processIncomingMessage({ userId, phone, text, contactName, messageId }).catch((err) =>
+          processIncomingMessage({ userId, phone, text: displayText, contactName, messageId }).catch((err) =>
             console.error(`${tag} chatbot processing error:`, err?.message || err)
           )
         }
@@ -251,7 +279,7 @@ export async function sendWAMessage(
   phone: string,
   text: string,
   imageUrl?: string | null
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; messageId?: string | null }> {
   const inst = getInstances().get(userId)
   if (!inst || !inst.socket || inst.state !== "connected") {
     return { success: false, error: "WhatsApp não conectado" }
@@ -260,20 +288,25 @@ export async function sendWAMessage(
 
   try {
     const jid = phone.includes("@") ? phone : `${phone}@s.whatsapp.net`
+    let sent: any = null
 
     if (imageUrl) {
       if (imageUrl.startsWith("data:")) {
         const base64Data = imageUrl.split(",")[1]
         const buffer = Buffer.from(base64Data, "base64")
-        await sock.sendMessage(jid, { image: buffer, caption: text })
+        sent = await sock.sendMessage(jid, { image: buffer, caption: text })
       } else {
-        await sock.sendMessage(jid, { image: { url: imageUrl }, caption: text })
+        sent = await sock.sendMessage(jid, { image: { url: imageUrl }, caption: text })
       }
     } else {
-      await sock.sendMessage(jid, { text })
+      sent = await sock.sendMessage(jid, { text })
     }
 
-    return { success: true }
+    // Captura messageId pra cross-path dedupe: o reply do dashboard insere uma
+    // linha em chatbot_processed_messages e quando o mesmo fromMe vier no
+    // upsert do Baileys, o mirror skipa silenciosamente.
+    const messageId: string | null = sent?.key?.id || null
+    return { success: true, messageId }
   } catch (err: any) {
     return { success: false, error: err.message || "Erro ao enviar" }
   }
