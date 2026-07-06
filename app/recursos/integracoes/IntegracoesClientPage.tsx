@@ -9,7 +9,7 @@ import Navigation from "@/components/Navigation"
 
 export default function IntegracoesClientPage() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white pt-[calc(4rem+env(safe-area-inset-top))]">
       <Navigation />
 
       <div className="bg-white border-b">

@@ -173,7 +173,7 @@ export default function RastreamentoClientPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-50">
+    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-50 pt-[calc(4rem+env(safe-area-inset-top))]">
       <Navigation />
 
       {/* Breadcrumb */}

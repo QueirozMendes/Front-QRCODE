@@ -265,7 +265,7 @@ export default function ClientPage() {
       <Navigation />
 
       {/* ===== HERO SECTION ===== */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-purple-50 via-white to-violet-50 py-12 sm:py-16 lg:py-24 animate-on-scroll">
+      <section className="relative overflow-hidden bg-gradient-to-br from-purple-50 via-white to-violet-50 pt-[calc(6rem+env(safe-area-inset-top))] pb-12 sm:pt-[calc(7rem+env(safe-area-inset-top))] sm:pb-16 lg:pb-24 animate-on-scroll">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-200 rounded-full blur-3xl opacity-30 animate-float-gentle"></div>
           <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-violet-200 rounded-full blur-3xl opacity-30 animate-float-gentle-delayed"></div>

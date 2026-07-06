@@ -166,7 +166,7 @@ export default function GeracaoClientPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-yellow-50">
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-yellow-50 pt-[calc(4rem+env(safe-area-inset-top))]">
       <Navigation />
 
       {/* Breadcrumb */}
