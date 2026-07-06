@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -53,8 +53,15 @@ export default function AdminClientPage() {
 
   const MASTER_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "gabrielmqueiroz12@gmail.com"
 
-  if (!user || user.email !== MASTER_EMAIL) {
-    router.push("/dashboard")
+  const isMaster = !!user && user.email === MASTER_EMAIL
+
+  useEffect(() => {
+    if (!isMaster) {
+      router.push("/dashboard")
+    }
+  }, [isMaster, router])
+
+  if (!isMaster) {
     return null
   }
 
