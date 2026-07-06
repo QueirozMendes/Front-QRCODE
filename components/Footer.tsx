@@ -5,7 +5,7 @@ export default function Footer() {
   return (
     <footer className="bg-slate-900 text-white py-16">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
           <div>
             <div className="flex items-center space-x-3 mb-6">
               <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
@@ -56,6 +56,42 @@ export default function Footer() {
               <li>
                 <Link href="/produtos/automacoes" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Automações
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-bold text-lg mb-6">Soluções</h4>
+            <ul className="space-y-3">
+              <li>
+                <Link href="/solucoes/qr-code-pix" className="text-slate-300 hover:text-purple-300 transition-colors">
+                  QR Code Pix
+                </Link>
+              </li>
+              <li>
+                <Link href="/solucoes/qr-code-cardapio-digital" className="text-slate-300 hover:text-purple-300 transition-colors">
+                  Cardápio Digital
+                </Link>
+              </li>
+              <li>
+                <Link href="/solucoes/qr-code-whatsapp" className="text-slate-300 hover:text-purple-300 transition-colors">
+                  QR Code WhatsApp
+                </Link>
+              </li>
+              <li>
+                <Link href="/solucoes/qr-code-wifi" className="text-slate-300 hover:text-purple-300 transition-colors">
+                  QR Code Wi-Fi
+                </Link>
+              </li>
+              <li>
+                <Link href="/solucoes/qr-code-cartao-de-visita" className="text-slate-300 hover:text-purple-300 transition-colors">
+                  Cartão de Visita Digital
+                </Link>
+              </li>
+              <li>
+                <Link href="/solucoes" className="text-slate-300 hover:text-purple-300 transition-colors">
+                  Ver todas as soluções
                 </Link>
               </li>
             </ul>

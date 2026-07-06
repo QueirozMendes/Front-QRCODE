@@ -211,6 +211,9 @@ function Navigation() {
             </div>
           </div>
 
+          <Link href="/solucoes" className="text-slate-700 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-medium py-2">
+            Soluções
+          </Link>
           <Link href="/precos" className="text-slate-700 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-medium py-2">
             Preços
           </Link>
@@ -367,6 +370,15 @@ function Navigation() {
                   </div>
                 )}
               </div>
+
+              <Link href="/solucoes" onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-sm active:bg-purple-50 dark:active:bg-purple-900/20 transition-colors">
+                <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-900/30 flex items-center justify-center shrink-0">
+                  <QrCode className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                </div>
+                <span className="font-semibold text-slate-800 dark:text-slate-100 text-[15px]">Soluções</span>
+                <ChevronDown className="h-4 w-4 text-slate-300 dark:text-slate-600 ml-auto -rotate-90" />
+              </Link>
 
               <Link href="/precos" onClick={() => setIsMobileMenuOpen(false)}
                 className="flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-sm active:bg-purple-50 dark:active:bg-purple-900/20 transition-colors">

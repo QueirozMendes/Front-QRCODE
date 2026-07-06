@@ -1,10 +1,27 @@
 import type { MetadataRoute } from "next"
+import { solucoes } from "@/lib/solucoes-data"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://qrflow.com.br"
   const now = new Date()
 
+  const solucoesEntries: MetadataRoute.Sitemap = [
+    {
+      url: `${baseUrl}/solucoes`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    },
+    ...solucoes.map((s) => ({
+      url: `${baseUrl}/solucoes/${s.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+  ]
+
   return [
+    ...solucoesEntries,
     {
       url: baseUrl,
       lastModified: now,
