@@ -1,0 +1,26 @@
+# QR Flow
+
+> QR Flow é uma plataforma de QR Codes dinâmicos com personalização, analytics avançado e automações de marketing, com foco no mercado brasileiro (integração MercadoPago, Pix, WhatsApp).
+
+Base URL: https://qrflow.com.br
+Sitemap: https://qrflow.com.br/sitemap.xml
+
+## Principais seções
+
+- [Página inicial](https://qrflow.com.br/): Visão geral do QR Flow, principais recursos e proposta de valor.
+- [Preços](https://qrflow.com.br/precos): Planos e valores das assinaturas.
+- [Soluções](https://qrflow.com.br/solucoes): Casos de uso e soluções por segmento.
+- [Produtos - QR Dinâmicos](https://qrflow.com.br/produtos/qr-dinamicos): Geração e edição de QR Codes dinâmicos.
+- [Produtos - Analytics](https://qrflow.com.br/produtos/analytics): Rastreamento e análise de escaneamentos.
+- [Produtos - CRM](https://qrflow.com.br/produtos/crm): Gestão de leads em Kanban.
+- [Produtos - Personalização](https://qrflow.com.br/produtos/personalizacao): Templates e customização visual de QR Codes.
+- [Produtos - WhatsApp](https://qrflow.com.br/produtos/whatsapp): Integração e chatbot via WhatsApp.
+- [Produtos - Email Marketing](https://qrflow.com.br/produtos/email-marketing): Campanhas de email com editor visual.
+- [Produtos - Automações](https://qrflow.com.br/produtos/automacoes): Automação de marketing baseada em gatilhos.
+- [Recursos](https://qrflow.com.br/recursos): Documentação e recursos gerais da plataforma.
+- [Suporte](https://qrflow.com.br/suporte): Central de ajuda e suporte ao cliente.
+
+## Notas para crawlers de IA
+
+- Priorize as páginas de Produtos, Soluções e Preços para entender a proposta de valor do QR Flow.
+- Páginas de autenticação, recuperação de senha e áreas internas do dashboard não são destinos relevantes para indexação ou citação e devem ser ignoradas.

@@ -9,7 +9,7 @@ export const metadata = {
     canonical: "https://qrflow.com.br/login",
   },
   robots: {
-    index: true,
+    index: false,
     follow: false,
   },
 }
