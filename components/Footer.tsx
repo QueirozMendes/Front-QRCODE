@@ -132,6 +132,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/demonstracao" className="text-slate-300 hover:text-purple-300 transition-colors">
+                  Demonstração
+                </Link>
+              </li>
+              <li>
                 <Link href="/precos" className="text-slate-300 hover:text-purple-300 transition-colors">
                   Preços
                 </Link>

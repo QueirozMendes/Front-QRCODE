@@ -309,7 +309,7 @@ function LoginForm() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contato" className="text-slate-400 hover:text-purple-300 transition-colors">
+                  <Link href="/suporte" className="text-slate-400 hover:text-purple-300 transition-colors">
                     Contato
                   </Link>
                 </li>

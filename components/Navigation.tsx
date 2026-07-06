@@ -220,6 +220,9 @@ function Navigation() {
           <Link href="/suporte" className="text-slate-700 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-medium py-2">
             Suporte
           </Link>
+          <Link href="/demonstracao" className="text-slate-700 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-medium py-2">
+            Demonstração
+          </Link>
         </nav>
 
         <div className="hidden lg:flex items-center space-x-2">
@@ -395,6 +398,15 @@ function Navigation() {
                   <MessageCircleIcon className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                 </div>
                 <span className="font-semibold text-slate-800 dark:text-slate-100 text-[15px]">Suporte</span>
+                <ChevronDown className="h-4 w-4 text-slate-300 dark:text-slate-600 ml-auto -rotate-90" />
+              </Link>
+
+              <Link href="/demonstracao" onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-sm active:bg-purple-50 dark:active:bg-purple-900/20 transition-colors">
+                <div className="w-8 h-8 rounded-xl bg-violet-50 dark:bg-violet-900/30 flex items-center justify-center shrink-0">
+                  <Send className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+                </div>
+                <span className="font-semibold text-slate-800 dark:text-slate-100 text-[15px]">Demonstração</span>
                 <ChevronDown className="h-4 w-4 text-slate-300 dark:text-slate-600 ml-auto -rotate-90" />
               </Link>
             </div>
