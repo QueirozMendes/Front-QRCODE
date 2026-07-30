@@ -109,6 +109,70 @@ export async function sendWelcomeEmail(data: {
   return true
 }
 
+export async function sendSignupWelcomeEmail(data: {
+  to: string
+  userName: string
+  trialDays?: number
+}) {
+  const transporter = getTransporter()
+  const firstName = data.userName.split(" ")[0]
+  const days = data.trialDays || 7
+
+  const html = `
+    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+      <div style="background:linear-gradient(135deg,#1e1b4b,#4c1d95);padding:36px 28px;text-align:center;">
+        <div style="width:56px;height:56px;background:rgba(255,255,255,0.15);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          <span style="font-size:28px;">🎉</span>
+        </div>
+        <h1 style="color:#ffffff;margin:0 0 6px 0;font-size:24px;font-weight:800;letter-spacing:-0.3px;">Bem-vindo ao QR Flow!</h1>
+        <p style="color:rgba(255,255,255,0.65);margin:0;font-size:14px;">Sua conta foi criada com sucesso</p>
+      </div>
+
+      <div style="padding:32px 28px;">
+        <p style="color:#1e293b;font-size:16px;margin:0 0 6px 0;">Olá, <strong>${firstName}</strong>!</p>
+        <p style="color:#475569;font-size:15px;line-height:1.7;margin:0 0 24px 0;">
+          Sua conta no <strong>QR Flow</strong> está pronta. Você tem <strong>${days} dias grátis</strong> para explorar todos os recursos: QR Codes dinâmicos, campanhas, rastreamento de scans e muito mais.
+        </p>
+
+        <div style="background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:20px 24px;margin-bottom:24px;">
+          <p style="color:#64748b;font-size:13px;font-weight:600;margin:0 0 6px 0;">Seu login:</p>
+          <p style="color:#1e293b;font-size:15px;font-weight:700;margin:0;">${data.to}</p>
+          <p style="color:#94a3b8;font-size:12px;margin:8px 0 0 0;">Use a senha que você escolheu no cadastro.</p>
+        </div>
+
+        <div style="text-align:center;margin-bottom:28px;">
+          <a href="https://qrflow.com.br/dashboard/criar"
+            style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#ffffff;text-decoration:none;padding:14px 36px;border-radius:12px;font-weight:700;font-size:16px;letter-spacing:0.2px;">
+            Criar meu primeiro QR Code →
+          </a>
+        </div>
+
+        <div style="background:#f8fafc;border-radius:12px;padding:16px 20px;text-align:center;">
+          <p style="color:#64748b;font-size:13px;margin:0 0 8px 0;">Precisa de ajuda? Fale conosco:</p>
+          <a href="https://wa.me/5511960926422"
+            style="display:inline-block;background:#25D366;color:#ffffff;font-size:14px;font-weight:600;padding:10px 24px;border-radius:8px;text-decoration:none;">
+            💬 WhatsApp: (11) 96092-6422
+          </a>
+        </div>
+      </div>
+
+      <div style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:16px 28px;text-align:center;">
+        <p style="color:#94a3b8;font-size:12px;margin:0;">QR Flow · <a href="https://qrflow.com.br" style="color:#7c3aed;">qrflow.com.br</a></p>
+      </div>
+    </div>
+  `
+
+  const info = await transporter.sendMail({
+    from: `"QR Flow" <${OWNER_EMAIL}>`,
+    to: data.to,
+    subject: `🎉 Bem-vindo ao QR Flow, ${firstName}! Seus ${days} dias grátis começaram`,
+    html,
+  })
+
+  console.log(`Signup welcome email sent: ${info.messageId} to ${data.to}`)
+  return true
+}
+
 export async function sendEmail(data: {
   to: string
   subject: string

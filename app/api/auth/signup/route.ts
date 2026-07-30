@@ -3,6 +3,7 @@ import { getPool } from "@/lib/db"
 import { hashPassword, signJWT, COOKIE_NAME, COOKIE_OPTIONS } from "@/lib/auth-server"
 import { saveTrialSignup, saveWebsiteLead } from "@/lib/replit-db"
 import { createNotification } from "@/lib/notifications"
+import { sendSignupWelcomeEmail } from "@/lib/gmail"
 
 const ALLOWED_ORIGINS = [
   "https://qrflow.com.br",
@@ -138,6 +139,14 @@ export async function POST(request: NextRequest) {
         status: "confirmed",
       })
     } catch {}
+
+    sendSignupWelcomeEmail({
+      to: trimmedEmail,
+      userName: trimmedName,
+      trialDays: 7,
+    }).catch((err) => {
+      console.error("Signup welcome email failed:", err?.message || err)
+    })
 
     createNotification({
       userId,
