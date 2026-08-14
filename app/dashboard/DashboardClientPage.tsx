@@ -94,8 +94,8 @@ export default function DashboardClientPage() {
   const maxScans = Math.max(...scansByDay.map((d) => d.count), 1)
 
   const planLabel = (sub: string) => {
-    if (sub === "master") return { name: "Master Hub", color: "bg-yellow-100 text-yellow-800 border-yellow-300" }
-    if (sub === "advanced") return { name: "Avançado", color: "bg-purple-100 text-purple-800 border-purple-300" }
+    if (sub === "master_hub" || sub === "master") return { name: "Master Hub", color: "bg-yellow-100 text-yellow-800 border-yellow-300" }
+    if (sub === "avancado" || sub === "advanced") return { name: "Avançado", color: "bg-purple-100 text-purple-800 border-purple-300" }
     if (sub === "start") return { name: "Start", color: "bg-blue-100 text-blue-800 border-blue-300" }
     return { name: "Trial", color: "bg-slate-100 text-slate-700 border-slate-300" }
   }

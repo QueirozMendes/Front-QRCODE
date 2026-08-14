@@ -11,6 +11,12 @@ import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { useAuth } from "@/contexts/AuthContext"
 import { swalError } from "@/lib/swal"
 
+const PLAN_KEYS: Record<string, string> = {
+  "Start": "start",
+  "Avançado": "avancado",
+  "Master Hub": "master_hub",
+}
+
 export default function AssinaturasClientPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [processingPayment, setProcessingPayment] = useState<string | null>(null)
@@ -64,7 +70,10 @@ export default function AssinaturasClientPage() {
 
   const handleSubscribe = async (planName: string) => {
     try {
-      const planKey = planName === "Master Hub" ? "master_hub" : planName.toLowerCase()
+      const planKey = PLAN_KEYS[planName]
+      if (!planKey) {
+        throw new Error(`Plano desconhecido: ${planName}. Entre em contato com o suporte.`)
+      }
       setProcessingPayment(planName)
 
       const response = await fetch("/api/mercadopago/create-preference", {
@@ -331,7 +340,7 @@ export default function AssinaturasClientPage() {
             const Icon = plan.icon
             const price = billingCycle === "monthly" ? plan.price.monthly : plan.price.yearly
             const savings = calculateSavings(plan.price.monthly, plan.price.yearly)
-            const isCurrentPlan = user?.subscription === plan.name.toLowerCase().replace(" ", "_")
+            const isCurrentPlan = user?.subscription === PLAN_KEYS[plan.name]
 
             return (
               <Card
