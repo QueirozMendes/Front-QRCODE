@@ -32,6 +32,8 @@ interface WAInstance {
   state: WAState
   initializing: boolean
   reconnectTimer: NodeJS.Timeout | null
+  /** Consecutive failed connection attempts (reset on successful open). */
+  failCount: number
 }
 
 declare global {
@@ -48,7 +50,7 @@ function getOrCreateInstance(userId: string): WAInstance {
   const map = getInstances()
   let inst = map.get(userId)
   if (!inst) {
-    inst = { socket: null, qr: null, state: "disconnected", initializing: false, reconnectTimer: null }
+    inst = { socket: null, qr: null, state: "disconnected", initializing: false, reconnectTimer: null, failCount: 0 }
     map.set(userId, inst)
   }
   return inst
@@ -70,6 +72,195 @@ function sessionDirFor(userId: string): string {
   // Sanitize userId for filesystem (UUID is already safe, but defensive).
   const safe = userId.replace(/[^a-zA-Z0-9_-]/g, "_")
   return path.join(process.cwd(), "wa-sessions", `u_${safe}`)
+}
+
+// ---------------------------------------------------------------------------
+// DB-BACKED SESSION PERSISTENCE
+// ---------------------------------------------------------------------------
+// The filesystem (wa-sessions/) is EPHEMERAL in production deployments — it is
+// wiped on every republish and not shared between instances. We mirror the
+// Baileys auth files into Postgres so sessions survive restarts/redeploys:
+//   - after every creds.update → syncSessionToDb (debounced)
+//   - on boot / before init   → restoreSessionFromDb when the dir is empty
+// ---------------------------------------------------------------------------
+
+// Session "generation" per user: bumped whenever a session is wiped or the
+// user disconnects. In-flight/debounced syncs capture the generation at
+// schedule time and abort if it changed — so a stale sync can never resurrect
+// a session that was just invalidated.
+const sessionGen = new Map<string, number>()
+function bumpSessionGen(userId: string): number {
+  const next = (sessionGen.get(userId) || 0) + 1
+  sessionGen.set(userId, next)
+  return next
+}
+function currentSessionGen(userId: string): number {
+  return sessionGen.get(userId) || 0
+}
+
+// ---- At-rest encryption for WhatsApp credentials ---------------------------
+// wa_sessions holds WhatsApp auth material — encrypt with AES-256-GCM using a
+// key derived from SESSION_SECRET so a DB leak alone can't hijack accounts.
+import cryptoMod from "crypto"
+function sessionKey(): Buffer | null {
+  const secret = process.env.SESSION_SECRET
+  if (!secret) return null
+  return cryptoMod.createHash("sha256").update(`wa-sessions:${secret}`).digest()
+}
+function encryptContent(plain: string): string {
+  const key = sessionKey()
+  if (!key) return plain // no secret configured — store as-is (dev fallback)
+  const iv = cryptoMod.randomBytes(12)
+  const cipher = cryptoMod.createCipheriv("aes-256-gcm", key, iv)
+  const enc = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()])
+  const tag = cipher.getAuthTag()
+  return `enc:v1:${iv.toString("base64")}:${tag.toString("base64")}:${enc.toString("base64")}`
+}
+function decryptContent(stored: string): string {
+  if (!stored.startsWith("enc:v1:")) return stored
+  const key = sessionKey()
+  if (!key) throw new Error("SESSION_SECRET missing — cannot decrypt wa session")
+  const [, , ivB64, tagB64, dataB64] = stored.split(":")
+  const decipher = cryptoMod.createDecipheriv("aes-256-gcm", key, Buffer.from(ivB64, "base64"))
+  decipher.setAuthTag(Buffer.from(tagB64, "base64"))
+  return Buffer.concat([decipher.update(Buffer.from(dataB64, "base64")), decipher.final()]).toString("utf8")
+}
+
+let waSessionsTableReady = false
+async function ensureWaSessionsTable() {
+  if (waSessionsTableReady) return
+  const db = getPool()
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS wa_sessions (
+      user_id TEXT NOT NULL,
+      file_name TEXT NOT NULL,
+      content TEXT NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY (user_id, file_name)
+    )
+  `)
+  waSessionsTableReady = true
+}
+
+const syncTimers = new Map<string, NodeJS.Timeout>()
+
+function cancelPendingSync(userId: string) {
+  const existing = syncTimers.get(userId)
+  if (existing) {
+    clearTimeout(existing)
+    syncTimers.delete(userId)
+  }
+}
+
+/** Debounced: mirrors all session files for a user into Postgres. */
+function scheduleSessionSync(userId: string) {
+  cancelPendingSync(userId)
+  const gen = currentSessionGen(userId)
+  syncTimers.set(
+    userId,
+    setTimeout(() => {
+      syncTimers.delete(userId)
+      syncSessionToDb(userId, gen).catch((e) =>
+        console.error(`[WA:${userId.slice(0, 8)}] session sync error:`, e?.message || e)
+      )
+    }, 2000)
+  )
+}
+
+async function syncSessionToDb(userId: string, gen: number) {
+  // Abort if the session was invalidated after this sync was scheduled.
+  if (gen !== currentSessionGen(userId)) return
+  const dir = sessionDirFor(userId)
+  if (!fs.existsSync(dir)) return
+  const files = fs.readdirSync(dir).filter((f) => !f.startsWith("."))
+  if (!files.includes("creds.json")) return
+  await ensureWaSessionsTable()
+  const db = getPool()
+  for (const f of files) {
+    // Re-check generation before every write — a wipe can happen mid-sync.
+    if (gen !== currentSessionGen(userId)) return
+    try {
+      const content = fs.readFileSync(path.join(dir, f), "utf8")
+      await db.query(
+        `INSERT INTO wa_sessions (user_id, file_name, content, updated_at)
+         VALUES ($1, $2, $3, now())
+         ON CONFLICT (user_id, file_name) DO UPDATE SET content = EXCLUDED.content, updated_at = now()`,
+        [userId, f, encryptContent(content)]
+      )
+    } catch (e: any) {
+      console.error(`[WA:${userId.slice(0, 8)}] sync file ${f} failed:`, e?.message || e)
+    }
+  }
+  // Remove DB rows for files that no longer exist locally (stale keys).
+  if (gen === currentSessionGen(userId)) {
+    try {
+      await db.query(
+        `DELETE FROM wa_sessions WHERE user_id = $1 AND NOT (file_name = ANY($2::text[]))`,
+        [userId, files]
+      )
+    } catch {}
+  }
+}
+
+/** Restores session files from Postgres if the local dir has no creds. Returns true if restored. */
+async function restoreSessionFromDb(userId: string): Promise<boolean> {
+  const dir = sessionDirFor(userId)
+  const hasLocalCreds = fs.existsSync(path.join(dir, "creds.json"))
+  if (hasLocalCreds) return false
+  try {
+    await ensureWaSessionsTable()
+    const db = getPool()
+    const res = await db.query(`SELECT file_name, content FROM wa_sessions WHERE user_id = $1`, [userId])
+    if (res.rows.length === 0 || !res.rows.some((r: any) => r.file_name === "creds.json")) return false
+    fs.mkdirSync(dir, { recursive: true })
+    for (const row of res.rows) {
+      fs.writeFileSync(path.join(dir, row.file_name), decryptContent(row.content), "utf8")
+    }
+    console.log(`[WA:${userId.slice(0, 8)}] session restored from database (${res.rows.length} files)`)
+    return true
+  } catch (e: any) {
+    console.error(`[WA:${userId.slice(0, 8)}] restoreSessionFromDb error:`, e?.message || e)
+    return false
+  }
+}
+
+async function deleteSessionFromDb(userId: string) {
+  try {
+    await ensureWaSessionsTable()
+    await getPool().query(`DELETE FROM wa_sessions WHERE user_id = $1`, [userId])
+  } catch (e: any) {
+    console.error(`[WA:${userId.slice(0, 8)}] deleteSessionFromDb error:`, e?.message || e)
+  }
+}
+
+/** Wipes local session files (and optionally DB copy) so the next init generates a fresh QR. */
+function wipeLocalSession(userId: string) {
+  const dir = sessionDirFor(userId)
+  try {
+    if (fs.existsSync(dir)) {
+      fs.readdirSync(dir).forEach((f) => fs.rmSync(path.join(dir, f), { force: true }))
+    }
+  } catch {}
+}
+
+// ---------------------------------------------------------------------------
+// WA VERSION — fetch the current one (stale pinned versions cause endless
+// "Connection Failure" loops because WhatsApp rejects old clients).
+// ---------------------------------------------------------------------------
+let cachedWAVersion: [number, number, number] | null = null
+async function getWAVersion(baileys: any): Promise<[number, number, number]> {
+  if (cachedWAVersion) return cachedWAVersion
+  try {
+    const { version } = await baileys.fetchLatestBaileysVersion()
+    if (Array.isArray(version) && version.length === 3) {
+      cachedWAVersion = version as [number, number, number]
+      console.log("[WA] Using WhatsApp Web version:", cachedWAVersion.join("."))
+      return cachedWAVersion
+    }
+  } catch (e: any) {
+    console.warn("[WA] fetchLatestBaileysVersion failed, using fallback:", e?.message || e)
+  }
+  return [2, 3000, 1035194821]
 }
 
 // Minimal pino-compatible silent logger that satisfies Baileys
@@ -130,10 +321,13 @@ export async function initWAEngine(userId: string) {
       fs.mkdirSync(sessionDir, { recursive: true })
     }
 
+    // If the local dir has no creds (fresh boot / after redeploy), try to
+    // restore the session from the database before starting.
+    await restoreSessionFromDb(userId)
+
     const { state, saveCreds } = await useMultiFileAuthState(sessionDir)
 
-    // Fixed version — avoids network call to WA servers
-    const version: [number, number, number] = [2, 3000, 1035194821]
+    const version = await getWAVersion(baileys)
 
     const sock = makeWASocket({
       version,
@@ -175,28 +369,58 @@ export async function initWAEngine(userId: string) {
         i.state = "disconnected"
         i.socket = null
         i.initializing = false
-        const shouldReconnect = statusCode !== DisconnectReason.loggedOut
-        if (shouldReconnect) {
-          console.log(`[WA:${userId.slice(0, 8)}] Will reconnect in 3s...`)
-          // Store timer so disconnect/reset can cancel it.
-          if (i.reconnectTimer) clearTimeout(i.reconnectTimer)
-          i.reconnectTimer = setTimeout(() => {
-            const cur = getOrCreateInstance(userId)
-            cur.reconnectTimer = null
-            initWAEngine(userId).catch((e) => console.error("[WA] reconnect error:", e))
-          }, 3000)
+        i.failCount += 1
+
+        const loggedOut = statusCode === DisconnectReason.loggedOut
+        const badSession = statusCode === DisconnectReason.badSession || statusCode === 403
+        const tooManyFailures = i.failCount >= 6
+
+        if (loggedOut || badSession || tooManyFailures) {
+          // Session is dead (logged out on the phone, corrupted creds, or the
+          // server keeps rejecting us). Wipe it so the next "Conectar" click
+          // generates a FRESH QR instead of looping forever.
+          console.log(
+            `[WA:${userId.slice(0, 8)}] Session invalid (code=${statusCode}, fails=${i.failCount}) — wiping creds, fresh QR needed`
+          )
+          if (i.reconnectTimer) { clearTimeout(i.reconnectTimer); i.reconnectTimer = null }
+          i.failCount = 0
+          i.qr = null
+          // Invalidate BEFORE deleting: bumping the generation aborts any
+          // in-flight/debounced sync so it can't resurrect the dead session.
+          bumpSessionGen(userId)
+          cancelPendingSync(userId)
+          wipeLocalSession(userId)
+          await deleteSessionFromDb(userId)
+          return
         }
+
+        // Exponential backoff: 3s, 6s, 12s, 24s, 48s — never a tight loop.
+        const delay = Math.min(3000 * Math.pow(2, i.failCount - 1), 60000)
+        console.log(`[WA:${userId.slice(0, 8)}] Will reconnect in ${Math.round(delay / 1000)}s (attempt ${i.failCount})...`)
+        if (i.reconnectTimer) clearTimeout(i.reconnectTimer)
+        i.reconnectTimer = setTimeout(() => {
+          const cur = getOrCreateInstance(userId)
+          cur.reconnectTimer = null
+          initWAEngine(userId).catch((e) => console.error("[WA] reconnect error:", e))
+        }, delay)
       }
 
       if (connection === "open") {
         i.state = "connected"
         i.qr = null
         i.initializing = false
+        i.failCount = 0
         console.log(`[WA:${userId.slice(0, 8)}] WhatsApp conectado com sucesso!`)
+        // Persist the fresh session to the database right away.
+        scheduleSessionSync(userId)
       }
     })
 
-    sock.ev.on("creds.update", saveCreds)
+    sock.ev.on("creds.update", async () => {
+      await saveCreds()
+      // Mirror to the database (debounced) so the session survives redeploys.
+      scheduleSessionSync(userId)
+    })
 
     // ---- messages.upsert ----------------------------------------------------
     // Inbound messages → chatbot engine, scoped to THIS user. Guard against
@@ -427,8 +651,19 @@ export async function sendWAMessage(
  * any pending reconnect. Safe to call concurrently.
  */
 export async function disconnectWA(userId: string) {
+  // Invalidate first so any in-flight sync aborts instead of re-saving.
+  bumpSessionGen(userId)
+  cancelPendingSync(userId)
+
   const inst = getInstances().get(userId)
-  if (!inst) return
+  if (!inst) {
+    // No in-memory instance (e.g. right after a cold start, before
+    // auto-restore) — still wipe local files and the DB copy so the session
+    // is not resurrected on the next boot.
+    wipeLocalSession(userId)
+    await deleteSessionFromDb(userId)
+    return
+  }
   if (inst.reconnectTimer) {
     clearTimeout(inst.reconnectTimer)
     inst.reconnectTimer = null
@@ -447,14 +682,9 @@ export async function disconnectWA(userId: string) {
   inst.qr = null
   inst.initializing = false
 
-  const sessionDir = sessionDirFor(userId)
-  try {
-    if (fs.existsSync(sessionDir)) {
-      fs.readdirSync(sessionDir).forEach((f) =>
-        fs.rmSync(path.join(sessionDir, f), { force: true })
-      )
-    }
-  } catch {}
+  inst.failCount = 0
+  wipeLocalSession(userId)
+  await deleteSessionFromDb(userId)
 }
 
 /**
@@ -477,26 +707,46 @@ export async function restoreAllWASessions(): Promise<void> {
   // Tiny delay so we don't fight with the request that triggered the import.
   await new Promise((r) => setTimeout(r, 50))
   const root = path.join(process.cwd(), "wa-sessions")
+  const toRestore = new Set<string>()
   try {
-    if (!fs.existsSync(root)) return
-    const entries = fs.readdirSync(root, { withFileTypes: true })
-    for (const ent of entries) {
-      if (!ent.isDirectory()) continue
-      if (!ent.name.startsWith("u_")) continue
-      const userId = ent.name.slice(2)
-      if (!userId) continue
-      const dir = path.join(root, ent.name)
-      // Must have at least one creds file (creds.json) to be worth restoring.
-      const files = fs.readdirSync(dir).filter((f) => !f.startsWith("."))
-      if (!files.includes("creds.json")) continue
-      console.log(`[WA] auto-restoring session for user ${userId.slice(0, 8)}...`)
-      // Fire-and-forget — don't block boot on a single slow socket handshake.
-      initWAEngine(userId).catch((e) =>
-        console.error(`[WA] auto-restore failed for ${userId.slice(0, 8)}:`, e?.message || e)
-      )
+    if (fs.existsSync(root)) {
+      const entries = fs.readdirSync(root, { withFileTypes: true })
+      for (const ent of entries) {
+        if (!ent.isDirectory()) continue
+        if (!ent.name.startsWith("u_")) continue
+        const userId = ent.name.slice(2)
+        if (!userId) continue
+        const dir = path.join(root, ent.name)
+        // Must have at least one creds file (creds.json) to be worth restoring.
+        const files = fs.readdirSync(dir).filter((f) => !f.startsWith("."))
+        if (!files.includes("creds.json")) continue
+        toRestore.add(userId)
+      }
     }
   } catch (err: any) {
-    console.error("[WA] restoreAllWASessions error:", err?.message || err)
+    console.error("[WA] restoreAllWASessions (disk) error:", err?.message || err)
+  }
+
+  // Also restore sessions that only exist in the database (fresh deploy —
+  // the local filesystem starts empty in production).
+  try {
+    await ensureWaSessionsTable()
+    const res = await getPool().query(
+      `SELECT DISTINCT user_id FROM wa_sessions WHERE file_name = 'creds.json'`
+    )
+    for (const row of res.rows) {
+      if (row.user_id) toRestore.add(String(row.user_id))
+    }
+  } catch (err: any) {
+    console.error("[WA] restoreAllWASessions (db) error:", err?.message || err)
+  }
+
+  for (const userId of toRestore) {
+    console.log(`[WA] auto-restoring session for user ${userId.slice(0, 8)}...`)
+    // Fire-and-forget — don't block boot on a single slow socket handshake.
+    initWAEngine(userId).catch((e) =>
+      console.error(`[WA] auto-restore failed for ${userId.slice(0, 8)}:`, e?.message || e)
+    )
   }
 }
 

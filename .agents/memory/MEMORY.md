@@ -1,1 +1,2 @@
 - [Payment gateways](payments-gateways.md) — canonical plan keys, Asaas IP/webhook-token constraints, shared activation/contract rules across Mercado Pago + Asaas.
+- [WhatsApp/Baileys engine](whatsapp-baileys.md) — never pin WA version, backoff + creds-wipe rules, DB-encrypted session persistence, Autoscale kills always-on bots.
