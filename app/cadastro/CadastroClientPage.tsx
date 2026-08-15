@@ -41,6 +41,8 @@ function CadastroForm() {
   const planPrice = PLAN_PRICES_DISPLAY[planFromUrl]?.[cycleFromUrl] || 0
   const cycleLabel = cycleFromUrl === "monthly" ? "/mês" : "/ano"
   const [redirectingToCheckout, setRedirectingToCheckout] = useState(false)
+  const [payMethod, setPayMethod] = useState<"pix" | "cartao" | "boleto" | "mercadopago">("pix")
+  const [cpf, setCpf] = useState("")
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -138,6 +140,12 @@ function CadastroForm() {
       return
     }
 
+    const cpfDigits = cpf.replace(/\D/g, "")
+    if (isCheckoutMode && payMethod !== "mercadopago" && cpfDigits.length !== 11 && cpfDigits.length !== 14) {
+      setError("Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido para pagar com Pix, cartão ou boleto")
+      return
+    }
+
     setIsLoading(true)
 
     try {
@@ -197,20 +205,26 @@ function CadastroForm() {
           setRedirectingToCheckout(true)
           try {
             const token = typeof window !== "undefined" ? sessionStorage.getItem("qrflow_token") : null
-            const checkoutRes = await fetch("/api/mercadopago/create-preference", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                ...(token ? { Authorization: `Bearer ${token}` } : {}),
-              },
-              body: JSON.stringify({
-                planType: planFromUrl,
-                billingCycle: cycleFromUrl,
-              }),
-            })
+            const isAsaas = payMethod !== "mercadopago"
+            const checkoutRes = await fetch(
+              isAsaas ? "/api/asaas/create-payment" : "/api/mercadopago/create-preference",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
+                body: JSON.stringify({
+                  planType: planFromUrl,
+                  billingCycle: cycleFromUrl,
+                  ...(isAsaas ? { method: payMethod, cpf: cpf.trim() } : {}),
+                }),
+              }
+            )
             const checkoutData = await checkoutRes.json()
-            if (checkoutRes.ok && checkoutData.initPoint) {
-              window.location.href = checkoutData.initPoint
+            const redirectUrl = isAsaas ? checkoutData.invoiceUrl : checkoutData.initPoint
+            if (checkoutRes.ok && redirectUrl) {
+              window.location.href = redirectUrl
               return
             }
             console.error("Checkout error:", checkoutData)
@@ -221,7 +235,7 @@ function CadastroForm() {
             setError(
               (checkoutData?.error
                 ? `Sua conta foi criada, mas houve um problema ao abrir o pagamento: ${checkoutData.error}. Você já pode acessar o painel — abriremos o checkout em "Assinaturas" em alguns segundos.`
-                : "Sua conta foi criada, mas não foi possível abrir o checkout do Mercado Pago. Você será redirecionado para o painel de assinaturas em alguns segundos.")
+                : "Sua conta foi criada, mas não foi possível abrir o pagamento. Você será redirecionado para o painel de assinaturas em alguns segundos.")
             )
             setTimeout(() => router.push("/dashboard/assinaturas"), 4000)
             return
@@ -276,7 +290,7 @@ function CadastroForm() {
               {needsConfirmation
                 ? <>Enviamos um link de confirmação para <span style={{ color: "#c4b5fd", fontWeight: 500 }}>{formData.email}</span>. Clique no link para ativar sua conta.</>
                 : redirectingToCheckout
-                  ? <>Estamos te levando para o checkout do Mercado Pago para finalizar a assinatura do plano <strong style={{ color: "#c4b5fd" }}>{planLabel}</strong>.</>
+                  ? <>Estamos te levando para o pagamento para finalizar a assinatura do plano <strong style={{ color: "#c4b5fd" }}>{planLabel}</strong>.</>
                   : "Seu período de teste grátis de 7 dias foi ativado."
               }
             </p>
@@ -301,7 +315,7 @@ function CadastroForm() {
               <div className="flex items-center justify-center gap-2" style={{ color: "#94a3b8" }}>
                 <div className="h-4 w-4 border-2 rounded-full animate-spin" style={{ borderColor: "#a78bfa", borderTopColor: "transparent" }} />
                 <p className="text-sm">
-                  {redirectingToCheckout ? "Redirecionando para o Mercado Pago..." : "Redirecionando para o painel..."}
+                  {redirectingToCheckout ? "Redirecionando para o pagamento..." : "Redirecionando para o painel..."}
                 </p>
               </div>
             )}
@@ -426,7 +440,7 @@ function CadastroForm() {
               {inviteInfo
                 ? "Crie sua conta para entrar na equipe."
                 : isCheckoutMode
-                  ? `Após criar a conta, você será direcionado ao Mercado Pago para finalizar o pagamento do plano ${planLabel}.`
+                  ? `Após criar a conta, você será direcionado para finalizar o pagamento do plano ${planLabel}.`
                   : isTrialModeWithPlan
                     ? `7 dias grátis no plano ${planLabel}. Sem cartão de crédito agora.`
                     : "Comece com 7 dias de acesso completo. Sem cartão de crédito."}
@@ -475,7 +489,7 @@ function CadastroForm() {
                   </div>
                   <p className="text-sm font-semibold" style={{ color: "#0f172a" }}>
                     {isCheckoutMode ? (
-                      <>R$ {planPrice.toLocaleString("pt-BR")}<span className="font-normal text-slate-500">{cycleLabel}</span> · Pagamento via Mercado Pago</>
+                      <>R$ {planPrice.toLocaleString("pt-BR")}<span className="font-normal text-slate-500">{cycleLabel}</span> · Pix, cartão ou boleto</>
                     ) : (
                       <>7 dias grátis · Depois R$ {planPrice.toLocaleString("pt-BR")}<span className="font-normal text-slate-500">{cycleLabel}</span></>
                     )}
@@ -652,6 +666,56 @@ function CadastroForm() {
               </div>
             </div>
 
+            {isCheckoutMode && (
+              <div>
+                <Label className="text-sm font-medium" style={{ color: "#0f172a" }}>Forma de pagamento</Label>
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  {([
+                    { key: "pix", label: "⚡ Pix", hint: "na hora" },
+                    { key: "cartao", label: "💳 Cartão", hint: "recorrente" },
+                    { key: "boleto", label: "🧾 Boleto", hint: "até 3 dias" },
+                    { key: "mercadopago", label: "Mercado Pago", hint: "conta MP" },
+                  ] as const).map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => setPayMethod(opt.key)}
+                      className="text-left rounded-xl px-3 py-2.5 text-sm font-medium transition-all"
+                      style={{
+                        border: payMethod === opt.key ? "2px solid #7c3aed" : "1px solid #e2e8f0",
+                        background: payMethod === opt.key ? "#faf5ff" : "#fff",
+                        color: "#0f172a",
+                      }}
+                    >
+                      {opt.label}
+                      <span className="block text-xs font-normal" style={{ color: "#64748b" }}>{opt.hint}</span>
+                    </button>
+                  ))}
+                </div>
+                {payMethod !== "mercadopago" && (
+                  <div className="mt-3">
+                    <Label htmlFor="cpf" className="text-sm font-medium" style={{ color: "#0f172a" }}>
+                      CPF ou CNPJ <span style={{ color: "#dc2626" }}>*</span>
+                    </Label>
+                    <Input
+                      id="cpf"
+                      name="cpf"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="000.000.000-00"
+                      value={cpf}
+                      onChange={(e) => setCpf(e.target.value)}
+                      disabled={isLoading}
+                      className="mt-1"
+                      style={{ height: "3rem", borderRadius: "0.75rem", border: "1px solid #e2e8f0", background: "#fff", fontSize: "1rem" }}
+                    />
+                    <p className="text-xs mt-1" style={{ color: "#64748b" }}>Obrigatório para pagamentos via Pix, cartão ou boleto.</p>
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="flex items-start gap-2.5 pt-1">
               <Checkbox
                 id="terms"
@@ -705,7 +769,7 @@ function CadastroForm() {
             </Button>
             {isCheckoutMode && (
               <p className="text-center text-xs mt-3" style={{ color: "#64748b" }}>
-                🔒 Pagamento processado com segurança pelo Mercado Pago.
+                🔒 Pagamento processado com segurança pelo {payMethod === "mercadopago" ? "Mercado Pago" : "Asaas"}.
               </p>
             )}
           </form>
