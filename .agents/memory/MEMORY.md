@@ -1,0 +1,1 @@
+- [Payment gateways](payments-gateways.md) — canonical plan keys, Asaas IP/webhook-token constraints, shared activation/contract rules across Mercado Pago + Asaas.
