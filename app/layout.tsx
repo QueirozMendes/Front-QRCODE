@@ -89,45 +89,35 @@ export const metadata: Metadata = {
   },
 }
 
-const structuredData = {
+const organizationSchema = {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
+  "@type": "Organization",
   name: "QR Flow",
   url: "https://qrflow.com.br",
   logo: "https://qrflow.com.br/icon.svg",
   description:
     "Plataforma completa para criar, personalizar e rastrear QR Codes dinâmicos com analytics em tempo real, CRM de leads e automações inteligentes.",
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "Web",
-  offers: {
-    "@type": "Offer",
-    price: "29",
-    priceCurrency: "BRL",
-    priceSpecification: {
-      "@type": "UnitPriceSpecification",
-      price: "29",
-      priceCurrency: "BRL",
-      billingIncrement: 1,
-      unitCode: "MON",
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer service",
+    availableLanguage: "Portuguese",
+    url: "https://qrflow.com.br/suporte",
+    email: "suporte@qrflow.com.br",
+    hoursAvailable: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "08:00",
+      closes: "18:00",
     },
   },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.9",
-    reviewCount: "127",
-  },
-  publisher: {
-    "@type": "Organization",
-    name: "QR Flow",
-    url: "https://qrflow.com.br",
-    logo: "https://qrflow.com.br/icon.svg",
-    contactPoint: {
-      "@type": "ContactPoint",
-      contactType: "customer service",
-      availableLanguage: "Portuguese",
-      url: "https://qrflow.com.br/suporte",
-    },
-  },
+  sameAs: [],
+}
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "QR Flow",
+  url: "https://qrflow.com.br",
 }
 
 export default function RootLayout({
@@ -141,7 +131,12 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           suppressHydrationWarning
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        />
+        <script
+          type="application/ld+json"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
         />
       </head>
       <body className={`font-sans ${inter.variable}`}>

@@ -1,6 +1,79 @@
 import PrecosClientPage from "./PrecosClientPage"
 import type { Metadata } from "next"
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "QR Flow",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  url: "https://qrflow.com.br",
+  description:
+    "Plataforma completa para criar, personalizar e rastrear QR Codes dinâmicos com analytics em tempo real, CRM de leads e automações inteligentes.",
+  offers: [
+    {
+      "@type": "Offer",
+      name: "Start — Mensal",
+      price: "29.00",
+      priceCurrency: "BRL",
+      priceValidUntil: "2027-12-31",
+      availability: "https://schema.org/InStock",
+      url: "https://qrflow.com.br/precos",
+      description: "5 QR Codes ativos, 8 tipos, 20 templates, analytics básico. Suporte por email.",
+    },
+    {
+      "@type": "Offer",
+      name: "Start — Anual",
+      price: "290.00",
+      priceCurrency: "BRL",
+      priceValidUntil: "2027-12-31",
+      availability: "https://schema.org/InStock",
+      url: "https://qrflow.com.br/precos",
+      description: "Plano Start cobrado anualmente com 17% de desconto.",
+    },
+    {
+      "@type": "Offer",
+      name: "Avançado — Mensal",
+      price: "79.00",
+      priceCurrency: "BRL",
+      priceValidUntil: "2027-12-31",
+      availability: "https://schema.org/InStock",
+      url: "https://qrflow.com.br/precos",
+      description: "QR Codes ilimitados, analytics avançado, multi-usuários, automações de marketing, integração WhatsApp. Suporte prioritário.",
+    },
+    {
+      "@type": "Offer",
+      name: "Avançado — Anual",
+      price: "790.00",
+      priceCurrency: "BRL",
+      priceValidUntil: "2027-12-31",
+      availability: "https://schema.org/InStock",
+      url: "https://qrflow.com.br/precos",
+      description: "Plano Avançado cobrado anualmente com 17% de desconto.",
+    },
+    {
+      "@type": "Offer",
+      name: "Master Hub — Mensal",
+      price: "199.00",
+      priceCurrency: "BRL",
+      priceValidUntil: "2027-12-31",
+      availability: "https://schema.org/InStock",
+      url: "https://qrflow.com.br/precos",
+      description: "Tudo do Avançado mais domínio personalizado white-label, CRM completo, leads ilimitados, formulários, API, relatórios PDF. Suporte VIP 24/7.",
+    },
+    {
+      "@type": "Offer",
+      name: "Master Hub — Anual",
+      price: "1990.00",
+      priceCurrency: "BRL",
+      priceValidUntil: "2027-12-31",
+      availability: "https://schema.org/InStock",
+      url: "https://qrflow.com.br/precos",
+      description: "Plano Master Hub cobrado anualmente com 17% de desconto.",
+    },
+  ],
+}
+
 export const metadata: Metadata = {
   title: {
     absolute: "Preços QR Flow — Planos para QR Codes Dinâmicos e Disparos WhatsApp",
@@ -38,5 +111,13 @@ export const metadata: Metadata = {
 }
 
 export default function PrecosPage() {
-  return <PrecosClientPage />
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+      <PrecosClientPage />
+    </>
+  )
 }
