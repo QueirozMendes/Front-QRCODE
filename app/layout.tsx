@@ -36,7 +36,15 @@ export const metadata: Metadata = {
   description:
     "Crie, personalize e rastreie QR Codes dinâmicos com analytics completos. Conecte seu marketing físico ao digital e impulsione seus resultados.",
   keywords: [
+    "qrcode",
+    "qr code",
+    "qrcode dinamico",
+    "qr code dinâmico",
     "QR codes dinâmicos",
+    "gerador de qrcode",
+    "criar qrcode",
+    "qrcode grátis",
+    "qr code grátis",
     "gerador QR code",
     "analytics QR code",
     "marketing digital",

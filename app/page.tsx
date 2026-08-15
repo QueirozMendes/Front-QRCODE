@@ -9,7 +9,17 @@ export const metadata: Metadata = {
   description:
     "Plataforma brasileira de marketing digital com QR Codes dinâmicos, disparos WhatsApp em massa (94% de abertura), e-mail marketing com editor visual, automações inteligentes e CRM de leads integrado. Conecte o offline ao digital e venda mais. Teste grátis por 7 dias.",
   keywords: [
+    "qrcode",
+    "qr code",
+    "qrcode dinamico",
     "QR code dinâmico",
+    "gerador de qrcode",
+    "criar qrcode",
+    "qrcode grátis",
+    "qr code grátis",
+    "qrcode com logo",
+    "qrcode pix",
+    "qrcode whatsapp",
     "gerador QR code",
     "disparo WhatsApp em massa",
     "WhatsApp marketing",
