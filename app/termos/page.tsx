@@ -3,8 +3,24 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Termos de Uso | QR Flow",
+  title: "Termos de Uso",
   description: "Termos de Uso e Condições da plataforma QR Flow",
+  alternates: {
+    canonical: "https://qrflow.com.br/termos",
+  },
+  openGraph: {
+    title: "Termos de Uso | QR Flow",
+    description: "Termos de Uso e Condições da plataforma QR Flow",
+    url: "https://qrflow.com.br/termos",
+    type: "website",
+    siteName: "QR Flow",
+    locale: "pt_BR",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Termos de Uso | QR Flow",
+    description: "Termos de Uso e Condições da plataforma QR Flow",
+  },
 }
 
 const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "gabrielmqueiroz12@gmail.com"

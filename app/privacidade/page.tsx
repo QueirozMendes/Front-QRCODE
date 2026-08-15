@@ -3,8 +3,24 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Política de Privacidade | QR Flow",
+  title: "Política de Privacidade",
   description: "Política de Privacidade e Proteção de Dados do QR Flow - LGPD Compliant",
+  alternates: {
+    canonical: "https://qrflow.com.br/privacidade",
+  },
+  openGraph: {
+    title: "Política de Privacidade | QR Flow",
+    description: "Política de Privacidade e Proteção de Dados do QR Flow - LGPD Compliant",
+    url: "https://qrflow.com.br/privacidade",
+    type: "website",
+    siteName: "QR Flow",
+    locale: "pt_BR",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Política de Privacidade | QR Flow",
+    description: "Política de Privacidade e Proteção de Dados do QR Flow - LGPD Compliant",
+  },
 }
 
 const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "gabrielmqueiroz12@gmail.com"

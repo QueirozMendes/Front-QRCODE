@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import CRMClientPage from "./CRMClientPage"
 
 export const metadata: Metadata = {
-  title: "CRM Visual de Vendas com Kanban e Funis Customizáveis | QR Flow",
+  title: "CRM Visual de Vendas com Kanban e Funis Customizáveis",
   description:
     "CRM completo com kanban drag-and-drop, funis ilimitados, etapas customizáveis, valor por negócio, ganhos e perdidos, captura automática de leads via QR Code e formulários. Teste grátis por 7 dias.",
   keywords:

@@ -21,6 +21,12 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     siteName: "QR Flow",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Soluções com QR Code para Cada Necessidade",
+    description:
+      "QR Code Pix, cardápio digital, WhatsApp, Wi-Fi, cartão de visita e mais. Encontre a solução ideal pro seu negócio.",
+  },
 }
 
 export default function SolucoesPage() {

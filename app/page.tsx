@@ -2,7 +2,10 @@ import ClientPage from "./ClientPage"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "QR Flow - Plataforma Completa de Marketing Digital: QR Codes, WhatsApp, E-mail Marketing e Automações",
+  title: {
+    absolute:
+      "QR Flow - Plataforma Completa de Marketing Digital: QR Codes, WhatsApp, E-mail Marketing e Automações",
+  },
   description:
     "Plataforma brasileira de marketing digital com QR Codes dinâmicos, disparos WhatsApp em massa (94% de abertura), e-mail marketing com editor visual, automações inteligentes e CRM de leads integrado. Conecte o offline ao digital e venda mais. Teste grátis por 7 dias.",
   keywords: [
@@ -47,21 +50,12 @@ export const metadata: Metadata = {
     url: "https://qrflow.com.br",
     siteName: "QR Flow",
     locale: "pt_BR",
-    images: [
-      {
-        url: "/og-home.jpg",
-        width: 1200,
-        height: 630,
-        alt: "QR Flow - Plataforma de QR Codes Dinâmicos com Analytics e CRM",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "QR Flow - QR Codes Dinâmicos com Analytics e CRM Integrado",
     description:
       "Crie, personalize e rastreie QR Codes dinâmicos. Capture leads automaticamente e integre com Salesforce, HubSpot, RD Station. Teste grátis!",
-    images: ["/twitter-home.jpg"],
   },
   alternates: {
     canonical: "https://qrflow.com.br",

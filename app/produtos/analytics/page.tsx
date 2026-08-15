@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import AnalyticsClientPage from "./AnalyticsClientPage"
 
 export const metadata: Metadata = {
-  title: "Analytics Avançados para QR Codes - Métricas e Insights | QR Flow",
+  title: "Analytics Avançados para QR Codes - Métricas e Insights",
   description:
     "Dashboards inteligentes com métricas de conversão, geolocalização e performance em tempo real. Otimize suas campanhas com dados precisos.",
   keywords:
@@ -12,6 +12,16 @@ export const metadata: Metadata = {
     description:
       "Acompanhe cada scan, analise comportamento e otimize campanhas com dashboards inteligentes e insights acionáveis.",
     type: "website",
+    url: "https://qrflow.com.br/produtos/analytics",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Analytics Avançados para QR Codes | QR Flow",
+    description:
+      "Acompanhe cada scan, analise comportamento e otimize campanhas com dashboards inteligentes e insights acionáveis.",
+  },
+  alternates: {
+    canonical: "https://qrflow.com.br/produtos/analytics",
   },
 }
 

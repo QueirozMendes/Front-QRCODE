@@ -19,7 +19,7 @@ import { Badge } from "@/components/ui/badge"
 import Navigation from "@/components/Navigation"
 
 export const metadata: Metadata = {
-  title: "QR Codes Dinâmicos - Editáveis e Rastreáveis | QR Flow",
+  title: "QR Codes Dinâmicos - Editáveis e Rastreáveis",
   description:
     "Crie QR Codes dinâmicos que você pode editar sem reimprimir. Rastreie scans em tempo real, personalize cores e destinos. Teste grátis por 7 dias.",
   keywords:
@@ -29,6 +29,16 @@ export const metadata: Metadata = {
     description:
       "Edite destinos sem reimprimir, rastreie performance e personalize completamente seus QR Codes para campanhas mais eficazes.",
     type: "website",
+    url: "https://qrflow.com.br/produtos/qr-dinamicos",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "QR Codes Dinâmicos - Editáveis e Rastreáveis | QR Flow",
+    description:
+      "Edite destinos sem reimprimir, rastreie performance e personalize completamente seus QR Codes para campanhas mais eficazes.",
+  },
+  alternates: {
+    canonical: "https://qrflow.com.br/produtos/qr-dinamicos",
   },
 }
 

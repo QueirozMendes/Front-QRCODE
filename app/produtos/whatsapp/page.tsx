@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import WhatsAppClientPage from "./WhatsAppClientPage";
 
 export const metadata: Metadata = {
-  title: "Disparos WhatsApp em Massa | QR Flow — 94% de Taxa de Abertura",
+  title: "Disparos WhatsApp em Massa — 94% de Taxa de Abertura",
   description:
     "Envie mensagens personalizadas em massa via WhatsApp com o QR Flow. Importe listas CSV, use templates com variáveis, suporte a imagens e vídeos, e acompanhe o progresso em tempo real. Taxa de abertura de 94%.",
   keywords: [
@@ -20,6 +20,15 @@ export const metadata: Metadata = {
     description:
       "Envie mensagens personalizadas para milhares de contatos via WhatsApp. Importe listas CSV, personalize mensagens e acompanhe resultados em tempo real.",
     url: "https://qrflow.com.br/produtos/whatsapp",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Disparos WhatsApp em Massa — 94% de Taxa de Abertura | QR Flow",
+    description:
+      "Envie mensagens personalizadas para milhares de contatos via WhatsApp. Importe listas CSV, personalize mensagens e acompanhe resultados em tempo real.",
+  },
+  alternates: {
+    canonical: "https://qrflow.com.br/produtos/whatsapp",
   },
 };
 

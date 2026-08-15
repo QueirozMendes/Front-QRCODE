@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import SuporteClientPage from "./SuporteClientPage"
 
 export const metadata: Metadata = {
-  title: "Suporte - Central de Ajuda | QR Flow",
+  title: "Suporte - Central de Ajuda",
   description:
     "Central de ajuda e suporte técnico do QR Flow. Encontre respostas para suas dúvidas, tutoriais completos e entre em contato conosco.",
   keywords: [
@@ -20,6 +20,11 @@ export const metadata: Metadata = {
     description: "Central de ajuda e suporte técnico para todas suas dúvidas sobre QR Codes dinâmicos.",
     type: "website",
     url: "https://qrflow.com.br/suporte",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Suporte QR Flow - Central de Ajuda",
+    description: "Central de ajuda e suporte técnico para todas suas dúvidas sobre QR Codes dinâmicos.",
   },
   alternates: {
     canonical: "https://qrflow.com.br/suporte",
