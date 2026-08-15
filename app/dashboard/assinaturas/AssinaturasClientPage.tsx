@@ -22,6 +22,10 @@ export default function AssinaturasClientPage() {
   const [processingPayment, setProcessingPayment] = useState<string | null>(null)
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly")
   const [paymentStatus, setPaymentStatus] = useState<string | null>(null)
+  const [paymentModal, setPaymentModal] = useState<{ planName: string; planKey: string } | null>(null)
+  const [cpfInput, setCpfInput] = useState("")
+  const [needsCpf, setNeedsCpf] = useState(false)
+  const [pendingMethod, setPendingMethod] = useState<"pix" | "boleto" | "cartao" | null>(null)
   const { user, refreshProfile } = useAuth()
   const searchParams = useSearchParams()
 
@@ -68,33 +72,71 @@ export default function AssinaturasClientPage() {
     }
   }
 
-  const handleSubscribe = async (planName: string) => {
-    try {
-      const planKey = PLAN_KEYS[planName]
-      if (!planKey) {
-        throw new Error(`Plano desconhecido: ${planName}. Entre em contato com o suporte.`)
-      }
-      setProcessingPayment(planName)
+  const handleSubscribe = (planName: string) => {
+    const planKey = PLAN_KEYS[planName]
+    if (!planKey) {
+      swalError("Erro", `Plano desconhecido: ${planName}. Entre em contato com o suporte.`)
+      return
+    }
+    setPaymentModal({ planName, planKey })
+    setCpfInput("")
+    setNeedsCpf(false)
+  }
 
+  const handlePayMercadoPago = async () => {
+    if (!paymentModal) return
+    try {
+      setProcessingPayment(paymentModal.planName)
       const response = await fetch("/api/mercadopago/create-preference", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          planType: planKey,
+          planType: paymentModal.planKey,
           billingCycle,
         }),
       })
-
       const data = await response.json()
-
       if (!response.ok) {
         throw new Error(data.error || "Erro ao criar preferência de pagamento")
       }
-
       if (data.initPoint) {
         window.location.href = data.initPoint
+      } else {
+        throw new Error("Link de pagamento não disponível")
+      }
+    } catch (error: any) {
+      console.error("[QRFlow] Erro ao processar pagamento:", error)
+      swalError("Erro ao processar pagamento", error.message || "Não foi possível iniciar o pagamento. Tente novamente.")
+      setProcessingPayment(null)
+    }
+  }
+
+  const handlePayAsaas = async (method: "pix" | "boleto" | "cartao") => {
+    if (!paymentModal) return
+    try {
+      setProcessingPayment(paymentModal.planName)
+      const response = await fetch("/api/asaas/create-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          planType: paymentModal.planKey,
+          billingCycle,
+          method,
+          ...(cpfInput.trim() ? { cpf: cpfInput.trim() } : {}),
+        }),
+      })
+      const data = await response.json()
+      if (!response.ok) {
+        if (data.needsCpf) {
+          setNeedsCpf(true)
+          setPendingMethod(method)
+          setProcessingPayment(null)
+          return
+        }
+        throw new Error(data.error || "Erro ao criar pagamento")
+      }
+      if (data.invoiceUrl) {
+        window.location.href = data.invoiceUrl
       } else {
         throw new Error("Link de pagamento não disponível")
       }
@@ -417,6 +459,97 @@ export default function AssinaturasClientPage() {
             )
           })}
         </div>
+
+        {/* Payment method chooser */}
+        {paymentModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => processingPayment === null && setPaymentModal(null)}>
+            <Card className="w-full max-w-md p-6 sm:p-8" onClick={(e) => e.stopPropagation()}>
+              <h3 className="text-xl font-bold text-slate-900 mb-1">Como você prefere pagar?</h3>
+              <p className="text-sm text-slate-600 mb-6">
+                Plano <strong>{paymentModal.planName}</strong> — {billingCycle === "monthly" ? "mensal" : "anual"}
+              </p>
+
+              {needsCpf && (
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Informe seu CPF ou CNPJ para continuar
+                  </label>
+                  <input
+                    type="text"
+                    value={cpfInput}
+                    onChange={(e) => setCpfInput(e.target.value)}
+                    placeholder="000.000.000-00"
+                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                  <Button
+                    className="w-full mt-3 bg-purple-600 hover:bg-purple-700 text-white"
+                    disabled={processingPayment !== null || cpfInput.replace(/\D/g, "").length < 11}
+                    onClick={() => pendingMethod && handlePayAsaas(pendingMethod)}
+                  >
+                    {processingPayment !== null ? (
+                      <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Processando...</>
+                    ) : (
+                      "Continuar"
+                    )}
+                  </Button>
+                </div>
+              )}
+
+              {!needsCpf && (
+                <div className="space-y-3">
+                  <Button
+                    className="w-full justify-start bg-emerald-600 hover:bg-emerald-700 text-white"
+                    disabled={processingPayment !== null}
+                    onClick={() => handlePayAsaas("pix")}
+                  >
+                    ⚡ Pix — aprovação na hora
+                  </Button>
+                  <Button
+                    className="w-full justify-start bg-blue-600 hover:bg-blue-700 text-white"
+                    disabled={processingPayment !== null}
+                    onClick={() => handlePayAsaas("cartao")}
+                  >
+                    💳 Cartão de crédito
+                  </Button>
+                  <Button
+                    className="w-full justify-start bg-slate-600 hover:bg-slate-700 text-white"
+                    disabled={processingPayment !== null}
+                    onClick={() => handlePayAsaas("boleto")}
+                  >
+                    🧾 Boleto bancário
+                  </Button>
+                  <div className="flex items-center gap-3 py-1">
+                    <div className="flex-1 h-px bg-slate-200" />
+                    <span className="text-xs text-slate-400">ou</span>
+                    <div className="flex-1 h-px bg-slate-200" />
+                  </div>
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start"
+                    disabled={processingPayment !== null}
+                    onClick={handlePayMercadoPago}
+                  >
+                    Pagar com Mercado Pago
+                  </Button>
+                </div>
+              )}
+
+              {processingPayment !== null && !needsCpf && (
+                <div className="flex items-center justify-center mt-4 text-sm text-slate-500">
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Gerando link de pagamento...
+                </div>
+              )}
+
+              <button
+                className="w-full text-center text-sm text-slate-400 hover:text-slate-600 mt-4"
+                disabled={processingPayment !== null}
+                onClick={() => setPaymentModal(null)}
+              >
+                Cancelar
+              </button>
+            </Card>
+          </div>
+        )}
 
         {/* Features Comparison */}
         <Card className="p-6 sm:p-8 max-w-4xl mx-auto">

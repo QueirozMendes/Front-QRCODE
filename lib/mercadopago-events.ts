@@ -30,6 +30,29 @@ async function ensureTable() {
  * Uses a UNIQUE (event_type, event_id) constraint + ON CONFLICT DO NOTHING for
  * idempotency without explicit locking.
  */
+/**
+ * Strict variant: same atomic claim, but THROWS if the claim cannot be
+ * established (e.g. dedupe table unavailable) instead of failing open.
+ * Use for webhooks where a duplicate execution is worse than a retry.
+ */
+export async function claimEventOnceStrict(
+  eventType: string,
+  eventId: string,
+  userId?: string,
+  payload?: any
+): Promise<boolean> {
+  await ensureTable()
+  const db = getPool()
+  const res = await db.query(
+    `INSERT INTO mercadopago_events (event_type, event_id, user_id, payload)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (event_type, event_id) DO NOTHING
+     RETURNING id`,
+    [eventType, eventId, userId || null, payload ? JSON.stringify(payload) : null]
+  )
+  return (res.rowCount ?? 0) > 0
+}
+
 export async function claimEventOnce(
   eventType: string,
   eventId: string,
