@@ -14,6 +14,7 @@ import {
   Phone, Crown, CreditCard
 } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
+import { GoogleAuthButton } from "@/components/auth/GoogleAuth"
 
 const PLAN_LABELS: Record<string, string> = {
   start: "Start",
@@ -27,7 +28,7 @@ const PLAN_PRICES_DISPLAY: Record<string, { monthly: number; yearly: number }> =
   master_hub: { monthly: 199, yearly: 1990 },
 }
 
-function CadastroForm() {
+function CadastroForm({ clerkPublishableKey }: { clerkPublishableKey?: string }) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { login } = useAuth()
@@ -774,6 +775,20 @@ function CadastroForm() {
             )}
           </form>
 
+          {!isCheckoutMode && !inviteInfo && (
+            <>
+              <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full" style={{ borderTop: "1px solid #e2e8f0" }}></div>
+                </div>
+                <div className="relative flex justify-center text-sm">
+                  <span className="px-4 bg-white font-medium" style={{ color: "#64748b" }}>ou</span>
+                </div>
+              </div>
+              <GoogleAuthButton publishableKey={clerkPublishableKey} label="Cadastrar com Google" />
+            </>
+          )}
+
           <div className="mt-6 text-center">
             <p className="text-sm" style={{ color: "#64748b" }}>
               Já tem uma conta?{" "}
@@ -805,14 +820,14 @@ function CadastroForm() {
   )
 }
 
-export default function CadastroClientPage() {
+export default function CadastroClientPage({ clerkPublishableKey }: { clerkPublishableKey?: string }) {
   return (
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center" style={{ background: "#f8fafc" }}>
         <div className="h-8 w-8 border-2 rounded-full animate-spin" style={{ borderColor: "#a78bfa", borderTopColor: "transparent" }} />
       </div>
     }>
-      <CadastroForm />
+      <CadastroForm clerkPublishableKey={clerkPublishableKey} />
     </Suspense>
   )
 }

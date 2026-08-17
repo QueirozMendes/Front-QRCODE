@@ -22,5 +22,5 @@ export const metadata: Metadata = {
 }
 
 export default function CadastroPage() {
-  return <CadastroClientPage />
+  return <CadastroClientPage clerkPublishableKey={process.env.CLERK_PUBLISHABLE_KEY} />
 }

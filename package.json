@@ -9,6 +9,8 @@
     "start": "next start -H 0.0.0.0 -p 5000"
   },
   "dependencies": {
+    "@clerk/backend": "^3.16.6",
+    "@clerk/react": "^6.14.3",
     "@hello-pangea/dnd": "^18.0.1",
     "@hookform/resolvers": "^3.10.0",
     "@opentelemetry/api": "latest",

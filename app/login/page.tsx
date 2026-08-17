@@ -17,7 +17,7 @@ export const metadata = {
 export default function LoginPage() {
   return (
     <Suspense fallback={<LoadingScreen />}>
-      <LoginClientPage />
+      <LoginClientPage clerkPublishableKey={process.env.CLERK_PUBLISHABLE_KEY} />
     </Suspense>
   )
 }

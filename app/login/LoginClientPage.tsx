@@ -10,8 +10,9 @@ import { Mail, Lock, LogIn, AlertCircle, Eye, EyeOff, QrCode, CheckCircle } from
 import Link from "next/link"
 import { useAuth } from "@/contexts/AuthContext"
 import { useRouter, useSearchParams } from "next/navigation"
+import { GoogleAuthButton } from "@/components/auth/GoogleAuth"
 
-function LoginForm() {
+function LoginForm({ clerkPublishableKey }: { clerkPublishableKey?: string }) {
   const searchParams = useSearchParams()
   const verified = searchParams.get("verified") === "true"
   const authError = searchParams.get("error")
@@ -213,6 +214,11 @@ function LoginForm() {
                 </div>
               </div>
 
+              {/* Google Login */}
+              <div className="mb-6">
+                <GoogleAuthButton publishableKey={clerkPublishableKey} label="Entrar com Google" />
+              </div>
+
               {/* Sign Up Link */}
               <div className="text-center">
                 <p className="text-sm text-slate-600">
@@ -326,14 +332,14 @@ function LoginForm() {
   )
 }
 
-export default function LoginClientPage() {
+export default function LoginClientPage({ clerkPublishableKey }: { clerkPublishableKey?: string }) {
   return (
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="h-8 w-8 border-2 rounded-full animate-spin" style={{ borderColor: "#a78bfa", borderTopColor: "transparent" }} />
       </div>
     }>
-      <LoginForm />
+      <LoginForm clerkPublishableKey={clerkPublishableKey} />
     </Suspense>
   )
 }

@@ -1,2 +1,3 @@
 - [Payment gateways](payments-gateways.md) — canonical plan keys, Asaas IP/webhook-token constraints, shared activation/contract rules across Mercado Pago + Asaas.
+- [Google login via Clerk](google-login-clerk.md) — Clerk é só o "porteiro" do Google; troca por JWT próprio, exige conta Google verificada, proxy /api/__clerk com host allowlist.
 - [WhatsApp/Baileys engine](whatsapp-baileys.md) — never pin WA version, backoff + creds-wipe rules, DB-encrypted session persistence, Autoscale kills always-on bots.
