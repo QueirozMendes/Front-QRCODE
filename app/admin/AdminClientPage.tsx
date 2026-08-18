@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import Link from "next/link"
 import {
   Building2,
   Plus,
+  FileText,
   Search,
   Edit,
   Trash2,
@@ -190,10 +192,18 @@ export default function AdminClientPage() {
               <h1 className="text-2xl font-bold text-gray-900">Painel Administrativo</h1>
               <p className="text-sm text-gray-600">Gerenciar todas as organizações do QR Flow</p>
             </div>
-            <Button onClick={() => setShowCreateModal(true)} className="bg-purple-600 hover:bg-purple-700 text-white">
-              <Plus className="w-4 h-4 mr-2" />
-              Nova Organização
-            </Button>
+            <div className="flex items-center gap-2">
+              <Link href="/admin/documentos">
+                <Button variant="outline" className="border-purple-300 text-purple-700 hover:bg-purple-50 bg-transparent">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Documentos
+                </Button>
+              </Link>
+              <Button onClick={() => setShowCreateModal(true)} className="bg-purple-600 hover:bg-purple-700 text-white">
+                <Plus className="w-4 h-4 mr-2" />
+                Nova Organização
+              </Button>
+            </div>
           </div>
         </div>
       </div>

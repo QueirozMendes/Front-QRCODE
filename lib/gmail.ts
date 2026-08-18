@@ -178,6 +178,7 @@ export async function sendEmail(data: {
   subject: string
   html: string
   text?: string
+  attachments?: Array<{ filename: string; content: Buffer; contentType?: string }>
 }) {
   const transporter = getTransporter()
   const info = await transporter.sendMail({
@@ -186,6 +187,7 @@ export async function sendEmail(data: {
     subject: data.subject,
     html: data.html,
     text: data.text,
+    attachments: data.attachments,
   })
   return info
 }
