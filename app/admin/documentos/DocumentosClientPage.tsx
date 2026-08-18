@@ -6,12 +6,13 @@ import { useAuth } from "@/contexts/AuthContext"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
-import { FileText, Receipt, Mail, Download, Search, ArrowLeft, Loader2, CheckCircle, AlertCircle } from "lucide-react"
+import { FileText, Receipt, Mail, Download, Search, ArrowLeft, Loader2, CheckCircle, AlertCircle, Pencil, X } from "lucide-react"
 
 interface AdminUser {
   id: string
   email: string
   full_name: string | null
+  cpf: string | null
   role: string
   subscription: string
   created_at: string
@@ -36,6 +37,10 @@ export default function DocumentosClientPage() {
   const [cycles, setCycles] = useState<Record<string, "monthly" | "yearly">>({})
   const [busy, setBusy] = useState<string>("") // `${userId}:${type}:${action}`
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null)
+  const [editing, setEditing] = useState<string | null>(null)
+  const [editName, setEditName] = useState("")
+  const [editCpf, setEditCpf] = useState("")
+  const [saving, setSaving] = useState(false)
 
   const MASTER_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "gabrielmqueiroz12@gmail.com"
   const isMaster = user?.email === MASTER_EMAIL || user?.role === "master"
@@ -101,6 +106,44 @@ export default function DocumentosClientPage() {
       setFeedback({ ok: false, msg: e.message || "Erro ao gerar documento" })
     } finally {
       setBusy("")
+    }
+  }
+
+  const startEdit = (u: AdminUser) => {
+    setEditing(u.id)
+    setEditName(u.full_name || "")
+    setEditCpf(u.cpf || "")
+    setFeedback(null)
+  }
+
+  const saveEdit = async (u: AdminUser) => {
+    if (saving) return
+    if (!editName.trim()) {
+      setFeedback({ ok: false, msg: "O nome não pode ficar vazio." })
+      return
+    }
+    setSaving(true)
+    try {
+      const token = getToken()
+      const res = await fetch("/api/admin/documents", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ userId: u.id, fullName: editName, cpf: editCpf }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || "Erro ao salvar")
+      setUsers((prev) =>
+        prev.map((x) => (x.id === u.id ? { ...x, full_name: data.user.full_name, cpf: data.user.cpf } : x))
+      )
+      setEditing(null)
+      setFeedback({ ok: true, msg: "Dados do cliente atualizados. Os próximos documentos já saem com os novos dados." })
+    } catch (e: any) {
+      setFeedback({ ok: false, msg: e.message || "Erro ao salvar" })
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -171,11 +214,52 @@ export default function DocumentosClientPage() {
               <Card key={u.id} className="p-4 bg-white">
                 <div className="flex flex-col lg:flex-row lg:items-center gap-4">
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900 truncate">{u.full_name || u.email}</p>
-                    <p className="text-sm text-slate-500 truncate">{u.email}</p>
-                    <span className="inline-block mt-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
-                      {PLAN_LABELS[u.subscription] || u.subscription}
-                    </span>
+                    {editing === u.id ? (
+                      <div className="space-y-2 max-w-md">
+                        <Input
+                          value={editName}
+                          onChange={(e) => setEditName(e.target.value)}
+                          placeholder="Nome / Razão social"
+                          maxLength={120}
+                          className="h-9"
+                        />
+                        <Input
+                          value={editCpf}
+                          onChange={(e) => setEditCpf(e.target.value)}
+                          placeholder="CPF ou CNPJ (opcional)"
+                          maxLength={25}
+                          className="h-9"
+                        />
+                        <div className="flex gap-2">
+                          <Button size="sm" disabled={saving} onClick={() => saveEdit(u)} className="bg-purple-600 hover:bg-purple-700 text-white">
+                            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
+                            <span className="ml-1.5">Salvar</span>
+                          </Button>
+                          <Button size="sm" variant="outline" disabled={saving} onClick={() => setEditing(null)}>
+                            <X className="w-4 h-4" />
+                            <span className="ml-1.5">Cancelar</span>
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-2">
+                          <p className="font-semibold text-slate-900 truncate">{u.full_name || u.email}</p>
+                          <button
+                            onClick={() => startEdit(u)}
+                            title="Editar nome e CPF/CNPJ"
+                            className="text-slate-400 hover:text-purple-600 flex-shrink-0"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <p className="text-sm text-slate-500 truncate">{u.email}</p>
+                        <p className="text-xs text-slate-400">{u.cpf ? `CPF/CNPJ: ${u.cpf}` : "CPF/CNPJ não informado"}</p>
+                        <span className="inline-block mt-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                          {PLAN_LABELS[u.subscription] || u.subscription}
+                        </span>
+                      </>
+                    )}
                   </div>
                   {!["start", "avancado", "master_hub"].includes(u.subscription) ? (
                     <p className="text-xs text-slate-400 italic">

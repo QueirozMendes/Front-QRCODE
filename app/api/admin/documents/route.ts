@@ -39,6 +39,40 @@ function genDocNumber(prefix: string): string {
   return `${prefix}-${ymd}-${random}`
 }
 
+// PATCH — atualizar nome e CPF/CNPJ do cliente (usado nos documentos)
+export async function PATCH(request: NextRequest) {
+  try {
+    const user = await getAuthUser(request)
+    if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
+
+    const db = getPool()
+    const roleRes = await db.query("SELECT role FROM profiles WHERE id = $1", [user.id])
+    if (roleRes.rows[0]?.role !== "master") {
+      return NextResponse.json({ error: "Acesso negado" }, { status: 403 })
+    }
+
+    const body = await request.json().catch(() => ({}))
+    const { userId, fullName, cpf } = body as { userId?: string; fullName?: string; cpf?: string }
+    if (!userId) return NextResponse.json({ error: "Parâmetros inválidos" }, { status: 400 })
+
+    const name = (fullName || "").trim().slice(0, 120)
+    const doc = (cpf || "").trim().slice(0, 25)
+    if (!name) return NextResponse.json({ error: "Nome não pode ficar vazio" }, { status: 400 })
+
+    await ensureColumns(db)
+    const upd = await db.query(
+      `UPDATE profiles SET full_name = $1, cpf = $2, updated_at = NOW() WHERE id = $3 RETURNING id, full_name, cpf`,
+      [name, doc || null, userId]
+    )
+    if (!upd.rows[0]) return NextResponse.json({ error: "Cliente não encontrado" }, { status: 404 })
+
+    return NextResponse.json({ success: true, user: upd.rows[0] })
+  } catch (error) {
+    console.error("[admin/documents] PATCH error:", error)
+    return NextResponse.json({ error: "Erro ao salvar dados do cliente" }, { status: 500 })
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const user = await getAuthUser(request)

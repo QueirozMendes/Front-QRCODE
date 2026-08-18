@@ -47,11 +47,16 @@ export async function GET(request: NextRequest) {
       } catch {}
     }
 
+    try {
+      await db.query(`ALTER TABLE profiles ADD COLUMN IF NOT EXISTS cpf TEXT`)
+    } catch {}
+
     const users = await db.query(`
       SELECT
         p.id,
         p.email,
         p.full_name,
+        p.cpf,
         p.role,
         p.subscription,
         p.trial_ends_at,
