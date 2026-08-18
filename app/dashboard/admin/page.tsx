@@ -8,8 +8,9 @@ import {
   Search, RefreshCw, Crown, Activity, Target, UserPlus,
   X, ChevronDown, ArrowRight, MoveRight, Zap, Settings,
   KeyRound, Shield, Trash2, CalendarDays, BadgeCheck, User2,
-  Check, AlertTriangle, Eye, EyeOff, Bell, Send,
+  Check, AlertTriangle, Eye, EyeOff, Bell, Send, FileText,
 } from "lucide-react"
+import Link from "next/link"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import AdminSupportPanel from "@/components/dashboard/AdminSupportPanel"
@@ -301,6 +302,11 @@ export default function AdminPage() {
             </div>
           </div>
           <div className="flex gap-3">
+            <Link href="/admin/documentos">
+              <Button size="sm" className="gap-2 text-white border-0 h-9" style={{ background: "#0ea5e9" }}>
+                <FileText className="h-4 w-4" /> Documentos
+              </Button>
+            </Link>
             <Button
               onClick={() => { setShowAddModal(true); setAddError(""); setAddSuccess(false) }}
               size="sm"
