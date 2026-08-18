@@ -21,14 +21,31 @@ export async function GET(request: NextRequest) {
       if (!ownership.rows[0]) return NextResponse.json({ error: "Acesso negado" }, { status: 403 })
     }
 
-    const res = await db.query(
-      `SELECT m.*, p.full_name AS sender_name, p.email AS sender_email
+    const msgQuery = `SELECT m.id, m.ticket_id, m.sender_id, m.sender_role, m.message, m.created_at,
+              m.attachment_name, m.attachment_type, m.attachment_size,
+              p.full_name AS sender_name, p.email AS sender_email
        FROM support_messages m
        JOIN profiles p ON p.id = m.sender_id
        WHERE m.ticket_id = $1
-       ORDER BY m.created_at ASC`,
-      [ticketId]
-    )
+       ORDER BY m.created_at ASC`
+    let res
+    try {
+      res = await db.query(msgQuery, [ticketId])
+    } catch (e: any) {
+      // Colunas de anexo ainda não existem — cria e tenta de novo
+      if (String(e?.message || "").includes("attachment")) {
+        await db.query(`
+          ALTER TABLE support_messages
+            ADD COLUMN IF NOT EXISTS attachment_name TEXT,
+            ADD COLUMN IF NOT EXISTS attachment_type TEXT,
+            ADD COLUMN IF NOT EXISTS attachment_size INTEGER,
+            ADD COLUMN IF NOT EXISTS attachment_data BYTEA
+        `)
+        res = await db.query(msgQuery, [ticketId])
+      } else {
+        throw e
+      }
+    }
 
     if (user.role === "master") {
       await db.query(

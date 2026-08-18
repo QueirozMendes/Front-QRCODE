@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
-import { MessageCircle, Send, Loader2, CheckCheck, X, RefreshCw, CheckCircle, Clock, UserCircle2, ChevronLeft } from "lucide-react"
+import { MessageCircle, Send, Loader2, CheckCheck, X, RefreshCw, CheckCircle, Clock, UserCircle2, ChevronLeft, Paperclip, FileDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/contexts/AuthContext"
 
@@ -31,6 +31,30 @@ interface Message {
   id: string; ticket_id: string; sender_id: string
   sender_role: "user" | "master"; message: string
   created_at: string; sender_name: string
+  attachment_name?: string | null; attachment_size?: number | null
+}
+
+export function formatFileSize(bytes?: number | null) {
+  if (!bytes) return ""
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+export async function downloadAttachment(messageId: string, fileName: string, token: string) {
+  const res = await fetch(`/api/support/attachment?message_id=${messageId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) return
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = fileName || "arquivo"
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
 }
 
 export default function AdminSupportPanel() {
@@ -44,8 +68,11 @@ export default function AdminSupportPanel() {
   const [loadingMsgs, setLoadingMsgs] = useState(false)
   const [statusFilter, setStatusFilter] = useState<"open" | "closed" | "all">("open")
   const [totalUnread, setTotalUnread] = useState(0)
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState("")
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const prevUnreadRef = useRef(0)
   const pollRef = useRef<NodeJS.Timeout | null>(null)
 
@@ -145,6 +172,37 @@ export default function AdminSupportPanel() {
       await fetchMessages(selectedTicket.id, true)
     } catch {}
     setSending(false)
+  }
+
+  const sendFile = async (file: File) => {
+    if (!selectedTicket || uploading || !accessToken) return
+    setUploadError("")
+    if (file.size > 10 * 1024 * 1024) {
+      setUploadError("Arquivo muito grande (máximo 10 MB)")
+      return
+    }
+    setUploading(true)
+    try {
+      const form = new FormData()
+      form.append("ticket_id", selectedTicket.id)
+      form.append("file", file)
+      const res = await fetch("/api/support/attachment", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+        body: form,
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        setUploadError(data.error || "Falha ao enviar arquivo")
+      } else {
+        await fetchMessages(selectedTicket.id, true)
+        setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 50)
+      }
+    } catch {
+      setUploadError("Falha ao enviar arquivo")
+    }
+    setUploading(false)
+    if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
   const closeTicket = async (ticketId: string) => {
@@ -313,7 +371,18 @@ export default function AdminSupportPanel() {
                     return (
                       <div key={msg.id} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
                         <div className={`max-w-[75%] rounded-2xl px-3 py-2 ${isMe ? "bg-purple-600 text-white rounded-br-md" : "bg-white text-slate-800 rounded-bl-md border border-slate-200 shadow-sm"}`}>
-                          <p className="text-sm leading-relaxed break-words">{msg.message}</p>
+                          {msg.attachment_name ? (
+                            <button
+                              onClick={() => downloadAttachment(msg.id, msg.attachment_name!, accessToken || "")}
+                              className={`flex items-center gap-2 text-sm font-medium underline-offset-2 hover:underline ${isMe ? "text-white" : "text-purple-700"}`}
+                            >
+                              <FileDown className="h-4 w-4 flex-shrink-0" />
+                              <span className="break-all text-left">{msg.attachment_name}</span>
+                              <span className={`text-[10px] ${isMe ? "text-purple-200" : "text-slate-400"}`}>{formatFileSize(msg.attachment_size)}</span>
+                            </button>
+                          ) : (
+                            <p className="text-sm leading-relaxed break-words">{msg.message}</p>
+                          )}
                           <p className={`text-[10px] mt-1 ${isMe ? "text-purple-200 text-right" : "text-slate-400"}`}>
                             {!isMe && <span className="font-medium mr-1">{msg.sender_name}</span>}
                             {!msg.id.startsWith("tmp-") ? formatTime(msg.created_at) : "enviando..."}
@@ -329,7 +398,22 @@ export default function AdminSupportPanel() {
 
               {selectedTicket.status === "open" ? (
                 <div className="p-3 border-t border-slate-200 bg-white">
+                  {uploadError && <p className="text-xs text-red-600 mb-2">{uploadError}</p>}
                   <div className="flex gap-2">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      className="hidden"
+                      onChange={e => { const f = e.target.files?.[0]; if (f) sendFile(f) }}
+                    />
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={uploading}
+                      title="Anexar arquivo (máx. 10 MB)"
+                      className="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-50 flex items-center justify-center transition-colors flex-shrink-0"
+                    >
+                      {uploading ? <Loader2 className="h-4 w-4 text-purple-600 animate-spin" /> : <Paperclip className="h-4 w-4 text-slate-600" />}
+                    </button>
                     <input
                       ref={inputRef}
                       type="text"

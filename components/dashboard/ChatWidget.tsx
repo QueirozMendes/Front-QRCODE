@@ -1,8 +1,9 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
-import { MessageCircle, X, Send, Loader2, CheckCheck, ChevronDown } from "lucide-react"
+import { MessageCircle, X, Send, Loader2, CheckCheck, ChevronDown, FileDown } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
+import { downloadAttachment, formatFileSize } from "@/components/dashboard/AdminSupportPanel"
 
 function playNotificationSound() {
   try {
@@ -28,6 +29,8 @@ interface Message {
   message: string
   created_at: string
   sender_name?: string
+  attachment_name?: string | null
+  attachment_size?: number | null
 }
 
 export default function ChatWidget() {
@@ -210,7 +213,18 @@ export default function ChatWidget() {
                         ? "bg-purple-600 text-white rounded-br-md"
                         : "bg-white text-slate-800 rounded-bl-md border border-slate-200 shadow-sm"
                     }`}>
-                      <p className="text-sm leading-relaxed break-words">{msg.message}</p>
+                      {msg.attachment_name ? (
+                        <button
+                          onClick={() => downloadAttachment(msg.id, msg.attachment_name!, accessToken || "")}
+                          className={`flex items-center gap-2 text-sm font-medium underline-offset-2 hover:underline ${isMe ? "text-white" : "text-purple-700"}`}
+                        >
+                          <FileDown className="h-4 w-4 flex-shrink-0" />
+                          <span className="break-all text-left">{msg.attachment_name}</span>
+                          <span className={`text-[10px] ${isMe ? "text-purple-200" : "text-slate-400"}`}>{formatFileSize(msg.attachment_size)}</span>
+                        </button>
+                      ) : (
+                        <p className="text-sm leading-relaxed break-words">{msg.message}</p>
+                      )}
                       <p className={`text-[10px] mt-1 ${isMe ? "text-purple-200 text-right" : "text-slate-400"}`}>
                         {!isMe && <span className="font-medium mr-1">CEO</span>}
                         {!msg.id.startsWith("tmp-") ? formatTime(msg.created_at) : "enviando..."}
