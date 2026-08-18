@@ -317,7 +317,14 @@ export default function SuporteClientPage() {
                   <span>Resposta em 2 minutos</span>
                 </div>
               </div>
-              <Button className="w-full bg-green-600 hover:bg-green-700 text-white">Iniciar Chat</Button>
+              <a
+                href="https://wa.me/5511960926422?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20o%20QR%20Flow."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block"
+              >
+                <Button className="w-full bg-green-600 hover:bg-green-700 text-white">Iniciar Chat</Button>
+              </a>
             </div>
 
             <div className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-100 animate-hover-lift animate-fade-in-up animation-delay-200 text-center">
@@ -362,15 +369,17 @@ export default function SuporteClientPage() {
                 </div>
                 <div className="flex items-center justify-center space-x-2">
                   <Phone className="h-4 w-4 text-purple-500" />
-                  <span>(11) 99999-9999</span>
+                  <span>(11) 96092-6422</span>
                 </div>
               </div>
-              <Button
-                variant="outline"
-                className="w-full border-purple-600 text-purple-600 hover:bg-purple-50 bg-transparent"
-              >
-                Ligar Agora
-              </Button>
+              <a href="tel:+5511960926422" className="block">
+                <Button
+                  variant="outline"
+                  className="w-full border-purple-600 text-purple-600 hover:bg-purple-50 bg-transparent"
+                >
+                  Ligar Agora
+                </Button>
+              </a>
             </div>
           </div>
         </div>

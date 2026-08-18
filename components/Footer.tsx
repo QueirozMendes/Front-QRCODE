@@ -18,6 +18,14 @@ export default function Footer() {
               A plataforma completa de marketing digital para negócios brasileiros — QR Codes dinâmicos,
               WhatsApp em massa, e-mail marketing, CRM e automações em um único lugar.
             </p>
+            <a
+              href="https://wa.me/5511960926422"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-300 hover:text-purple-300 transition-colors"
+            >
+              Contato: (11) 96092-6422
+            </a>
           </div>
 
           <div>
