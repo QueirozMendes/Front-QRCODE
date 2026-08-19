@@ -19,7 +19,7 @@
   --accent: oklch(0.95 0.02 280); /* Light purple accent for hover */
   --accent-foreground: oklch(0.35 0.15 290); /* Dark purple text on accent hover */
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.92 0 0); /* Light gray border (#e5e7eb) */
   --input: oklch(0.96 0 0); /* Light input background (#f1f5f9) */
   --ring: oklch(0.6 0.12 250 / 0.5); /* Blue focus ring */
