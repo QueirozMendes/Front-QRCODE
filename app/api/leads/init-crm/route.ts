@@ -49,6 +49,7 @@ async function ensureSchema(db: any) {
   await db.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS lost_reason TEXT`)
   await db.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS position INT DEFAULT 0`)
   await db.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS notes TEXT`)
+  await db.query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP`)
   await db.query(`CREATE INDEX IF NOT EXISTS idx_leads_pipeline_stage ON leads(pipeline_id, stage_id)`)
 
   migrationDone = true

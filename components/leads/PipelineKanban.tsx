@@ -98,6 +98,12 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
   const [lostModal, setLostModal] = useState<{ leadId: string; name: string } | null>(null)
   const [lostReason, setLostReason] = useState("")
 
+  // Closed leads modal (ganhos / perdidos / lixeira)
+  const [closedTab, setClosedTab] = useState<"won" | "lost" | "trash" | null>(null)
+  const [closedLeads, setClosedLeads] = useState<any[]>([])
+  const [closedLoading, setClosedLoading] = useState(false)
+  const [actioningId, setActioningId] = useState<string | null>(null)
+
   // Quick add modal
   const [quickAddStage, setQuickAddStage] = useState<string | null>(null)
   const [quickAddName, setQuickAddName] = useState("")
@@ -156,19 +162,23 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
     }
   }
 
-  async function loadBoard(pipelineId: string) {
+  const boardReqRef = useRef(0)
+  async function loadBoard(pipelineId: string, silent = false) {
     if (!pipelineId) return
-    setLoading(true)
+    const reqId = ++boardReqRef.current
+    if (!silent) setLoading(true)
     try {
       const res = await fetch(`/api/leads/board?pipeline_id=${pipelineId}`, { headers: authHeader() })
       const data = await res.json()
+      if (reqId !== boardReqRef.current) return // resposta antiga, ignora
       setStages(data.stages || [])
       setSummary(data.summary || { won: { count: 0, total: 0 }, lost: { count: 0, total: 0 } })
     } catch (err) {
+      if (reqId !== boardReqRef.current) return
       console.error("load board error", err)
       toast({ title: "Erro", description: "Não foi possível carregar o quadro", variant: "destructive" })
     } finally {
-      setLoading(false)
+      if (reqId === boardReqRef.current) setLoading(false)
     }
   }
 
@@ -176,8 +186,12 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
     init()
   }, [])
 
+  const hasLoadedRef = useRef(false)
   useEffect(() => {
-    if (activePipelineId) loadBoard(activePipelineId)
+    if (activePipelineId) {
+      loadBoard(activePipelineId, hasLoadedRef.current)
+      hasLoadedRef.current = true
+    }
   }, [activePipelineId, refreshKey])
 
   const totalsByStage = useMemo(() => {
@@ -214,7 +228,7 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
       if (!res.ok) throw new Error()
     } catch {
       toast({ title: "Erro ao mover", description: "Recarregando quadro...", variant: "destructive" })
-      loadBoard(activePipelineId)
+      loadBoard(activePipelineId, true)
     }
   }
 
@@ -230,9 +244,87 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
         title: outcome === "won" ? "🎉 Negócio ganho!" : "Negócio marcado como perdido",
         description: outcome === "won" ? "Parabéns pela conversão!" : "O lead foi arquivado.",
       })
-      loadBoard(activePipelineId)
+      loadBoard(activePipelineId, true)
     } catch {
       toast({ title: "Erro", description: "Não foi possível atualizar o status", variant: "destructive" })
+    }
+  }
+
+  const closedReqRef = useRef(0)
+  async function loadClosed(tab: "won" | "lost" | "trash") {
+    const reqId = ++closedReqRef.current
+    setClosedTab(tab)
+    setClosedLoading(true)
+    try {
+      const qs = tab === "trash" ? `type=trash` : `type=${tab}&pipeline_id=${activePipelineId}`
+      const res = await fetch(`/api/leads/closed?${qs}`, { headers: authHeader() })
+      const data = await res.json()
+      if (reqId !== closedReqRef.current) return // resposta antiga, ignora
+      if (!res.ok) throw new Error(data.error)
+      setClosedLeads(data.leads || [])
+    } catch {
+      if (reqId !== closedReqRef.current) return
+      toast({ title: "Erro", description: "Não foi possível carregar a lista", variant: "destructive" })
+      setClosedLeads([])
+    } finally {
+      if (reqId === closedReqRef.current) setClosedLoading(false)
+    }
+  }
+
+  async function handleReopen(leadId: string) {
+    setActioningId(leadId)
+    try {
+      const res = await fetch(`/api/leads/${leadId}/outcome`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...authHeader() },
+        body: JSON.stringify({ outcome: "reopen" }),
+      })
+      if (!res.ok) throw new Error()
+      setClosedLeads((prev) => prev.filter((l) => l.id !== leadId))
+      toast({ title: "Lead reaberto", description: "Ele voltou para o funil." })
+      loadBoard(activePipelineId, true)
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível reabrir o lead", variant: "destructive" })
+    } finally {
+      setActioningId(null)
+    }
+  }
+
+  async function handleRestore(leadId: string) {
+    setActioningId(leadId)
+    try {
+      const res = await fetch(`/api/leads/restore`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeader() },
+        body: JSON.stringify({ leadId }),
+      })
+      if (!res.ok) throw new Error()
+      setClosedLeads((prev) => prev.filter((l) => l.id !== leadId))
+      toast({ title: "Lead restaurado", description: "Ele voltou da lixeira." })
+      loadBoard(activePipelineId, true)
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível restaurar o lead", variant: "destructive" })
+    } finally {
+      setActioningId(null)
+    }
+  }
+
+  async function handlePermanentDelete(leadId: string) {
+    if (!window.confirm("Excluir de vez? Esta ação não pode ser desfeita.")) return
+    setActioningId(leadId)
+    try {
+      const res = await fetch(`/api/leads/delete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeader() },
+        body: JSON.stringify({ leadId, permanent: true }),
+      })
+      if (!res.ok) throw new Error()
+      setClosedLeads((prev) => prev.filter((l) => l.id !== leadId))
+      toast({ title: "Lead excluído definitivamente" })
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível excluir o lead", variant: "destructive" })
+    } finally {
+      setActioningId(null)
     }
   }
 
@@ -363,25 +455,59 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
               <p className="font-bold text-slate-900 dark:text-slate-100">{formatBRL(totalPipelineValue)}</p>
             </div>
             <div className="h-8 w-px bg-slate-200 dark:bg-slate-800" />
-            <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => loadClosed("won")}
+              title="Ver leads ganhos"
+              className="flex items-center gap-1.5 px-2 py-1 -mx-2 -my-1 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all"
+            >
               <div className="w-7 h-7 rounded-full bg-emerald-100 dark:bg-emerald-950 flex items-center justify-center">
                 <Trophy className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               </div>
-              <div>
+              <div className="text-left">
                 <p className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Ganhos</p>
                 <p className="font-bold text-emerald-600 dark:text-emerald-400">{summary.won.count} · {formatBRL(summary.won.total)}</p>
               </div>
-            </div>
-            <div className="flex items-center gap-1.5">
+            </button>
+            <button
+              onClick={() => loadClosed("lost")}
+              title="Ver leads perdidos"
+              className="flex items-center gap-1.5 px-2 py-1 -mx-2 -my-1 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/40 transition-all"
+            >
               <div className="w-7 h-7 rounded-full bg-red-100 dark:bg-red-950 flex items-center justify-center">
                 <TrendingDown className="h-3.5 w-3.5 text-red-600 dark:text-red-400" />
               </div>
-              <div>
+              <div className="text-left">
                 <p className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Perdidos</p>
                 <p className="font-bold text-red-600 dark:text-red-400">{summary.lost.count}</p>
               </div>
-            </div>
+            </button>
+            <button
+              onClick={() => loadClosed("trash")}
+              title="Ver lixeira"
+              className="flex items-center gap-1.5 px-2 py-1 -mx-2 -my-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+            >
+              <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                <Trash2 className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+              </div>
+              <div className="text-left">
+                <p className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Lixeira</p>
+                <p className="font-bold text-slate-600 dark:text-slate-300 text-sm">ver</p>
+              </div>
+            </button>
           </div>
+        </div>
+
+        {/* Mobile: ganhos/perdidos/lixeira compact buttons */}
+        <div className="flex md:hidden items-center gap-2">
+          <button onClick={() => loadClosed("won")} className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600" title="Ganhos">
+            <Trophy className="h-4 w-4" />
+          </button>
+          <button onClick={() => loadClosed("lost")} className="p-2 rounded-lg bg-red-50 dark:bg-red-950 text-red-600" title="Perdidos">
+            <TrendingDown className="h-4 w-4" />
+          </button>
+          <button onClick={() => loadClosed("trash")} className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500" title="Lixeira">
+            <Trash2 className="h-4 w-4" />
+          </button>
         </div>
       </div>
 
@@ -631,6 +757,87 @@ export default function PipelineKanban({ authHeader, onOpenLead, onCreateLead, r
               >
                 Confirmar perda
               </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Closed leads / trash modal */}
+      {closedTab && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setClosedTab(null)}>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-2xl w-full p-6 max-h-[85vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Leads fechados</h3>
+              <button onClick={() => setClosedTab(null)} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                <XCircle className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex gap-2 mb-4">
+              {([
+                { key: "won", label: `Ganhos`, cls: "data-active:bg-emerald-600" },
+                { key: "lost", label: `Perdidos`, cls: "" },
+                { key: "trash", label: "Lixeira", cls: "" },
+              ] as const).map((t) => (
+                <button
+                  key={t.key}
+                  onClick={() => loadClosed(t.key)}
+                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                    closedTab === t.key
+                      ? t.key === "won"
+                        ? "bg-emerald-600 text-white"
+                        : t.key === "lost"
+                          ? "bg-red-600 text-white"
+                          : "bg-slate-700 text-white"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex-1 overflow-y-auto space-y-2 min-h-[200px]">
+              {closedLoading ? (
+                <div className="flex items-center justify-center py-16">
+                  <Loader2 className="h-6 w-6 animate-spin text-purple-600" />
+                </div>
+              ) : closedLeads.length === 0 ? (
+                <div className="text-center py-16 text-sm text-slate-400">
+                  {closedTab === "won" ? "Nenhum lead ganho ainda." : closedTab === "lost" ? "Nenhum lead perdido." : "A lixeira está vazia."}
+                </div>
+              ) : (
+                closedLeads.map((l) => (
+                  <div key={l.id} className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">{l.name || l.email || "Sem nome"}</p>
+                      <div className="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
+                        {l.email && <span className="truncate">{l.email}</span>}
+                        {Number(l.value) > 0 && <span className="font-semibold text-emerald-600">{formatBRL(Number(l.value))}</span>}
+                        {closedTab === "lost" && l.lost_reason && <span className="italic truncate">Motivo: {l.lost_reason}</span>}
+                        <span>
+                          {closedTab === "won" && l.won_at && `em ${new Date(l.won_at).toLocaleDateString("pt-BR")}`}
+                          {closedTab === "lost" && l.lost_at && `em ${new Date(l.lost_at).toLocaleDateString("pt-BR")}`}
+                          {closedTab === "trash" && l.deleted_at && `apagado em ${new Date(l.deleted_at).toLocaleDateString("pt-BR")}`}
+                        </span>
+                      </div>
+                    </div>
+                    {closedTab === "trash" ? (
+                      <div className="flex gap-1.5 flex-shrink-0">
+                        <Button size="sm" variant="outline" disabled={actioningId === l.id} onClick={() => handleRestore(l.id)}>
+                          {actioningId === l.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Restaurar"}
+                        </Button>
+                        <Button size="sm" variant="outline" className="text-red-600 border-red-200 hover:bg-red-50" disabled={actioningId === l.id} onClick={() => handlePermanentDelete(l.id)}>
+                          Excluir de vez
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button size="sm" variant="outline" className="flex-shrink-0" disabled={actioningId === l.id} onClick={() => handleReopen(l.id)}>
+                        {actioningId === l.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Reabrir no funil"}
+                      </Button>
+                    )}
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

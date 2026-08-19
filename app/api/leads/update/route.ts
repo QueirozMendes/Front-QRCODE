@@ -14,7 +14,7 @@ export async function PUT(request: NextRequest) {
     const db = getPool()
 
     const existing = await db.query(
-      "SELECT id FROM leads WHERE id = $1 AND user_id = $2",
+      "SELECT id FROM leads WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL",
       [id, user.id]
     )
     if (!existing.rows[0]) return NextResponse.json({ error: "Lead não encontrado" }, { status: 404 })

@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
+import { ensureDeletedAtColumn } from "@/lib/lead-trash"
 import { sendEmail } from "@/lib/gmail"
 
 function applyVariables(text: string, variables: Record<string, string>): string {
@@ -16,6 +17,8 @@ export async function POST(request: NextRequest) {
 
     if (!campaign_id) return NextResponse.json({ error: "campaign_id obrigatório" }, { status: 400 })
 
+    await ensureDeletedAtColumn()
+
     const db = getPool()
 
     const campaignRes = await db.query(
@@ -30,8 +33,8 @@ export async function POST(request: NextRequest) {
 
     if (campaign.recipient_source === "leads") {
       const leadsQuery = campaign.recipient_campaign_id
-        ? `SELECT DISTINCT email, name FROM leads WHERE user_id = $1 AND campaign_id = $2 AND email IS NOT NULL AND email != ''`
-        : `SELECT DISTINCT email, name FROM leads WHERE user_id = $1 AND email IS NOT NULL AND email != ''`
+        ? `SELECT DISTINCT email, name FROM leads WHERE user_id = $1 AND deleted_at IS NULL AND campaign_id = $2 AND email IS NOT NULL AND email != ''`
+        : `SELECT DISTINCT email, name FROM leads WHERE user_id = $1 AND deleted_at IS NULL AND email IS NOT NULL AND email != ''`
 
       const params = campaign.recipient_campaign_id
         ? [user.id, campaign.recipient_campaign_id]

@@ -1,11 +1,14 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
+import { ensureDeletedAtColumn } from "@/lib/lead-trash"
 import { hashPassword } from "@/lib/auth-server"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
+
+    await ensureDeletedAtColumn()
 
     const db = getPool()
     const profileRes = await db.query("SELECT * FROM profiles WHERE id = $1", [user.id])
@@ -16,7 +19,7 @@ export async function GET(request: NextRequest) {
     const [qrRes, scanRes, leadRes] = await Promise.all([
       db.query("SELECT COUNT(*) as count FROM qrcodes WHERE user_id = $1", [user.id]),
       db.query("SELECT COALESCE(SUM(scan_count), 0) as total FROM qrcodes WHERE user_id = $1", [user.id]),
-      db.query("SELECT COUNT(*) as count FROM leads WHERE user_id = $1", [user.id]),
+      db.query("SELECT COUNT(*) as count FROM leads WHERE user_id = $1 AND deleted_at IS NULL", [user.id]),
     ])
 
     const { password_hash, password_reset_token, password_reset_expires_at, ...safeProfile } = profile

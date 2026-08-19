@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
+import { ensureDeletedAtColumn } from "@/lib/lead-trash"
 
 export async function GET(request: NextRequest) {
   try {
@@ -9,6 +10,8 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const days = parseInt(searchParams.get("days") || "30")
     const campaignId = searchParams.get("campaign_id")
+
+    await ensureDeletedAtColumn()
 
     const db = getPool()
     const dateFrom = new Date(Date.now() - days * 86400000).toISOString()
@@ -21,7 +24,7 @@ export async function GET(request: NextRequest) {
     const [scansRes, qrRes, leadsRes, campaignsRes] = await Promise.all([
       db.query(`SELECT s.device_type, s.browser, s.os, s.country, s.city, s.scanned_at, s.referrer, s.utm_source FROM scans s ${scanWhere}`, scanParams),
       db.query("SELECT id, name, short_code, scan_count, campaign_id FROM qrcodes WHERE user_id = $1", [user.id]),
-      db.query("SELECT COUNT(*) as count FROM leads WHERE user_id = $1", [user.id]),
+      db.query("SELECT COUNT(*) as count FROM leads WHERE user_id = $1 AND deleted_at IS NULL", [user.id]),
       db.query("SELECT id, name, status FROM campaigns WHERE user_id = $1 ORDER BY created_at DESC", [user.id]),
     ])
 

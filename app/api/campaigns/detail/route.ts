@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
+import { ensureDeletedAtColumn } from "@/lib/lead-trash"
 
 export async function GET(request: NextRequest) {
   try {
@@ -8,6 +9,8 @@ export async function GET(request: NextRequest) {
 
     const campaignId = request.nextUrl.searchParams.get("id")
     if (!campaignId) return NextResponse.json({ error: "ID da campanha obrigatório" }, { status: 400 })
+
+    await ensureDeletedAtColumn()
 
     const db = getPool()
     const campaignRes = await db.query("SELECT * FROM campaigns WHERE id = $1 AND user_id = $2", [campaignId, user.id])
@@ -37,7 +40,7 @@ export async function GET(request: NextRequest) {
           [campaignId]
         ),
         db.query(
-          `SELECT id, name, email, phone, created_at FROM leads WHERE campaign_id = $1 OR qrcode_id = ANY($2) ORDER BY created_at DESC`,
+          `SELECT id, name, email, phone, created_at FROM leads WHERE deleted_at IS NULL AND (campaign_id = $1 OR qrcode_id = ANY($2)) ORDER BY created_at DESC`,
           [campaignId, qrIds]
         ),
         db.query("SELECT id, qrcode_id, short_code, destination_url, click_count FROM links WHERE qrcode_id = ANY($1)", [qrIds]),
@@ -52,7 +55,7 @@ export async function GET(request: NextRequest) {
     } else {
       const [scansByCamp, leadsRes] = await Promise.all([
         db.query("SELECT id, scanned_at, device_type, browser, os, country, city, referrer, utm_source, utm_medium, utm_campaign FROM scans WHERE campaign_id = $1 ORDER BY scanned_at DESC", [campaignId]),
-        db.query("SELECT id, name, email, phone, created_at FROM leads WHERE campaign_id = $1 ORDER BY created_at DESC", [campaignId]),
+        db.query("SELECT id, name, email, phone, created_at FROM leads WHERE campaign_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC", [campaignId]),
       ])
       scans = scansByCamp.rows
       leads = leadsRes.rows

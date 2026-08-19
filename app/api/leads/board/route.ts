@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
+import { ensureDeletedAtColumn } from "@/lib/lead-trash"
 
 export async function GET(request: NextRequest) {
   try {
@@ -10,6 +11,7 @@ export async function GET(request: NextRequest) {
     const pipelineId = searchParams.get("pipeline_id") || ""
     if (!pipelineId) return NextResponse.json({ error: "pipeline_id obrigatório" }, { status: 400 })
 
+    await ensureDeletedAtColumn()
     const db = getPool()
     const ownRes = await db.query(`SELECT id FROM lead_pipelines WHERE id = $1 AND user_id = $2`, [pipelineId, user.id])
     if (!ownRes.rows[0]) return NextResponse.json({ error: "Pipeline não encontrado" }, { status: 404 })
@@ -26,7 +28,7 @@ export async function GET(request: NextRequest) {
               l.created_at, l.updated_at, l.campaign_id, c.name AS campaign_name
        FROM leads l
        LEFT JOIN campaigns c ON c.id = l.campaign_id
-       WHERE l.user_id = $1 AND l.pipeline_id = $2 AND l.won_at IS NULL AND l.lost_at IS NULL
+       WHERE l.user_id = $1 AND l.pipeline_id = $2 AND l.won_at IS NULL AND l.lost_at IS NULL AND l.deleted_at IS NULL
        ORDER BY l.position ASC, l.created_at DESC`,
       [user.id, pipelineId]
     )
@@ -42,12 +44,12 @@ export async function GET(request: NextRequest) {
     // Outcome counters
     const wonRes = await db.query(
       `SELECT COUNT(*)::int AS count, COALESCE(SUM(value), 0)::numeric AS total FROM leads
-       WHERE user_id = $1 AND pipeline_id = $2 AND won_at IS NOT NULL`,
+       WHERE user_id = $1 AND pipeline_id = $2 AND won_at IS NOT NULL AND deleted_at IS NULL`,
       [user.id, pipelineId]
     )
     const lostRes = await db.query(
       `SELECT COUNT(*)::int AS count, COALESCE(SUM(value), 0)::numeric AS total FROM leads
-       WHERE user_id = $1 AND pipeline_id = $2 AND lost_at IS NOT NULL`,
+       WHERE user_id = $1 AND pipeline_id = $2 AND lost_at IS NOT NULL AND deleted_at IS NULL`,
       [user.id, pipelineId]
     )
 

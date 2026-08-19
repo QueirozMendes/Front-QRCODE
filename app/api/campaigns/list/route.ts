@@ -1,10 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
+import { ensureDeletedAtColumn } from "@/lib/lead-trash"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
+
+    await ensureDeletedAtColumn()
 
     const db = getPool()
     const campaigns = await db.query(
@@ -18,7 +21,7 @@ export async function GET(request: NextRequest) {
       campaigns.rows.map(async (c: any) => {
         const [qrRes, leadRes] = await Promise.all([
           db.query("SELECT id, short_code, destination_url, scan_count, name FROM qrcodes WHERE campaign_id = $1", [c.id]),
-          db.query("SELECT COUNT(*) as count FROM leads WHERE campaign_id = $1", [c.id]),
+          db.query("SELECT COUNT(*) as count FROM leads WHERE campaign_id = $1 AND deleted_at IS NULL", [c.id]),
         ])
 
         const qrcodes = qrRes.rows

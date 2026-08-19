@@ -18,7 +18,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       `SELECT l.id, l.pipeline_id, s.pipeline_id AS stage_pipeline
        FROM leads l, lead_stages s
        JOIN lead_pipelines p ON p.id = s.pipeline_id
-       WHERE l.id = $1 AND l.user_id = $2 AND s.id = $3 AND p.user_id = $2`,
+       WHERE l.id = $1 AND l.user_id = $2 AND l.deleted_at IS NULL AND s.id = $3 AND p.user_id = $2`,
       [params.id, user.id, stageId]
     )
     const row = checkRes.rows[0]

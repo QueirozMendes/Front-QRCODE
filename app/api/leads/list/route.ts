@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
+import { ensureDeletedAtColumn } from "@/lib/lead-trash"
 
 export async function GET(request: NextRequest) {
   try {
@@ -17,9 +18,10 @@ export async function GET(request: NextRequest) {
 
     const offset = (page - 1) * limit
 
+    await ensureDeletedAtColumn()
     const db = getPool()
 
-    let whereClause = "WHERE l.user_id = $1"
+    let whereClause = "WHERE l.user_id = $1 AND l.deleted_at IS NULL"
     const params: any[] = [user.id]
     let paramIdx = 2
 

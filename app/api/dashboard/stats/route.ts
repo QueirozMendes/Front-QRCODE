@@ -1,17 +1,20 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
+import { ensureDeletedAtColumn } from "@/lib/lead-trash"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
+    await ensureDeletedAtColumn()
+
     const db = getPool()
 
     const [qrRes, leadsRes, campaignsRes, totalCampaigns, scansByDay, topQrcodes, recentLeads, profileRes] =
       await Promise.all([
         db.query("SELECT id, campaign_id, scan_count FROM qrcodes WHERE user_id = $1", [user.id]),
-        db.query("SELECT COUNT(*) as count FROM leads WHERE user_id = $1", [user.id]),
+        db.query("SELECT COUNT(*) as count FROM leads WHERE user_id = $1 AND deleted_at IS NULL", [user.id]),
         db.query("SELECT * FROM campaigns WHERE user_id = $1 ORDER BY created_at DESC LIMIT 5", [user.id]),
         db.query("SELECT COUNT(*) as count FROM campaigns WHERE user_id = $1", [user.id]),
         db.query(
@@ -34,7 +37,7 @@ export async function GET(request: NextRequest) {
         db.query(
           `SELECT name, email, phone, source, status, created_at
            FROM leads
-           WHERE user_id = $1
+           WHERE user_id = $1 AND deleted_at IS NULL
            ORDER BY created_at DESC
            LIMIT 5`,
           [user.id]
