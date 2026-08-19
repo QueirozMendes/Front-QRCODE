@@ -3,7 +3,29 @@ import nodemailer from "nodemailer"
 const OWNER_EMAIL = "gabrielmqueiroz12@gmail.com"
 const SENDER_NAME = "Contato QRFLOW - Site"
 
+// Se as credenciais do Zoho estiverem configuradas, envia pelo email profissional
+// (ex.: contato@qrflow.com.br). Caso contrário, usa o Gmail como antes.
+function usingZoho(): boolean {
+  return !!(process.env.ZOHO_MAIL_USER && process.env.ZOHO_MAIL_PASSWORD)
+}
+
+function getFromEmail(): string {
+  return usingZoho() ? (process.env.ZOHO_MAIL_USER as string) : OWNER_EMAIL
+}
+
 function getTransporter() {
+  if (usingZoho()) {
+    return nodemailer.createTransport({
+      host: "smtp.zoho.com",
+      port: 465,
+      secure: true,
+      auth: {
+        user: process.env.ZOHO_MAIL_USER,
+        pass: process.env.ZOHO_MAIL_PASSWORD,
+      },
+    })
+  }
+
   const password = process.env.GMAIL_APP_PASSWORD
   if (!password) {
     throw new Error("GMAIL_APP_PASSWORD not configured")
@@ -99,7 +121,7 @@ export async function sendWelcomeEmail(data: {
   `
 
   const info = await transporter.sendMail({
-    from: `"QR Flow" <${OWNER_EMAIL}>`,
+    from: `"QR Flow" <${getFromEmail()}>`,
     to: data.to,
     subject: "🎉 Sua conta no QR Flow está pronta — Acesse agora",
     html,
@@ -163,7 +185,7 @@ export async function sendSignupWelcomeEmail(data: {
   `
 
   const info = await transporter.sendMail({
-    from: `"QR Flow" <${OWNER_EMAIL}>`,
+    from: `"QR Flow" <${getFromEmail()}>`,
     to: data.to,
     subject: `🎉 Bem-vindo ao QR Flow, ${firstName}! Seus ${days} dias grátis começaram`,
     html,
@@ -182,7 +204,7 @@ export async function sendEmail(data: {
 }) {
   const transporter = getTransporter()
   const info = await transporter.sendMail({
-    from: `"QR Flow" <${OWNER_EMAIL}>`,
+    from: `"QR Flow" <${getFromEmail()}>`,
     to: data.to,
     subject: data.subject,
     html: data.html,
@@ -275,7 +297,7 @@ export async function sendTeamInviteEmail(data: {
   `
 
   const info = await transporter.sendMail({
-    from: `"QR Flow - Convite" <${OWNER_EMAIL}>`,
+    from: `"QR Flow - Convite" <${getFromEmail()}>`,
     to: data.inviteeEmail,
     subject: `[QR Flow] Voce foi convidado para a equipe de ${data.ownerName || data.ownerEmail}`,
     html: htmlContent,
@@ -348,7 +370,7 @@ export async function sendWhatsAppConfigEmail(data: {
   `
 
   const info = await transporter.sendMail({
-    from: `"QR Flow" <${OWNER_EMAIL}>`,
+    from: `"QR Flow" <${getFromEmail()}>`,
     to: data.userEmail,
     subject: "[QR Flow] WhatsApp conectado com sucesso",
     html: htmlContent,
@@ -413,7 +435,7 @@ export async function sendNotificationEmail(data: {
   `
 
   const info = await transporter.sendMail({
-    from: `"${SENDER_NAME}" <${OWNER_EMAIL}>`,
+    from: `"${SENDER_NAME}" <${getFromEmail()}>`,
     to: OWNER_EMAIL,
     subject: `[QR Flow] ${data.formType} - ${contactName}`,
     html: htmlContent,
@@ -482,7 +504,7 @@ export async function sendTrialExtensionEmail(data: {
     </div>
   `
   await transporter.sendMail({
-    from: `"QR Flow" <${OWNER_EMAIL}>`,
+    from: `"QR Flow" <${getFromEmail()}>`,
     to: data.to,
     subject: `🎁 Seu teste no QR Flow foi estendido por mais ${data.trialDays} dias!`,
     html,
@@ -544,7 +566,7 @@ export async function sendQrBlockedEmail(data: {
     </div>
   `
   await transporter.sendMail({
-    from: `"QR Flow" <${OWNER_EMAIL}>`,
+    from: `"QR Flow" <${getFromEmail()}>`,
     to: data.to,
     subject: "⚠️ Seu QR Code foi bloqueado — Regularize seu plano",
     html,
@@ -653,7 +675,7 @@ export async function sendSubscriptionContractEmail(data: {
   `
 
   const info = await transporter.sendMail({
-    from: `"QR Flow" <${OWNER_EMAIL}>`,
+    from: `"QR Flow" <${getFromEmail()}>`,
     to: data.to,
     cc: OWNER_EMAIL,
     subject: `📄 Contrato de Assinatura QR Flow — ${data.planName} (Nº ${data.contractNumber})`,
@@ -709,7 +731,7 @@ export async function sendLifetimeInquiryEmail(data: {
   `
 
   await transporter.sendMail({
-    from: `"QR Flow Leads" <${OWNER_EMAIL}>`,
+    from: `"QR Flow Leads" <${getFromEmail()}>`,
     to: recipients.join(", "),
     subject: `👑 Lead Vitalício — ${data.name} (${data.phone})`,
     html,
