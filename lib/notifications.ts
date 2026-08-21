@@ -1,10 +1,15 @@
 import { getPool } from "@/lib/db"
+import {
+  ensurePushInfrastructure,
+  sendPushToUser,
+  type PushCategory,
+} from "@/lib/push-notifications"
 
 export type NotificationType =
   | "campaign_created" | "scan_milestone" | "new_lead" | "campaign_expiring"
   | "goal_reached" | "qr_created" | "url_updated" | "info" | "success"
   | "error" | "warning" | "system" | "team" | "automation" | "broadcast"
-  | "folder" | "domain" | "whatsapp" | "lead" | "signup"
+  | "folder" | "domain" | "whatsapp" | "lead" | "signup" | "support"
 
 interface CreateNotificationParams {
   userId: string
@@ -12,17 +17,67 @@ interface CreateNotificationParams {
   message: string
   type?: string
   link?: string
+  category?: PushCategory
+  eventKey?: string
+  metadata?: Record<string, unknown>
+  pushTitle?: string
+  pushBody?: string
 }
 
-export async function createNotification({ userId, title, message, type = "info", link = "/dashboard" }: CreateNotificationParams) {
+function inferCategory(type: string): PushCategory {
+  if (type === "new_lead" || type === "lead") return "lead"
+  if (type === "support") return "support"
+  return "system"
+}
+
+export async function createNotification({
+  userId,
+  title,
+  message,
+  type = "info",
+  link = "/dashboard",
+  category,
+  eventKey,
+  metadata = {},
+  pushTitle,
+  pushBody,
+}: CreateNotificationParams) {
   try {
+    await ensurePushInfrastructure()
     const db = getPool()
-    await db.query(
-      `INSERT INTO notifications (user_id, title, message, type, link, read) VALUES ($1, $2, $3, $4, $5, false)`,
-      [userId, title, message, type, link]
+    const resolvedCategory = category || inferCategory(type)
+    const safeLink = link.startsWith("/dashboard") ? link : "/dashboard"
+    const result = await db.query(
+      `INSERT INTO notifications
+        (user_id, title, message, type, link, read, metadata, event_key)
+       VALUES ($1, $2, $3, $4, $5, FALSE, $6::jsonb, $7)
+       ON CONFLICT (user_id, event_key) WHERE event_key IS NOT NULL DO NOTHING
+       RETURNING id, created_at`,
+      [
+        userId,
+        title,
+        message,
+        type,
+        safeLink,
+        JSON.stringify({ ...metadata, category: resolvedCategory }),
+        eventKey || null,
+      ]
     )
+    const notification = result.rows[0]
+    if (!notification) return null
+
+    await sendPushToUser({
+      userId,
+      notificationId: notification.id,
+      category: resolvedCategory,
+      title: pushTitle || "QR Flow",
+      body: pushBody || "Você recebeu uma nova notificação.",
+      link: safeLink,
+    })
+    return notification
   } catch (error) {
     console.error("Error creating notification:", error)
+    return null
   }
 }
 
@@ -57,6 +112,8 @@ export async function ensureSystemNotifications(userId: string) {
           message: notif.message,
           type: notif.type,
           link: notif.link,
+          eventKey: notif.key,
+          pushTitle: "Novidade no QR Flow",
         })
       }
     }
@@ -87,6 +144,9 @@ export async function checkAndCreateScanMilestones(userId: string) {
             message: `Parabéns! Você atingiu ${milestone.toLocaleString("pt-BR")} scans no total. Continue assim!`,
             type: "success",
             link: "/dashboard/analytics",
+            eventKey: `scan_milestone:${milestone}`,
+            pushTitle: "Meta atingida no QR Flow",
+            pushBody: `Sua conta chegou a ${milestone.toLocaleString("pt-BR")} scans.`,
           })
         }
         break

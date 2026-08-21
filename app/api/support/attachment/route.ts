@@ -51,13 +51,18 @@ export async function POST(request: NextRequest) {
       `UPDATE support_tickets SET last_message_at = NOW(), unread_by_user = unread_by_user + 1, updated_at = NOW() WHERE id = $1`,
       [ticketId]
     )
-    createNotification({
+    await createNotification({
       userId: ticket.user_id,
       title: "📎 Arquivo recebido do CEO",
       message: `O CEO enviou um arquivo no suporte: ${safeName}`,
-      type: "system",
+      type: "support",
       link: "/dashboard",
-    }).catch(() => {})
+      category: "support",
+      eventKey: `support_message:${msgRes.rows[0].id}`,
+      metadata: { ticketId },
+      pushTitle: "Novo arquivo no suporte",
+      pushBody: "Você recebeu um novo arquivo da equipe do QR Flow.",
+    })
 
     return NextResponse.json({ message: msgRes.rows[0] })
   } catch (error: any) {

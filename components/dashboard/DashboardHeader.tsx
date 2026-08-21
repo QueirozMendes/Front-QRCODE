@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useAuth } from "@/contexts/AuthContext"
 
 interface Notification {
@@ -51,6 +52,7 @@ const TYPE_CONFIG: Record<string, { icon: any; bg: string; color: string }> = {
   domain:           { icon: Globe,         bg: "#eff6ff", color: "#3b82f6" },
   automation:       { icon: Zap,           bg: "#f5f3ff", color: "#8b5cf6" },
   lead:             { icon: Users,         bg: "#ecfdf5", color: "#10b981" },
+  support:          { icon: MessageSquare, bg: "#eff6ff", color: "#3b82f6" },
 }
 
 function NotifIcon({ type }: { type: string }) {
@@ -72,6 +74,7 @@ function sortByDateDesc(arr: Notification[]): Notification[] {
 
 export default function DashboardHeader() {
   const { accessToken, isLoading: authLoading } = useAuth()
+  const router = useRouter()
   const [showDropdown, setShowDropdown] = useState(false)
   const [showAllModal, setShowAllModal] = useState(false)
   const [tab, setTab] = useState<"all" | "unread">("all")
@@ -82,7 +85,7 @@ export default function DashboardHeader() {
   const [allLoading, setAllLoading] = useState(false)
 
   const authHeader = useCallback(
-    () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    (): Record<string, string> => accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
     [accessToken]
   )
 
@@ -129,8 +132,7 @@ export default function DashboardHeader() {
 
   const openAllModal = async () => {
     setShowDropdown(false)
-    setShowAllModal(true)
-    await fetchAll()
+    router.push("/dashboard/notificacoes")
   }
 
   const markRead = (id: string) => {
@@ -204,7 +206,7 @@ export default function DashboardHeader() {
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowDropdown(false)} />
                   <div
-                    className="fixed right-4 top-20 w-[400px] bg-white dark:bg-slate-800 rounded-2xl z-50 overflow-hidden flex flex-col border border-slate-200 dark:border-slate-700"
+                     className="fixed right-2 top-20 w-[calc(100vw-1rem)] max-w-[400px] bg-white dark:bg-slate-800 rounded-2xl z-50 overflow-hidden flex flex-col border border-slate-200 dark:border-slate-700 sm:right-4"
                     style={{
                       maxHeight: "min(520px, calc(100vh - 80px))",
                       boxShadow: "0 8px 40px rgba(0,0,0,0.16), 0 2px 12px rgba(0,0,0,0.08)",
@@ -306,7 +308,7 @@ export default function DashboardHeader() {
                                     </p>
                                   )}
                                   <div
-                                    onClick={() => { if (!n.read) markRead(n.id); setShowDropdown(false) }}
+                                     onClick={() => { if (!n.read) markRead(n.id); setShowDropdown(false); router.push(n.link?.startsWith("/dashboard") ? n.link : "/dashboard") }}
                                     className={`group flex items-start gap-3 px-3 py-3 rounded-xl cursor-pointer transition-colors ${
                                       !n.read ? "hover:bg-purple-50 dark:hover:bg-purple-900/20" : "hover:bg-slate-50 dark:hover:bg-slate-700/50"
                                     }`}

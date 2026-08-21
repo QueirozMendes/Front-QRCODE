@@ -100,6 +100,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     try {
+      if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+        const registration = await navigator.serviceWorker.getRegistration()
+        const subscription = await registration?.pushManager.getSubscription()
+        if (subscription) {
+          await fetch("/api/push/subscriptions", {
+            method: "DELETE",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+              ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+            },
+            body: JSON.stringify({ endpoint: subscription.endpoint }),
+          }).catch(() => {})
+          await subscription.unsubscribe().catch(() => false)
+        }
+      }
       // Se for master, desconecta o WhatsApp interno antes de sair
       if (user?.role === "master") {
         const headers: HeadersInit = {}

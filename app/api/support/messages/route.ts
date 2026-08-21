@@ -96,13 +96,18 @@ export async function POST(request: NextRequest) {
         `UPDATE support_tickets SET last_message_at = NOW(), unread_by_user = unread_by_user + 1, updated_at = NOW() WHERE id = $1`,
         [ticket_id]
       )
-      createNotification({
+      await createNotification({
         userId: ticket.user_id,
         title: "💬 Resposta do CEO",
         message: `O CEO respondeu seu chamado: "${message.trim().slice(0, 80)}${message.length > 80 ? "..." : ""}"`,
-        type: "system",
+        type: "support",
         link: "/dashboard",
-      }).catch(() => {})
+        category: "support",
+        eventKey: `support_message:${msgRes.rows[0].id}`,
+        metadata: { ticketId: ticket_id },
+        pushTitle: "Nova mensagem no QR Flow",
+        pushBody: "Você recebeu uma nova resposta do suporte.",
+      })
     } else {
       await db.query(
         `UPDATE support_tickets SET last_message_at = NOW(), unread_by_master = unread_by_master + 1, updated_at = NOW() WHERE id = $1`,
@@ -112,13 +117,18 @@ export async function POST(request: NextRequest) {
       const masterId = masterRes.rows[0]?.id
       if (masterId) {
         const senderName = msgRes.rows[0] ? user.email : "Usuário"
-        createNotification({
+        await createNotification({
           userId: masterId,
           title: "💬 Nova mensagem no suporte",
           message: `${senderName} enviou uma mensagem: "${message.trim().slice(0, 80)}${message.length > 80 ? "..." : ""}"`,
-          type: "system",
+          type: "support",
           link: "/dashboard/admin",
-        }).catch(() => {})
+          category: "support",
+          eventKey: `support_message:${msgRes.rows[0].id}`,
+          metadata: { ticketId: ticket_id },
+          pushTitle: "Nova mensagem no suporte",
+          pushBody: "Um cliente enviou uma nova mensagem.",
+        })
       }
     }
 

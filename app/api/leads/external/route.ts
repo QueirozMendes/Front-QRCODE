@@ -36,13 +36,18 @@ export async function POST(request: NextRequest) {
     if (userId) {
       const leadIdentifier = name || email || phone || "Contato"
       const details = [email, phone, company].filter(Boolean).join(" · ")
-      createNotification({
+      await createNotification({
         userId,
         title: "🎯 Novo Lead Capturado!",
         message: `${leadIdentifier} enviou um formulário via API.${details ? ` (${details})` : ""} Acesse Leads para ver os detalhes.`,
         type: "new_lead",
         link: "/dashboard/leads",
-      }).catch(() => {})
+        category: "lead",
+        eventKey: `lead:${leadRes.rows[0]?.id}`,
+        metadata: { leadId: leadRes.rows[0]?.id, source: "external_api" },
+        pushTitle: "Novo lead no QR Flow",
+        pushBody: "Um novo contato entrou no seu funil.",
+      })
     }
 
     return NextResponse.json({ success: true, lead_id: leadRes.rows[0]?.id })

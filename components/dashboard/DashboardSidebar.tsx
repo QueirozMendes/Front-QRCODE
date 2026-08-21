@@ -33,6 +33,7 @@ import {
   BookUser,
   Mail,
   MailOpen,
+  Bell,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -93,6 +94,7 @@ export default function DashboardSidebar() {
       ],
     },
     { icon: Globe, label: "Domínios", href: "/dashboard/dominios" },
+    { icon: Bell, label: "Notificações", href: "/dashboard/notificacoes" },
     { icon: User, label: "Perfil", href: "/dashboard/perfil" },
     { icon: CreditCard, label: "Assinaturas", href: "/dashboard/assinaturas" },
     { icon: Shield, label: "Painel CEO", href: "/dashboard/admin", masterOnly: true },

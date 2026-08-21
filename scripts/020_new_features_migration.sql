@@ -120,7 +120,7 @@ CREATE TABLE IF NOT EXISTS whatsapp_config (
 -- 7. PREFERÊNCIAS DE NOTIFICAÇÃO
 -- ============================================
 DO $$ BEGIN
-  ALTER TABLE profiles ADD COLUMN IF NOT EXISTS notification_preferences JSONB DEFAULT '{"email_on_scan": false, "email_on_lead": true, "email_on_milestone": true, "push_on_scan": false, "push_on_lead": true, "whatsapp_on_lead": false}';
+  ALTER TABLE profiles ADD COLUMN IF NOT EXISTS notification_preferences JSONB DEFAULT '{"email_on_scan": false, "email_on_lead": true, "email_on_milestone": true, "push_on_scan": false, "push_on_lead": true, "push_on_support": true, "push_on_system": true, "whatsapp_on_lead": false}';
 EXCEPTION WHEN OTHERS THEN NULL;
 END $$;
 

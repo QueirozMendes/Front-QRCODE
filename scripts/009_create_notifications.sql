@@ -4,9 +4,11 @@ CREATE TABLE IF NOT EXISTS public.notifications (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
   message TEXT NOT NULL,
-  type TEXT NOT NULL CHECK (type IN ('info', 'success', 'warning', 'alert')),
+  type TEXT NOT NULL,
   link TEXT,
   read BOOLEAN DEFAULT FALSE,
+  metadata JSONB DEFAULT '{}',
+  event_key TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

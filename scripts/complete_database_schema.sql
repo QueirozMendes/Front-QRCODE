@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   mercadopago_subscription_id TEXT,
   subscription_status TEXT DEFAULT 'active',
   subscription_ends_at TIMESTAMPTZ,
-  notification_preferences JSONB DEFAULT '{"email_on_scan": false, "email_on_lead": true, "email_on_milestone": true, "push_on_scan": false, "push_on_lead": true, "whatsapp_on_lead": false}',
+  notification_preferences JSONB DEFAULT '{"email_on_scan": false, "email_on_lead": true, "email_on_milestone": true, "push_on_scan": false, "push_on_lead": true, "push_on_support": true, "push_on_system": true, "whatsapp_on_lead": false}',
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -273,11 +273,26 @@ CREATE TABLE IF NOT EXISTS notifications (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
   message TEXT,
-  type TEXT DEFAULT 'info' CHECK (type IN ('info', 'success', 'warning', 'error', 'scan', 'lead', 'team', 'system')),
+  type TEXT DEFAULT 'info',
   read BOOLEAN DEFAULT FALSE,
   link TEXT,
   metadata JSONB DEFAULT '{}',
+  event_key TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 18. APARELHOS AUTORIZADOS PARA WEB PUSH
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  endpoint TEXT NOT NULL UNIQUE,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  user_agent TEXT,
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- ============================================
@@ -334,6 +349,8 @@ CREATE INDEX IF NOT EXISTS idx_org_members_user_id ON organization_members(user_
 CREATE INDEX IF NOT EXISTS idx_notifications_user_id ON notifications(user_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_read ON notifications(read);
 CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_user_event_key ON notifications(user_id, event_key) WHERE event_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user_enabled ON push_subscriptions(user_id, enabled);
 
 -- ============================================
 -- RLS (Row Level Security)
@@ -355,6 +372,7 @@ ALTER TABLE automations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE automation_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE whatsapp_config ENABLE ROW LEVEL SECURITY;
 ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
 
 -- ============================================
 -- POLÍTICAS DE ACESSO (RLS Policies)
@@ -428,9 +446,10 @@ CREATE POLICY IF NOT EXISTS "whatsapp_config_user_access" ON whatsapp_config FOR
 
 -- Notifications
 CREATE POLICY IF NOT EXISTS "notifications_user_access" ON notifications FOR ALL USING (auth.uid() = user_id);
+CREATE POLICY IF NOT EXISTS "push_subscriptions_user_access" ON push_subscriptions FOR ALL USING (auth.uid() = user_id);
 
 -- ============================================
--- RESUMO: 17 TABELAS
+-- RESUMO: 18 TABELAS
 -- ============================================
 -- 1.  profiles            - Perfis de usuário
 -- 2.  organizations       - Organizações
@@ -449,3 +468,4 @@ CREATE POLICY IF NOT EXISTS "notifications_user_access" ON notifications FOR ALL
 -- 15. automation_logs     - Logs de automações
 -- 16. whatsapp_config     - Configuração WhatsApp
 -- 17. notifications       - Centro de notificações
+-- 18. push_subscriptions  - Aparelhos autorizados para alertas Web Push

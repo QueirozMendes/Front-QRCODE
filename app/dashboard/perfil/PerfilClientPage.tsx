@@ -10,6 +10,7 @@ import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { useAuth } from "@/contexts/AuthContext"
 import { swalSuccess, swalError } from "@/lib/swal"
+import PushNotificationSettings from "@/components/dashboard/PushNotificationSettings"
 
 export default function PerfilClientPage() {
   const [isLoading, setIsLoading] = useState(true)
@@ -393,6 +394,8 @@ export default function PerfilClientPage() {
                 </Button>
               </div>
             </Card>
+
+            <PushNotificationSettings />
 
             <div className="flex justify-end">
               <Button
