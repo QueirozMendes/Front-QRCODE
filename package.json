@@ -49,7 +49,7 @@
     "@types/nodemailer": "^7.0.11",
     "@types/pdfkit": "^0.17.5",
     "@types/web-push": "^3.6.4",
-    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "@whiskeysockets/baileys": "7.0.0-rc14",
     "autoprefixer": "^10.4.20",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
@@ -106,5 +106,6 @@
     "overrides": {
       "tar": "7.5.22"
     }
-  }
+  },
+  "packageManager": "pnpm@10.26.1"
 }

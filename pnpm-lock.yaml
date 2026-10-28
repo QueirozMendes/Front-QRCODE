@@ -132,7 +132,7 @@ importers:
         specifier: ^3.6.4
         version: 3.6.4
       '@whiskeysockets/baileys':
-        specifier: ^7.0.0-rc.9
+        specifier: 7.0.0-rc14
         version: 7.0.0-rc14(jimp@1.6.1)(sharp@0.34.5)
       autoprefixer:
         specifier: ^10.4.20
@@ -4741,7 +4741,7 @@ snapshots:
 
   agent-base@6.0.2:
     dependencies:
-      debug: 4.4.1
+      debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
 

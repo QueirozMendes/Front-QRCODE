@@ -45,8 +45,8 @@ externalPort = 80
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["npm", "run", "start"]
-build = ["npm", "run", "build"]
+run = ["pnpm", "start"]
+build = ["pnpm", "build"]
 
 [postMerge]
 path = "scripts/post-merge.sh"
