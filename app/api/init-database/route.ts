@@ -1,4 +1,14 @@
-import { NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
+import { getPool, getAuthUser } from "@/lib/db"
+
+async function requireSetupAdmin(request: NextRequest) {
+  if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Endpoint de configuração desativado em produção" }, { status: 403 })
+  const user = await getAuthUser(request)
+  if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
+  const profile = await getPool().query("SELECT role FROM profiles WHERE id = $1", [user.id])
+  if (profile.rows[0]?.role !== "master") return NextResponse.json({ error: "Acesso negado" }, { status: 403 })
+  return null
+}
 
 async function executeSql(supabaseUrl: string, serviceKey: string, sql: string) {
   const projectRef = supabaseUrl.replace('https://', '').replace('.supabase.co', '')
@@ -17,8 +27,10 @@ async function executeSql(supabaseUrl: string, serviceKey: string, sql: string) 
   return response
 }
 
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
+    const denial = await requireSetupAdmin(request)
+    if (denial) return denial
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     const dbPassword = process.env.SUPABASE_DB_PASSWORD
@@ -307,8 +319,10 @@ $$ LANGUAGE plpgsql;
   }
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const denial = await requireSetupAdmin(request)
+    if (denial) return denial
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!supabaseUrl || !supabaseServiceKey) {
