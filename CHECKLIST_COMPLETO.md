@@ -24,7 +24,7 @@ Sistema pronto para produção e venda. Este documento contém todos os testes e
 - [ ] Testar "Lembrar-me" (localStorage)
 
 ### 1.3 Usuário Master
-- [ ] Login: `gabrielmqueiroz12@gmail.com` / `123Senha`
+- [ ] Validar acesso de administrador usando uma conta de teste autorizada (sem registrar credenciais neste documento)
 - [ ] Acesso ao painel `/admin`
 - [ ] Verificar role = 'master' no perfil
 - [ ] Verificar limites ilimitados
