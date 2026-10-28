@@ -65,7 +65,7 @@ export default function LeadsClientPage() {
   const { accessToken, isLoading: authLoading } = useAuth()
   const { toast } = useToast()
 
-  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+  const authHeader = (): Record<string, string> => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const copyToClipboard = (text: string, field: string) => {
     navigator.clipboard.writeText(text)
@@ -397,7 +397,7 @@ export default function LeadsClientPage() {
               )}
             </div>
             <div className="flex gap-2 shrink-0">
-              <Button variant="outline" size="sm" onClick={fetchLeads} disabled={isLoading}>
+              <Button variant="outline" size="sm" onClick={() => { void fetchLeads() }} disabled={isLoading}>
                 <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
               </Button>
               <Button variant="outline" size="sm" className="gap-2" onClick={exportLeads}>

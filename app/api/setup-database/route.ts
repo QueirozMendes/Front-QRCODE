@@ -1,10 +1,16 @@
 import { createClient } from "@supabase/supabase-js"
-import { NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
+import { getPool, getAuthUser } from "@/lib/db"
 import { readFileSync } from "fs"
 import { join } from "path"
 
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
+    if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Endpoint de configuração desativado em produção" }, { status: 403 })
+    const user = await getAuthUser(request)
+    if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
+    const profile = await getPool().query("SELECT role FROM profiles WHERE id = $1", [user.id])
+    if (profile.rows[0]?.role !== "master") return NextResponse.json({ error: "Acesso negado" }, { status: 403 })
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!supabaseUrl || !supabaseServiceKey) {

@@ -64,7 +64,7 @@ export default function CampanhasClientPage() {
 
     loadCampaigns()
   }, [accessToken])
-  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+  const authHeader = (): Record<string, string> => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const handleDelete = async (campaignId: string) => {
     const confirmResult = await swalConfirm("Excluir campanha?", "Esta ação não pode ser desfeita. Todos os QR Codes e dados serão perdidos.")
