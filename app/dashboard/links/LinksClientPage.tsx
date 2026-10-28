@@ -17,6 +17,8 @@ export default function LinksClientPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
   const [links, setLinks] = useState<any[]>([])
+  const [monitorSummary, setMonitorSummary] = useState<{ configured: number; invalid: number; missing: number } | null>(null)
+  const [monitorError, setMonitorError] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editUrl, setEditUrl] = useState("")
   const [saving, setSaving] = useState(false)
@@ -40,6 +42,17 @@ export default function LinksClientPage() {
         const data = await response.json()
         if (response.ok && data.links) {
           setLinks(data.links)
+          const monitorResponse = await fetch("/api/qrcodes/monitor-summary", {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          })
+          if (monitorResponse.ok) {
+            const monitorData = await monitorResponse.json()
+            setMonitorSummary(monitorData.summary)
+            setMonitorError(false)
+          } else {
+            setMonitorError(true)
+          }
         } else {
           console.error("Error loading links:", data.error)
         }
@@ -173,6 +186,25 @@ export default function LinksClientPage() {
             <p className="text-sm text-slate-600 mt-1">Média por Link</p>
           </Card>
         </div>
+
+        <Card className="p-4 sm:p-6">
+          <h2 className="font-semibold text-slate-900">Central de diagnóstico</h2>
+          <p className="text-xs text-slate-600 mt-1">
+            Estado atual das configurações. Histórico e verificações externas ainda não estão disponíveis.
+          </p>
+          {monitorSummary ? (
+            <div className="flex flex-wrap gap-3 mt-3 text-sm" role="status">
+              <span>Formatos válidos: {monitorSummary.configured}</span>
+              <span>URLs inválidas: {monitorSummary.invalid}</span>
+              <span>Sem destino: {monitorSummary.missing}</span>
+            </div>
+          ) : (
+            <p className="text-sm text-slate-500 mt-3" role="status">
+              {monitorError ? "Não foi possível carregar o diagnóstico." : "Sem diagnóstico disponível."}
+            </p>
+          )}
+          <p className="text-xs text-slate-500 mt-2">Resultados limitados aos 500 QR Codes mais recentes da conta.</p>
+        </Card>
 
         <Card className="p-4 sm:p-6 border-amber-200">
           <h2 className="font-semibold text-slate-900">Monitoramento dos destinos</h2>
