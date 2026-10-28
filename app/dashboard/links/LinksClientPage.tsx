@@ -10,6 +10,7 @@ import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
+import { classifyDestination, summarizeDestinations } from "@/lib/qr-link-status"
 
 export default function LinksClientPage() {
   const [isLoading, setIsLoading] = useState(true)
@@ -132,6 +133,7 @@ export default function LinksClientPage() {
   }
 
   const totalClicks = links.reduce((sum, l) => sum + (l.scan_count || 0), 0)
+  const destinationStats = summarizeDestinations(links)
 
   return (
     <div>
@@ -169,6 +171,16 @@ export default function LinksClientPage() {
             <p className="text-sm text-slate-600 mt-1">Média por Link</p>
           </Card>
         </div>
+
+        <Card className="p-4 sm:p-6 border-amber-200">
+          <h2 className="font-semibold text-slate-900">Monitoramento dos destinos</h2>
+          <p className="text-xs text-slate-600 mt-1">Verificação local de formato. Não verifica se o site está online.</p>
+          <div className="flex flex-wrap gap-3 mt-3 text-sm" aria-live="polite">
+            <span className="rounded bg-green-50 text-green-800 px-3 py-2">Configurados: {destinationStats.configured}</span>
+            <span className="rounded bg-amber-50 text-amber-800 px-3 py-2">URLs inválidas: {destinationStats.invalid}</span>
+            <span className="rounded bg-slate-100 text-slate-700 px-3 py-2">Sem destino: {destinationStats.missing}</span>
+          </div>
+        </Card>
 
         <Card className="p-5 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
           <div className="flex items-start gap-3">
@@ -264,7 +276,10 @@ export default function LinksClientPage() {
                       ) : (
                         <div className="flex items-center gap-2 text-sm text-slate-600">
                           <ExternalLink className="h-3 w-3 flex-shrink-0" />
-                          <span className="truncate">{link.destination_url}</span>
+                          <span className="truncate">{link.destination_url || "Sem destino definido"}</span>
+                          <Badge variant="outline" className="text-[10px]">
+                            {classifyDestination(link.destination_url) === "configured" ? "Formato válido" : classifyDestination(link.destination_url) === "missing" ? "Sem destino" : "URL inválida"}
+                          </Badge>
                           <button
                             onClick={() => { setEditingId(link.id); setEditUrl(link.destination_url) }}
                             className="text-slate-400 hover:text-purple-600 p-1 rounded hover:bg-purple-50"
