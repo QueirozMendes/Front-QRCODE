@@ -9,6 +9,10 @@ export async function POST(request: NextRequest) {
     }
 
     const db = getPool()
+    const roleResult = await db.query("SELECT role FROM profiles WHERE id = $1", [user.id])
+    if (roleResult.rows[0]?.role !== "master") {
+      return NextResponse.json({ error: "Acesso negado" }, { status: 403 })
+    }
 
     // 1. Ensure all WhatsApp tables exist (idempotent)
     await db.query(`
@@ -89,7 +93,7 @@ export async function POST(request: NextRequest) {
     `)
 
     // 2. CEO-specific: create internal WhatsApp instance
-    if (user.role === "master") {
+    if (roleResult.rows[0]?.role === "master") {
       const instCheck = await db.query(
         "SELECT id FROM whatsapp_instances WHERE user_id = $1 AND instance_name = 'qrflow-internal'",
         [user.id]
