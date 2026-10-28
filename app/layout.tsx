@@ -135,19 +135,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
-      <head>
+      <body className={`font-sans ${inter.variable}`}>
         <script
+          id="organization-schema"
           type="application/ld+json"
-          suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
         <script
+          id="website-schema"
           type="application/ld+json"
-          suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
         />
-      </head>
-      <body className={`font-sans ${inter.variable}`}>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-EDWME8QXMY"
           strategy="afterInteractive"
