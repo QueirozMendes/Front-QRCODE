@@ -15,7 +15,8 @@ export function generateStaticParams() {
   return solucoes.map((s) => ({ slug: s.slug }))
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const solucao = getSolucao(params.slug)
   if (!solucao) return {}
   const url = `https://qrflow.com.br/solucoes/${solucao.slug}`
@@ -40,7 +41,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   }
 }
 
-export default function SolucaoPage({ params }: { params: { slug: string } }) {
+export default async function SolucaoPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const solucao = getSolucao(params.slug)
   if (!solucao) notFound()
 

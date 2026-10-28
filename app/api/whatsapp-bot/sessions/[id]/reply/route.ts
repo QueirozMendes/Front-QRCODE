@@ -3,7 +3,8 @@ import { getPool, getAuthUser } from "@/lib/db"
 import { ensureChatbotSchema } from "@/lib/chatbot-engine"
 import { sendWAMessage } from "@/lib/wa-engine"
 
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const user = await getAuthUser(request)
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
