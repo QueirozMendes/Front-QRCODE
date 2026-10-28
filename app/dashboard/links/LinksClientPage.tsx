@@ -125,7 +125,9 @@ export default function LinksClientPage() {
       (link.name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
       (link.short_code || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
       (link.destination_url || "").toLowerCase().includes(searchTerm.toLowerCase())
-    return matchesSearch
+    const destinationStatus = classifyDestination(link.destination_url)
+    const matchesStatus = statusFilter === "all" || destinationStatus === statusFilter
+    return matchesSearch && matchesStatus
   })
 
   const copyToClipboard = (text: string) => {
@@ -226,7 +228,35 @@ export default function LinksClientPage() {
           </div>
         </Card>
 
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por situação do destino">
+          {([
+            ["all", "Todos"],
+            ["configured", "Formato válido"],
+            ["invalid", "URL inválida"],
+            ["missing", "Sem destino"],
+          ] as const).map(([value, label]) => (
+            <Button
+              key={value}
+              type="button"
+              size="sm"
+              variant={statusFilter === value ? "default" : "outline"}
+              aria-pressed={statusFilter === value}
+              onClick={() => setStatusFilter(value)}
+            >
+              {label}
+            </Button>
+          ))}
+          <span className="self-center text-sm text-slate-600" role="status">
+            {filteredLinks.length} de {links.length} links
+          </span>
+        </div>
+
         <div className="space-y-4">
+          {filteredLinks.length === 0 && (
+            <Card className="p-6 text-center text-sm text-slate-600">
+              Nenhum link corresponde aos filtros selecionados.
+            </Card>
+          )}
           {filteredLinks.map((link) => (
             <Card key={link.id} className="p-4 sm:p-6 hover:shadow-lg transition-shadow">
               <div className="flex flex-col lg:flex-row gap-4">
