@@ -16,17 +16,14 @@ const nextConfig = {
     unoptimized: true,
   },
   allowedDevOrigins: devOrigins,
-  swcMinify: true,
-  experimental: {
-    serverComponentsExternalPackages: [
+  serverExternalPackages: [
       '@whiskeysockets/baileys',
       'ws',
       'bufferutil',
       'utf-8-validate',
       'noise-handshake',
       'libsignal',
-    ],
-  },
+  ],
   webpack: (config, { isServer }) => {
     if (isServer) {
       config.resolve.alias['bufferutil'] = false
