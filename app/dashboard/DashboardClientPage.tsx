@@ -91,6 +91,12 @@ export default function DashboardClientPage() {
     { label: "Automações", icon: Zap, href: "/dashboard/automacoes", color: "bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200" },
   ]
 
+  const last7Scans = scansByDay.reduce((sum, day) => sum + day.count, 0)
+  const dailyAverage = scansByDay.length ? last7Scans / scansByDay.length : 0
+  const busiestDay = last7Scans > 0
+    ? scansByDay.reduce((best, day) => day.count > best.count ? day : best, scansByDay[0])
+    : null
+
   const maxScans = Math.max(...scansByDay.map((d) => d.count), 1)
 
   const planLabel = (sub: string) => {
@@ -171,6 +177,34 @@ export default function DashboardClientPage() {
             })}
           </div>
         </div>
+
+        {/* Insights descritivos baseados somente nas leituras dos últimos 7 dias. */}
+        <Card className="p-5">
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">Resumo dos últimos 7 dias</h2>
+              <p className="text-xs text-slate-500 mt-1">Dados de escaneamentos. Não representam vendas ou leads atribuídos.</p>
+            </div>
+            <Link href="/dashboard/analytics" className="text-xs text-purple-600 hover:underline">
+              Ver análise completa
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+            <div className="rounded-lg bg-purple-50 p-4">
+              <p className="text-xs text-slate-600">Scans no período</p>
+              <p className="text-2xl font-bold text-slate-900">{last7Scans.toLocaleString("pt-BR")}</p>
+            </div>
+            <div className="rounded-lg bg-blue-50 p-4">
+              <p className="text-xs text-slate-600">Média diária</p>
+              <p className="text-2xl font-bold text-slate-900">{dailyAverage.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</p>
+            </div>
+            <div className="rounded-lg bg-amber-50 p-4">
+              <p className="text-xs text-slate-600">Dia com mais scans</p>
+              <p className="text-lg font-bold text-slate-900">{busiestDay ? busiestDay.label : "Sem leituras"}</p>
+              {busiestDay && <p className="text-xs text-slate-600">{busiestDay.count.toLocaleString("pt-BR")} scans</p>}
+            </div>
+          </div>
+        </Card>
 
         {/* ── SCANS 7 DIAS + TOP QR CODES ── */}
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
