@@ -545,3 +545,10 @@ html {
   scrollbar-width: thin;
   scrollbar-color: rgba(167, 139, 250, 0.4) transparent;
 }
+
+/* Dashboard: cards coloridos devem manter contraste ao alternar para o tema escuro. */
+.dark .qf-dashboard .bg-blue-50 { background-color: #12233e !important; }
+.dark .qf-dashboard .bg-amber-50 { background-color: #34260f !important; }
+.dark .qf-dashboard .bg-green-50 { background-color: #102d23 !important; }
+.dark .qf-dashboard .bg-slate-50 { background-color: #171b28 !important; }
+.dark .qf-dashboard .bg-purple-50 { background-color: #27183e !important; }
