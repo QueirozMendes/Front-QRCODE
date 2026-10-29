@@ -14,9 +14,9 @@ const VALID_METHODS: AsaasBillingMethod[] = ["pix", "boleto", "cartao"]
 
 export async function POST(request: NextRequest) {
   try {
-    if (!process.env.ASAAS_API_KEY) {
+    if (!process.env.ASAAS_API_KEY || (process.env.NODE_ENV === "production" && !process.env.ASAAS_WEBHOOK_TOKEN)) {
       return NextResponse.json(
-        { error: "Pagamento via Pix/Boleto não configurado. Entre em contato com o suporte." },
+        { error: "Pagamentos temporariamente indisponíveis. Entre em contato com o suporte." },
         { status: 503 }
       )
     }
@@ -40,6 +40,22 @@ export async function POST(request: NextRequest) {
     }
     if (!VALID_METHODS.includes(method)) {
       return NextResponse.json({ error: "Forma de pagamento inválida. Escolha: pix, boleto ou cartao." }, { status: 400 })
+    }
+
+    // Do not create a second recurring subscription for the same active plan.
+    // This is a guard, not full idempotency: checkout intents must be persisted
+    // before enabling retries/concurrent subscription creation at scale.
+    if (
+      billingCycle === "monthly" &&
+      profile.subscription === planType &&
+      profile.subscription_status === "active" &&
+      profile.subscription_ends_at &&
+      new Date(profile.subscription_ends_at).getTime() > Date.now()
+    ) {
+      return NextResponse.json(
+        { error: "Este plano já está ativo. Acesse suas assinaturas antes de criar outra cobrança." },
+        { status: 409 },
+      )
     }
 
     // Asaas requires CPF/CNPJ to create charges.
@@ -90,6 +106,6 @@ export async function POST(request: NextRequest) {
     })
   } catch (error: any) {
     console.error("[QRFlow] Asaas error:", error)
-    return NextResponse.json({ error: error.message || "Erro ao processar pagamento" }, { status: 500 })
+    return NextResponse.json({ error: "Não foi possível iniciar o pagamento. Tente novamente ou contate o suporte." }, { status: 500 })
   }
 }
