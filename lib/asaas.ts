@@ -1,6 +1,8 @@
 import { PLAN_PRICES, PLAN_NAMES, type PlanType, type BillingCycle } from "@/lib/mercadopago"
 
-const ASAAS_BASE_URL = "https://api.asaas.com/v3"
+const ASAAS_BASE_URL = process.env.ASAAS_ENVIRONMENT === "sandbox"
+  ? "https://api-sandbox.asaas.com/v3"
+  : "https://api.asaas.com/v3"
 
 export type AsaasBillingMethod = "pix" | "boleto" | "cartao"
 
@@ -20,6 +22,7 @@ async function asaasRequest(path: string, options: { method?: string; body?: any
     method: options.method || "GET",
     headers: {
       "Content-Type": "application/json",
+      "User-Agent": "QRFlow/1.0",
       access_token: apiKey,
     },
     body: options.body ? JSON.stringify(options.body) : undefined,
