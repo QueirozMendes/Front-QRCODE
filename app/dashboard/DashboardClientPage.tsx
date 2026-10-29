@@ -41,6 +41,7 @@ export default function DashboardClientPage() {
   const [topQrcodes, setTopQrcodes] = useState<any[]>([])
   const [recentLeads, setRecentLeads] = useState<any[]>([])
   const [profile, setProfile] = useState<any>({})
+  const [attribution, setAttribution] = useState<{ leads: { total: number; attributed: number }; qrcodes: Array<{ id: string; name: string; scans: number; attributed_leads: number }> } | null>(null)
 
   useEffect(() => {
     if (authLoading) return
@@ -63,6 +64,13 @@ export default function DashboardClientPage() {
         setTopQrcodes(data.topQrcodes || [])
         setRecentLeads(data.recentLeads || [])
         setProfile(data.profile || {})
+        const conversionResponse = await fetch("/api/dashboard/conversions", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        })
+        if (conversionResponse.ok) {
+          setAttribution(await conversionResponse.json())
+        }
       } catch (err) {
         console.error("Error loading dashboard:", err)
       }
@@ -204,6 +212,44 @@ export default function DashboardClientPage() {
               {busiestDay && <p className="text-xs text-slate-600">{busiestDay.count.toLocaleString("pt-BR")} scans</p>}
             </div>
           </div>
+        </Card>
+
+        <Card className="p-5">
+          <h2 className="text-base font-bold text-slate-900">Origem dos leads por QR Code</h2>
+          <p className="text-xs text-slate-500 mt-1">
+            Apenas leads vinculados explicitamente a um QR Code. Não é uma taxa de conversão por visitante.
+          </p>
+          {attribution ? (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+                <div className="rounded-lg bg-purple-50 p-3">
+                  <p className="text-xs text-slate-600">Leads totais</p>
+                  <p className="text-xl font-bold">{attribution.leads.total}</p>
+                </div>
+                <div className="rounded-lg bg-green-50 p-3">
+                  <p className="text-xs text-slate-600">Atribuídos a QR Codes</p>
+                  <p className="text-xl font-bold">{attribution.leads.attributed}</p>
+                </div>
+                <div className="rounded-lg bg-slate-50 p-3">
+                  <p className="text-xs text-slate-600">Sem QR Code identificado</p>
+                  <p className="text-xl font-bold">{Math.max(0, attribution.leads.total - attribution.leads.attributed)}</p>
+                </div>
+              </div>
+              <div className="mt-4 space-y-2">
+                {attribution.qrcodes.filter((q) => q.attributed_leads > 0).slice(0, 5).map((q) => (
+                  <div key={q.id} className="flex items-center justify-between gap-3 text-sm">
+                    <span className="truncate text-slate-700">{q.name || "QR Code sem nome"}</span>
+                    <span className="font-semibold shrink-0">{q.attributed_leads} leads</span>
+                  </div>
+                ))}
+                {!attribution.qrcodes.some((q) => q.attributed_leads > 0) && (
+                  <p className="text-sm text-slate-500">Nenhum lead atribuído diretamente a QR Codes.</p>
+                )}
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-slate-500 mt-3">Dados de atribuição indisponíveis.</p>
+          )}
         </Card>
 
         {/* ── SCANS 7 DIAS + TOP QR CODES ── */}
