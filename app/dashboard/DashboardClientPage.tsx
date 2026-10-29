@@ -202,11 +202,11 @@ export default function DashboardClientPage() {
               <p className="text-xs text-slate-600">Scans no período</p>
               <p className="text-2xl font-bold text-slate-900">{last7Scans.toLocaleString("pt-BR")}</p>
             </div>
-            <div className="rounded-lg bg-blue-50 p-4">
+            <div className="rounded-lg bg-blue-50 dark:bg-blue-950/50 p-4">
               <p className="text-xs text-slate-600">Média diária</p>
               <p className="text-2xl font-bold text-slate-900">{dailyAverage.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</p>
             </div>
-            <div className="rounded-lg bg-amber-50 p-4">
+            <div className="rounded-lg bg-amber-50 dark:bg-amber-950/40 p-4">
               <p className="text-xs text-slate-600">Dia com mais scans</p>
               <p className="text-lg font-bold text-slate-900">{busiestDay ? busiestDay.label : "Sem leituras"}</p>
               {busiestDay && <p className="text-xs text-slate-600">{busiestDay.count.toLocaleString("pt-BR")} scans</p>}
@@ -222,15 +222,15 @@ export default function DashboardClientPage() {
           {attribution ? (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-                <div className="rounded-lg bg-purple-50 p-3">
+                <div className="rounded-lg bg-purple-50 dark:bg-purple-950/40 p-3">
                   <p className="text-xs text-slate-600">Leads totais</p>
                   <p className="text-xl font-bold">{attribution.leads.total}</p>
                 </div>
-                <div className="rounded-lg bg-green-50 p-3">
+                <div className="rounded-lg bg-green-50 dark:bg-green-950/40 p-3">
                   <p className="text-xs text-slate-600">Atribuídos a QR Codes</p>
                   <p className="text-xl font-bold">{attribution.leads.attributed}</p>
                 </div>
-                <div className="rounded-lg bg-slate-50 p-3">
+                <div className="rounded-lg bg-slate-50 dark:bg-slate-900 p-3">
                   <p className="text-xs text-slate-600">Sem QR Code identificado</p>
                   <p className="text-xl font-bold">{Math.max(0, attribution.leads.total - attribution.leads.attributed)}</p>
                 </div>
