@@ -22,7 +22,7 @@ function getProxyHost(req: NextRequest): string {
   return allowed ? host : CANONICAL_HOST
 }
 
-async function handler(req: NextRequest, { params }: { params: { path?: string[] } }) {
+async function handler(req: NextRequest, { params }: { params: Promise<{ path?: string[] }> }) {
   if (process.env.NODE_ENV !== "production") {
     return NextResponse.json({ error: "Proxy ativo apenas em produção" }, { status: 404 })
   }
@@ -32,7 +32,8 @@ async function handler(req: NextRequest, { params }: { params: { path?: string[]
   }
 
   const url = new URL(req.url)
-  const targetPath = "/" + (params.path?.join("/") ?? "")
+  const { path = [] } = await params
+  const targetPath = "/" + path.join("/")
   const targetUrl = `${CLERK_FAPI}${targetPath}${url.search}`
 
   const host = getProxyHost(req)
