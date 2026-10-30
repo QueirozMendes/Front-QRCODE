@@ -56,16 +56,14 @@ async function releaseClaim(eventType: string, eventId: string) {
 
 export async function POST(request: NextRequest) {
   try {
+    // Fail closed in every environment. Sandbox callbacks must be authenticated too.
     const expectedToken = process.env.ASAAS_WEBHOOK_TOKEN
-    const isProd = process.env.NODE_ENV === "production"
-    if (expectedToken) {
-      if (!tokenMatches(request.headers.get("asaas-access-token"), expectedToken)) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-      }
-    } else if (isProd) {
-      // Fail closed: never accept unauthenticated webhooks in production.
-      console.error("[asaas-webhook] ASAAS_WEBHOOK_TOKEN not configured — rejecting webhook")
+    if (!expectedToken) {
+      console.error("[asaas-webhook] Webhook token is not configured")
       return NextResponse.json({ error: "Webhook not configured" }, { status: 503 })
+    }
+    if (!tokenMatches(request.headers.get("asaas-access-token"), expectedToken)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     const body = await request.json().catch(() => null)
