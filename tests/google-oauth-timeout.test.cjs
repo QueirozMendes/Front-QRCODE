@@ -1,0 +1,12 @@
+const test=require("node:test")
+const assert=require("node:assert/strict")
+const fs=require("node:fs")
+test("OAuth Google possui limites de espera e callback sem redirecionamento externo",()=>{
+ const btn=fs.readFileSync("components/auth/GoogleAuth.tsx","utf8")
+ const cb=fs.readFileSync("app/google-callback/GoogleCallbackClient.tsx","utf8")
+ assert.match(btn,/20000/)
+ assert.match(btn,/window\.location\.origin/)
+ assert.match(cb,/AbortController/)
+ assert.match(cb,/25000/)
+ assert.match(cb,/!next\.startsWith\("\/\/"\)/)
+})
