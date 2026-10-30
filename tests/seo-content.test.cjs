@@ -1,0 +1,11 @@
+const test = require("node:test")
+const assert = require("node:assert/strict")
+const fs = require("node:fs")
+test("guia SEO tem canonical, H1 e links internos", () => {
+ const p=fs.readFileSync("app/recursos/como-criar-qr-code-dinamico/page.tsx","utf8")
+ const s=fs.readFileSync("app/sitemap.ts","utf8")
+ assert.match(p,/alternates: \{ canonical:/)
+ assert.match(p,/<h1/)
+ assert.match(p,/href="\/produtos\/qr-dinamicos"/)
+ assert.match(s,/\/recursos\/como-criar-qr-code-dinamico/)
+})
