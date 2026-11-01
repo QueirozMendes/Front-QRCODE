@@ -100,19 +100,23 @@ export async function POST(request: NextRequest) {
       if (!claimed) {
         return NextResponse.json({ received: true, duplicate: true })
       }
+      let activated = false
       try {
         await activatePlan(db, ref.userId, ref.planType, ref.billingCycle, `asaas:${paymentId}`)
+        activated = true
         const contractOk = await sendContractIfNeeded(db, ref.userId, ref.planType, ref.billingCycle, paymentId)
         if (!contractOk) {
-          // Plan is active but the contract email failed — release the claim so
-          // Asaas' retry re-runs this handler and resends the contract.
-          await releaseClaim(claimType, paymentId)
-          return NextResponse.json({ error: "Contract email failed, retry" }, { status: 500 })
+          // The payment was already applied. Do NOT release its dedupe claim:
+          // a retried webhook could apply the same payment again.
+          // Contract delivery must be retried independently of activation.
+          console.error("[asaas-webhook] Contract delivery pending for payment:", paymentId)
+          return NextResponse.json({ received: true, contractPending: true })
         }
         console.log(`[asaas-webhook] Plan ${ref.planType} (${ref.billingCycle}) activated for user ${ref.userId}`)
       } catch (err) {
-        // Activation failed after claiming — release so the provider retry isn't lost.
-        await releaseClaim(claimType, paymentId)
+        // Only release when activation has not succeeded. After activation,
+        // reconciliation is safer than replaying a financial entitlement.
+        if (!activated) await releaseClaim(claimType, paymentId)
         throw err
       }
     } else {
