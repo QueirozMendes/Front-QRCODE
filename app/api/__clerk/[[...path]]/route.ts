@@ -17,8 +17,7 @@ function getProxyHost(req: NextRequest): string {
   const host = (firstHop || req.headers.get("host") || "").toLowerCase()
   const allowed =
     host === "qrflow.com.br" ||
-    host === "www.qrflow.com.br" ||
-    host.endsWith(".replit.app")
+    host === "www.qrflow.com.br"
   return allowed ? host : CANONICAL_HOST
 }
 
