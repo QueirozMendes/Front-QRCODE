@@ -1,4 +1,4 @@
 #!/bin/bash
-set -e
-
-npm install --no-audit --no-fund
+set -euo pipefail
+# Use the pnpm version pinned by packageManager in package.json.
+pnpm install --frozen-lockfile

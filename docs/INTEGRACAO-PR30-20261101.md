@@ -30,3 +30,8 @@
 - Confirmar backup recente de produção e imagem anterior saudável para rollback. Não restaurar snapshot antigo por cima de novas gravações.
 
 Nenhum merge na main, deploy na VPS, cobrança, envio de campanha ou migração de produção foi realizado nesta integração.
+
+## CI Linux
+O pipeline https://github.com/QueirozMendes/Front-QRCODE/actions/runs/41305039765 aprovou instalacao frozen, TypeScript, build standalone,30 testes e12 smoke HTTP para9acffb4. O EPERM local era especifico do Windows; nao foi necessario remover standalone. Revisoes posteriores devem ter seus proprios checks aprovados antes do merge.
+
+O modelo docs/homologation.env.example nao e um ambiente ja provisionado: faltam banco isolado e credenciais de teste. O script post-merge passa a respeitar pnpm frozen; nao usar a receita npm da imagem antiga da VPS para esta integracao Next15.
