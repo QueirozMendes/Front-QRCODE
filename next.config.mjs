@@ -6,6 +6,7 @@ if (process.env.REPLIT_DEV_DOMAIN) {
 }
 
 const nextConfig = {
+  output: 'standalone',
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -18,6 +19,7 @@ const nextConfig = {
   allowedDevOrigins: devOrigins,
   swcMinify: true,
   experimental: {
+    cpus: 1,
     serverComponentsExternalPackages: [
       '@whiskeysockets/baileys',
       'ws',

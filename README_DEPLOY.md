@@ -1,133 +1,147 @@
-# 🚀 Como Hospedar o QR Flow
+# QRFlow na Hostinger VPS
 
-## Opção 1: Deploy na Vercel (Recomendado)
+## Estado atual
 
-### Por que Vercel?
-- ✅ Gratuito para projetos Next.js
-- ✅ Deploy automático do GitHub
-- ✅ SSL/HTTPS grátis
-- ✅ Edge Functions globais
-- ✅ Domínio customizado fácil
+A aplicação e o banco ativo estão na Hostinger. A publicação antiga no Replit
+foi encerrada e confirmada como **Não publicado** em 01/11/2026. O Replit não
+é necessário para instalar, compilar ou executar a aplicação.
 
-### Passo a Passo:
+| Ambiente | URL | Diretório na VPS |
+| --- | --- | --- |
+| Produção | https://qrflow.com.br | `/srv/qrflow-production` |
+| Testes | https://staging.qrflow.com.br | `/srv/qrflow-staging` |
 
-#### 1. Criar conta na Vercel
-1. Acesse: https://vercel.com/signup
-2. Conecte sua conta do GitHub
+A implantação partiu do commit `fb8d2660d452992a3f2dc827e625b8c7f6949200`,
+com os ajustes de compilação e staging agora versionados neste repositório.
+Não foi configurado deploy automático: enviar um commit ao GitHub não modifica
+sozinho a aplicação em execução.
 
-#### 2. Importar o Projeto
-1. No Dashboard da Vercel, clique em **"New Project"**
-2. Selecione o repositório do QR Flow
-3. Clique em **"Import"**
+## Compilação fora do Replit
 
-#### 3. Configurar Variáveis de Ambiente
-Na tela de configuração, adicione TODAS estas variáveis:
+Use Node.js 22 e npm. O `package-lock.json` usa o registro público do npm;
+as versões e os checksums foram preservados. O `pnpm-lock.yaml` é legado;
+a implantação atual usa npm.
 
-```env
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=sua_url_aqui
-NEXT_PUBLIC_SUPABASE_ANON_KEY=sua_key_aqui
-SUPABASE_SERVICE_ROLE_KEY=sua_service_role_key_aqui
-
-# App
-NEXT_PUBLIC_SUPPORT_EMAIL=gabrielmqueiroz12@gmail.com
-NEXT_PUBLIC_APP_URL=https://seu-dominio.vercel.app
-
-# Mercado Pago
-MERCADOPAGO_ACCESS_TOKEN=seu_token_aqui
-NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY=sua_public_key_aqui
-```
-
-#### 4. Deploy
-1. Clique em **"Deploy"**
-2. Aguarde 2-5 minutos
-3. Seu site estará no ar! 🎉
-
-#### 5. Configurar Domínio Customizado
-1. Vá em **Settings → Domains**
-2. Adicione: `qrflow.com.br`
-3. Siga as instruções para configurar DNS
-4. Aguarde propagação (até 48h)
-
----
-
-## Opção 2: Deploy no GitHub Pages
-
-**NÃO RECOMENDADO** - GitHub Pages não suporta API Routes do Next.js.
-
----
-
-## Opção 3: VPS/Servidor Próprio
-
-### Requisitos:
-- Node.js 18+
-- PM2 para gerenciar processos
-- Nginx como proxy reverso
-
-### Passos:
 ```bash
-# 1. Clonar repositório
-git clone seu-repositorio.git
-cd qr-flow
-
-# 2. Instalar dependências
-npm install
-
-# 3. Build
+npm ci --legacy-peer-deps --no-audit --no-fund
 npm run build
-
-# 4. Iniciar com PM2
-pm2 start npm --name "qrflow" -- start
-
-# 5. Configurar Nginx
-# Criar arquivo: /etc/nginx/sites-available/qrflow
 ```
 
----
+As dependências do WhatsApp incluem código hospedado no GitHub. No ambiente de
+build da VPS, com Git e certificados CA instalados, as URLs SSH são resolvidas
+por HTTPS para não exigir uma chave SSH:
 
-## 📊 Monitoramento
+```bash
+git config --global url."https://github.com/".insteadOf ssh://git@github.com/
+```
 
-Após o deploy, monitore:
-- **Vercel Analytics:** Acesso, performance
-- **Supabase:** Uso do banco de dados
-- **Google Analytics:** Conversões, usuários
+O Next.js gera `standalone` e usa um worker de compilação para reduzir o consumo
+de memória na KVM 1. As configurações anteriores que ignoram erros de tipos e
+lint durante o build foram mantidas; passar o build não comprova essas verificações.
 
----
+Para empacotar o runtime, copie `.next/standalone`, `public` e `.next/static`
+(este último para `.next/static` dentro do runtime). Execute:
 
-## 🔒 Segurança
+```bash
+HOSTNAME=0.0.0.0 PORT=5000 node server.js
+```
 
-Checklist de segurança:
-- [ ] HTTPS ativado
-- [ ] Variáveis de ambiente não commitadas
-- [ ] RLS ativado no Supabase
-- [ ] Rate limiting configurado
-- [ ] CORS configurado corretamente
+`CLERK_PUBLISHABLE_KEY` deve existir durante o build: páginas de autenticação
+são pré-renderizadas. `NEXT_PUBLIC_APP_URL` deve apontar para o ambiente correto.
+As chaves privadas ficam somente no runtime.
 
----
+## Isolamento e operação
 
-## 💰 Custos Estimados
+- Produção: containers `qrflow-production-app-1`, `qrflow-production-db-1` e
+  `qrflow-production-proxy-1`. PostgreSQL 18 em rede interna, sem porta pública.
+- Banco ativo `qrflow_live`, usuário limitado `qrflow_prod_app`. O banco candidato
+  `qrflow_production` foi preservado.
+- Nginx do host recebe HTTPS e encaminha produção para `127.0.0.1:18081`;
+  staging usa `127.0.0.1:18080`.
+- A aplicação roda sem privilégios, com filesystem somente leitura e diretórios
+  graváveis dedicados. As sessões WhatsApp usam armazenamento persistente.
+- `compose.yaml`, `compose.app.yaml`, `nginx.conf` e os segredos de cada ambiente
+  estão nos respectivos diretórios da VPS.
+- Staging tem banco próprio, `QRFLOW_STAGING=1`, integrações externas bloqueadas
+  e nenhuma cópia das credenciais de produção. A flag impede a restauração
+  automática do WhatsApp; rede e proxy também precisam bloquear efeitos externos.
+- Produção usa `QRFLOW_STAGING=0`.
+- Fábula Viva permanece independente, com serviço `fabula-viva`, porta 3000 e
+  PostgreSQL do host. Não reinicie esse serviço para operar a QRFlow.
 
-### Plano Gratuito (até 100 usuários/mês):
-- Vercel: **Grátis**
-- Supabase: **Grátis** (até 500MB)
-- Domínio: **R$ 40/ano**
-- **Total: ~R$ 3,33/mês**
+Consulta de estado na VPS, sem imprimir credenciais:
 
-### Plano Escalável (1000+ usuários/mês):
-- Vercel Pro: **$20/mês**
-- Supabase Pro: **$25/mês**
-- Domínio: **R$ 40/ano**
-- **Total: ~R$ 250/mês**
+```bash
+cd /srv/qrflow-production
+docker compose -f compose.yaml -f compose.app.yaml ps
+```
 
----
+Antes de uma nova implantação, faça backup, compile uma nova imagem e valide-a
+em staging. Não execute novamente os scripts da migração inicial nem substitua
+o banco ativo por uma cópia antiga. Use os dois arquivos Compose para operar
+a aplicação; `compose.yaml` sozinho não descreve todos os serviços.
 
-## 🎯 Próximos Passos
+## Configurações privadas
 
-Depois do deploy:
-1. ✅ Testar todas as funcionalidades
-2. ✅ Configurar Google Analytics
-3. ✅ Configurar Meta Pixel
-4. ✅ Criar primeiras campanhas de marketing
-5. ✅ Monitorar performance e erros
+As variáveis ficam em `secrets/app.env` na VPS. Nunca versionar valores reais:
 
-Boa sorte com as vendas! 🚀💰
+- Banco/sessões: `DATABASE_URL`, `JWT_SECRET`, `SESSION_SECRET`.
+- Google/Clerk: `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`.
+- Pagamentos: `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`,
+  `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`.
+- E-mail: `ZOHO_MAIL_USER`, `ZOHO_MAIL_PASSWORD`, `GMAIL_APP_PASSWORD`.
+- Runtime: `NODE_ENV`, `HOSTNAME`, `PORT`, `NEXT_PUBLIC_APP_URL`, `QRFLOW_STAGING`.
+
+O Compose de produção lê o arquivo com `format: raw` para preservar caracteres
+como `$` nos tokens. Mantenha os arquivos privados com acesso restrito.
+Não altere os segredos de sessão sem planejar a invalidação de logins e o impacto
+na leitura das sessões WhatsApp criptografadas.
+
+## Domínio, HTTPS e Google
+
+O registro A de `qrflow.com.br` aponta para a VPS. MX, SPF, DKIM e CNAME de
+autenticação foram preservados. Atualizações de código não exigem mudar o DNS.
+
+O certificado usa Certbot, validação HTTP em `/var/www/qrflow-acme`,
+`certbot.timer` e hook de validação/reload do Nginx. A simulação de renovação
+passou após a troca de DNS.
+
+O host encaminha `/api/__clerk/` para o Frontend API do Clerk, com validação TLS.
+A configuração sensível fica em `/etc/nginx/snippets/qrflow-clerk-proxy.conf`,
+com acesso restrito. Não publique esse arquivo nem a saída de `nginx -T`, que
+imprime seu segredo. O proxy do host evita depender da rota `app/api/__clerk`,
+cujo nome começa com underscore e não deve ser considerado uma rota pública
+disponível do Next.js.
+
+## Backup e reversão
+
+- Backup final da origem: `backups/replit-final-20261031.dump` na produção.
+- Contagens de todas as tabelas públicas comparadas sem diferenças antes de
+  abrir o destino para novas gravações.
+- Backup local diário às 06:17 UTC: `/etc/cron.d/qrflow-production-backup`,
+  executando `/srv/qrflow-production/backup-production.sh`.
+- Ainda é necessário manter uma cópia fora da VPS e testar sua restauração.
+- O banco antigo foi deixado em somente leitura. Após novas gravações na VPS,
+  voltar apenas o DNS ou liberar escrita na origem causa divergência. Qualquer
+  reversão exige conciliar os dados antes de reabrir a origem.
+
+O guia operacional privado está em `/srv/qrflow-production/README-MIGRACAO.md`.
+Backups, dumps, credenciais e dados dos clientes não fazem parte do GitHub.
+
+## Validação e pendências
+
+Na migração foram verificados HTTPS público na VPS, saúde dos containers,
+conexão com o banco, contagens das tabelas, autenticação SMTP Zoho e aceitação
+das credenciais pelas APIs de Clerk, Mercado Pago e Asaas. Fábula Viva e staging
+continuaram respondendo normalmente.
+
+Ainda não foram concluídos:
+
+- Login Google com credenciais de produção: a configuração disponível era de
+  teste. Configurar para o domínio atual, sem dependência do Replit.
+- Assinatura real de `MERCADOPAGO_WEBHOOK_SECRET`, ausente na configuração
+  disponível. O webhook continua rejeitando avisos sem validação em produção.
+- Teste completo com conta real, pagamento real e campanhas. Os testes da
+  migração não efetuaram cobranças nem enviaram mensagens a clientes.
+
+Essas integrações ainda não foram validadas de ponta a ponta.

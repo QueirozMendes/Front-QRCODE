@@ -773,7 +773,7 @@ export function resetWAInstance(userId: string) {
 // side-effect the first time this module is imported by any /api/wa-* route
 // in the Node runtime. Idempotent thanks to `__waAutoRestoreDone`.
 // ---------------------------------------------------------------------------
-if (typeof process !== "undefined" && process.env.NEXT_RUNTIME === "nodejs") {
+if (typeof process !== "undefined" && process.env.NEXT_RUNTIME === "nodejs" && process.env.QRFLOW_STAGING !== "1") {
   // Fire-and-forget — never block module evaluation.
   restoreAllWASessions().catch((e) =>
     console.error("[WA] module-load auto-restore error:", e?.message || e)

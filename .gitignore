@@ -20,6 +20,13 @@ yarn-error.log*
 # env files
 .env*
 
+# VPS runtime data and private migration artifacts
+secrets/
+backups/
+runtime/
+wa-sessions/
+*.dump
+
 # vercel
 .vercel
 
