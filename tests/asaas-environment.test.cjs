@@ -1,0 +1,10 @@
+const test = require("node:test")
+const assert = require("node:assert/strict")
+const fs = require("node:fs")
+test("Asaas só aponta para produção quando explicitamente configurado", () => {
+ const source=fs.readFileSync("lib/asaas.ts","utf8")
+ assert.match(source, /ASAAS_ENVIRONMENT === "sandbox"/)
+ assert.match(source, /ASAAS_ENVIRONMENT === "production"/)
+ assert.match(source, /throw new Error\("ASAAS_ENVIRONMENT must explicitly/)
+ assert.match(source, /asaasBaseUrl\(\)/)
+})
