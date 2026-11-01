@@ -7,6 +7,7 @@ import {
   type AsaasBillingMethod,
 } from "@/lib/asaas"
 import type { PlanType, BillingCycle } from "@/lib/mercadopago"
+import { beginCheckoutIntent, markCheckoutReady, markCheckoutNeedsReconciliation } from "@/lib/asaas-checkout-intents"
 
 const VALID_PLANS: PlanType[] = ["start", "avancado", "master_hub"]
 const VALID_CYCLES: BillingCycle[] = ["monthly", "yearly"]
@@ -72,6 +73,27 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Restricted to sandbox until migration, concurrency and reconciliation tests pass.
+    const useIntents = process.env.ASAAS_ENVIRONMENT === "sandbox" &&
+      process.env.ASAAS_CHECKOUT_INTENTS_ENABLED === "true"
+    let intentId: string | null = null
+    if (useIntents) {
+      const reservation = await beginCheckoutIntent(db, {
+        userId: user.id,
+        planType: planType as PlanType,
+        billingCycle: billingCycle as BillingCycle,
+        method: method as AsaasBillingMethod,
+      })
+      if (!reservation.created) {
+        return NextResponse.json(
+          { error: "Já existe uma tentativa de pagamento em andamento. Contate o suporte antes de tentar novamente." },
+          { status: 409 },
+        )
+      }
+      intentId = reservation.id
+    }
+
+    try {
     const customer = await findOrCreateCustomer({
       name: profile.full_name || profile.email,
       email: profile.email,
@@ -92,6 +114,7 @@ export async function POST(request: NextRequest) {
       if (!payment?.invoiceUrl) {
         throw new Error("Não foi possível gerar o link de pagamento. Tente novamente.")
       }
+      if (intentId) await markCheckoutReady(db, intentId, payment.id, payment.invoiceUrl)
       return NextResponse.json({ type: "payment", invoiceUrl: payment.invoiceUrl, id: payment.id })
     }
 
@@ -99,11 +122,24 @@ export async function POST(request: NextRequest) {
     if (!firstPayment?.invoiceUrl) {
       throw new Error("Assinatura criada, mas o link de pagamento ainda não está disponível. Tente novamente em instantes.")
     }
+    if (intentId) await markCheckoutReady(db, intentId, subscription.id, firstPayment.invoiceUrl)
     return NextResponse.json({
       type: "subscription",
       invoiceUrl: firstPayment.invoiceUrl,
       id: subscription.id,
     })
+    } catch (checkoutError) {
+      // A network failure may occur after Asaas created a charge.
+      // Never automatically reopen the intent; reconcile with Asaas first.
+      if (intentId) {
+        try {
+          await markCheckoutNeedsReconciliation(db, intentId)
+        } catch (reconcileError) {
+          console.error("[QRFlow] Failed to flag checkout reconciliation:", reconcileError)
+        }
+      }
+      throw checkoutError
+    }
   } catch (error: any) {
     console.error("[QRFlow] Asaas error:", error)
     return NextResponse.json({ error: "Não foi possível iniciar o pagamento. Tente novamente ou contate o suporte." }, { status: 500 })
