@@ -4,6 +4,7 @@ import { getPool } from "@/lib/db"
 import { claimEventOnceStrict } from "@/lib/mercadopago-events"
 import { activatePlan, cancelIfEntitledBy, sendContractIfNeeded } from "@/lib/subscription-activation"
 import { getAsaasPayment } from "@/lib/asaas"
+import { queueAsaasContract } from "@/lib/asaas-contract-outbox"
 import type { PlanType, BillingCycle } from "@/lib/mercadopago"
 
 const VALID_PLANS = ["start", "avancado", "master_hub"]
@@ -109,6 +110,23 @@ export async function POST(request: NextRequest) {
           // The payment was already applied. Do NOT release its dedupe claim:
           // a retried webhook could apply the same payment again.
           // Contract delivery must be retried independently of activation.
+          // Optional sandbox-only persistence. Never let an outbox failure
+          // reopen an already-applied payment event.
+          if (
+            process.env.ASAAS_ENVIRONMENT === "sandbox" &&
+            process.env.ASAAS_CONTRACT_OUTBOX_ENABLED === "true"
+          ) {
+            try {
+              await queueAsaasContract(db, {
+                paymentId,
+                userId: ref.userId,
+                planType: ref.planType,
+                billingCycle: ref.billingCycle,
+              })
+            } catch (queueError) {
+              console.error("[asaas-webhook] Failed to record pending contract:", queueError)
+            }
+          }
           console.error("[asaas-webhook] Contract delivery pending for payment:", paymentId)
           return NextResponse.json({ received: true, contractPending: true })
         }
