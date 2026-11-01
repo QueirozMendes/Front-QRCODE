@@ -1,8 +1,10 @@
 import { PLAN_PRICES, PLAN_NAMES, type PlanType, type BillingCycle } from "@/lib/mercadopago"
 
-const ASAAS_BASE_URL = process.env.ASAAS_ENVIRONMENT === "sandbox"
-  ? "https://api-sandbox.asaas.com/v3"
-  : "https://api.asaas.com/v3"
+function asaasBaseUrl(): string {
+  if (process.env.ASAAS_ENVIRONMENT === "sandbox") return "https://api-sandbox.asaas.com/v3"
+  if (process.env.ASAAS_ENVIRONMENT === "production") return "https://api.asaas.com/v3"
+  throw new Error("ASAAS_ENVIRONMENT must explicitly be sandbox or production")
+}
 
 export type AsaasBillingMethod = "pix" | "boleto" | "cartao"
 
@@ -18,7 +20,7 @@ async function asaasRequest(path: string, options: { method?: string; body?: any
     throw new Error("ASAAS_API_KEY not configured")
   }
 
-  const res = await fetch(`${ASAAS_BASE_URL}${path}`, {
+  const res = await fetch(`${asaasBaseUrl()}${path}`, {
     method: options.method || "GET",
     headers: {
       "Content-Type": "application/json",
