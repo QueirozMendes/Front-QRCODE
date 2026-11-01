@@ -3,8 +3,9 @@ const { spawn } = require('node:child_process')
 const assert = require('node:assert/strict')
 const env = { ...process.env }
 for (const key of Object.keys(env)) {
-  if (/DATABASE|CLERK|ASAAS|MERCADOPAGO|ZOHO|GMAIL|SENDGRID|SUPABASE|JWT_SECRET|SESSION_SECRET/.test(key)) delete env[key]
+  if (/DATABASE|CLERK|ASAAS|MERCADOPAGO|ZOHO|GMAIL|SENDGRID|SUPABASE|JWT_SECRET|SESSION_SECRET/.test(key)) env[key] = ''
 }
+for (const key of ['DATABASE_URL', 'CLERK_PUBLISHABLE_KEY', 'CLERK_SECRET_KEY', 'ASAAS_API_KEY', 'ASAAS_WEBHOOK_TOKEN', 'MERCADOPAGO_ACCESS_TOKEN', 'MERCADOPAGO_WEBHOOK_SECRET', 'ZOHO_MAIL_USER', 'ZOHO_MAIL_PASSWORD', 'GMAIL_APP_PASSWORD', 'SENDGRID_API_KEY', 'JWT_SECRET', 'SESSION_SECRET']) env[key] = ''
 Object.assign(env, {
   NODE_ENV: 'production', QRFLOW_STAGING: '1', ASAAS_ENVIRONMENT: 'sandbox',
   ASAAS_CHECKOUT_INTENTS_ENABLED: 'false', ASAAS_CONTRACT_OUTBOX_ENABLED: 'false',
