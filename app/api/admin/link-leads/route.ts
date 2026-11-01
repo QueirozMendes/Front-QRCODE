@@ -42,14 +42,14 @@ export async function POST(request: NextRequest) {
       [campaign.id, user.id]
     )
 
-    const totalUpdated = updateLeads.rowCount + updateAllOrphans.rowCount
+    const totalUpdated = (updateLeads.rowCount ?? 0) + (updateAllOrphans.rowCount ?? 0)
 
     return NextResponse.json({
       success: true,
       campaign: { id: campaign.id, name: campaign.name },
       leads_updated: totalUpdated,
-      by_source: updateLeads.rowCount,
-      orphans: updateAllOrphans.rowCount,
+      by_source: (updateLeads.rowCount ?? 0),
+      orphans: (updateAllOrphans.rowCount ?? 0),
     })
   } catch (error: any) {
     console.error("Link leads error:", error)

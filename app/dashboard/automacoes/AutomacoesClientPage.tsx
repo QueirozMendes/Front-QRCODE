@@ -55,7 +55,7 @@ export default function AutomacoesClientPage() {
   const [saving, setSaving] = useState(false)
   const [step, setStep] = useState(1)
   const { accessToken } = useAuth()
-  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+  const authHeader = (): Record<string, string> => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const fetchAutomations = async () => {
     const token = accessToken
