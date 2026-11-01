@@ -1,11 +1,10 @@
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js"
 
 const devOrigins = ['localhost', '127.0.0.1']
-if (process.env.REPLIT_DEV_DOMAIN) {
-  devOrigins.push(process.env.REPLIT_DEV_DOMAIN)
-}
 
 const nextConfig = {
+  // Deployment on Hostinger VPS uses the standalone Node.js server.
+  output: 'standalone',
   eslint: {
     ignoreDuringBuilds: true,
   },
