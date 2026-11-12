@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import FiscalJobs from "./FiscalJobs"
 import { useAuth } from "@/contexts/AuthContext"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -183,6 +184,7 @@ export default function DocumentosClientPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <FiscalJobs />
         {feedback && (
           <div
             className={`mb-4 flex items-center gap-2 rounded-lg px-4 py-3 text-sm ${

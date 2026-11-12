@@ -14,7 +14,7 @@ const BILLING_TYPE_MAP: Record<AsaasBillingMethod, string> = {
   cartao: "CREDIT_CARD",
 }
 
-async function asaasRequest(path: string, options: { method?: string; body?: any } = {}) {
+export async function asaasRequest(path: string, options: { method?: string; body?: any } = {}) {
   const apiKey = process.env.ASAAS_API_KEY
   if (!apiKey) {
     throw new Error("ASAAS_API_KEY not configured")
@@ -22,6 +22,8 @@ async function asaasRequest(path: string, options: { method?: string; body?: any
 
   const res = await fetch(`${asaasBaseUrl()}${path}`, {
     method: options.method || "GET",
+    cache: "no-store",
+    signal: AbortSignal.timeout(30000),
     headers: {
       "Content-Type": "application/json",
       "User-Agent": "QRFlow/1.0",
@@ -135,5 +137,5 @@ export async function createAsaasSubscription(params: CreateChargeParams) {
 }
 
 export async function getAsaasPayment(paymentId: string) {
-  return asaasRequest(`/payments/${paymentId}`)
+  return asaasRequest(`/payments/${encodeURIComponent(paymentId)}`)
 }
