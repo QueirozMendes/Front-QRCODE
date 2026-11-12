@@ -16,6 +16,9 @@ function getFromEmail(): string {
 function getTransporter() {
   if (usingZoho()) {
     return nodemailer.createTransport({
+      connectionTimeout: 30000,
+      greetingTimeout: 30000,
+      socketTimeout: 30000,
       host: "smtp.zoho.com",
       port: 465,
       secure: true,
@@ -32,6 +35,9 @@ function getTransporter() {
   }
 
   return nodemailer.createTransport({
+      connectionTimeout: 30000,
+      greetingTimeout: 30000,
+      socketTimeout: 30000,
     service: "gmail",
     auth: {
       user: OWNER_EMAIL,
