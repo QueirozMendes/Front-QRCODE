@@ -1,7 +1,7 @@
 name: Asaas fiscal (isolated PostgreSQL, no deploy)
 on:
   pull_request:
-    branches: [main, feature/asaas-outbox-webhook-sandbox-20261101]
+    branches: [main, feature/asaas-outbox-webhook-sandbox-20261101, 'integration/**']
   workflow_dispatch:
 permissions:
   contents: read

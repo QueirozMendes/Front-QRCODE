@@ -76,3 +76,38 @@ test('fiscal admin requires database master role; worker requires independent se
   process.env.ASAAS_FISCAL_WORKER_TOKEN = 'independent-secret'
   assert.equal((await worker.POST(request)).status, 401)
 })
+
+test('disabled fiscal release needs no fiscal table and makes no provider or email calls', async () => {
+  const previous = process.env.ASAAS_FISCAL_ENABLED
+  process.env.ASAAS_FISCAL_ENABLED = 'false'
+  const forbidden = async () => { assert.fail('disabled fiscal automation must not perform I/O') }
+  try {
+    const fiscal = await loadRoute('lib/asaas-fiscal.ts', {
+      './asaas': { getAsaasPayment: forbidden, asaasRequest: forbidden },
+      './gmail': { sendEmail: forbidden },
+      './asaas-fiscal-core': { fiscalPdfUrl: forbidden, fiscalTemplate: forbidden, isFiscalPaymentPaid: forbidden },
+      './asaas-fiscal-workflow': { runFiscalJob: forbidden },
+    })
+    const db = { query: forbidden, connect: forbidden }
+    await fiscal.queueAsaasFiscal(db, paid, 'user_1')
+    await fiscal.wakeAsaasInvoice(db, 'inv_1')
+    await assert.rejects(fiscal.processAsaasFiscal(db), /fiscal_disabled/)
+    const admin = await loadRoute('app/api/admin/fiscal/route.ts', {
+      'next/server': { NextResponse: response },
+      '@/lib/db': { getAuthUser: async () => ({ id: 'master_1' }),
+        getPool: () => ({ query: async sql => {
+          assert.match(sql, /^SELECT role FROM profiles/)
+          return { rows: [{ role: 'master' }] }
+        } }) },
+      '@/lib/asaas-fiscal': fiscal,
+    })
+    const request = new Request('https://qrflow.test/api/admin/fiscal')
+    const status = await admin.GET(request)
+    assert.equal(status.status, 200)
+    assert.deepEqual(await status.json(), { enabled: false, jobs: [] })
+    assert.equal((await admin.POST(request)).status, 503)
+  } finally {
+    if (previous === undefined) delete process.env.ASAAS_FISCAL_ENABLED
+    else process.env.ASAAS_FISCAL_ENABLED = previous
+  }
+})
