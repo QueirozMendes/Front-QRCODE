@@ -7,6 +7,8 @@ import { getAsaasPayment } from "@/lib/asaas"
 import { queueAsaasContract } from "@/lib/asaas-contract-outbox"
 import type { PlanType, BillingCycle } from "@/lib/mercadopago"
 
+import { queueAsaasFiscal, wakeAsaasInvoice } from "@/lib/asaas-fiscal"
+
 const VALID_PLANS = ["start", "avancado", "master_hub"]
 
 const ACTIVATION_EVENTS = new Set(["PAYMENT_RECEIVED", "PAYMENT_CONFIRMED"])
@@ -69,6 +71,11 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json().catch(() => null)
     const event: string | undefined = body?.event
+    if (typeof event === "string" && event.startsWith("INVOICE_")) {
+      if (typeof body?.invoice?.id !== "string") return NextResponse.json({ error: "Invalid invoice" }, { status: 400 })
+      await wakeAsaasInvoice(getPool(), body.invoice.id)
+      return NextResponse.json({ received: true })
+    }
     const paymentId = body?.payment?.id ? String(body.payment.id) : null
 
     if (!event || !paymentId) {
@@ -80,6 +87,7 @@ export async function POST(request: NextRequest) {
 
     // Verify against the Asaas API BEFORE claiming — the webhook payload is untrusted.
     const payment = await getAsaasPayment(paymentId)
+    if (payment?.id !== paymentId) throw new Error("Asaas payment identity mismatch")
     const ref = parseReference(payment?.externalReference)
     if (!ref) {
       console.error("[asaas-webhook] Missing/invalid externalReference on payment:", paymentId)
@@ -94,6 +102,9 @@ export async function POST(request: NextRequest) {
         console.log(`[asaas-webhook] Ignoring ${event} — fetched status is ${status} (payment ${paymentId})`)
         return NextResponse.json({ received: true })
       }
+      // Persist fiscal work BEFORE the entitlement dedupe check, including duplicate events.
+      // Failure returns 500; replay never requires reopening an activation claim.
+      await queueAsaasFiscal(db, payment, ref.userId)
       // One activation per payment, regardless of which event (RECEIVED/CONFIRMED) arrives first.
       const claimType = "asaas_payment_activated"
       // Strict claim: if the dedupe table is unavailable this THROWS → 500 → Asaas retries.

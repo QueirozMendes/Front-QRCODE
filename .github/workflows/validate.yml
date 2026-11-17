@@ -2,7 +2,7 @@ name: QRFlow - Validacao de codigo
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'integration/**']
   workflow_dispatch:
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
           version: '10.26.1'
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22.18.0'
           cache: pnpm
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
