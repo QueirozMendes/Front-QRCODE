@@ -38,7 +38,6 @@ export async function POST(request: NextRequest) {
     }
 
     const passwordValid = await comparePassword(password, profile.password_hash)
-    console.log(`[LOGIN] User: ${profile.email}, hashLen: ${profile.password_hash?.length}, valid: ${passwordValid}`)
     if (!passwordValid) {
       return NextResponse.json({ error: "Email ou senha incorretos" }, { status: 401 })
     }

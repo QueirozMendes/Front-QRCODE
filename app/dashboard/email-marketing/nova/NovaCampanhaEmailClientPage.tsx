@@ -38,7 +38,7 @@ export default function NovaCampanhaEmailClientPage() {
   const searchParams = useSearchParams()
   const editId = searchParams.get("edit")
   const { accessToken } = useAuth()
-  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+  const authHeader = (): Record<string, string> => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const [step, setStep] = useState<Step>("template")
   const [templates, setTemplates] = useState<Template[]>([])

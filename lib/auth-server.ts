@@ -1,7 +1,11 @@
 import jwt from "jsonwebtoken"
 import bcrypt from "bcryptjs"
 
-const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || "qrflow-secret-fallback"
+function jwtSecret(): string {
+  const secret = process.env.JWT_SECRET || process.env.SESSION_SECRET
+  if (!secret) throw new Error("JWT_SECRET ou SESSION_SECRET não configurado")
+  return secret
+}
 const JWT_EXPIRY = "30d"
 
 export interface JWTPayload {
@@ -13,12 +17,12 @@ export interface JWTPayload {
 }
 
 export function signJWT(payload: { userId: string; email: string; role?: string }): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRY })
+  return jwt.sign(payload, jwtSecret(), { expiresIn: JWT_EXPIRY, algorithm: "HS256" })
 }
 
 export function verifyJWT(token: string): JWTPayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as JWTPayload
+    return jwt.verify(token, jwtSecret(), { algorithms: ["HS256"] }) as JWTPayload
   } catch {
     return null
   }

@@ -1,5 +1,6 @@
 import DetalheCampanhaEmailClientPage from "./DetalheCampanhaEmailClientPage"
 
-export default function DetalheCampanhaEmailPage({ params }: { params: { id: string } }) {
+export default async function DetalheCampanhaEmailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   return <DetalheCampanhaEmailClientPage id={params.id} />
 }

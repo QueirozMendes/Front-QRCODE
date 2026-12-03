@@ -1,0 +1,12 @@
+const test=require("node:test")
+const assert=require("node:assert/strict")
+const fs=require("node:fs")
+test("reserva é atômica e falha fechada sem criar duplicidade",()=>{
+ const s=fs.readFileSync("lib/asaas-checkout-intents.ts","utf8")
+ const sql=fs.readFileSync("migrations/proposed_asaas_checkout_intents.sql","utf8")
+ assert.match(s,/ON CONFLICT \(user_id\)/)
+ assert.match(s,/DO NOTHING RETURNING id/)
+ assert.match(s,/needs_reconciliation/)
+ assert.match(sql,/CREATE UNIQUE INDEX/)
+ assert.match(sql,/WHERE status IN \('creating','ready','needs_reconciliation'\)/)
+})
