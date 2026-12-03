@@ -39,7 +39,7 @@ export default function WhatsAppClientPage() {
   const [templates, setTemplates] = useState<{ name: string; message: string }[]>([])
   const [saving, setSaving] = useState(false)
   const { accessToken } = useAuth()
-  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+  const authHeader = (): Record<string, string> => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const fetchConfig = async () => {
     const token = accessToken

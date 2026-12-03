@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { ClerkProvider, useSignIn, AuthenticateWithRedirectCallback } from "@clerk/react"
 
 // Chave pública do Clerk vem por prop (páginas server-side leem process.env).
@@ -40,16 +40,28 @@ function GoogleButtonInner({ label, next }: { label: string; next?: string }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
 
+  useEffect(() => {
+    if (!loading) return
+    const timer = window.setTimeout(() => {
+      setLoading(false)
+      setError("O Google não respondeu. Verifique sua conexão e tente novamente.")
+    }, 20000)
+    return () => window.clearTimeout(timer)
+  }, [loading])
+
   const handleClick = async () => {
-    if (!signIn) return
+    if (!signIn) {
+      setError("O login com Google não está disponível neste momento.")
+      return
+    }
     setLoading(true)
     setError("")
     try {
       const complete = next ? `/google-callback?next=${encodeURIComponent(next)}` : "/google-callback"
       const { error: ssoError } = await signIn.sso({
         strategy: "oauth_google",
-        redirectCallbackUrl: "/sso-callback",
-        redirectUrl: complete,
+        redirectCallbackUrl: `${window.location.origin}/sso-callback`,
+        redirectUrl: `${window.location.origin}${complete}`,
       })
       if (ssoError) throw ssoError
     } catch (e: any) {
@@ -64,7 +76,7 @@ function GoogleButtonInner({ label, next }: { label: string; next?: string }) {
       <button
         type="button"
         onClick={handleClick}
-        disabled={!signIn || loading}
+        disabled={loading}
         className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-slate-300 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-medium shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? (

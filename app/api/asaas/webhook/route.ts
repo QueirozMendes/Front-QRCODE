@@ -4,6 +4,7 @@ import { getPool } from "@/lib/db"
 import { claimEventOnceStrict } from "@/lib/mercadopago-events"
 import { activatePlan, cancelIfEntitledBy, sendContractIfNeeded } from "@/lib/subscription-activation"
 import { getAsaasPayment } from "@/lib/asaas"
+import { queueAsaasContract } from "@/lib/asaas-contract-outbox"
 import type { PlanType, BillingCycle } from "@/lib/mercadopago"
 
 const VALID_PLANS = ["start", "avancado", "master_hub"]
@@ -56,16 +57,14 @@ async function releaseClaim(eventType: string, eventId: string) {
 
 export async function POST(request: NextRequest) {
   try {
+    // Fail closed in every environment. Sandbox callbacks must be authenticated too.
     const expectedToken = process.env.ASAAS_WEBHOOK_TOKEN
-    const isProd = process.env.NODE_ENV === "production"
-    if (expectedToken) {
-      if (!tokenMatches(request.headers.get("asaas-access-token"), expectedToken)) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-      }
-    } else if (isProd) {
-      // Fail closed: never accept unauthenticated webhooks in production.
-      console.error("[asaas-webhook] ASAAS_WEBHOOK_TOKEN not configured — rejecting webhook")
+    if (!expectedToken) {
+      console.error("[asaas-webhook] Webhook token is not configured")
       return NextResponse.json({ error: "Webhook not configured" }, { status: 503 })
+    }
+    if (!tokenMatches(request.headers.get("asaas-access-token"), expectedToken)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     const body = await request.json().catch(() => null)
@@ -102,19 +101,40 @@ export async function POST(request: NextRequest) {
       if (!claimed) {
         return NextResponse.json({ received: true, duplicate: true })
       }
+      let activated = false
       try {
         await activatePlan(db, ref.userId, ref.planType, ref.billingCycle, `asaas:${paymentId}`)
+        activated = true
         const contractOk = await sendContractIfNeeded(db, ref.userId, ref.planType, ref.billingCycle, paymentId)
         if (!contractOk) {
-          // Plan is active but the contract email failed — release the claim so
-          // Asaas' retry re-runs this handler and resends the contract.
-          await releaseClaim(claimType, paymentId)
-          return NextResponse.json({ error: "Contract email failed, retry" }, { status: 500 })
+          // The payment was already applied. Do NOT release its dedupe claim:
+          // a retried webhook could apply the same payment again.
+          // Contract delivery must be retried independently of activation.
+          // Optional sandbox-only persistence. Never let an outbox failure
+          // reopen an already-applied payment event.
+          if (
+            process.env.ASAAS_ENVIRONMENT === "sandbox" &&
+            process.env.ASAAS_CONTRACT_OUTBOX_ENABLED === "true"
+          ) {
+            try {
+              await queueAsaasContract(db, {
+                paymentId,
+                userId: ref.userId,
+                planType: ref.planType,
+                billingCycle: ref.billingCycle,
+              })
+            } catch (queueError) {
+              console.error("[asaas-webhook] Failed to record pending contract:", queueError)
+            }
+          }
+          console.error("[asaas-webhook] Contract delivery pending for payment:", paymentId)
+          return NextResponse.json({ received: true, contractPending: true })
         }
         console.log(`[asaas-webhook] Plan ${ref.planType} (${ref.billingCycle}) activated for user ${ref.userId}`)
       } catch (err) {
-        // Activation failed after claiming — release so the provider retry isn't lost.
-        await releaseClaim(claimType, paymentId)
+        // Only release when activation has not succeeded. After activation,
+        // reconciliation is safer than replaying a financial entitlement.
+        if (!activated) await releaseClaim(claimType, paymentId)
         throw err
       }
     } else {

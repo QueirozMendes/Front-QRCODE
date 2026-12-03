@@ -139,7 +139,7 @@ export function generateStyledHtmlCode(form: any, style: FormStyle, appUrl: stri
       const label = parts[1] || ""
       const opts = (parts[2] || "").split("|").filter(Boolean)
       const key = label.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "")
-      const optLines = opts.map((o) => `          <option value="${o}">${o}</option>`).join("\n")
+      const optLines = opts.map((o: string) => `          <option value="${o}">${o}</option>`).join("\n")
       fieldsHtml += `      <div class="${formId}-field">
         <label class="${formId}-label">${label}</label>
         <select name="custom_${key}" class="${formId}-input">

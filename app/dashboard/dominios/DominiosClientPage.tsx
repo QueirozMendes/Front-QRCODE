@@ -29,7 +29,7 @@ export default function DominiosClientPage() {
   const [copiedField, setCopiedField] = useState("")
   const { accessToken } = useAuth()
 
-  const authHeader = () => accessToken ? { Authorization: `Bearer ${accessToken}` } : {}
+  const authHeader = (): Record<string, string> => accessToken ? { Authorization: `Bearer ${accessToken}` } : {}
 
   const fetchDomains = async () => {
     if (!accessToken) { setIsLoading(false); return }

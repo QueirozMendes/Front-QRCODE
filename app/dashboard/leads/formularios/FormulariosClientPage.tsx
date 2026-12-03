@@ -48,7 +48,7 @@ export default function FormulariosClientPage() {
   const [linkingForm, setLinkingForm] = useState<any>(null)
   const [selectedCampaignId, setSelectedCampaignId] = useState("")
   const [isMigrating, setIsMigrating] = useState(false)
-  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+  const authHeader = (): Record<string, string> => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const loadData = async () => {
     const token = accessToken
@@ -349,7 +349,7 @@ export default function FormulariosClientPage() {
         const label = parts[1] || ""
         const opts = (parts[2] || "").split("|").filter(Boolean)
         const key = label.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "")
-        const optLines = opts.map((o) => `    <option value="${o}">${o}</option>`).join("\n")
+        const optLines = opts.map((o: string) => `    <option value="${o}">${o}</option>`).join("\n")
         lines.push(`  <select name="custom_${key}">\n    <option value="">Selecione ${label}</option>\n${optLines}\n  </select>`)
       } else if (f.startsWith("custom:")) {
         const label = f.replace("custom:", "")

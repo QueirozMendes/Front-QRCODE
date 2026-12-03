@@ -12,6 +12,12 @@ function CallbackInner() {
   const startedRef = useRef(false)
 
   useEffect(() => {
+    if (error) return
+    const timer = window.setTimeout(() => setError("O login com Google demorou demais. Tente novamente."), 25000)
+    return () => window.clearTimeout(timer)
+  }, [error])
+
+  useEffect(() => {
     if (!isLoaded || startedRef.current) return
     startedRef.current = true
 
@@ -24,11 +30,19 @@ function CallbackInner() {
         const clerkToken = await getToken()
         if (!clerkToken) throw new Error("no token")
 
-        const res = await fetch("/api/auth/google", {
+        const controller = new AbortController()
+        const timeout = window.setTimeout(() => controller.abort(), 15000)
+        let res: Response
+        try {
+          res = await fetch("/api/auth/google", {
           method: "POST",
           headers: { Authorization: `Bearer ${clerkToken}` },
           credentials: "include",
+          signal: controller.signal,
         })
+        } finally {
+          window.clearTimeout(timeout)
+        }
         const data = await res.json()
         if (!res.ok || !data.success) {
           setError(data.error || "Não foi possível concluir o login com Google.")
@@ -36,7 +50,7 @@ function CallbackInner() {
         }
         if (data.token) sessionStorage.setItem("qrflow_token", data.token)
         const next = searchParams.get("next")
-        window.location.replace(next && next.startsWith("/") ? next : "/dashboard")
+        window.location.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard")
       } catch (e) {
         console.error("Google callback error:", e)
         setError("Erro ao concluir o login com Google. Tente novamente.")
