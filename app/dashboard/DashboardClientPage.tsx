@@ -41,6 +41,7 @@ export default function DashboardClientPage() {
   const [topQrcodes, setTopQrcodes] = useState<any[]>([])
   const [recentLeads, setRecentLeads] = useState<any[]>([])
   const [profile, setProfile] = useState<any>({})
+  const [attribution, setAttribution] = useState<{ leads: { total: number; attributed: number }; qrcodes: Array<{ id: string; name: string; scans: number; attributed_leads: number }> } | null>(null)
 
   useEffect(() => {
     if (authLoading) return
@@ -63,6 +64,13 @@ export default function DashboardClientPage() {
         setTopQrcodes(data.topQrcodes || [])
         setRecentLeads(data.recentLeads || [])
         setProfile(data.profile || {})
+        const conversionResponse = await fetch("/api/dashboard/conversions", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        })
+        if (conversionResponse.ok) {
+          setAttribution(await conversionResponse.json())
+        }
       } catch (err) {
         console.error("Error loading dashboard:", err)
       }
@@ -90,6 +98,12 @@ export default function DashboardClientPage() {
     { label: "Pastas", icon: Folder, href: "/dashboard/pastas", color: "bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200" },
     { label: "Automações", icon: Zap, href: "/dashboard/automacoes", color: "bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200" },
   ]
+
+  const last7Scans = scansByDay.reduce((sum, day) => sum + day.count, 0)
+  const dailyAverage = scansByDay.length ? last7Scans / scansByDay.length : 0
+  const busiestDay = last7Scans > 0
+    ? scansByDay.reduce((best, day) => day.count > best.count ? day : best, scansByDay[0])
+    : null
 
   const maxScans = Math.max(...scansByDay.map((d) => d.count), 1)
 
@@ -171,6 +185,72 @@ export default function DashboardClientPage() {
             })}
           </div>
         </div>
+
+        {/* Insights descritivos baseados somente nas leituras dos últimos 7 dias. */}
+        <Card className="p-5">
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">Resumo dos últimos 7 dias</h2>
+              <p className="text-xs text-slate-500 mt-1">Dados de escaneamentos. Não representam vendas ou leads atribuídos.</p>
+            </div>
+            <Link href="/dashboard/analytics" className="text-xs text-purple-600 hover:underline">
+              Ver análise completa
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+            <div className="rounded-lg bg-purple-50 p-4">
+              <p className="text-xs text-slate-600">Scans no período</p>
+              <p className="text-2xl font-bold text-slate-900">{last7Scans.toLocaleString("pt-BR")}</p>
+            </div>
+            <div className="rounded-lg bg-blue-50 dark:bg-blue-950/50 p-4">
+              <p className="text-xs text-slate-600">Média diária</p>
+              <p className="text-2xl font-bold text-slate-900">{dailyAverage.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</p>
+            </div>
+            <div className="rounded-lg bg-amber-50 dark:bg-amber-950/40 p-4">
+              <p className="text-xs text-slate-600">Dia com mais scans</p>
+              <p className="text-lg font-bold text-slate-900">{busiestDay ? busiestDay.label : "Sem leituras"}</p>
+              {busiestDay && <p className="text-xs text-slate-600">{busiestDay.count.toLocaleString("pt-BR")} scans</p>}
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-5">
+          <h2 className="text-base font-bold text-slate-900">Origem dos leads por QR Code</h2>
+          <p className="text-xs text-slate-500 mt-1">
+            Apenas leads vinculados explicitamente a um QR Code. Não é uma taxa de conversão por visitante.
+          </p>
+          {attribution ? (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+                <div className="rounded-lg bg-purple-50 dark:bg-purple-950/40 p-3">
+                  <p className="text-xs text-slate-600">Leads totais</p>
+                  <p className="text-xl font-bold">{attribution.leads.total}</p>
+                </div>
+                <div className="rounded-lg bg-green-50 dark:bg-green-950/40 p-3">
+                  <p className="text-xs text-slate-600">Atribuídos a QR Codes</p>
+                  <p className="text-xl font-bold">{attribution.leads.attributed}</p>
+                </div>
+                <div className="rounded-lg bg-slate-50 dark:bg-slate-900 p-3">
+                  <p className="text-xs text-slate-600">Sem QR Code identificado</p>
+                  <p className="text-xl font-bold">{Math.max(0, attribution.leads.total - attribution.leads.attributed)}</p>
+                </div>
+              </div>
+              <div className="mt-4 space-y-2">
+                {attribution.qrcodes.filter((q) => q.attributed_leads > 0).slice(0, 5).map((q) => (
+                  <div key={q.id} className="flex items-center justify-between gap-3 text-sm">
+                    <span className="truncate text-slate-700">{q.name || "QR Code sem nome"}</span>
+                    <span className="font-semibold shrink-0">{q.attributed_leads} leads</span>
+                  </div>
+                ))}
+                {!attribution.qrcodes.some((q) => q.attributed_leads > 0) && (
+                  <p className="text-sm text-slate-500">Nenhum lead atribuído diretamente a QR Codes.</p>
+                )}
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-slate-500 mt-3">Dados de atribuição indisponíveis.</p>
+          )}
+        </Card>
 
         {/* ── SCANS 7 DIAS + TOP QR CODES ── */}
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">

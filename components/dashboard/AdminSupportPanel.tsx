@@ -140,7 +140,7 @@ export default function AdminSupportPanel() {
     setMessages([])
     await fetchMessages(ticket.id)
     setTimeout(() => {
-      bottomRef.current?.scrollIntoView({ behavior: "instant" })
+      bottomRef.current?.scrollIntoView({ behavior: "auto" })
       inputRef.current?.focus()
     }, 100)
   }

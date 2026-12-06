@@ -1,6 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
-import { sendTrialExtensionEmail } from "@/lib/gmail"
 
 export async function GET(request: NextRequest) {
   try {
@@ -14,42 +13,6 @@ export async function GET(request: NextRequest) {
     if (!profile || profile.role !== "master") {
       return NextResponse.json({ error: "Acesso negado" }, { status: 403 })
     }
-
-    const KNOWN_USERS_TO_SEED = [
-      {
-        email: "felipe@interhativaoperacional.com",
-        full_name: "Felipe Demas Mari",
-        subscription: "trial",
-        trial_days: 3,
-      },
-    ]
-
-    for (const seedUser of KNOWN_USERS_TO_SEED) {
-      try {
-        const exists = await db.query("SELECT id FROM profiles WHERE email = $1 LIMIT 1", [seedUser.email])
-        if (!exists.rows[0]) {
-          const trialEndsAt = new Date(Date.now() + seedUser.trial_days * 24 * 60 * 60 * 1000)
-          await db.query(
-            `INSERT INTO profiles (id, email, full_name, role, subscription,
-              trial_qrcodes_created, trial_qrcodes_limit,
-              trial_campaigns_created, trial_campaigns_limit,
-              trial_ends_at, created_at, updated_at)
-             VALUES (gen_random_uuid(), $1, $2, 'user', $3, 0, 5, 0, 5, $4, now(), now())`,
-            [seedUser.email, seedUser.full_name, seedUser.subscription, trialEndsAt]
-          )
-          sendTrialExtensionEmail({
-            to: seedUser.email,
-            userName: seedUser.full_name,
-            trialDays: seedUser.trial_days,
-            trialEndsAt: trialEndsAt.toLocaleDateString("pt-BR"),
-          }).catch(() => {})
-        }
-      } catch {}
-    }
-
-    try {
-      await db.query(`ALTER TABLE profiles ADD COLUMN IF NOT EXISTS cpf TEXT`)
-    } catch {}
 
     const users = await db.query(`
       SELECT

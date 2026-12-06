@@ -36,3 +36,6 @@ jobs:
           else
             echo "Nenhum teste .cjs encontrado"
           fi
+
+      - name: Smoke HTTP local sem credenciais
+        run: node scripts/smoke-integration.cjs

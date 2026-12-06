@@ -1,0 +1,12 @@
+const test=require("node:test")
+const assert=require("node:assert/strict")
+const fs=require("node:fs")
+test("enfileiramento do contrato permanece isolado ao sandbox",()=>{
+ const s=fs.readFileSync("app/api/asaas/webhook/route.ts","utf8")
+ assert.match(s,/process\.env\.ASAAS_ENVIRONMENT === "sandbox"/)
+ assert.match(s,/process\.env\.ASAAS_CONTRACT_OUTBOX_ENABLED === "true"/)
+ assert.match(s,/await queueAsaasContract\(db/)
+ assert.match(s,/catch \(queueError\)/)
+ assert.match(s,/contractPending: true/)
+ assert.match(s,/if \(!activated\) await releaseClaim/)
+})

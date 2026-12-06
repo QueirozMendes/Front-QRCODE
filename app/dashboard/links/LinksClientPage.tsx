@@ -10,12 +10,15 @@ import LoadingScreen from "@/components/LoadingScreen"
 import DashboardHeader from "@/components/dashboard/DashboardHeader"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
+import { classifyDestination, summarizeDestinations } from "@/lib/qr-link-status"
 
 export default function LinksClientPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
   const [links, setLinks] = useState<any[]>([])
+  const [monitorSummary, setMonitorSummary] = useState<{ configured: number; invalid: number; missing: number } | null>(null)
+  const [monitorError, setMonitorError] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editUrl, setEditUrl] = useState("")
   const [saving, setSaving] = useState(false)
@@ -39,6 +42,17 @@ export default function LinksClientPage() {
         const data = await response.json()
         if (response.ok && data.links) {
           setLinks(data.links)
+          const monitorResponse = await fetch("/api/qrcodes/monitor-summary", {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          })
+          if (monitorResponse.ok) {
+            const monitorData = await monitorResponse.json()
+            setMonitorSummary(monitorData.summary)
+            setMonitorError(false)
+          } else {
+            setMonitorError(true)
+          }
         } else {
           console.error("Error loading links:", data.error)
         }
@@ -124,7 +138,9 @@ export default function LinksClientPage() {
       (link.name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
       (link.short_code || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
       (link.destination_url || "").toLowerCase().includes(searchTerm.toLowerCase())
-    return matchesSearch
+    const destinationStatus = classifyDestination(link.destination_url)
+    const matchesStatus = statusFilter === "all" || destinationStatus === statusFilter
+    return matchesSearch && matchesStatus
   })
 
   const copyToClipboard = (text: string) => {
@@ -132,6 +148,7 @@ export default function LinksClientPage() {
   }
 
   const totalClicks = links.reduce((sum, l) => sum + (l.scan_count || 0), 0)
+  const destinationStats = summarizeDestinations(links)
 
   return (
     <div>
@@ -169,6 +186,35 @@ export default function LinksClientPage() {
             <p className="text-sm text-slate-600 mt-1">Média por Link</p>
           </Card>
         </div>
+
+        <Card className="p-4 sm:p-6">
+          <h2 className="font-semibold text-slate-900">Central de diagnóstico</h2>
+          <p className="text-xs text-slate-600 mt-1">
+            Estado atual das configurações. Histórico e verificações externas ainda não estão disponíveis.
+          </p>
+          {monitorSummary ? (
+            <div className="flex flex-wrap gap-3 mt-3 text-sm" role="status">
+              <span>Formatos válidos: {monitorSummary.configured}</span>
+              <span>URLs inválidas: {monitorSummary.invalid}</span>
+              <span>Sem destino: {monitorSummary.missing}</span>
+            </div>
+          ) : (
+            <p className="text-sm text-slate-500 mt-3" role="status">
+              {monitorError ? "Não foi possível carregar o diagnóstico." : "Sem diagnóstico disponível."}
+            </p>
+          )}
+          <p className="text-xs text-slate-500 mt-2">Resultados limitados aos 500 QR Codes mais recentes da conta.</p>
+        </Card>
+
+        <Card className="p-4 sm:p-6 border-amber-200">
+          <h2 className="font-semibold text-slate-900">Monitoramento dos destinos</h2>
+          <p className="text-xs text-slate-600 mt-1">Verificação local de formato. Não verifica se o site está online.</p>
+          <div className="flex flex-wrap gap-3 mt-3 text-sm" aria-live="polite">
+            <span className="rounded bg-green-50 text-green-800 px-3 py-2">Configurados: {destinationStats.configured}</span>
+            <span className="rounded bg-amber-50 text-amber-800 px-3 py-2">URLs inválidas: {destinationStats.invalid}</span>
+            <span className="rounded bg-slate-100 text-slate-700 px-3 py-2">Sem destino: {destinationStats.missing}</span>
+          </div>
+        </Card>
 
         <Card className="p-5 bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
           <div className="flex items-start gap-3">
@@ -214,7 +260,35 @@ export default function LinksClientPage() {
           </div>
         </Card>
 
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por situação do destino">
+          {([
+            ["all", "Todos"],
+            ["configured", "Formato válido"],
+            ["invalid", "URL inválida"],
+            ["missing", "Sem destino"],
+          ] as const).map(([value, label]) => (
+            <Button
+              key={value}
+              type="button"
+              size="sm"
+              variant={statusFilter === value ? "default" : "outline"}
+              aria-pressed={statusFilter === value}
+              onClick={() => setStatusFilter(value)}
+            >
+              {label}
+            </Button>
+          ))}
+          <span className="self-center text-sm text-slate-600" role="status">
+            {filteredLinks.length} de {links.length} links
+          </span>
+        </div>
+
         <div className="space-y-4">
+          {filteredLinks.length === 0 && (
+            <Card className="p-6 text-center text-sm text-slate-600">
+              Nenhum link corresponde aos filtros selecionados.
+            </Card>
+          )}
           {filteredLinks.map((link) => (
             <Card key={link.id} className="p-4 sm:p-6 hover:shadow-lg transition-shadow">
               <div className="flex flex-col lg:flex-row gap-4">
@@ -264,7 +338,10 @@ export default function LinksClientPage() {
                       ) : (
                         <div className="flex items-center gap-2 text-sm text-slate-600">
                           <ExternalLink className="h-3 w-3 flex-shrink-0" />
-                          <span className="truncate">{link.destination_url}</span>
+                          <span className="truncate">{link.destination_url || "Sem destino definido"}</span>
+                          <Badge variant="outline" className="text-[10px]">
+                            {classifyDestination(link.destination_url) === "configured" ? "Formato válido" : classifyDestination(link.destination_url) === "missing" ? "Sem destino" : "URL inválida"}
+                          </Badge>
                           <button
                             onClick={() => { setEditingId(link.id); setEditUrl(link.destination_url) }}
                             className="text-slate-400 hover:text-purple-600 p-1 rounded hover:bg-purple-50"

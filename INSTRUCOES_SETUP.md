@@ -66,9 +66,7 @@ NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY=sua_public_key_aqui
 
 ### 3.1 Fazer Login
 1. Acesse: `/login`
-2. Use as credenciais master:
-   - Email: `gabrielmqueiroz12@gmail.com`
-   - Senha: `123Senha`
+2. Use uma conta de teste autorizada. Nunca armazene senhas reais em documentação ou no repositório.
 
 ### 3.2 Criar Primeira Campanha
 1. Vá para: **Criar QR Code**

@@ -54,7 +54,7 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
 export default function EmailMarketingClientPage() {
   const router = useRouter()
   const { accessToken } = useAuth()
-  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+  const authHeader = (): Record<string, string> => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
   const [stats, setStats] = useState<Stats | null>(null)

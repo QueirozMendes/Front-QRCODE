@@ -1,13 +1,14 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
 import { hashPassword } from "@/lib/auth-server"
+import { randomInt } from "node:crypto"
 import { sendWelcomeEmail } from "@/lib/gmail"
 
 function generateTempPassword(): string {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"
   let pass = ""
   for (let i = 0; i < 12; i++) {
-    pass += chars[Math.floor(Math.random() * chars.length)]
+    pass += chars[randomInt(chars.length)]
   }
   return pass
 }

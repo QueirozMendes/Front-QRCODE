@@ -1,0 +1,15 @@
+const test = require("node:test")
+const assert = require("node:assert/strict")
+const fs = require("node:fs")
+
+test("histórico desativado por padrão e consulta somente do proprietário", () => {
+  const source = fs.readFileSync("app/api/qrcodes/monitor-history/route.ts", "utf8")
+  assert.match(source, /getAuthUser\(request\)/)
+  assert.match(source, /QRFLOW_MONITOR_HISTORY_ENABLED/)
+  assert.match(source, /q\.user_id = h\.user_id/)
+  assert.match(source, /q\.user_id = \$2/)
+  assert.match(source, /LIMIT \$3 OFFSET \$4/)
+  assert.match(source, /MAX_PAGE_SIZE = 50/)
+  assert.match(source, /private, no-store/)
+  assert.doesNotMatch(source, /\b(?:INSERT|UPDATE|DELETE)\s+qr_destination_checks/i)
+})

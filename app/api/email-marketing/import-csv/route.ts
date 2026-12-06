@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
     if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
 
     const body = await request.json()
-    const { csv_text } = body
+    const { csv_text } = body as { csv_text?: string }
 
     if (!csv_text?.trim()) return NextResponse.json({ error: "Texto obrigatório" }, { status: 400 })
 

@@ -41,7 +41,7 @@ export default function PastasClientPage() {
   const [description, setDescription] = useState("")
   const [saving, setSaving] = useState(false)
   const { accessToken } = useAuth()
-  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+  const authHeader = (): Record<string, string> => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const fetchFolders = async () => {
     const token = accessToken

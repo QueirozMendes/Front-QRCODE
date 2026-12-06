@@ -19,9 +19,9 @@ import { Badge } from "@/components/ui/badge"
 import Navigation from "@/components/Navigation"
 
 export const metadata: Metadata = {
-  title: "QR Codes Dinâmicos - Editáveis e Rastreáveis",
+  title: "Gerador de QR Code Dinâmico e Editável",
   description:
-    "Crie QR Codes dinâmicos que você pode editar sem reimprimir. Rastreie scans em tempo real, personalize cores e destinos. Teste grátis por 7 dias.",
+    "Crie QR Codes dinâmicos personalizados. Altere links sem reimprimir materiais e acompanhe leituras no painel da QR Flow.",
   keywords:
     "QR code dinâmico, QR code editável, gerador QR code, QR code rastreável, QR code personalizado, marketing QR code, campanha QR code",
   openGraph: {
@@ -47,7 +47,7 @@ const features = [
     icon: Edit3,
     title: "Edição Sem Reimpressão",
     description: "Altere o destino do seu QR Code a qualquer momento sem precisar reimprimir materiais",
-    benefit: "Economia de até 80% em custos de reimpressão",
+    benefit: "Atualize destinos sem precisar reimprimir seus materiais",
   },
   {
     icon: BarChart3,

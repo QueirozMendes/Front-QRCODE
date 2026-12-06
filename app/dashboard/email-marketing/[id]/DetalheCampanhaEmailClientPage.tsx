@@ -58,7 +58,7 @@ const RECIPIENT_STATUS_ICON: Record<string, React.ElementType> = {
 export default function DetalheCampanhaEmailClientPage({ id }: { id: string }) {
   const router = useRouter()
   const { accessToken } = useAuth()
-  const authHeader = () => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+  const authHeader = (): Record<string, string> => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
 
   const [campaign, setCampaign] = useState<CampaignDetail | null>(null)
   const [recipients, setRecipients] = useState<Recipient[]>([])

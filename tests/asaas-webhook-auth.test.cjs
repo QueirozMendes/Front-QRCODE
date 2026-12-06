@@ -1,0 +1,11 @@
+const test=require("node:test")
+const assert=require("node:assert/strict")
+const fs=require("node:fs")
+test("webhook Asaas recusa qualquer ambiente sem token e compara com tempo constante",()=>{
+ const s=fs.readFileSync("app/api/asaas/webhook/route.ts","utf8")
+ assert.match(s,/if \(!expectedToken\)/)
+ assert.match(s,/status: 503/)
+ assert.match(s,/tokenMatches\(request.headers.get\("asaas-access-token"\), expectedToken\)/)
+ assert.match(s,/timingSafeEqual/)
+ assert.doesNotMatch(s,/else if \(isProd\)/)
+})

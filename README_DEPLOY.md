@@ -18,13 +18,12 @@ sozinho a aplicação em execução.
 
 ## Compilação fora do Replit
 
-Use Node.js 22 e npm. O `package-lock.json` usa o registro público do npm;
-as versões e os checksums foram preservados. O `pnpm-lock.yaml` é legado;
-a implantação atual usa npm.
+Esta branch de integração usa Node.js 20/22, Next.js15 e pnpm10.26.1, fixado em `packageManager`. O lockfile canônico é `pnpm-lock.yaml`. O `package-lock.json` descreve a implantação anterior; não use npm ci para implantar esta branch. A produção ainda não foi atualizada para esta integração.
 
 ```bash
-npm ci --legacy-peer-deps --no-audit --no-fund
-npm run build
+pnpm install --frozen-lockfile
+pnpm exec tsc --noEmit
+pnpm build
 ```
 
 As dependências do WhatsApp incluem código hospedado no GitHub. No ambiente de
@@ -36,8 +35,7 @@ git config --global url."https://github.com/".insteadOf ssh://git@github.com/
 ```
 
 O Next.js gera `standalone` e usa um worker de compilação para reduzir o consumo
-de memória na KVM 1. As configurações anteriores que ignoram erros de tipos e
-lint durante o build foram mantidas; passar o build não comprova essas verificações.
+de memória na KVM1. Erros TypeScript bloqueiam o build desta integração. Lint continua fora do build; não considerar essa etapa validada.
 
 Para empacotar o runtime, copie `.next/standalone`, `public` e `.next/static`
 (este último para `.next/static` dentro do runtime). Execute:

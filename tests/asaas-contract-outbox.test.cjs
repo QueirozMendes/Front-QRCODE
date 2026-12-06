@@ -1,0 +1,11 @@
+const test=require("node:test")
+const assert=require("node:assert/strict")
+const fs=require("node:fs")
+test("contrato pendente tem chave única por pagamento e não altera assinatura",()=>{
+ const sql=fs.readFileSync("migrations/proposed_asaas_contract_outbox.sql","utf8")
+ const code=fs.readFileSync("lib/asaas-contract-outbox.ts","utf8")
+ assert.match(sql,/payment_id TEXT PRIMARY KEY/)
+ assert.match(code,/ON CONFLICT \(payment_id\) DO NOTHING/)
+ assert.match(code,/INSERT INTO asaas_contract_outbox/)
+ assert.doesNotMatch(code,/activatePlan|UPDATE profiles|\/subscriptions/)
+})
