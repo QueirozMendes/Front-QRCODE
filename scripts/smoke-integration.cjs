@@ -10,6 +10,7 @@ Object.assign(env, {
   NODE_ENV: 'production', QRFLOW_STAGING: '1', ASAAS_ENVIRONMENT: 'sandbox',
   ASAAS_CHECKOUT_INTENTS_ENABLED: 'false', ASAAS_CONTRACT_OUTBOX_ENABLED: 'false',
   ASAAS_FISCAL_ENABLED: 'false',
+  OWNER_EMAIL_ALERTS_ENABLED: 'false',
   NEXT_TELEMETRY_DISABLED: '1',
 })
 const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '5081'], { env, stdio: ['ignore', 'pipe', 'pipe'] })

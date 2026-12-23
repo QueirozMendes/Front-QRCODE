@@ -4,6 +4,7 @@ import { hashPassword, signJWT, COOKIE_NAME, COOKIE_OPTIONS } from "@/lib/auth-s
 import { saveTrialSignup, saveWebsiteLead } from "@/lib/replit-db"
 import { createNotification } from "@/lib/notifications"
 import { sendSignupWelcomeEmail } from "@/lib/gmail"
+import { notifyOwnerOfNewUser } from "@/lib/owner-email-alerts"
 
 const ALLOWED_ORIGINS = [
   "https://qrflow.com.br",
@@ -113,6 +114,8 @@ export async function POST(request: NextRequest) {
        VALUES ($1, $2, $3, $4, 'user', 'trial', $5, 0, 5, 0, 5, $6, now(), now())`,
       [userId, trimmedEmail, trimmedName, trimmedPhone, passwordHash, trialEndsAt]
     )
+
+    await notifyOwnerOfNewUser({ name: trimmedName, email: trimmedEmail, source: "email" })
 
     if (inviteCode) {
       try {

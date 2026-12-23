@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getPool, getAuthUser } from "@/lib/db"
 import { createNotification } from "@/lib/notifications"
+import { notifyOwnerOfSupportMessage } from "@/lib/owner-email-alerts"
 
 export async function GET(request: NextRequest) {
   try {
@@ -90,6 +91,10 @@ export async function POST(request: NextRequest) {
        VALUES ($1, $2, $3, $4) RETURNING *`,
       [ticket_id, user.id, isMaster ? "master" : "user", message.trim()]
     )
+
+    if (!isMaster) {
+      await notifyOwnerOfSupportMessage({ senderEmail: user.email, message: message.trim() })
+    }
 
     if (isMaster) {
       await db.query(
