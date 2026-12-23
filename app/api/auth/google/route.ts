@@ -5,6 +5,7 @@ import { signJWT, COOKIE_NAME, COOKIE_OPTIONS } from "@/lib/auth-server"
 import { saveTrialSignup, saveWebsiteLead } from "@/lib/replit-db"
 import { createNotification } from "@/lib/notifications"
 import { sendSignupWelcomeEmail } from "@/lib/gmail"
+import { notifyOwnerOfNewUser } from "@/lib/owner-email-alerts"
 
 export const dynamic = "force-dynamic"
 
@@ -102,6 +103,8 @@ export async function POST(request: NextRequest) {
         [userId, email, fullName, trialEndsAt]
       )
       profile = { id: userId, email, full_name: fullName, role: "user", subscription: "trial" }
+
+      await notifyOwnerOfNewUser({ name: fullName, email, source: "google" })
 
       // Mesmos efeitos do cadastro comum (todos best-effort)
       saveTrialSignup({

@@ -3,6 +3,7 @@ import { getPool, getAuthUser } from "@/lib/db"
 import { hashPassword } from "@/lib/auth-server"
 import { randomInt } from "node:crypto"
 import { sendWelcomeEmail } from "@/lib/gmail"
+import { notifyOwnerOfNewUser } from "@/lib/owner-email-alerts"
 
 function generateTempPassword(): string {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"
@@ -62,6 +63,8 @@ export async function POST(request: NextRequest) {
       ) VALUES ($1, $2, $3, $4, $5, 0, 5, 0, 5, $6, $7, TRUE, now(), now())`,
       [userId, email.toLowerCase().trim(), full_name, userRole, sub, trialEndsAt, passwordHash]
     )
+
+    await notifyOwnerOfNewUser({ name: full_name, email: email.toLowerCase().trim(), source: "admin" })
 
     // Send welcome email (don't block if it fails)
     try {
